@@ -2,7 +2,7 @@ import { Container, Graphics, Sprite } from 'pixi.js';
 import gsap from 'gsap';
 import { Label } from './Label';
 
-const names = ['Молоток', 'Арбалет', 'Пушка', 'Перчатка'];
+const names = ['Молоток', 'Арбалет', 'Пушка', 'Перчатка', '+5 ходов', 'Компас', 'Палочка', 'Молния'];
 const textures = ['makar-tool-hammer', 'special-row', 'special-column', 'makar-tool-glove'];
 const storageKey = 'makar.tools.beta508';
 const font = 'Arial Rounded MT Bold, Arial, sans-serif';
@@ -18,14 +18,14 @@ export class PremiumHud extends Container {
     private readonly buttons: Container[] = [];
     private readonly plates: Graphics[] = [];
     private readonly counts: Label[] = [];
-    private inventory = [3, 3, 3, 3];
+    private inventory = [3, 3, 3, 3, 3, 3, 3, 3];
 
     constructor() {
         super();
         try {
             const stored = JSON.parse(localStorage.getItem(storageKey) || 'null');
-            if (Array.isArray(stored) && stored.length === 4 && stored.every((n) => Number.isInteger(n) && n >= 0)) {
-                this.inventory = stored;
+            if (Array.isArray(stored) && (stored.length === 4 || stored.length === 8) && stored.every((n) => Number.isInteger(n) && n >= 0)) {
+                this.inventory = [...stored, ...Array(8 - stored.length).fill(3)];
             }
         } catch { /* Storage can be unavailable in private browsing. */ }
         this.meter.addChild(this.track);
@@ -39,7 +39,7 @@ export class PremiumHud extends Container {
             this.meter.addChild(star);
         }
         this.addChild(this.meter, this.toolbar);
-        this.hint.y = -43;
+        this.hint.y = -29;
         this.toolbar.addChild(this.hint);
         for (let i = 0; i < names.length; i++) {
             const button = new Container();
@@ -48,21 +48,21 @@ export class PremiumHud extends Container {
             backing.anchor.set(0.5);
             backing.width = 76;
             backing.height = 74;
-            const art = Sprite.from(textures[i]);
+            const art = i < 4 ? Sprite.from(textures[i]) : new Label(['+5','🧭','🪄','⚡'][i-4], {fontFamily: font, fontSize: 35, fill: 0xfff2cb, fontWeight: 'bold'});
             art.anchor.set(0.5);
-            const scale = Math.min(52 / art.texture.width, 52 / art.texture.height);
-            art.scale.set(scale);
+            if (i < 4) { const scale = Math.min(52 / art.width, 52 / art.height); art.scale.set(scale); }
             art.y = -3;
             const badge = new Graphics().circle(27, 23, 11).fill(0x7b1329).circle(27, 21, 10).fill(0xf0a64c).circle(27, 21, 8.8).fill(0xc72934);
             const count = new Label(this.inventory[i], { fontFamily: font, fontSize: 12, fill: 0xffffff, fontWeight: 'bold' });
             count.position.set(27, 21);
             button.addChild(backing, plate, art, badge, count);
-            button.position.set(-126 + 84 * i, 0);
+            button.position.set(-147 + 42 * i, 0);
+            button.scale.set(0.55);
             button.eventMode = 'static';
             button.cursor = 'pointer';
             button.on('pointertap', () => {
                 if (this.inventory[i] <= 0) { this.hint.text = 'Нет инструментов'; return; }
-                gsap.fromTo(button.scale, { x: 0.92, y: 0.92 }, { x: 1, y: 1, duration: 0.2 });
+                gsap.fromTo(button.scale, { x: 0.50, y: 0.50 }, { x: 0.55, y: 0.55, duration: 0.2 });
                 this.onSelect?.(i);
             });
             this.buttons.push(button);
