@@ -158,6 +158,7 @@ export class GameScreen extends Container {
     }
 
     public prepare() {
+        this.vfx.clearVisuals();
         const config = match3GetConfig({ rows: 9, columns: 7, tileSize: 50, mode: 'normal' });
         this.finished = false;
         this.selectedTool = -1;
@@ -243,8 +244,10 @@ export class GameScreen extends Container {
     }
 
     public update(ticker: Ticker) {
-        if (this.portraitPaused || this.finished) return;
+        if (this.portraitPaused) return;
         const dt = Math.min(50, ticker.deltaMS);
+        this.vfx.tick(dt);
+        if (this.finished) return;
         this.portraitClock += dt;
         this.reactionTime = Math.max(0, this.reactionTime - dt);
         if (this.reactionTime === 0) {
@@ -276,6 +279,7 @@ export class GameScreen extends Container {
     }
 
     public reset() {
+        this.vfx.clearVisuals();
         this.shelf.reset();
         this.match3.reset();
     }
@@ -349,6 +353,7 @@ export class GameScreen extends Container {
     }
 
     public async hide() {
+        this.vfx.clearVisuals();
         this.portraitPaused = true;
         this.match3.stopPlaying();
         await gsap.to(this.gameContainer, { alpha: 0, duration: 0.2 });
