@@ -69,7 +69,9 @@ export class Match3SpecialBlast {
             if (matchesPerPosition[posStr].length < 2) continue;
 
             // Save positions with multiple matches to spawn special pieces later
-            repeatedPositions.push(match3StringToPosition(posStr));
+            const origin = match3StringToPosition(posStr);
+            repeatedPositions.push(origin);
+            this.match3.board.specialVisual('special-blast', origin, matchesPerPosition[posStr].flat(), true);
 
             // Clear matches related to this position
             for (const match of matchesPerPosition[posStr]) {
@@ -118,6 +120,7 @@ export class Match3SpecialBlast {
         ];
 
         // Pop all pieces in the list
+        this.match3.board.specialVisual('special-blast', position, list);
         await this.match3.board.popPieces(list, true);
     }
 }

@@ -28,6 +28,7 @@ export class Match3SpecialColumn {
             if (match[0].row === match[1].row) {
                 const middle = Math.floor(match.length / 2);
                 const middlePosition = match[middle];
+                this.match3.board.specialVisual('special-column', middlePosition, match, true);
                 await this.match3.board.popPieces(match);
                 await this.match3.board.spawnPiece(middlePosition, this.pieceType);
             }
@@ -48,6 +49,7 @@ export class Match3SpecialColumn {
         for (let i = 0; i < rows; i++) {
             list.push({ row: i, column: position.column });
         }
+        this.match3.board.specialVisual('special-column', position, list);
         await this.match3.board.popPieces(list, true);
     }
 }

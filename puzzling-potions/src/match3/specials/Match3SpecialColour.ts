@@ -27,7 +27,8 @@ export class Match3SpecialColour {
             if (match.length < 5) continue;
             const middle = Math.floor(match.length / 2);
             const middlePosition = match[middle];
-            await this.match3.board.popPieces(match);
+            this.match3.board.specialVisual('special-colour', middlePosition, match, true);
+                await this.match3.board.popPieces(match);
             await this.match3.board.spawnPiece(middlePosition, this.pieceType);
         }
     }
@@ -37,7 +38,7 @@ export class Match3SpecialColour {
      * @param pieceType Piece type to be evaluated - the type must match for actually triggering the special
      * @param position The grid position (row & column) that is the origin of the special
      */
-    public async trigger(pieceType: Match3Type) {
+    public async trigger(pieceType: Match3Type, position: Match3Position) {
         // Ignore if provided piece type does not match this special type
         if (pieceType !== this.pieceType) return;
 
@@ -64,6 +65,7 @@ export class Match3SpecialColour {
         });
 
         // Pop out all positions found
+        this.match3.board.specialVisual('special-colour', position, positions);
         await this.match3.board.popPieces(positions, true);
     }
 }
