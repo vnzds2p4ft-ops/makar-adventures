@@ -1,77 +1,53 @@
-import { BlurFilter, Container, Sprite, Texture } from 'pixi.js';
+import { Container } from 'pixi.js';
 import { Label } from '../ui/Label';
-import { LargeButton } from '../ui/LargeButton';
-import { RoundedBox } from '../ui/RoundedBox';
-import { i18n } from '../utils/i18n';
-import gsap from 'gsap';
+import { MakarWindow, makarButton } from '../ui/MakarWindow';
 import { navigation } from '../utils/navigation';
+import { GameScreen } from '../screens/GameScreen';
+import { HomeScreen } from '../screens/HomeScreen';
 
-/** Popup that shows up when gameplay is paused */
 export class PausePopup extends Container {
-    /** The dark semi-transparent background covering current screen */
-    private bg: Sprite;
-    /** Container for the popup UI components */
-    private panel: Container;
-    /** The popup title label */
-    private title: Label;
-    /** Button that closes the popup */
-    private doneButton: LargeButton;
-    /** The panel background */
-    private panelBase: RoundedBox;
+    private readonly window = new MakarWindow('Пауза', 310);
+    private readonly note = new Label('Игра приостановлена', { fontSize: 17, fill: 0xffedc6 });
+    private leaving = false;
+    private confirming = false;
+    private readonly proceed = makarButton('Продолжить', () => this.resume());
+    private readonly exit = makarButton('Выйти в меню', () => this.quit(), true);
 
     constructor() {
         super();
-
-        this.bg = new Sprite(Texture.WHITE);
-        this.bg.tint = 0x0a0025;
-        this.bg.interactive = true;
-        this.addChild(this.bg);
-
-        this.panel = new Container();
-        this.addChild(this.panel);
-
-        this.panelBase = new RoundedBox({ height: 300 });
-        this.panel.addChild(this.panelBase);
-
-        this.title = new Label(i18n.pauseTitle, { fill: 0xffd579, fontSize: 50 });
-        this.title.y = -80;
-        this.panel.addChild(this.title);
-
-        this.doneButton = new LargeButton({ text: i18n.pauseDone });
-        this.doneButton.y = 70;
-        this.doneButton.onPress.connect(() => navigation.dismissPopup());
-        this.panel.addChild(this.doneButton);
+        this.note.y = -44;
+        this.proceed.y = 22;
+        this.exit.y = 87;
+        this.window.panel.addChild(this.note, this.proceed, this.exit);
+        this.addChild(this.window);
     }
 
-    /** Resize the popup, fired whenever window size changes */
-    public resize(width: number, height: number) {
-        this.bg.width = width;
-        this.bg.height = height;
-        this.panel.x = width * 0.5;
-        this.panel.y = height * 0.5;
+    private async resume() {
+        if (this.leaving) return;
+        this.leaving = true;
+        await navigation.dismissPopup();
     }
 
-    /** Present the popup, animated */
-    public async show() {
-        if (navigation.currentScreen) {
-            navigation.currentScreen.filters = [new BlurFilter(5)];
+    private async quit() {
+        if (this.leaving) return;
+        const game = navigation.currentScreen;
+        if (!(game instanceof GameScreen) || !game.canLeavePausedLevel()) {
+            this.note.text = 'Сначала завершите комбинацию';
+            this.note.style.fontSize = 15;
+            return;
         }
-        gsap.killTweensOf(this.bg);
-        gsap.killTweensOf(this.panel.pivot);
-        this.bg.alpha = 0;
-        this.panel.pivot.y = -400;
-        gsap.to(this.bg, { alpha: 0.8, duration: 0.2, ease: 'linear' });
-        await gsap.to(this.panel.pivot, { y: 0, duration: 0.3, ease: 'back.out' });
+        if (!this.confirming) {
+            this.confirming = true;
+            this.note.text = 'Прогресс уровня будет потерян.\nНажмите «Выйти» ещё раз.';
+            this.note.style.fontSize = 15;
+            return;
+        }
+        this.leaving = true;
+        await navigation.dismissPopup();
+        await navigation.showScreen(HomeScreen);
     }
 
-    /** Dismiss the popup, animated */
-    public async hide() {
-        if (navigation.currentScreen) {
-            navigation.currentScreen.filters = [];
-        }
-        gsap.killTweensOf(this.bg);
-        gsap.killTweensOf(this.panel.pivot);
-        gsap.to(this.bg, { alpha: 0, duration: 0.2, ease: 'linear' });
-        await gsap.to(this.panel.pivot, { y: -500, duration: 0.3, ease: 'back.in' });
-    }
+    public resize(w: number, h: number) { this.window.resize(w, h); }
+    public async show() { await this.window.show(); }
+    public async hide() { await this.window.hide(); }
 }
