@@ -35,6 +35,12 @@ export class Match3Board {
     public columns = 0;
     /** The size (width & height) of each board slot */
     public tileSize = 0;
+    /** Optional visual-only notification with actual affected cells. */
+    public onSpecialVisual?: (name: string, origin: Match3Position, targets: Match3Position[], spawning: boolean) => void;
+
+    public specialVisual(name: string, origin: Match3Position, targets: Match3Position[], spawning = false) {
+        this.onSpecialVisual?.(name, origin, targets, spawning);
+    }
     /** List of common types available for the game */
     public commonTypes: Match3Type[] = [];
     /** Map piece types to piece names */

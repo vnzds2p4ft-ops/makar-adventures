@@ -179,8 +179,8 @@ export class Match3Piece extends Container {
     public async animateSwap(x: number, y: number) {
         this.lock();
         resolveAndKillTweens(this);
-        const duration = 0.2;
-        await gsap.to(this, { x, y, duration, ease: 'quad.out' });
+        const duration = 0.18;
+        await gsap.to(this, { x, y, duration, ease: 'sine.inOut' });
         this.unlock();
     }
 
@@ -197,8 +197,12 @@ export class Match3Piece extends Container {
     public async animatePop() {
         this.lock();
         resolveAndKillTweens(this.image);
+        resolveAndKillTweens(this.image.scale);
         const duration = 0.1;
-        await gsap.to(this.image, { alpha: 0, duration, ease: 'sine.out' });
+        await Promise.all([
+            gsap.to(this.image, { alpha: 0, duration, ease: 'sine.in' }),
+            gsap.to(this.image.scale, { x: this.image.scale.x * 0.72, y: this.image.scale.y * 0.72, duration, ease: 'quad.in' }),
+        ]);
         this.visible = false;
     }
 
@@ -206,10 +210,10 @@ export class Match3Piece extends Container {
     public async animateSpawn() {
         this.lock();
         resolveAndKillTweens(this.scale);
-        this.scale.set(2);
+        this.scale.set(0.35);
         this.visible = true;
-        const duration = 0.2;
-        gsap.to(this.scale, { x: 1, y: 1, duration, ease: 'back.out' });
+        const duration = 0.22;
+        await gsap.to(this.scale, { x: 1, y: 1, duration, ease: 'back.out(1.8)' });
         this.unlock();
     }
 
@@ -217,7 +221,8 @@ export class Match3Piece extends Container {
         if (this.paused) return;
         if (this.highlight.visible) {
             this.highlight.rotation += app.ticker.deltaTime * 0.03;
-            this.image.rotation = Math.sin(app.ticker.lastTime * 0.01) * 0.1;
+            this.highlight.alpha = 0.10 + Math.sin(app.ticker.lastTime * 0.005) * 0.04;
+            this.image.rotation = Math.sin(app.ticker.lastTime * 0.006) * 0.065;
         } else {
             this.image.rotation = 0;
         }
@@ -229,6 +234,7 @@ export class Match3Piece extends Container {
         resolveAndKillTweens(this.position);
         resolveAndKillTweens(this.scale);
         resolveAndKillTweens(this.image);
+        resolveAndKillTweens(this.image.scale);
     }
 
     /** Pause all current tweens */
@@ -238,6 +244,7 @@ export class Match3Piece extends Container {
         pauseTweens(this.position);
         pauseTweens(this.scale);
         pauseTweens(this.image);
+        pauseTweens(this.image.scale);
     }
 
     /** Resume pending tweens */
@@ -247,6 +254,7 @@ export class Match3Piece extends Container {
         resumeTweens(this.position);
         resumeTweens(this.scale);
         resumeTweens(this.image);
+        resumeTweens(this.image.scale);
     }
 
     /** Lock piece interactivity, preventing mouse/touch events */
