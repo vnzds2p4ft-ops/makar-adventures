@@ -3,7 +3,8 @@ import { Match3SpecialBlast } from './specials/Match3SpecialBlast';
 import { Match3SpecialColour } from './specials/Match3SpecialColour';
 import { Match3SpecialColumn } from './specials/Match3SpecialColumn';
 import { Match3SpecialRow } from './specials/Match3SpecialRow';
-import { match3GetMatches, Match3Position, Match3Type } from './Match3Utility';
+import { match3GetGroups, Match3Position, Match3Type } from './Match3Utility';
+import { Match3SpecialAdvanced } from './specials/Match3SpecialAdvanced';
 
 /** Interface for special handler */
 export interface Match3SpecialHandler {
@@ -32,6 +33,10 @@ const availableSpecials: Record<string, Match3SpecialHandlerConstructor> = {
     'special-colour': Match3SpecialColour,
     /** Pops out surrounding pieces */
     'special-blast': Match3SpecialBlast,
+    'special-snitch-green': Match3SpecialAdvanced,
+    'special-snitch-gold': Match3SpecialAdvanced,
+    'special-tnt': Match3SpecialAdvanced,
+    'special-super-colour': Match3SpecialAdvanced,
 };
 
 /**
@@ -46,6 +51,7 @@ export class Match3Special {
     public specialTypes: Match3Type[] = [];
     /** List of all special handlers - one per special type */
     public specialHandlers: Match3SpecialHandler[] = [];
+    public preferredPositions: Match3Position[] = [];
 
     constructor(match3: Match3) {
         this.match3 = match3;
@@ -53,6 +59,7 @@ export class Match3Special {
 
     /** Remove all specials handlers */
     public reset() {
+        this.preferredPositions = [];
         this.specialTypes.length = 0;
         this.specialHandlers.length = 0;
     }
@@ -78,9 +85,18 @@ export class Match3Special {
      * Process all specials with existing matches
      */
     public async process() {
-        for (const special of this.specialHandlers) {
-            const matches = match3GetMatches(this.match3.board.grid);
-            await special.process(matches);
+        const board = this.match3.board;
+        const groups = match3GetGroups(board.grid, board.commonTypes, this.preferredPositions);
+        this.preferredPositions = [];
+        const epoch = board.getAnimationEpoch();
+        for (const group of groups) {
+            if (!group.bonus || board.getAnimationEpoch() !== epoch) continue;
+            const type = this.specialTypes.find(t => board.typesMap[t] === group.bonus);
+            if (!type) continue;
+            board.specialVisual(group.bonus, group.at, group.cells, true);
+            await board.popPieces(group.cells);
+            if (board.getAnimationEpoch() !== epoch) return;
+            await board.spawnPiece(group.at, type);
         }
     }
 

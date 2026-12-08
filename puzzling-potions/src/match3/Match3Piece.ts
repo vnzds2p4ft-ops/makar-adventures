@@ -198,8 +198,8 @@ export class Match3Piece extends Container {
     public async animateCharge() {
         this.lock();
         resolveAndKillTweens(this.scale);
-        const bomb = this.name === 'special-blast';
-        const sphere = this.name === 'special-colour';
+        const bomb = this.name === 'special-blast' || this.name === 'special-tnt';
+        const sphere = this.name === 'special-colour' || this.name === 'special-super-colour';
         const size = bomb ? 1.27 : sphere ? 1.12 : 1.16;
         await gsap.to(this.scale, { x: size, y: size, duration: bomb ? 0.32 : sphere ? 0.22 : 0.19, ease: 'sine.inOut' });
     }

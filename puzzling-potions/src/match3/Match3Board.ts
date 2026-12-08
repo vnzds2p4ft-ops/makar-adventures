@@ -79,6 +79,8 @@ export class Match3Board {
 
     /** List of common types available for the game */
     public commonTypes: Match3Type[] = [];
+    /** Level supplies a priority for useful targets. */
+    public targetPriority?: (type: Match3Type) => number;
     /** Map piece types to piece names */
     public typesMap!: Record<number, string>;
 
@@ -220,7 +222,7 @@ export class Match3Board {
         // Reserve the cell synchronously, so overlapping chains cannot trigger the same bonus twice.
         const epoch = this.animationEpoch;
         match3SetPieceType(this.grid, position, 0);
-        const keepSource = isSpecial && piece.name === 'special-colour';
+        const keepSource = isSpecial && ['special-colour', 'special-super-colour', 'special-snitch-green', 'special-snitch-gold'].includes(piece.name);
         if (isSpecial) {
             this.bringToFront(piece);
             await piece.animateCharge();

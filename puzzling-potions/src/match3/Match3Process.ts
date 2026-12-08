@@ -123,7 +123,7 @@ export class Match3Process {
 
     /** Update gameplay stats with new matches found in the grid */
     private async updateStats() {
-        const matches = match3GetMatches(this.match3.board.grid);
+        const matches = match3GetMatches(this.match3.board.grid, undefined, 3, this.match3.board.commonTypes);
         if (!matches.length) return;
         console.log('[Match3] Update stats');
         const matchData = { matches, combo: this.getProcessRound() };
@@ -140,7 +140,7 @@ export class Match3Process {
     /** Clear all matches in the grid */
     private async processRegularMatches() {
         console.log('[Match3] Process regular matches');
-        const matches = match3GetMatches(this.match3.board.grid);
+        const matches = match3GetMatches(this.match3.board.grid, undefined, 3, this.match3.board.commonTypes);
         const animPromises = [];
         for (const match of matches) {
             animPromises.push(this.match3.board.popPieces(match));
@@ -197,7 +197,7 @@ export class Match3Process {
     /** Check the grid if there are empty spaces and/or matches remaining, and run another process round if needed */
     private async processCheckpoint() {
         // Check if there are any remaining matches or empty spots
-        const newMatches = match3GetMatches(this.match3.board.grid);
+        const newMatches = match3GetMatches(this.match3.board.grid, undefined, 3, this.match3.board.commonTypes);
         const emptySpaces = match3GetEmptyPositions(this.match3.board.grid);
         console.log('[Match3] Checkpoint - New matches:', newMatches.length);
         console.log('[Match3] Checkpoint - Empty spaces:', emptySpaces.length);

@@ -147,7 +147,7 @@ export class Match3Actions {
         match3SwapPieces(tempGrid, from, to);
 
         // Get all matches created by this move in the temporary grid
-        const newMatches = match3GetMatches(tempGrid, [from, to]);
+        const newMatches = match3GetMatches(tempGrid, [from, to], 3, this.match3.board.commonTypes);
 
         // Only validate moves that creates new matches
         return newMatches.length >= 1;
@@ -177,6 +177,7 @@ export class Match3Actions {
         if (valid) {
             // If move is valid, swap types in the grid and update view coordinates
             match3SwapPieces(this.match3.board.grid, positionA, positionB);
+            this.match3.special.preferredPositions = [positionB, positionA];
             pieceA.row = positionB.row;
             pieceA.column = positionB.column;
             pieceB.row = positionA.row;

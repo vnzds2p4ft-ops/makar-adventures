@@ -76,7 +76,9 @@ function matchPreviousTypes(grid: Match3Grid, position: Match3Position, type: Ma
     const verticalMatch = type === vertical1 && type === vertical2;
 
     // Return if either horizontal or vertical psoitions are forming a match
-    return horizontalMatch || verticalMatch;
+    const squareMatch = type === horizontal1 && type === vertical1 &&
+        type === grid?.[position.row - 1]?.[position.column - 1];
+    return horizontalMatch || verticalMatch || squareMatch;
 }
 
 /**
@@ -246,37 +248,77 @@ export function match3IncludesPosition(positions: Match3Position[], position: Ma
  * @param matchSize The length of the match, defaults to 3
  * @returns A list of positions grouped by match, excluding ones not involving filter positions if provided
  */
-export function match3GetMatches(grid: Match3Grid, filter?: Match3Position[], matchSize = 3) {
-    const allMatches = [
-        ...match3GetMatchesByOrientation(grid, matchSize, 'horizontal'),
-        ...match3GetMatchesByOrientation(grid, matchSize, 'vertical'),
-    ];
+export type Match3BonusName = 'special-row' | 'special-column' | 'special-blast' | 'special-colour' |
+    'special-snitch-green' | 'special-snitch-gold' | 'special-tnt' | 'special-super-colour';
 
-    if (!filter) {
-        // Return all matches found if filter is not provided
-        return allMatches;
+export interface Match3MatchGroup {
+    cells: Match3Position[];
+    bonus?: Match3BonusName;
+    at: Match3Position;
+}
+
+/** Shared pattern resolver. Overlapping patterns produce only one (strongest) bonus. */
+export function match3GetGroups(grid: Match3Grid, commonTypes?: Match3Type[], preferred: Match3Position[] = [], matchSize = 3): Match3MatchGroup[] {
+    if (!grid.length || !grid[0].length) return [];
+    const common = (t: number | undefined) => !!t && (!commonTypes || commonTypes.includes(t));
+    const clean = grid.map(row => row.map(t => common(t) ? t : 0));
+    type Pattern = { cells: Match3Position[]; kind: 'h' | 'v' | 'q' | 'gold' | 'rect' };
+    const patterns: Pattern[] = [];
+    for (const [orientation, kind] of [['horizontal', 'h'], ['vertical', 'v']] as const) {
+        for (const cells of match3GetMatchesByOrientation(clean, matchSize, orientation)) patterns.push({ cells, kind });
     }
-
-    // List of matches that involves positions in the provided filter
-    const filteredMatches = [];
-
-    for (const match of allMatches) {
-        let valid = false;
-        for (const position of match) {
-            // Compare each position of the match to see if includes one of the filter positions
-            for (const filterPosition of filter) {
-                const same = match3ComparePositions(position, filterPosition);
-                if (same) valid = true;
-            }
-        }
-
-        if (valid) {
-            // If match is valid (contains one of the filter positions), append that to the filtered list
-            filteredMatches.push(match);
+    const rows = clean.length, cols = clean[0].length;
+    for (let row = 0; row < rows; row++) for (let column = 0; column < cols; column++) {
+        const t = clean[row][column];
+        if (!t) continue;
+        for (const [h, w] of [[2, 2], [2, 3], [3, 2]]) {
+            if (row + h > rows || column + w > cols) continue;
+            const cells = Array.from({ length: h * w }, (_, i) => ({ row: row + Math.floor(i / w), column: column + i % w }));
+            if (!cells.every(p => clean[p.row][p.column] === t)) continue;
+            if (h !== w) { patterns.push({ cells, kind: 'rect' }); continue; }
+            patterns.push({ cells, kind: 'q' });
+            const extensions = match3FilterUniquePositions(cells.flatMap(p => [
+                { row: p.row - 1, column: p.column }, { row: p.row + 1, column: p.column },
+                { row: p.row, column: p.column - 1 }, { row: p.row, column: p.column + 1 },
+            ])).filter(p => clean[p.row]?.[p.column] === t && !match3IncludesPosition(cells, p));
+            for (const p of extensions) patterns.push({ cells: [...cells, p], kind: 'gold' });
         }
     }
+    const clusters: { cells: Match3Position[]; patterns: Pattern[] }[] = [];
+    for (const p of patterns) {
+        const hits = clusters.filter(c => p.cells.some(pos => match3IncludesPosition(c.cells, pos)));
+        const merged = { cells: match3FilterUniquePositions([...p.cells, ...hits.flatMap(c => c.cells)]), patterns: [p, ...hits.flatMap(c => c.patterns)] };
+        for (const h of hits) clusters.splice(clusters.indexOf(h), 1);
+        clusters.push(merged);
+    }
+    const rank: Record<Match3BonusName, number> = { 'special-snitch-green': 1, 'special-row': 2, 'special-column': 2,
+        'special-snitch-gold': 3, 'special-blast': 4, 'special-tnt': 5, 'special-colour': 6, 'special-super-colour': 7 };
+    return clusters.map(cluster => {
+        const candidates: { bonus: Match3BonusName; at: Match3Position }[] = [];
+        for (const p of cluster.patterns) {
+            let bonus: Match3BonusName | undefined;
+            if (p.kind === 'q') bonus = 'special-snitch-green';
+            else if (p.kind === 'gold') bonus = 'special-snitch-gold';
+            else if (p.kind === 'rect') bonus = 'special-tnt';
+            else if (p.cells.length >= 6) bonus = 'special-super-colour';
+            else if (p.cells.length === 5) bonus = 'special-colour';
+            else if (p.cells.length === 4) bonus = p.kind === 'h' ? 'special-row' : 'special-column';
+            if (bonus) candidates.push({ bonus, at: p.cells[Math.floor(p.cells.length / 2)] });
+        }
+        for (const h of cluster.patterns.filter(p => p.kind === 'h')) for (const v of cluster.patterns.filter(p => p.kind === 'v')) {
+            const cross = h.cells.find(p => match3IncludesPosition(v.cells, p));
+            if (cross) candidates.push({ bonus: 'special-blast', at: cross });
+        }
+        candidates.sort((a, b) => rank[b.bonus] - rank[a.bonus]);
+        const selected = candidates[0];
+        const at = preferred.find(p => match3IncludesPosition(cluster.cells, p)) ?? selected?.at ?? cluster.cells[0];
+        return { cells: cluster.cells, bonus: selected?.bonus, at };
+    });
+}
 
-    return filteredMatches;
+export function match3GetMatches(grid: Match3Grid, filter?: Match3Position[], matchSize = 3, commonTypes?: Match3Type[]) {
+    const all = match3GetGroups(grid, commonTypes, [], matchSize).map(g => g.cells);
+    return filter ? all.filter(cells => filter.some(p => match3IncludesPosition(cells, p))) : all;
 }
 
 /**
