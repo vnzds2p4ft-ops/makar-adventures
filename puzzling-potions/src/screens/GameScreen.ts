@@ -98,12 +98,14 @@ export class GameScreen extends Container {
         this.toolHighlight.eventMode = 'none';
         this.gameContainer.addChild(this.toolHighlight);
         this.match3.actions.onToolTarget = (from, to) => this.handleToolTarget(from, to);
+        this.match3.actions.onExtraMoves = () => { this.level.moves += 5; this.updateHud(); };
         this.premium.onSelect = (index) => {
             if (this.finished || this.portraitPaused || this.toolBusy || !this.match3.actions.canUseTool()) return;
             this.selectedTool = this.selectedTool === index ? -1 : index;
             this.gloveOrigin = undefined;
             this.toolHighlight.clear();
             this.premium.select(this.selectedTool);
+            if (this.selectedTool === 4 || this.selectedTool === 5 || this.selectedTool === 7) this.handleToolTarget({row: -1, column: -1});
         };
 
         this.addChild(this.hud);
