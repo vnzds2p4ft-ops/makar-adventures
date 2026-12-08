@@ -48,12 +48,12 @@ export class Match3SpecialAdvanced implements Match3SpecialHandler {
             Number(board.commonTypes.includes(b.type)) - Number(board.commonTypes.includes(a.type)) ||
             a.position.row - b.position.row || a.position.column - b.position.column);
         let hits = 0;
+        const source = board.getPieceByPosition(origin);
+        if (source) source.visible = false;
         for (const target of targets) {
             if (hits >= count || board.getAnimationEpoch() !== epoch) break;
             if (!board.getTypeByPosition(target.position)) continue;
-            // Reuse the existing sequential beam while the final flying art is deferred.
-            board.specialVisual('special-colour-hit', origin, [target.position]);
-            if (!(await board.waitForSpecial(board.colourBeamMs, epoch))) break;
+            if (!(await board.flySnitch(name, origin, target.position, epoch))) break;
             if (!board.getTypeByPosition(target.position)) continue;
             await board.popPiece(target.position, true);
             hits++;
