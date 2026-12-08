@@ -1,4 +1,4 @@
-import { Container, Graphics, Sprite } from 'pixi.js';
+import { Container, Graphics, Sprite, Ticker } from 'pixi.js';
 import gsap from 'gsap';
 import { Match3, Match3OnMatchData, Match3OnMoveData, Match3OnPopData } from '../match3/Match3';
 import { match3GetConfig } from '../match3/Match3Config';
@@ -13,7 +13,9 @@ import { navigation } from '../utils/navigation';
 import { bgm } from '../utils/audio';
 import { HomeScreen } from './HomeScreen';
 
-/** First playable move-limited level; HUD art is deliberately temporary. */
+type MakarMood = 'idle' | 'joy' | 'laugh' | 'sad' | 'surprise' | 'determined';
+
+/** Move-limited level with a reactive portrait. */
 export class GameScreen extends Container {
     public static assetBundles = ['game', 'common'];
     public readonly match3: Match3;
@@ -22,6 +24,14 @@ export class GameScreen extends Container {
     private readonly shelf: Shelf;
     private readonly hud = new Container();
     private readonly hudBase = new Graphics();
+    private readonly portrait = new Container();
+    private readonly portraitArt = new Container();
+    private readonly faces = new Map<MakarMood, Sprite>();
+    private mood: MakarMood = 'idle';
+    private reactionTime = 0;
+    private reactionPriority = 0;
+    private portraitClock = 0;
+    private portraitPaused = false;
     private readonly movesLabel = new Label('30', { fontSize: 40, fill: 0x231846, fontWeight: 'bold' });
     private readonly movesTitle = new Label('Ходы', { fontSize: 16, fill: 0xffffff, fontWeight: 'bold' });
     private readonly goalsTitle = new Label('Цели', { fontSize: 16, fill: 0xffffff, fontWeight: 'bold' });
@@ -71,6 +81,24 @@ export class GameScreen extends Container {
             this.goalLabels.push(label);
             this.hud.addChild(icon, label);
         }
+        const frame = Sprite.from('makar-hud-frame');
+        frame.anchor.set(0.5);
+        frame.width = 106;
+        frame.height = 128;
+        this.portrait.addChild(frame, this.portraitArt);
+        const moods: MakarMood[] = ['idle', 'joy', 'laugh', 'sad', 'surprise', 'determined'];
+        for (const mood of moods) {
+            const face = Sprite.from('makar-hud-' + mood);
+            face.anchor.set(0.5);
+            face.width = 100;
+            face.height = 121;
+            face.y = -4;
+            face.alpha = mood === 'idle' ? 1 : 0;
+            this.faces.set(mood, face);
+            this.portraitArt.addChild(face);
+        }
+        this.portrait.eventMode = 'none';
+        this.hud.addChild(this.portrait);
         this.addChild(this.comboLabel);
         this.pauseButton = new RippleButton({ image: 'icon-pause', ripple: 'icon-pause-stroke' });
         this.pauseButton.onPress.connect(() => navigation.presentPopup(PausePopup));
@@ -105,6 +133,14 @@ export class GameScreen extends Container {
     public prepare() {
         const config = match3GetConfig({ rows: 9, columns: 7, tileSize: 50, mode: 'normal' });
         this.finished = false;
+        this.portraitPaused = false;
+        this.portraitClock = 0;
+        this.reactionTime = 0;
+        this.reactionPriority = 0;
+        this.mood = 'idle';
+        for (const [mood, face] of this.faces) face.alpha = mood === 'idle' ? 1 : 0;
+        this.portraitArt.scale.set(1);
+        this.portraitArt.y = 0;
         this.level.reset();
         this.result.visible = false;
         this.result.interactiveChildren = true;
@@ -125,13 +161,42 @@ export class GameScreen extends Container {
         });
     }
 
+    private react(mood: MakarMood, priority: number, duration: number) {
+        if (this.finished || (this.reactionTime > 0 && priority < this.reactionPriority)) return;
+        // Avoid endlessly restarting one reaction during a cascade.
+        if (this.reactionTime > 0 && this.mood === mood && this.reactionPriority === priority) return;
+        this.mood = mood;
+        this.reactionPriority = priority;
+        this.reactionTime = duration;
+    }
+
+    public update(ticker: Ticker) {
+        if (this.portraitPaused || this.finished) return;
+        const dt = Math.min(50, ticker.deltaMS);
+        this.portraitClock += dt;
+        this.reactionTime = Math.max(0, this.reactionTime - dt);
+        if (this.reactionTime === 0) {
+            this.reactionPriority = 0;
+            this.mood = this.level.moves <= 5 ? 'determined' : 'idle';
+        }
+        const blend = 1 - Math.exp(-dt / 65);
+        for (const [mood, face] of this.faces) {
+            const target = mood === this.mood ? 1 : 0;
+            face.alpha += (target - face.alpha) * blend;
+        }
+        this.portraitArt.y = Math.sin(this.portraitClock / 850) * 0.9;
+        this.portraitArt.scale.set(1 + Math.sin(this.portraitClock / 850) * 0.008);
+    }
+
     public async pause() {
+        this.portraitPaused = true;
         this.gameContainer.interactiveChildren = false;
         this.match3.pause();
     }
 
     public async resume() {
         if (this.finished) return;
+        this.portraitPaused = false;
         this.gameContainer.interactiveChildren = true;
         this.match3.resume();
     }
@@ -152,15 +217,20 @@ export class GameScreen extends Container {
         this.hud.scale.set(hudScale);
         this.hud.position.set(centerX, 52);
         this.hudBase.clear();
-        this.hudBase.roundRect(-175, 0, 350, 112, 14).fill(0xc99534);
-        this.hudBase.roundRect(-172, 3, 344, 106, 12).fill(0x302052);
-        this.hudBase.roundRect(-166, 28, 84, 74, 10).fill(0xfff1d8);
-        this.hudBase.roundRect(-76, 28, 242, 74, 10).fill(0xfff1d8);
-        this.movesTitle.position.set(-124, 15);
-        this.movesLabel.position.set(-124, 66);
-        this.goalsTitle.position.set(45, 15);
-        this.goalIcons.forEach((icon, index) => icon.position.set(-15 + index * 120, 57));
-        this.goalLabels.forEach((label, index) => label.position.set(-15 + index * 120, 88));
+        this.hudBase.roundRect(-175, 3, 350, 112, 15).fill({ color: 0x100a20, alpha: 0.55 });
+        this.hudBase.roundRect(-175, 0, 350, 112, 14).fill(0xb77b25);
+        this.hudBase.roundRect(-173, 1, 346, 108, 13).fill(0xffd77a);
+        this.hudBase.roundRect(-170, 4, 340, 104, 11).fill(0x39245e);
+        this.hudBase.roundRect(-166, 28, 72, 74, 10).fill(0xd29b44);
+        this.hudBase.roundRect(-164, 30, 68, 70, 9).fill(0xfff1d8);
+        this.hudBase.roundRect(-89, 28, 157, 74, 10).fill(0xd29b44);
+        this.hudBase.roundRect(-87, 30, 153, 70, 9).fill(0xfff1d8);
+        this.movesTitle.position.set(-130, 15);
+        this.movesLabel.position.set(-130, 66);
+        this.goalsTitle.position.set(-10, 15);
+        this.goalIcons.forEach((icon, index) => icon.position.set(-48 + index * 76, 55));
+        this.goalLabels.forEach((label, index) => label.position.set(-48 + index * 76, 86));
+        this.portrait.position.set(120, 48);
         this.levelTitle.position.set(0, -27);
         this.pauseButton.position.set(25, 25);
         this.settingsButton.position.set(width - 25, 25);
@@ -195,6 +265,7 @@ export class GameScreen extends Container {
     }
 
     public async hide() {
+        this.portraitPaused = true;
         this.match3.stopPlaying();
         await gsap.to(this.gameContainer, { alpha: 0, duration: 0.2 });
     }
@@ -207,6 +278,7 @@ export class GameScreen extends Container {
 
     private onMatch(data: Match3OnMatchData) {
         this.comboLabel.text = data.combo > 1 ? 'Комбо ×' + data.combo : '';
+        this.react(data.combo >= 3 ? 'laugh' : 'joy', data.combo >= 3 ? 3 : 1, 850);
         this.vfx.onMatch(data);
     }
 
@@ -214,6 +286,8 @@ export class GameScreen extends Container {
         const index = data.isSpecial ? -1 : this.level.collect(data.piece.name);
         this.updateHud();
         const target = index >= 0 ? this.goalIcons[index].getGlobalPosition() : undefined;
+        if (data.isSpecial) this.react('surprise', 2, 900);
+        if (index >= 0 && this.level.remaining[index] === 0) this.react('joy', 3, 1100);
         this.vfx.onPop(data, target);
     }
 
