@@ -1,4 +1,4 @@
-import { Container, Graphics, Sprite, Ticker } from 'pixi.js';
+import { Container, Graphics, Rectangle, Sprite, Texture, Ticker } from 'pixi.js';
 import gsap from 'gsap';
 import { Match3, Match3OnMatchData, Match3OnMoveData, Match3OnPopData } from '../match3/Match3';
 import { match3GetConfig } from '../match3/Match3Config';
@@ -13,6 +13,7 @@ import { navigation } from '../utils/navigation';
 import { bgm } from '../utils/audio';
 import { HomeScreen } from './HomeScreen';
 import { PremiumHud } from '../ui/PremiumHud';
+import { MakarWindow, makarButton } from '../ui/MakarWindow';
 import { Match3Position } from '../match3/Match3Utility';
 
 type MakarMood = 'idle' | 'joy' | 'laugh' | 'sad' | 'surprise' | 'determined';
@@ -38,6 +39,11 @@ export class GameScreen extends Container {
     private reactionPriority = 0;
     private portraitClock = 0;
     private portraitPaused = false;
+    private idleElapsed = 0;
+    private idleNext = 8500;
+    private lookTarget = 0;
+    private look = 0;
+    private pulse = 0;
     private readonly movesLabel = new Label('30', { fontFamily: 'Arial Rounded MT Bold, Arial, sans-serif', fontSize: 40, fill: 0x231846, fontWeight: 'bold' });
     private readonly movesTitle = new Label('Ходы', { fontFamily: 'Arial Rounded MT Bold, Arial, sans-serif', fontSize: 16, fill: 0xffffff, fontWeight: 'bold' });
     private readonly goalsTitle = new Label('Цели', { fontFamily: 'Arial Rounded MT Bold, Arial, sans-serif', fontSize: 16, fill: 0xffffff, fontWeight: 'bold' });
@@ -55,12 +61,12 @@ export class GameScreen extends Container {
     private selectedTool = -1;
     private gloveOrigin?: Match3Position;
     private toolBusy = false;
-    private readonly result = new Container();
-    private readonly resultBase = new Graphics();
-    private readonly resultTitle = new Label('', { fontSize: 29, fill: 0xffffff, fontWeight: 'bold' });
+    private readonly result = new MakarWindow('', 394);
     private readonly resultHint = new Label('', { fontSize: 17, fill: 0xffe2a1 });
-    private readonly retry = this.makeButton('Играть снова', () => this.leaveResult(GameScreen));
-    private readonly home = this.makeButton('Главная', () => this.leaveResult(HomeScreen));
+    private readonly resultFace = Sprite.from('makar-hud-joy');
+    private readonly resultStars = new Container();
+    private readonly retry = makarButton('Играть снова', () => this.leaveResult(GameScreen));
+    private readonly home = makarButton('Главная', () => this.leaveResult(HomeScreen), true);
     private finished = false;
 
     constructor() {
@@ -124,7 +130,15 @@ export class GameScreen extends Container {
             this.faces.set(mood, face);
             this.portraitArt.addChild(face);
         }
-        this.portrait.eventMode = 'none';
+        this.portrait.eventMode = 'static';
+        this.portrait.hitArea = new Rectangle(-49, -57, 98, 114);
+        this.portrait.cursor = 'pointer';
+        this.portrait.on('pointertap', () => {
+            if (this.finished || this.portraitPaused) return;
+            this.idleElapsed = 0;
+            this.react('laugh', 2, 1200);
+            this.pulse = 0.055;
+        });
         this.hud.addChild(this.portrait);
         this.addChild(this.comboLabel, this.premium);
         this.pauseButton = new RippleButton({ image: 'icon-pause', ripple: 'icon-pause-stroke' });
@@ -135,26 +149,28 @@ export class GameScreen extends Container {
         this.vfx = new GameEffects(this);
         this.vfx.eventMode = 'none';
         this.addChild(this.vfx);
-        this.result.addChild(this.resultBase, this.resultTitle, this.resultHint, this.retry, this.home);
+        this.resultFace.anchor.set(0.5);
+        this.resultFace.position.set(0, -50);
+        for (let i = 0; i < 3; i++) {
+            const star = Sprite.from('makar-progress-star');
+            star.anchor.set(0.5);
+            star.width = 30;
+            star.height = 30;
+            star.position.set((i - 1) * 39, 12);
+            this.resultStars.addChild(star);
+        }
+        this.resultHint.y = 46;
+        this.retry.y = 101;
+        this.home.y = 161;
+        this.result.panel.addChild(this.resultFace, this.resultStars, this.resultHint, this.retry, this.home);
         this.result.visible = false;
         this.addChild(this.result);
     }
 
-    private makeButton(text: string, action: () => void) {
-        const button = new Container();
-        const base = new Graphics();
-        base.roundRect(-110, -23, 220, 46, 12).fill(0xe0ac4e);
-        base.roundRect(-107, -20, 214, 40, 10).fill(0x368622);
-        button.addChild(base, new Label(text, { fontFamily: 'Arial Rounded MT Bold, Arial, sans-serif', fontSize: 20, fill: 0xffffff, fontWeight: 'bold' }));
-        button.eventMode = 'static';
-        button.cursor = 'pointer';
-        button.on('pointertap', action);
-        return button;
-    }
-
     private leaveResult(screen: typeof GameScreen | typeof HomeScreen) {
+        if (!this.result.interactiveChildren) return;
         this.result.interactiveChildren = false;
-        navigation.showScreen(screen);
+        void navigation.showScreen(screen);
     }
 
     public prepare() {
@@ -170,14 +186,21 @@ export class GameScreen extends Container {
         this.premium.interactiveChildren = true;
         this.portraitPaused = false;
         this.portraitClock = 0;
+        this.idleElapsed = 0;
+        this.idleNext = 8500;
+        this.lookTarget = 0;
+        this.look = 0;
+        this.pulse = 0;
         this.reactionTime = 0;
         this.reactionPriority = 0;
         this.mood = 'idle';
         for (const [mood, face] of this.faces) face.alpha = mood === 'idle' ? 1 : 0;
         this.portraitArt.scale.set(1);
-        this.portraitArt.y = 0;
+        this.portraitArt.position.set(0, 0);
+        this.portraitArt.rotation = 0;
         this.level.reset();
         this.result.visible = false;
+        this.result.alpha = 1;
         this.result.interactiveChildren = true;
         this.gameContainer.interactiveChildren = true;
         this.pauseButton.eventMode = 'dynamic';
@@ -239,6 +262,7 @@ export class GameScreen extends Container {
         // Avoid endlessly restarting one reaction during a cascade.
         if (this.reactionTime > 0 && this.mood === mood && this.reactionPriority === priority) return;
         this.mood = mood;
+        this.pulse = Math.max(this.pulse, mood === 'laugh' ? 0.045 : 0.022);
         this.reactionPriority = priority;
         this.reactionTime = duration;
     }
@@ -249,6 +273,12 @@ export class GameScreen extends Container {
         this.vfx.tick(dt);
         if (this.finished) return;
         this.portraitClock += dt;
+        this.idleElapsed += dt;
+        if (this.idleElapsed >= this.idleNext && !this.match3.process.isProcessing() && this.reactionTime === 0) {
+            this.idleElapsed = 0;
+            this.idleNext = 8000 + Math.random() * 5000;
+            this.react(this.level.moves <= 5 ? 'determined' : 'joy', 1, 1200);
+        }
         this.reactionTime = Math.max(0, this.reactionTime - dt);
         if (this.reactionTime === 0) {
             this.reactionPriority = 0;
@@ -259,8 +289,17 @@ export class GameScreen extends Container {
             const target = mood === this.mood ? 1 : 0;
             face.alpha += (target - face.alpha) * blend;
         }
-        this.portraitArt.y = Math.sin(this.portraitClock / 850) * 0.9;
-        this.portraitArt.scale.set(1 + Math.sin(this.portraitClock / 850) * 0.008);
+        this.lookTarget *= Math.exp(-dt / 950);
+        this.look += (this.lookTarget - this.look) * (1 - Math.exp(-dt / 140));
+        this.pulse *= Math.exp(-dt / 240);
+        const breath = Math.sin(this.portraitClock / 850);
+        this.portraitArt.position.set(this.look * 1.6, breath * 1.1 - this.pulse * 30);
+        this.portraitArt.rotation = this.look * 0.035;
+        this.portraitArt.scale.set(1 + breath * 0.009 + this.pulse);
+    }
+
+    public canLeavePausedLevel() {
+        return !this.finished && !this.toolBusy && this.match3.actions.canUseTool();
     }
 
     public async pause() {
@@ -335,13 +374,7 @@ export class GameScreen extends Container {
         this.comboLabel.scale.set(hudScale);
         this.comboLabel.position.set(centerX, top - 8 * hudScale);
 
-        this.resultBase.clear().rect(0, 0, width, height).fill({ color: 0x0b0920, alpha: 0.8 });
-        this.resultBase.roundRect(centerX - 150, centerY - 140, 300, 280, 19).fill(0xd8a447);
-        this.resultBase.roundRect(centerX - 146, centerY - 136, 292, 272, 16).fill(0x302052);
-        this.resultTitle.position.set(centerX, centerY - 95);
-        this.resultHint.position.set(centerX, centerY - 53);
-        this.retry.position.set(centerX, centerY + 5);
-        this.home.position.set(centerX, centerY + 65);
+        this.result.resize(width, height);
     }
 
     public async show() {
@@ -360,7 +393,10 @@ export class GameScreen extends Container {
     }
 
     private onMove(data: Match3OnMoveData) {
+        this.idleElapsed = 0;
+        this.lookTarget = Math.max(-1, Math.min(1, (data.to.column - 3) / 3));
         this.level.spendMove(data.valid);
+        if (data.valid && this.level.moves <= 5) this.react('determined', 1, 850);
         this.updateHud();
         this.vfx.onMove(data);
     }
@@ -390,11 +426,17 @@ export class GameScreen extends Container {
         this.premium.select(-1);
         this.toolHighlight.clear();
         this.match3.stopPlaying();
-        this.resultTitle.text = outcome === 'win' ? 'Победа!' : 'Ходы закончились';
+        this.result.heading.text = outcome === 'win' ? 'Победа!' : 'Ходы закончились';
+        this.resultFace.texture = Texture.from(outcome === 'win' ? 'makar-hud-laugh' : 'makar-hud-sad');
+        const faceScale = Math.min(99 / this.resultFace.texture.width, 106 / this.resultFace.texture.height);
+        this.resultFace.scale.set(faceScale);
+        this.resultStars.visible = outcome === 'win';
         this.resultHint.text = outcome === 'win' ? 'Все цели выполнены' : 'Попробуй ещё раз';
         this.pauseButton.eventMode = 'none';
         this.settingsButton.eventMode = 'none';
         this.result.visible = true;
+        this.result.interactiveChildren = false;
+        void this.result.show().then(() => { this.result.interactiveChildren = true; });
     }
 
     public blur() {
