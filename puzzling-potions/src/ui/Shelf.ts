@@ -1,140 +1,59 @@
-import { Container, Sprite } from 'pixi.js';
+import { Container, Graphics, Sprite } from 'pixi.js';
 
-/**
- * The book shelf during gameplay, as background for match3 pieces. This can be dinamically
- * rescaled to any number of rows and columns, to match the game grid size.
- */
+/** A compact game board, drawn behind the existing Match3 sprites. */
 export class Shelf extends Container {
-    /** Inner container for shelf bulding blocks */
-    private base: Container;
-    /** Inner container for shelf shadow blocks */
-    private shadow: Container;
+    private readonly base: Container;
 
     constructor() {
         super();
-
-        this.shadow = new Container();
-        this.shadow.y = 8;
-        this.addChild(this.shadow);
-
         this.base = new Container();
         this.addChild(this.base);
     }
 
-    /** Rebuild the shelf based on given rows, columns and tile size */
+    /** Rebuild the board to match the current rectangular grid. */
     public setup(options: { rows: number; columns: number; tileSize: number }) {
         this.reset();
+        const { rows, columns, tileSize } = options;
+        const width = columns * tileSize;
+        const height = rows * tileSize;
+        const x = -width / 2;
+        const y = -height / 2;
 
-        const rows = options.rows;
-        const columns = options.columns;
-        const tileSize = options.tileSize;
-        const sizeDiff = 0.5; // Covers a small gap between blocks depending on the resolution
-        const offsetX = ((columns - 1) * tileSize) / 2;
-        const offsetY = ((rows - 1) * tileSize) / 2;
+        const frame = new Graphics();
+        frame.roundRect(x - 6, y - 4, width + 12, height + 12, 9).fill({ color: 0x111e24, alpha: 0.6 });
+        frame.roundRect(x - 5, y - 5, width + 10, height + 10, 8).fill(0x925019);
+        frame.roundRect(x - 4, y - 4, width + 8, height + 8, 7).fill(0xf2c35d);
+        frame.roundRect(x - 2, y - 2, width + 4, height + 4, 5).fill(0xffe6a1);
+        frame.roundRect(x - 1, y - 1, width + 2, height + 2, 3).fill(0x214d3d);
+        this.base.addChild(frame);
 
-        // Build shelf inner blocks
-        for (let r = 0; r < rows; r++) {
-            for (let c = 0; c < columns; c++) {
-                const block = Sprite.from('shelf-block');
-                const x = c * tileSize - offsetX;
-                const y = r * tileSize - offsetY;
-                block.anchor.set(0.5);
-                block.width = tileSize + sizeDiff;
-                block.height = tileSize + sizeDiff;
-                block.x = x;
-                block.y = y;
-                this.base.addChild(block);
+        const background = Sprite.from('makar-board');
+        background.anchor.set(0.5);
+        background.width = width;
+        background.height = height;
+        this.base.addChild(background);
+
+        const cells = new Graphics();
+        for (let row = 0; row < rows; row++) {
+            for (let column = 0; column < columns; column++) {
+                const cx = x + column * tileSize;
+                const cy = y + row * tileSize;
+                const alpha = (row + column) % 2 === 0 ? 0.08 : 0.16;
+                cells.rect(cx, cy, tileSize, tileSize).fill({ color: 0x001b20, alpha });
+                cells.rect(cx + 0.5, cy + 0.5, tileSize - 1, tileSize - 1).stroke({
+                    color: 0xa2cfb8,
+                    alpha: 0.12,
+                    width: 1,
+                });
             }
         }
-
-        // Build left side with corners and fill up with books
-        for (let r = 0; r < rows; r++) {
-            const c = -1;
-            const texture = r === 0 || r === rows - 1 ? 'shelf-corner' : 'shelf-block';
-            const block = Sprite.from(texture);
-            const x = c * tileSize - offsetX;
-            const y = r * tileSize - offsetY;
-            block.anchor.set(0.5);
-            block.width = tileSize + sizeDiff;
-            block.height = tileSize + sizeDiff;
-            block.x = x;
-            block.y = y;
-            this.base.addChild(block);
-            if (r === rows - 1) {
-                block.rotation = -Math.PI * 0.5;
-            }
-            const books = this.getBooks(r === rows - 1 ? 4 : r);
-            books.scale.x = -(tileSize / books.width);
-            books.height = tileSize;
-            books.x = block.x;
-            books.y = block.y;
-            this.base.addChild(books);
-        }
-
-        // Build right side with corners and fill up with books
-        for (let r = 0; r < rows; r++) {
-            const c = columns;
-            const texture = r === 0 || r === rows - 1 ? 'shelf-corner' : 'shelf-block';
-            const block = Sprite.from(texture);
-            const x = c * tileSize - offsetX;
-            const y = r * tileSize - offsetY;
-            block.anchor.set(0.5);
-            block.width = tileSize + sizeDiff;
-            block.height = tileSize + sizeDiff;
-            block.x = x;
-            block.y = y;
-            this.base.addChild(block);
-            if (r === 0) {
-                block.rotation = Math.PI * 0.5;
-            }
-            if (r === rows - 1) {
-                block.rotation = Math.PI;
-            }
-
-            const books = this.getBooks(r === rows - 1 ? 4 : r);
-            books.width = tileSize;
-            books.height = tileSize;
-            books.x = block.x;
-            books.y = block.y;
-            this.base.addChild(books);
-        }
-
-        // Build bottom line as shadow
-        for (let c = -1; c <= columns; c++) {
-            const r = rows - 1;
-            const texture = c === -1 || c === columns ? 'shelf-corner' : 'shelf-block';
-            const block = Sprite.from(texture);
-            const x = c * tileSize - offsetX;
-            const y = r * tileSize - offsetY;
-            block.anchor.set(0.5);
-            block.width = tileSize;
-            block.height = tileSize;
-            block.x = x;
-            block.y = y;
-            block.tint = 0x000000;
-            block.alpha = 0.3;
-            this.shadow.addChild(block);
-            if (c === -1) {
-                block.rotation = -Math.PI * 0.5;
-            }
-            if (c === columns) {
-                block.rotation = Math.PI;
-            }
-        }
+        this.base.addChild(cells);
     }
 
-    /** Remove all building blocks and clear the shelf */
+    /** Release previous board display objects, leaving shared textures intact. */
     public reset() {
-        this.shadow.removeChildren();
-        this.base.removeChildren();
-    }
-
-    /** Helper function for creating a book sprite */
-    private getBooks(index: number) {
-        const list = ['books-01', 'books-02', 'books-03', 'books-04', 'books-05'];
-        const name = list[index % list.length];
-        const books = Sprite.from(name);
-        books.anchor.set(0.5);
-        return books;
+        for (const child of this.base.removeChildren()) {
+            child.destroy();
+        }
     }
 }
