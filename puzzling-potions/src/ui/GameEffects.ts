@@ -60,11 +60,11 @@ export class GameEffects extends Container {
     }
 
     /** Fired when a piece is popped out from the grid */
-    public async onPop(data: Match3OnPopData) {
+    public async onPop(data: Match3OnPopData, target?: { x: number; y: number }) {
         const position = this.toLocal(data.piece.getGlobalPosition());
         this.playPopExplosion(position);
 
-        if (!data.isSpecial) {
+        if (!data.isSpecial && target) {
             const position = this.toLocal(data.piece.getGlobalPosition());
             const piece = pool.get(Match3Piece);
             piece.setup({
@@ -75,10 +75,10 @@ export class GameEffects extends Container {
             });
             piece.position.copyFrom(position);
             this.addChild(piece);
-            await this.playFlyToCauldron(piece);
+            await this.playFlyToGoal(piece, this.toLocal(target));
             this.removeChild(piece);
             pool.giveBack(piece);
-        } else {
+        } else if (data.isSpecial) {
             sfx.play('common/sfx-special.wav', { volume: 0.5 });
             earthquake(this.game.pivot, 15);
         }
@@ -91,38 +91,21 @@ export class GameEffects extends Container {
         if (data.combo > 1) earthquake(this.game.pivot, Math.min(1 + data.combo * 0.5, 20));
     }
 
-    /** Make the piece fly to cauldron with a copy of the original piece created in its place */
-    public async playFlyToCauldron(piece: Match3Piece) {
-        const x = this.game.cauldron.x + randomRange(-20, 20);
-        const y = this.game.cauldron.y - 55;
-        const to = { x, y };
+    /** Fly collected pieces towards the matching goal icon. */
+    public async playFlyToGoal(piece: Match3Piece, target: { x: number; y: number }) {
+        const { x, y } = target;
         const distance = getDistance(piece.x, piece.y, x, y);
+        const duration = Math.min(0.7, distance * 0.001 + 0.2);
         gsap.killTweensOf(piece);
         gsap.killTweensOf(piece.scale);
-        const duration = distance * 0.001 + randomRange(0.2, 0.8);
-
-        gsap.to(piece, {
-            x: to.x,
-            duration: duration,
-            ease: easeJumpToCauldronX,
-        });
-
-        gsap.to(piece, {
-            y: to.y,
-            duration: duration,
-            ease: easeJumpToCauldronY,
-        });
-
+        gsap.to(piece, { x, duration, ease: easeJumpToCauldronX });
+        gsap.to(piece, { y, duration, ease: easeJumpToCauldronY });
         await gsap.to(piece.scale, {
-            x: 0.5,
-            y: 0.5,
-            duration: duration,
+            x: 0.35,
+            y: 0.35,
+            duration,
             ease: easeJumpToCauldronScale,
         });
-
-        // Play cauldron splash
-        sfx.play('common/sfx-bubble.wav');
-        this.game.cauldron.playSplash(to.x - this.game.cauldron.x);
     }
 
     /** Play a short explosion effect in given position */
@@ -166,7 +149,7 @@ export class GameEffects extends Container {
         gsap.to(animatedPiece.scale, { x: 2, y: 2, duration, ease: 'linear' });
         await gsap.to(animatedPiece, { x, duration, ease: 'linear' });
         this.removeChild(animatedPiece);
-        pool.giveBack(piece);
+        pool.giveBack(animatedPiece);
     }
 
     /** Explode all pieces out of the board, when gameplay finishes */
