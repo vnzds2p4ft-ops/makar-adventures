@@ -96,28 +96,10 @@ export class Match3SpecialBlast {
         // Ignore if provided piece type does not match this special type
         if (pieceType !== this.pieceType) return;
 
-        /*
-        Description of the explosion pattern:
-        ....|X|....
-        ..|X|X|X|..
-        |X|X|X|X|X|
-        ..|X|X|X|..
-        ....|X|....
-        */
-        const list = [
-            { row: position.row - 2, column: position.column },
-            { row: position.row - 1, column: position.column - 1 },
-            { row: position.row - 1, column: position.column },
-            { row: position.row - 1, column: position.column + 1 },
-            { row: position.row, column: position.column - 2 },
-            { row: position.row, column: position.column - 1 },
-            { row: position.row, column: position.column + 1 },
-            { row: position.row, column: position.column + 2 },
-            { row: position.row + 1, column: position.column - 1 },
-            { row: position.row + 1, column: position.column },
-            { row: position.row + 1, column: position.column + 1 },
-            { row: position.row + 2, column: position.column },
-        ];
+        const list: Match3Position[] = [];
+        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+            if (dr || dc) list.push({ row: position.row + dr, column: position.column + dc });
+        }
 
         // Pop all pieces in the list
         this.match3.board.specialVisual('special-blast', position, list);
