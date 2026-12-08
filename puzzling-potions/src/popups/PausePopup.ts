@@ -10,7 +10,7 @@ export class PausePopup extends Container {
     private readonly note = new Label('Игра приостановлена', { fontSize: 17, fill: 0xffedc6 });
     private leaving = false;
     private confirming = false;
-    private readonly proceed = makarButton('Продолжить', () => this.resume());
+    private readonly proceed = makarButton('Продолжить', () => this.handleContinue());
     private readonly exit = makarButton('Выйти в меню', () => this.quit(), true);
 
     constructor() {
@@ -22,7 +22,7 @@ export class PausePopup extends Container {
         this.addChild(this.window);
     }
 
-    private async resume() {
+    private async handleContinue() {
         if (this.leaving) return;
         this.leaving = true;
         await navigation.dismissPopup();
