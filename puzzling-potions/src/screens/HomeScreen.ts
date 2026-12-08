@@ -8,14 +8,14 @@ import { bgm } from '../utils/audio';
 
 const W = 375;
 const H = 700;
-const font = 'Arial, sans-serif';
+const font = 'Arial Rounded MT Bold, Arial, sans-serif';
 const tabs = ['Карта', 'Таблицы', 'Главная', 'Команда', 'Магазин'];
 const tabArt = ['map', 'trophy', 'home', 'team', 'shop'];
 const gold = 0xffd77c;
 const purple = 0x40216e;
 
 function label(text: string, size = 16, fill = 0xffffff) {
-    return new Label(text, { fontFamily: font, fontSize: size, fill, fontWeight: 'bold', align: 'center' });
+    return new Label(text, { fontFamily: font, fontSize: size, fill, fontWeight: 'bold', align: 'center', stroke: { color: 0x241340, width: size >= 20 ? 2 : 1 }, dropShadow: { color: 0x160b28, alpha: 0.55, distance: 1, blur: 1 } });
 }
 
 function art(name: string, w: number, h = w) {
@@ -63,16 +63,20 @@ export class HomeScreen extends Container {
     public static assetBundles = ['home', 'common', 'game'];
     private readonly background = Sprite.from('makar-game-background');
     private readonly shade = new Graphics();
+    private readonly scene = Sprite.from('makar-game-background');
+    private readonly sceneMask = new Graphics();
+    private readonly sceneShade = new Graphics();
     private readonly layoutRoot = new Container();
     private readonly mainPage = new Container();
     private readonly otherPage = new Container();
     private readonly nav = new Container();
     private readonly navButtons: Container[] = [];
-    private readonly navPlates: Graphics[] = [];
+    private readonly navPlates: Sprite[] = [];
     private readonly title = label('', 28, 0xffdf8b);
     private readonly detail = label('', 16, 0xfff2d9);
     private readonly otherPlay: Container;
-    private readonly hero = art('makar-full', 210, 355);
+    private readonly hero = art('makar-full', 225, 346);
+    private heroBaseScale = 1;
     private readonly modal = new Container();
     private readonly modalTitle = label('', 23, 0xffdf8b);
     private readonly modalDetail = label('', 16, 0xfff2d9);
@@ -83,10 +87,17 @@ export class HomeScreen extends Container {
     constructor() {
         super();
         this.background.anchor.set(0.5);
-        this.addChild(this.background, this.shade, this.layoutRoot);
+        this.scene.anchor.set(0.5);
+        this.scene.mask = this.sceneMask;
+        this.addChild(this.background, this.shade, this.scene, this.sceneMask, this.sceneShade, this.layoutRoot);
         this.layoutRoot.addChild(this.mainPage, this.otherPage);
-        this.hero.position.set(W / 2, 337);
-        const shadow = new Graphics().ellipse(W / 2, 507, 69, 11).fill({ color: 0x101624, alpha: 0.37 });
+        this.hero.anchor.set(0.5, 1);
+        this.hero.position.set(W / 2, 515);
+        this.heroBaseScale = this.hero.scale.x;
+        const shadow = new Graphics();
+        for (let i = 0; i < 7; i++) {
+            shadow.ellipse(W / 2, 514, 64 - i * 6, 11 - i).fill({ color: 0x101624, alpha: 0.09 });
+        }
         this.mainPage.addChild(shadow, this.hero);
         this.hero.eventMode = 'static';
         this.hero.cursor = 'pointer';
@@ -95,9 +106,9 @@ export class HomeScreen extends Container {
             gsap.to(this.hero, { rotation: 0.045, duration: 0.15, yoyo: true, repeat: 3, onComplete: () => { this.hero.rotation = 0; } });
         });
         const banner = new Container();
-        banner.position.set(W / 2, 118);
-        banner.addChild(plate(new Graphics(), 293, 77));
-        const logo = label('Makar’s', 30, 0xffde69);
+        banner.position.set(W / 2, 120);
+        banner.addChild(art('ui-logo', 304, 92));
+        const logo = label('Makar’s', 32, 0xffde69);
         logo.y = -15;
         const sub = label('Adventures', 25, 0xfff4db);
         sub.y = 17;
@@ -111,18 +122,18 @@ export class HomeScreen extends Container {
         ];
         events.forEach(([image, text, full], i) => {
             const button = new Container();
-            const frame = new Graphics().circle(0, 0, 31).fill(0x925313).circle(0, -1, 29).fill(gold).circle(0, -1, 26).fill(purple).circle(0, -6, 23).fill(0x7043a9);
-            const icon = art(image, 43);
+            const frame = art('ui-event', 70);
+            const icon = art(image, 47);
             const name = label(text, 10);
-            name.y = 33;
-            const strip = new Graphics().roundRect(-36, 24, 72, 19, 6).fill(0x362054).stroke({ color: gold, width: 1 });
+            name.y = 34;
+            const strip = new Graphics().roundRect(-36, 25, 72, 19, 7).fill(0x362054).stroke({ color: gold, width: 1.2 });
             button.addChild(frame, icon, strip, name);
             button.position.set(i < 2 ? 43 : W - 43, 220 + (i % 2) * 107);
             clickable(button, () => this.openInfo(full, 'Событие в разработке.\nБудет доступно после\nподключения игровой системы.'));
             this.mainPage.addChild(button);
         });
         const play = this.makePlay();
-        play.position.set(W / 2, 568);
+        play.position.set(W / 2, 558);
         this.mainPage.addChild(play);
 
         const panel = new Container();
@@ -136,17 +147,25 @@ export class HomeScreen extends Container {
         this.otherPage.addChild(panel);
 
         this.buildHeader();
-        this.nav.position.set(W / 2, 658);
-        this.nav.addChild(new Graphics().roundRect(-185, -36, 370, 78, 12).fill(0x956024).roundRect(-182, -33, 364, 75, 10).fill(0x3e246e));
+        this.nav.position.set(W / 2, 661);
+        this.nav.addChild(art('ui-nav', 375, 79));
+        const separators = new Graphics();
+        for (let i = 0; i < 4; i++) {
+            const x = -111 + i * 74;
+            separators.rect(x, -26, 1, 61).fill({ color: 0xe5ccff, alpha: 0.32 });
+            separators.rect(x + 1, -26, 1, 61).fill({ color: 0x20143f, alpha: 0.6 });
+        }
+        this.nav.addChild(separators);
         tabs.forEach((text, i) => {
             const b = new Container();
-            const g = new Graphics();
-            const icon = i === 3 ? teamIcon() : art(tabArt[i], 40);
-            icon.position.set(0, -9);
+            const g = art('ui-selected', 82, 91);
+            const hit = new Graphics().rect(-35, -33, 70, 68).fill({ color: 0xffffff, alpha: 0.001 });
+            const icon = i === 3 ? teamIcon() : art(tabArt[i], 44);
+            icon.position.set(0, -10);
             const name = label(text, 11);
             name.y = 23;
-            b.addChild(g, icon, name);
-            b.x = (i - 2) * 72;
+            b.addChild(hit, g, icon, name);
+            b.x = (i - 2) * 74;
             clickable(b, () => this.setTab(i));
             this.navButtons.push(b);
             this.navPlates.push(g);
@@ -175,7 +194,7 @@ export class HomeScreen extends Container {
     private buildHeader() {
         const header = new Container();
         header.position.set(W / 2, 41);
-        header.addChild(plate(new Graphics(), 366, 57));
+        header.addChild(art('ui-header', 370, 62));
         const avatar = art('avatar', 62);
         avatar.x = -151;
         header.addChild(avatar);
@@ -204,10 +223,10 @@ export class HomeScreen extends Container {
 
     private makePlay() {
         const button = new Container();
-        const g = plate(new Graphics(), 278, 80, 0x226d17, 0x81c94a);
-        const title = label('Уровень 1', 27);
+        const g = art('ui-play', 306, 98);
+        const title = label('Уровень 1', 30);
         title.y = -13;
-        const play = label('▶  Играть', 21, 0xfff1bd);
+        const play = label('▶  Играть', 23, 0xfff1bd);
         play.y = 17;
         button.addChild(g, title, play);
         clickable(button, () => this.startGame());
@@ -250,8 +269,8 @@ export class HomeScreen extends Container {
         ][index];
         this.navButtons.forEach((b, i) => {
             const active = i === index;
-            b.y = active ? -7 : 0;
-            plate(this.navPlates[i], active ? 78 : 68, active ? 79 : 67, active ? 0x6840aa : purple, active ? 0x9b70ec : 0x68419e);
+            b.y = active ? -9 : 0;
+            this.navPlates[i].visible = active;
         });
         this.nav.setChildIndex(this.navButtons[index], this.nav.children.length - 1);
         const page = index === 2 ? this.mainPage : this.otherPage;
@@ -263,6 +282,8 @@ export class HomeScreen extends Container {
         this.modal.visible = false;
         this.clock = 0;
         this.hero.rotation = 0;
+        this.hero.scale.set(this.heroBaseScale);
+        this.hero.y = 515;
         this.setTab(2);
     }
 
@@ -270,16 +291,24 @@ export class HomeScreen extends Container {
         const texture = this.background.texture;
         this.background.scale.set(Math.max(width / texture.width, height / texture.height));
         this.background.position.set(width / 2, height / 2);
-        this.shade.clear().rect(0, 0, width, height).fill({ color: 0x13102e, alpha: 0.18 });
         const scale = Math.min(width / W, height / H, 1.45);
+        const wide = width / height > 0.85;
+        const sceneWidth = wide ? Math.min(width, W * scale + 32) : width;
+        const sceneX = (width - sceneWidth) / 2;
+        this.shade.clear().rect(0, 0, width, height).fill({ color: 0x13102e, alpha: wide ? 0.72 : 0.2 });
+        this.scene.scale.set(Math.max(sceneWidth / texture.width, height / texture.height));
+        this.scene.position.set(width / 2, height / 2);
+        this.sceneMask.clear().rect(sceneX, 0, sceneWidth, height).fill(0xffffff);
+        this.sceneShade.clear().rect(sceneX, 0, sceneWidth, height).fill({ color: 0x101b26, alpha: 0.11 });
         this.layoutRoot.scale.set(scale);
         this.layoutRoot.position.set((width - W * scale) / 2, (height - H * scale) / 2);
+        this.nav.y = (height - this.layoutRoot.y) / scale - 40;
     }
 
     public update(ticker: Ticker) {
         if (this.activeTab !== 2 || this.modal.visible || document.hidden) return;
         this.clock += Math.min(ticker.deltaMS, 50) / 1000;
-        this.hero.y = 337 + Math.sin(this.clock * 1.8) * 2;
+        this.hero.scale.y = this.heroBaseScale * (1 + Math.sin(this.clock * 1.8) * 0.009);
     }
 
     public async show() {
