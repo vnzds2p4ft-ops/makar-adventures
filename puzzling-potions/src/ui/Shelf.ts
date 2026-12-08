@@ -20,10 +20,10 @@ export class Shelf extends Container {
         const y = -height / 2;
 
         const frame = new Graphics();
-        frame.roundRect(x - 6, y - 4, width + 12, height + 12, 9).fill({ color: 0x111e24, alpha: 0.6 });
-        frame.roundRect(x - 5, y - 5, width + 10, height + 10, 8).fill(0x925019);
-        frame.roundRect(x - 4, y - 4, width + 8, height + 8, 7).fill(0xf2c35d);
-        frame.roundRect(x - 2, y - 2, width + 4, height + 4, 5).fill(0xffe6a1);
+        frame.roundRect(x - 4, y - 2, width + 8, height + 8, 7).fill({ color: 0x111e24, alpha: 0.6 });
+        frame.roundRect(x - 3.5, y - 3.5, width + 7, height + 7, 6).fill(0x925019);
+        frame.roundRect(x - 2.8, y - 2.8, width + 5.6, height + 5.6, 5).fill(0xf2c35d);
+        frame.roundRect(x - 1.5, y - 1.5, width + 3, height + 3, 4).fill(0xffe6a1);
         frame.roundRect(x - 1, y - 1, width + 2, height + 2, 3).fill(0x214d3d);
         this.base.addChild(frame);
 
@@ -38,12 +38,12 @@ export class Shelf extends Container {
             for (let column = 0; column < columns; column++) {
                 const cx = x + column * tileSize;
                 const cy = y + row * tileSize;
-                const alpha = (row + column) % 2 === 0 ? 0.08 : 0.16;
+                const alpha = (row + column) % 2 === 0 ? 0.04 : 0.085;
                 cells.rect(cx, cy, tileSize, tileSize).fill({ color: 0x001b20, alpha });
                 cells.rect(cx + 0.5, cy + 0.5, tileSize - 1, tileSize - 1).stroke({
                     color: 0xa2cfb8,
-                    alpha: 0.12,
-                    width: 1,
+                    alpha: 0.065,
+                    width: 0.7,
                 });
             }
         }
