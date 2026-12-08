@@ -89,6 +89,10 @@ export class GameScreen extends Container {
         this.match3.onMove = this.onMove.bind(this);
         this.match3.onMatch = this.onMatch.bind(this);
         this.match3.onPop = this.onPop.bind(this);
+        this.match3.board.targetPriority = type => {
+            const index = firstLevel.goals.findIndex(goal => goal.name === this.match3.board.typesMap[type]);
+            return index >= 0 && this.level.remaining[index] > 0 ? 100 : 0;
+        };
         this.match3.onProcessComplete = this.onProcessComplete.bind(this);
         this.gameContainer.addChild(this.match3);
         this.toolHighlight.eventMode = 'none';
