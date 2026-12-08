@@ -23,6 +23,7 @@ export class Match3Actions {
 
     /** Free all moves, meaning that they will always be valid regardles of matching results */
     public freeMoves = false;
+    private busy = false;
 
     constructor(match3: Match3) {
         this.match3 = match3;
@@ -34,6 +35,7 @@ export class Match3Actions {
      */
     public setup(config: Match3ActionsConfig) {
         this.freeMoves = config.freeMoves;
+        this.busy = false;
     }
 
     /**
@@ -44,7 +46,7 @@ export class Match3Actions {
      * @param to The destination grid position of the move
      */
     public async actionMove(from: Match3Position, to: Match3Position) {
-        if (!this.match3.isPlaying()) return;
+        if (!this.match3.isPlaying() || this.busy || this.match3.process.isProcessing()) return;
 
         // Check if there are pieces on each of the 2 positions, and if they are not locked
         const pieceA = this.match3.board.getPieceByPosition(from);
@@ -58,8 +60,13 @@ export class Match3Actions {
 
         // Execute the pieces swap - might be reverted if invalid
         console.log('[Match3] ACTION! Move:', from, 'to:', to);
-        await this.swapPieces(pieceA, pieceB);
-        this.match3.process.start();
+        this.busy = true;
+        try {
+            await this.swapPieces(pieceA, pieceB);
+            this.match3.process.start();
+        } finally {
+            this.busy = false;
+        }
     }
 
     /**
@@ -67,7 +74,7 @@ export class Match3Actions {
      * @param position The grid position of the action
      */
     public async actionTap(position: Match3Position) {
-        if (!this.match3.isPlaying()) return;
+        if (!this.match3.isPlaying() || this.busy || this.match3.process.isProcessing()) return;
 
         // Check the piece and type in the touched grid position
         const piece = this.match3.board.getPieceByPosition(position);
@@ -76,8 +83,14 @@ export class Match3Actions {
 
         // Execute the tap action, popping the piece out which will trigger its special effects
         console.log('[Match3] ACTION! Tap:', position);
-        await this.match3.board.popPiece(piece);
-        this.match3.process.start();
+        this.busy = true;
+        try {
+            this.match3.onMove?.({ from: position, to: position, valid: true });
+            await this.match3.board.popPiece(piece);
+            this.match3.process.start();
+        } finally {
+            this.busy = false;
+        }
     }
 
     /** Check if a move from origin to destination is valid */

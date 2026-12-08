@@ -67,6 +67,7 @@ export class Match3Board {
         const blocks = match3GetBlocks(config.mode);
 
         this.typesMap = {};
+        this.commonTypes.length = 0;
 
         // Organise types and set up special handlers
         // Piece types will be defined according to their positions in the string array of blocks
