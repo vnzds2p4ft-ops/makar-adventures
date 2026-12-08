@@ -12,6 +12,8 @@ import { GameEffects } from '../ui/GameEffects';
 import { navigation } from '../utils/navigation';
 import { bgm } from '../utils/audio';
 import { HomeScreen } from './HomeScreen';
+import { PremiumHud } from '../ui/PremiumHud';
+import { Match3Position } from '../match3/Match3Utility';
 
 type MakarMood = 'idle' | 'joy' | 'laugh' | 'sad' | 'surprise' | 'determined';
 
@@ -32,17 +34,23 @@ export class GameScreen extends Container {
     private reactionPriority = 0;
     private portraitClock = 0;
     private portraitPaused = false;
-    private readonly movesLabel = new Label('30', { fontSize: 40, fill: 0x231846, fontWeight: 'bold' });
-    private readonly movesTitle = new Label('Ходы', { fontSize: 16, fill: 0xffffff, fontWeight: 'bold' });
-    private readonly goalsTitle = new Label('Цели', { fontSize: 16, fill: 0xffffff, fontWeight: 'bold' });
-    private readonly levelTitle = new Label('Уровень 1', { fontSize: 20, fill: 0xffffff, fontWeight: 'bold' });
-    private readonly comboLabel = new Label('', { fontSize: 20, fill: 0xffeb91, fontWeight: 'bold' });
+    private readonly movesLabel = new Label('30', { fontFamily: 'Arial, sans-serif', fontSize: 40, fill: 0x231846, fontWeight: 'bold' });
+    private readonly movesTitle = new Label('Ходы', { fontFamily: 'Arial, sans-serif', fontSize: 16, fill: 0xffffff, fontWeight: 'bold' });
+    private readonly goalsTitle = new Label('Цели', { fontFamily: 'Arial, sans-serif', fontSize: 16, fill: 0xffffff, fontWeight: 'bold' });
+    private readonly levelTitle = new Label('Уровень 1', { fontFamily: 'Arial, sans-serif', fontSize: 20, fill: 0xffffff, fontWeight: 'bold' });
+    private readonly comboLabel = new Label('', { fontFamily: 'Arial, sans-serif', fontSize: 20, fill: 0xffeb91, fontWeight: 'bold' });
     private readonly goalIcons: Sprite[] = [];
     private readonly goalLabels: Label[] = [];
+    private readonly controlPlates = new Graphics();
     private readonly pauseButton: RippleButton;
     private readonly settingsButton: RippleButton;
     private readonly vfx: GameEffects;
     private readonly level = new MakarLevel();
+    private readonly premium = new PremiumHud();
+    private readonly toolHighlight = new Graphics();
+    private selectedTool = -1;
+    private gloveOrigin?: Match3Position;
+    private toolBusy = false;
     private readonly result = new Container();
     private readonly resultBase = new Graphics();
     private readonly resultTitle = new Label('', { fontSize: 29, fill: 0xffffff, fontWeight: 'bold' });
@@ -68,6 +76,16 @@ export class GameScreen extends Container {
         this.match3.onPop = this.onPop.bind(this);
         this.match3.onProcessComplete = this.onProcessComplete.bind(this);
         this.gameContainer.addChild(this.match3);
+        this.toolHighlight.eventMode = 'none';
+        this.gameContainer.addChild(this.toolHighlight);
+        this.match3.actions.onToolTarget = (from, to) => this.handleToolTarget(from, to);
+        this.premium.onSelect = (index) => {
+            if (this.finished || this.portraitPaused || this.toolBusy || !this.match3.actions.canUseTool()) return;
+            this.selectedTool = this.selectedTool === index ? -1 : index;
+            this.gloveOrigin = undefined;
+            this.toolHighlight.clear();
+            this.premium.select(this.selectedTool);
+        };
 
         this.addChild(this.hud);
         this.hud.addChild(this.hudBase, this.movesTitle, this.movesLabel, this.goalsTitle, this.levelTitle);
@@ -76,7 +94,7 @@ export class GameScreen extends Container {
             icon.anchor.set(0.5);
             icon.width = 44;
             icon.height = 44;
-            const label = new Label(goal.count, { fontSize: 22, fill: 0x231846, fontWeight: 'bold' });
+            const label = new Label(goal.count, { fontFamily: 'Arial, sans-serif', fontSize: 22, fill: 0x231846, fontWeight: 'bold' });
             this.goalIcons.push(icon);
             this.goalLabels.push(label);
             this.hud.addChild(icon, label);
@@ -99,12 +117,12 @@ export class GameScreen extends Container {
         }
         this.portrait.eventMode = 'none';
         this.hud.addChild(this.portrait);
-        this.addChild(this.comboLabel);
+        this.addChild(this.comboLabel, this.premium);
         this.pauseButton = new RippleButton({ image: 'icon-pause', ripple: 'icon-pause-stroke' });
         this.pauseButton.onPress.connect(() => navigation.presentPopup(PausePopup));
         this.settingsButton = new RippleButton({ image: 'icon-settings', ripple: 'icon-settings-stroke' });
         this.settingsButton.onPress.connect(() => navigation.presentPopup(SettingsPopup));
-        this.addChild(this.pauseButton, this.settingsButton);
+        this.addChild(this.controlPlates, this.pauseButton, this.settingsButton);
         this.vfx = new GameEffects(this);
         this.vfx.eventMode = 'none';
         this.addChild(this.vfx);
@@ -118,7 +136,7 @@ export class GameScreen extends Container {
         const base = new Graphics();
         base.roundRect(-110, -23, 220, 46, 12).fill(0xe0ac4e);
         base.roundRect(-107, -20, 214, 40, 10).fill(0x368622);
-        button.addChild(base, new Label(text, { fontSize: 20, fill: 0xffffff, fontWeight: 'bold' }));
+        button.addChild(base, new Label(text, { fontFamily: 'Arial, sans-serif', fontSize: 20, fill: 0xffffff, fontWeight: 'bold' }));
         button.eventMode = 'static';
         button.cursor = 'pointer';
         button.on('pointertap', action);
@@ -133,6 +151,13 @@ export class GameScreen extends Container {
     public prepare() {
         const config = match3GetConfig({ rows: 9, columns: 7, tileSize: 50, mode: 'normal' });
         this.finished = false;
+        this.selectedTool = -1;
+        this.gloveOrigin = undefined;
+        this.toolBusy = false;
+        this.toolHighlight.clear();
+        this.premium.select(-1);
+        this.premium.visible = true;
+        this.premium.interactiveChildren = true;
         this.portraitPaused = false;
         this.portraitClock = 0;
         this.reactionTime = 0;
@@ -156,9 +181,47 @@ export class GameScreen extends Container {
     private updateHud() {
         this.movesLabel.text = this.level.moves;
         this.movesLabel.style.fill = this.level.moves <= 5 ? 0xc12628 : 0x231846;
+        const total = firstLevel.goals.reduce((sum, goal) => sum + goal.count, 0);
+        const collected = total - this.level.remaining.reduce((sum, count) => sum + count, 0);
+        this.premium.progress(collected / total);
         this.goalLabels.forEach((label, index) => {
             label.text = this.level.remaining[index] === 0 ? '✓' : this.level.remaining[index];
         });
+    }
+
+    private handleToolTarget(from: Match3Position, to?: Match3Position): boolean {
+        const tool = this.selectedTool;
+        if (tool < 0) return false;
+        if (this.finished || this.portraitPaused || this.toolBusy || !this.match3.actions.canUseTool()) return true;
+        if (tool === 3 && !to) {
+            if (!this.gloveOrigin) {
+                const piece = this.match3.board.getPieceByPosition(from);
+                if (!piece || this.match3.special.isSpecial(piece.type)) return true;
+                this.gloveOrigin = from;
+                const pos = this.match3.board.getViewPositionByGridPosition(from);
+                const size = this.match3.config.tileSize;
+                this.toolHighlight.clear().roundRect(pos.x - size / 2 + 2, pos.y - size / 2 + 2, size - 4, size - 4, 6).stroke({color: 0xffd75d, width: 3});
+                this.premium.hint.text = 'Выбери соседнюю фишку';
+                return true;
+            }
+            to = from;
+            from = this.gloveOrigin;
+        }
+        this.gloveOrigin = undefined;
+        this.toolHighlight.clear();
+        this.toolBusy = true;
+        this.premium.interactiveChildren = false;
+        void this.match3.actions.useTool(tool, from, to).then((used) => {
+            if (used) {
+                this.premium.consume(tool);
+                this.selectedTool = -1;
+            }
+        }).finally(() => {
+            this.toolBusy = false;
+            this.premium.select(this.selectedTool);
+            this.premium.interactiveChildren = !this.finished && !this.portraitPaused;
+        });
+        return true;
     }
 
     private react(mood: MakarMood, priority: number, duration: number) {
@@ -190,6 +253,7 @@ export class GameScreen extends Container {
 
     public async pause() {
         this.portraitPaused = true;
+        this.premium.interactiveChildren = false;
         this.gameContainer.interactiveChildren = false;
         this.match3.pause();
     }
@@ -197,6 +261,7 @@ export class GameScreen extends Container {
     public async resume() {
         if (this.finished) return;
         this.portraitPaused = false;
+        this.premium.interactiveChildren = !this.toolBusy;
         this.gameContainer.interactiveChildren = true;
         this.match3.resume();
     }
@@ -215,12 +280,14 @@ export class GameScreen extends Container {
 
         const hudScale = Math.min(1, (width - 24) / 350);
         this.hud.scale.set(hudScale);
-        this.hud.position.set(centerX, 52);
+        this.hud.position.set(centerX, 45 * hudScale);
         this.hudBase.clear();
         this.hudBase.roundRect(-175, 3, 350, 112, 15).fill({ color: 0x100a20, alpha: 0.55 });
         this.hudBase.roundRect(-175, 0, 350, 112, 14).fill(0xb77b25);
         this.hudBase.roundRect(-173, 1, 346, 108, 13).fill(0xffd77a);
         this.hudBase.roundRect(-170, 4, 340, 104, 11).fill(0x39245e);
+        this.hudBase.roundRect(-168, 6, 336, 21, 8).fill(0x654395);
+        this.hudBase.roundRect(-164, 7, 328, 2, 1).fill({ color: 0xffe8ae, alpha: 0.65 });
         this.hudBase.roundRect(-166, 28, 72, 74, 10).fill(0xd29b44);
         this.hudBase.roundRect(-164, 30, 68, 70, 9).fill(0xfff1d8);
         this.hudBase.roundRect(-89, 28, 157, 74, 10).fill(0xd29b44);
@@ -232,20 +299,29 @@ export class GameScreen extends Container {
         this.goalLabels.forEach((label, index) => label.position.set(-48 + index * 76, 86));
         this.portrait.position.set(120, 48);
         this.levelTitle.position.set(0, -27);
-        this.pauseButton.position.set(25, 25);
-        this.settingsButton.position.set(width - 25, 25);
+        const edge = Math.min(width / 2 - 22, 185 * hudScale);
+        this.pauseButton.position.set(centerX - edge, 22 * hudScale);
+        this.settingsButton.position.set(centerX + edge, 22 * hudScale);
+        this.controlPlates.clear();
+        for (const x of [centerX - edge, centerX + edge]) {
+            const y = 22 * hudScale;
+            this.controlPlates.circle(x, y + 2, 20).fill(0x6d4018).circle(x, y, 20).fill(0xe8b34b)
+                .circle(x, y, 17).fill(0xffe4a6).circle(x, y, 15).fill(0xf4dcad);
+        }
 
-        const top = 52 + 112 * hudScale + 38;
+        const top = 45 * hudScale + 112 * hudScale + 53;
+        const bottom = height - 91;
+        this.premium.layout(centerX, 45 * hudScale + 112 * hudScale + 15, height - 40, Math.min(1, (width - 20) / 350));
         const boardWidth = this.match3.board.getWidth();
         const boardHeight = this.match3.board.getHeight();
         const boardScale = Math.min(
             (width - 20) / (boardWidth + 12),
-            (height - top - 20) / (boardHeight + 12),
+            Math.max(30, bottom - top) / (boardHeight + 12),
             1.3,
         );
         this.gameContainer.scale.set(boardScale);
-        this.gameContainer.position.set(centerX, top + (height - top - 20) / 2);
-        this.comboLabel.position.set(centerX, top - 16);
+        this.gameContainer.position.set(centerX, top + (bottom - top) / 2);
+        this.comboLabel.position.set(centerX, top - 12);
 
         this.resultBase.clear().rect(0, 0, width, height).fill({ color: 0x0b0920, alpha: 0.8 });
         this.resultBase.roundRect(centerX - 150, centerY - 140, 300, 280, 19).fill(0xd8a447);
@@ -296,6 +372,10 @@ export class GameScreen extends Container {
         const outcome = this.level.outcome();
         if (outcome === 'playing' || this.finished) return;
         this.finished = true;
+        this.premium.interactiveChildren = false;
+        this.selectedTool = -1;
+        this.premium.select(-1);
+        this.toolHighlight.clear();
         this.match3.stopPlaying();
         this.resultTitle.text = outcome === 'win' ? 'Победа!' : 'Ходы закончились';
         this.resultHint.text = outcome === 'win' ? 'Все цели выполнены' : 'Попробуй ещё раз';
