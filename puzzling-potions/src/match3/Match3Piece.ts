@@ -49,6 +49,7 @@ export class Match3Piece extends Container {
     private pressY = 0;
     /** True if animations are paused */
     private paused = false;
+    private animationVersion = 0;
     /** The row index of the piece */
     public row = 0;
     /** The column index of the piece */
@@ -92,7 +93,7 @@ export class Match3Piece extends Container {
      */
     public setup(options: Partial<Match3PieceOptions> = {}) {
         const opts = { ...defaultMatch3PieceOptions, ...options };
-        this.killTweens();
+        this.cancelAnimations();
         this.paused = false;
         this.pressing = false;
         this.dragging = false;
@@ -193,8 +194,26 @@ export class Match3Piece extends Container {
         this.unlock();
     }
 
+    /** Anticipation: swell smoothly before launch or detonation. */
+    public async animateCharge() {
+        this.lock();
+        resolveAndKillTweens(this.scale);
+        const bomb = this.name === 'special-blast';
+        const sphere = this.name === 'special-colour';
+        const size = bomb ? 1.27 : sphere ? 1.12 : 1.16;
+        await gsap.to(this.scale, { x: size, y: size, duration: bomb ? 0.32 : sphere ? 0.22 : 0.19, ease: 'sine.inOut' });
+    }
+
+    /** Stop pending tweens before returning a piece to the pool. */
+    public cancelAnimations() {
+        this.animationVersion += 1;
+        this.killTweens();
+        this.lock();
+    }
+
     /** Pop out animation */
     public async animatePop() {
+        const version = this.animationVersion;
         this.lock();
         resolveAndKillTweens(this.image);
         resolveAndKillTweens(this.image.scale);
@@ -203,7 +222,7 @@ export class Match3Piece extends Container {
             gsap.to(this.image, { alpha: 0, duration, ease: 'sine.in' }),
             gsap.to(this.image.scale, { x: this.image.scale.x * 0.72, y: this.image.scale.y * 0.72, duration, ease: 'quad.in' }),
         ]);
-        this.visible = false;
+        if (version === this.animationVersion) this.visible = false;
     }
 
     /** Spawn animation */

@@ -1,5 +1,6 @@
 import { Container, Graphics } from 'pixi.js';
 import { pool } from '../utils/pool';
+import { waitFor } from '../utils/asyncUtils';
 import { Match3 } from './Match3';
 import { Match3Config, match3GetBlocks } from './Match3Config';
 import { Match3Piece } from './Match3Piece';
@@ -41,6 +42,41 @@ export class Match3Board {
     public specialVisual(name: string, origin: Match3Position, targets: Match3Position[], spawning = false) {
         this.onSpecialVisual?.(name, origin, targets, spawning);
     }
+    /** Shared animation timing, in milliseconds. */
+    public readonly rocketCellMs = 90;
+    public readonly colourBeamMs = 150;
+    private animationEpoch = 0;
+    private animationPaused = false;
+
+    public getAnimationEpoch() {
+        return this.animationEpoch;
+    }
+
+    /** Wait in gameplay time, not while a pause popup is open. */
+    public async waitForSpecial(ms: number, epoch: number): Promise<boolean> {
+        let remaining = ms;
+        let last = performance.now();
+        while (this.animationEpoch === epoch && (remaining > 0 || this.animationPaused)) {
+            await waitFor(0.016);
+            const now = performance.now();
+            if (!this.animationPaused) remaining -= Math.min(50, now - last);
+            last = now;
+        }
+        return this.animationEpoch === epoch;
+    }
+
+    /** Launch both directions at a common speed and pop cells on impact. */
+    public async popRocketWave(origin: Match3Position, positions: Match3Position[]) {
+        const epoch = this.animationEpoch;
+        await Promise.all(positions.map(async position => {
+            const distance = Math.abs(position.row - origin.row) + Math.abs(position.column - origin.column);
+            if (distance === 0) return;
+            if (await this.waitForSpecial(distance * this.rocketCellMs, epoch)) {
+                await this.popPiece(position, true);
+            }
+        }));
+    }
+
     /** List of common types available for the game */
     public commonTypes: Match3Type[] = [];
     /** Map piece types to piece names */
@@ -103,6 +139,8 @@ export class Match3Board {
      * Dispose all pieces and clean up the board
      */
     public reset() {
+        this.animationEpoch += 1;
+        this.animationPaused = false;
         let i = this.pieces.length;
         while (i--) {
             const piece = this.pieces[i];
@@ -149,6 +187,7 @@ export class Match3Board {
         if (piece.parent) {
             piece.parent.removeChild(piece);
         }
+        piece.cancelAnimations();
         pool.giveBack(piece);
     }
 
@@ -178,19 +217,32 @@ export class Match3Board {
         const isSpecial = this.match3.special.isSpecial(type);
         const combo = this.match3.process.getProcessRound();
 
-        // Set piece position in the grid to 0 and pop it out of the board
+        // Reserve the cell synchronously, so overlapping chains cannot trigger the same bonus twice.
+        const epoch = this.animationEpoch;
         match3SetPieceType(this.grid, position, 0);
+        const keepSource = isSpecial && piece.name === 'special-colour';
+        if (isSpecial) {
+            this.bringToFront(piece);
+            await piece.animateCharge();
+            if (epoch !== this.animationEpoch) return;
+        }
         const popData = { piece, type, combo, isSpecial, causedBySpecial };
         this.match3.stats.registerPop(popData);
         this.match3.onPop?.(popData);
-        if (this.pieces.includes(piece)) {
-            this.pieces.splice(this.pieces.indexOf(piece), 1);
-        }
-        await piece.animatePop();
-        this.disposePiece(piece);
 
-        // Trigger any specials related to this piece, if there is any
-        await this.match3.special.trigger(type, position);
+        // The disco ball remains visible while all its individual beams are fired.
+        if (keepSource) {
+            await this.match3.special.trigger(type, position);
+            if (epoch !== this.animationEpoch) return;
+        }
+        if (isSpecial && !keepSource) {
+            // Launch at the very start of the final pop, rather than after the source disappears.
+            await Promise.all([piece.animatePop(), this.match3.special.trigger(type, position)]);
+        } else {
+            await piece.animatePop();
+        }
+        if (epoch !== this.animationEpoch) return;
+        this.disposePiece(piece);
     }
 
     /**
@@ -254,11 +306,13 @@ export class Match3Board {
 
     /** Pause all pieces animations */
     public pause() {
+        this.animationPaused = true;
         for (const piece of this.pieces) piece.pause();
     }
 
     /** Resule all pieces animations */
     public resume() {
+        this.animationPaused = false;
         for (const piece of this.pieces) piece.resume();
     }
 
