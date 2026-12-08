@@ -1,4 +1,4 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { Match3Position } from '../match3/Match3Utility';
 import { Match3OnMatchData, Match3OnMoveData, Match3OnPopData } from '../match3/Match3';
 import { Match3Piece } from '../match3/Match3Piece';
@@ -17,6 +17,9 @@ type XY = { x: number; y: number };
 type Pulse = { x: number; y: number; colour: number; age: number; life: number; radius: number; strength: number };
 type Shard = { x: number; y: number; vx: number; vy: number; age: number; life: number; size: number; colour: number; spin: number };
 type Beam = { origin: XY; target: XY; age: number; life: number; colour: number; kind: 'rocket' | 'rainbow' | 'gather' };
+
+type SoftParticle = { sprite: Sprite; x: number; y: number; vx: number; vy: number; age: number; life: number; size: number; opacity: number; smoke: boolean };
+type FlyingRocket = { sprite: Sprite; origin: XY; target: XY; age: number; life: number; size: number };
 
 const pieceColours: Record<string, number> = {
     'piece-dragon': 0xff5650,
@@ -52,6 +55,13 @@ export class GameEffects extends Container {
     private pulses: Pulse[] = [];
     private shards: Shard[] = [];
     private beams: Beam[] = [];
+    private readonly softLayer = new Container();
+    private readonly rocketLayer = new Container();
+    private softParticles: SoftParticle[] = [];
+    private rockets: FlyingRocket[] = [];
+    private spritePool: Sprite[] = [];
+    private glowTexture?: Texture;
+    private smokeTexture?: Texture;
     private shakeAge = 0;
     private shakePower = 0;
 
@@ -59,7 +69,9 @@ export class GameEffects extends Container {
         super();
         this.game = game;
         this.boardFx.eventMode = 'none';
-        this.game.match3.addChild(this.boardFx);
+        this.softLayer.eventMode = 'none';
+        this.rocketLayer.eventMode = 'none';
+        this.game.match3.addChild(this.softLayer, this.boardFx, this.rocketLayer);
         this.game.match3.board.onSpecialVisual = (name, origin, targets, spawning) => {
             this.specialVisual(name, origin, targets, spawning);
         };
@@ -69,6 +81,10 @@ export class GameEffects extends Container {
 
     /** Clear transient effects when leaving or restarting a level. */
     public clearVisuals() {
+        for (const p of this.softParticles) this.recycleSprite(p.sprite);
+        for (const r of this.rockets) this.recycleSprite(r.sprite);
+        this.softParticles.length = 0;
+        this.rockets.length = 0;
         this.pulses.length = 0;
         this.shards.length = 0;
         this.beams.length = 0;
@@ -76,6 +92,91 @@ export class GameEffects extends Container {
         this.shakePower = 0;
         this.game.gameContainer.pivot.set(0);
         this.boardFx.clear();
+    }
+
+    /** Generate two reusable soft textures once; no external image dependencies. */
+    private softTexture(smoke: boolean): Texture {
+        const cached = smoke ? this.smokeTexture : this.glowTexture;
+        if (cached) return cached;
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 128;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return Texture.WHITE;
+        const gradient = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+        gradient.addColorStop(0, 'rgba(255,255,255,1)');
+        gradient.addColorStop(0.22, smoke ? 'rgba(255,255,255,.85)' : 'rgba(255,255,255,.65)');
+        gradient.addColorStop(0.6, smoke ? 'rgba(210,210,210,.4)' : 'rgba(255,255,255,.12)');
+        gradient.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, 128, 128);
+        const texture = Texture.from(canvas);
+        if (smoke) this.smokeTexture = texture;
+        else this.glowTexture = texture;
+        return texture;
+    }
+
+    private takeSprite(texture: Texture): Sprite {
+        const sprite = this.spritePool.pop() ?? new Sprite();
+        sprite.texture = texture;
+        sprite.anchor.set(0.5);
+        sprite.eventMode = 'none';
+        sprite.rotation = 0;
+        sprite.alpha = 1;
+        sprite.tint = 0xffffff;
+        return sprite;
+    }
+
+    private recycleSprite(sprite: Sprite) {
+        sprite.parent?.removeChild(sprite);
+        if (this.spritePool.length < 112) this.spritePool.push(sprite);
+        else sprite.destroy();
+    }
+
+    private soft(point: XY, colour: number, size: number, life: number, opacity: number, smoke = false, delay = 0, vx = 0, vy = 0) {
+        if (this.softParticles.length >= 96) return;
+        const sprite = this.takeSprite(this.softTexture(smoke));
+        sprite.tint = colour;
+        sprite.blendMode = smoke ? 'normal' : 'add';
+        sprite.position.set(point.x, point.y);
+        sprite.width = sprite.height = size;
+        sprite.alpha = 0;
+        this.softLayer.addChild(sprite);
+        this.softParticles.push({ sprite, ...point, vx, vy, age: -delay, life, size, opacity, smoke });
+    }
+
+    private launchRocket(origin: XY, target: XY, size: number) {
+        if (this.rockets.length >= 16) return;
+        const sprite = this.takeSprite(Texture.from('special-row'));
+        sprite.blendMode = 'normal';
+        sprite.position.set(origin.x, origin.y);
+        sprite.rotation = Math.atan2(target.y - origin.y, target.x - origin.x);
+        sprite.width = sprite.height = size;
+        this.rocketLayer.addChild(sprite);
+        this.rockets.push({ sprite, origin, target, age: 0, life: 210, size });
+    }
+
+    private tickSprites(dt: number) {
+        this.softParticles = this.softParticles.filter(p => {
+            p.age += dt;
+            if (p.age >= p.life) { this.recycleSprite(p.sprite); return false; }
+            if (p.age < 0) return true;
+            const t = p.age / p.life;
+            const s = p.age / 1000;
+            p.sprite.position.set(p.x + p.vx * s, p.y + p.vy * s);
+            p.sprite.width = p.sprite.height = p.size * (p.smoke ? 0.45 + 1.1 * t : 0.75 + 0.5 * t);
+            p.sprite.alpha = p.opacity * Math.min(1, t * 8 + (p.smoke ? 0 : 0.65)) * (1 - t) ** (p.smoke ? 1.2 : 2);
+            return true;
+        });
+        this.rockets = this.rockets.filter(r => {
+            r.age += dt;
+            if (r.age >= r.life) { this.recycleSprite(r.sprite); return false; }
+            const t = r.age / r.life;
+            const progress = Math.min(1, t * 1.35);
+            r.sprite.position.set(r.origin.x + (r.target.x - r.origin.x) * progress, r.origin.y + (r.target.y - r.origin.y) * progress);
+            r.sprite.width = r.sprite.height = r.size * (0.85 + 0.15 * Math.sin(t * Math.PI));
+            r.sprite.alpha = Math.min(1, (1 - t) * 5);
+            return true;
+        });
     }
 
     private pulse(point: XY, colour: number, radius: number, strength = 1, life = 320, delay = 0) {
@@ -115,6 +216,7 @@ export class GameEffects extends Container {
             for (const point of points) this.beam(point, source, 0xffdb73, 'gather', 220);
             this.pulse(source, 0xffda68, tile * 0.85, 0.9, 340);
             this.burst(source, 0xffd565, 10);
+            this.soft(source, 0xffd45a, tile * 2.2, 350, 0.95);
             return;
         }
         if (name === 'special-row' || name === 'special-column') {
@@ -122,7 +224,18 @@ export class GameEffects extends Container {
             for (const sign of [-1, 1]) {
                 const side = points.filter(p => sign * (horizontal ? p.x - source.x : p.y - source.y) > 0);
                 side.sort((a, b) => Math.hypot(b.x - source.x, b.y - source.y) - Math.hypot(a.x - source.x, a.y - source.y));
-                if (side[0]) this.beam(source, side[0], 0xffa438, 'rocket', 300);
+                if (side[0]) {
+                    this.beam(source, side[0], 0xffa438, 'rocket', 280);
+                    this.launchRocket(source, side[0], tile * 0.95);
+                    const distance = Math.hypot(side[0].x - source.x, side[0].y - source.y);
+                    const count = Math.min(8, Math.ceil(distance / tile));
+                    for (let i = 1; i <= count; i++) {
+                        const t = i / count;
+                        const point = { x: source.x + (side[0].x - source.x) * t, y: source.y + (side[0].y - source.y) * t };
+                        this.soft(point, 0xff962d, tile * 1.5, 260, 0.7, false, t * 150);
+                        this.soft(point, 0x87857c, tile * 0.85, 360, 0.32, true, t * 150, 0, -22);
+                    }
+                }
             }
             this.pulse(source, 0xffc764, tile * 1.1, 1.1);
             this.burst(source, 0xff9734, 16, 1.2);
@@ -130,11 +243,20 @@ export class GameEffects extends Container {
             points.forEach((point, i) => this.beam(source, point, rainbow[i % rainbow.length], 'rainbow', 380));
             this.pulse(source, 0xf9dcff, tile * 1.8, 1.35, 450);
             this.burst(source, 0xdb9cff, 22, 1.25);
+            this.soft(source, 0xe7b3ff, tile * 3.4, 440, 1);
+            points.forEach((point, i) => this.soft(point, rainbow[i % rainbow.length], tile * 1.35, 240, 0.8, false, 140));
         } else {
             const extent = Math.max(tile, ...points.map(point => Math.hypot(point.x - source.x, point.y - source.y)));
             this.pulse(source, 0x72f8a2, extent + tile * 0.3, 1.4, 460);
             this.pulse(source, 0xffd774, extent * 0.72, 0.8, 300);
             this.burst(source, 0x8cffad, 24, 1.5);
+            this.soft(source, 0xe6ffb8, tile * 3.8, 280, 1);
+            this.soft(source, 0x39f47a, tile * 5.0, 440, 0.8);
+            for (let i = 0; i < 10; i++) {
+                const angle = i * Math.PI * 2 / 10;
+                const point = { x: source.x + Math.cos(angle) * tile * 0.35, y: source.y + Math.sin(angle) * tile * 0.35 };
+                this.soft(point, i % 2 ? 0x507d62 : 0x9cb8a2, tile * (1.1 + Math.random() * 0.6), 520, 0.55, true, 45, Math.cos(angle) * tile * 2, Math.sin(angle) * tile * 2 - 18);
+            }
         }
         for (const point of points) {
             const delay = Math.min(130, Math.hypot(point.x - source.x, point.y - source.y) / Math.max(1, tile) * 23);
@@ -148,7 +270,8 @@ export class GameEffects extends Container {
     /** Update a bounded number of particles in board-space, independent of screen scale. */
     public tick(delta: number) {
         const dt = Math.max(0, Math.min(50, delta));
-        if (!this.pulses.length && !this.shards.length && !this.beams.length && !this.shakeAge) return;
+        if (!this.pulses.length && !this.shards.length && !this.beams.length && !this.shakeAge && !this.softParticles.length && !this.rockets.length) return;
+        this.tickSprites(dt);
         const g = this.boardFx;
         g.clear();
         this.pulses = this.pulses.filter(p => (p.age += dt) < p.life);
@@ -166,7 +289,7 @@ export class GameEffects extends Container {
         }
         for (const b of this.beams) {
             const t = b.age / b.life;
-            const progress = Math.min(1, t * (b.kind === 'gather' ? 1.2 : 2.7));
+            const progress = Math.min(1, t * (b.kind === 'gather' ? 1.2 : b.kind === 'rocket' ? 1.8 : 2.7));
             const tail = b.kind === 'gather' ? Math.max(0, progress - 0.28) : 0;
             const x = b.origin.x + (b.target.x - b.origin.x) * progress;
             const y = b.origin.y + (b.target.y - b.origin.y) * progress;
@@ -174,9 +297,25 @@ export class GameEffects extends Container {
             const sy = b.origin.y + (b.target.y - b.origin.y) * tail;
             const width = b.kind === 'rocket' ? 7 : b.kind === 'rainbow' ? 3 : 2;
             const alpha = Math.min(1, (1 - t) * 1.7);
-            g.moveTo(sx, sy).lineTo(x, y).stroke({color: b.colour, width: width * 2.7, alpha: alpha * 0.15});
-            g.moveTo(sx, sy).lineTo(x, y).stroke({color: b.colour, width, alpha: alpha * 0.85});
-            g.moveTo(sx, sy).lineTo(x, y).stroke({color: 0xfff8dd, width: width * 0.35, alpha});
+            if (b.kind === 'rainbow') {
+                const dx = x - sx;
+                const dy = y - sy;
+                const length = Math.max(1, Math.hypot(dx, dy));
+                const segments = Math.max(2, Math.min(9, Math.ceil(length / 32)));
+                for (const layer of [0, 1, 2]) {
+                    g.moveTo(sx, sy);
+                    for (let i = 1; i <= segments; i++) {
+                        const u = i / segments;
+                        const wobble = Math.sin(u * 15 + t * 11 + b.target.x * 0.02) * Math.sin(u * Math.PI) * 5;
+                        g.lineTo(sx + dx * u - dy / length * wobble, sy + dy * u + dx / length * wobble);
+                    }
+                    g.stroke({ color: layer === 2 ? 0xfff8dd : b.colour, width: layer === 0 ? width * 3.5 : layer === 1 ? width * 1.5 : width * 0.4, alpha: alpha * (layer === 0 ? 0.18 : 0.9) });
+                }
+            } else {
+                g.moveTo(sx, sy).lineTo(x, y).stroke({color: b.colour, width: width * 2.7, alpha: alpha * 0.15});
+                g.moveTo(sx, sy).lineTo(x, y).stroke({color: b.colour, width, alpha: alpha * 0.85});
+                g.moveTo(sx, sy).lineTo(x, y).stroke({color: 0xfff8dd, width: width * 0.35, alpha});
+            }
             g.circle(x, y, width * 1.4).fill({color: b.colour, alpha: alpha * 0.35});
             g.circle(x, y, width * 0.6).fill({color: 0xfffdf1, alpha});
         }
@@ -224,6 +363,7 @@ export class GameEffects extends Container {
             const strength = data.causedBySpecial ? 0.75 : 0.55;
             this.pulse(boardPoint, colour, this.game.match3.board.tileSize * 0.58, strength, 240);
             this.burst(boardPoint, colour, data.causedBySpecial ? 5 : 7);
+            this.soft(boardPoint, colour, this.game.match3.board.tileSize * 1.1, 175, data.causedBySpecial ? 0.58 : 0.42);
         }
 
         if (!data.isSpecial && target) {
