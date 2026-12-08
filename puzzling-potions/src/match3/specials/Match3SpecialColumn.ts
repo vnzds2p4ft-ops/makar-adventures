@@ -50,6 +50,6 @@ export class Match3SpecialColumn {
             list.push({ row: i, column: position.column });
         }
         this.match3.board.specialVisual('special-column', position, list);
-        await this.match3.board.popPieces(list, true);
+        await this.match3.board.popRocketWave(position, list);
     }
 }

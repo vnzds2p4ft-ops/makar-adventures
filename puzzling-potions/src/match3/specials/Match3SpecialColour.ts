@@ -64,8 +64,21 @@ export class Match3SpecialColour {
             }
         });
 
-        // Pop out all positions found
-        this.match3.board.specialVisual('special-colour', position, positions);
-        await this.match3.board.popPieces(positions, true);
+        // Select targets as before, but fire at them one by one while the source remains visible.
+        const board = this.match3.board;
+        const epoch = board.getAnimationEpoch();
+        board.specialVisual('special-colour-start', position, []);
+        const pending: Promise<void>[] = [];
+        for (const target of positions) {
+            if (board.getAnimationEpoch() !== epoch) break;
+            if (board.getTypeByPosition(target) !== selectedType) continue;
+            board.specialVisual('special-colour-hit', position, [target]);
+            if (!(await board.waitForSpecial(board.colourBeamMs, epoch))) break;
+            if (board.getTypeByPosition(target) === selectedType) {
+                pending.push(board.popPiece(target, true));
+            }
+            if (!(await board.waitForSpecial(35, epoch))) break;
+        }
+        await Promise.all(pending);
     }
 }
