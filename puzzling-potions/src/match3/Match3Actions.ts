@@ -24,6 +24,37 @@ export class Match3Actions {
     /** Free all moves, meaning that they will always be valid regardles of matching results */
     public freeMoves = false;
     private busy = false;
+    public onToolTarget?: (from: Match3Position, to?: Match3Position) => boolean;
+
+    public canUseTool() {
+        return this.match3.isPlaying() && !this.busy && !this.match3.process.isProcessing();
+    }
+
+    /** Use a tool without emitting the move-spending event. */
+    public async useTool(kind: number, from: Match3Position, to?: Match3Position): Promise<boolean> {
+        if (!this.canUseTool()) return false;
+        const board = this.match3.board;
+        const first = board.getPieceByPosition(from);
+        if (!first || first.isLocked()) return false;
+        const second = to ? board.getPieceByPosition(to) : null;
+        if (kind === 3 && (!to || !second || second.isLocked() ||
+            Math.abs(from.row - to.row) + Math.abs(from.column - to.column) !== 1 ||
+            this.match3.special.isSpecial(first.type) || this.match3.special.isSpecial(second.type))) return false;
+        if (kind < 0 || kind > 3) return false;
+        this.busy = true;
+        try {
+            if (kind === 3 && second) {
+                await this.swapPieces(first, second, true);
+            } else {
+                const positions = board.pieces.filter(p => kind === 0 ? p === first : kind === 1 ? p.row === from.row : p.column === from.column).map(p => p.getGridPosition());
+                await board.popPieces(positions, true);
+            }
+            this.match3.process.start();
+            return true;
+        } finally {
+            this.busy = false;
+        }
+    }
 
     constructor(match3: Match3) {
         this.match3 = match3;
@@ -47,6 +78,8 @@ export class Match3Actions {
      */
     public async actionMove(from: Match3Position, to: Match3Position) {
         if (!this.match3.isPlaying() || this.busy || this.match3.process.isProcessing()) return;
+
+        if (this.onToolTarget?.(from, to)) return;
 
         // Check if there are pieces on each of the 2 positions, and if they are not locked
         const pieceA = this.match3.board.getPieceByPosition(from);
@@ -75,6 +108,8 @@ export class Match3Actions {
      */
     public async actionTap(position: Match3Position) {
         if (!this.match3.isPlaying() || this.busy || this.match3.process.isProcessing()) return;
+
+        if (this.onToolTarget?.(position)) return;
 
         // Check the piece and type in the touched grid position
         const piece = this.match3.board.getPieceByPosition(position);
@@ -119,7 +154,7 @@ export class Match3Actions {
     }
 
     /** Attempt to swap two pieces positions in the board, and revert the movement if disallowed */
-    private async swapPieces(pieceA: Match3Piece, pieceB: Match3Piece) {
+    private async swapPieces(pieceA: Match3Piece, pieceB: Match3Piece, tool = false) {
         // Get grid positions from pieces
         const positionA = pieceA.getGridPosition();
         const positionB = pieceB.getGridPosition();
@@ -130,10 +165,10 @@ export class Match3Actions {
         const viewPositionB = this.match3.board.getViewPositionByGridPosition(positionB);
 
         // Validate move if that creates any matches or if free moves is enabled
-        const valid = this.validateMove(positionA, positionB);
+        const valid = tool || this.validateMove(positionA, positionB);
 
         // Fire the callback, even if the move is invalid
-        this.match3.onMove?.({
+        if (!tool) this.match3.onMove?.({
             from: positionA,
             to: positionB,
             valid,
