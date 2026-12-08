@@ -1,4 +1,4 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { pool } from '../utils/pool';
 import { waitFor } from '../utils/asyncUtils';
 import { Match3 } from './Match3';
@@ -63,6 +63,64 @@ export class Match3Board {
             last = now;
         }
         return this.animationEpoch === epoch;
+    }
+
+    /** Fly the original snitch art with independently flapping wings; no grid mutation. */
+    public async flySnitch(name: string, from: Match3Position, to: Match3Position, epoch: number, carry?: string): Promise<boolean> {
+        if (epoch !== this.animationEpoch) return false;
+        const a = this.getViewPositionByGridPosition(from);
+        const b = this.getViewPositionByGridPosition(to);
+        const flight = new Container();
+        flight.eventMode = 'none';
+        const size = this.tileSize * 1.25;
+        const unit = size / 256;
+        const left = new Container();
+        const right = new Container();
+        const body = new Sprite(Texture.from(name + '-body'));
+        body.anchor.set(0.5);
+        body.width = body.height = size;
+        const wing = (side: string, pivot: number, group: Container) => {
+            const sprite = new Sprite(Texture.from(name + '-' + side));
+            sprite.anchor.set(pivot / 256, 0.5);
+            sprite.width = sprite.height = size;
+            group.x = (pivot - 128) * unit;
+            group.addChild(sprite);
+        };
+        wing('left', 76, left);
+        wing('right', 180, right);
+        flight.addChild(left, right, body);
+        if (carry) {
+            const cargo = new Sprite(Texture.from(carry));
+            cargo.anchor.set(0.5);
+            cargo.width = cargo.height = this.tileSize * 0.48;
+            cargo.y = size * 0.36;
+            flight.addChild(cargo);
+        }
+        flight.position.set(a.x, a.y);
+        this.match3.addChild(flight);
+        const duration = Math.max(350, Math.min(720, Math.hypot(b.x - a.x, b.y - a.y) * 2));
+        let elapsed = 0;
+        let last = performance.now();
+        try {
+            while (elapsed < duration && epoch === this.animationEpoch) {
+                const t = Math.min(1, elapsed / duration);
+                const flap = Math.sin(elapsed * 0.055);
+                flight.position.set(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t - Math.sin(Math.PI * t) * this.tileSize * 0.65);
+                left.rotation = flap * 0.42;
+                right.rotation = -flap * 0.42;
+                left.scale.x = right.scale.x = 0.83 + 0.17 * Math.cos(elapsed * 0.055);
+                await waitFor(0.016);
+                const now = performance.now();
+                if (!this.animationPaused) elapsed += Math.min(40, now - last);
+                last = now;
+            }
+            if (epoch !== this.animationEpoch) return false;
+            flight.position.set(b.x, b.y);
+            return await this.waitForSpecial(20, epoch);
+        } finally {
+            flight.parent?.removeChild(flight);
+            flight.destroy({ children: true });
+        }
     }
 
     /** Launch both directions at a common speed and pop cells on impact. */
@@ -212,7 +270,7 @@ export class Match3Board {
      * @param position The grid position of the piece to be popped out
      * @param causedBySpecial If the pop was caused by special effect
      */
-    public async popPiece(position: Match3Position, causedBySpecial = false) {
+    public async popPiece(position: Match3Position, causedBySpecial = false, suppressSpecial = false) {
         const piece = this.getPieceByPosition(position);
         const type = match3GetPieceType(this.grid, position);
         if (!type || !piece) return;
@@ -233,11 +291,11 @@ export class Match3Board {
         this.match3.onPop?.(popData);
 
         // The disco ball remains visible while all its individual beams are fired.
-        if (keepSource) {
+        if (keepSource && !suppressSpecial) {
             await this.match3.special.trigger(type, position);
             if (epoch !== this.animationEpoch) return;
         }
-        if (isSpecial && !keepSource) {
+        if (isSpecial && !keepSource && !suppressSpecial) {
             // Launch at the very start of the final pop, rather than after the source disappears.
             await Promise.all([piece.animatePop(), this.match3.special.trigger(type, position)]);
         } else {
