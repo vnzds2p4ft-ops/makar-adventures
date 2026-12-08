@@ -6,7 +6,7 @@ import { match3ForEach, Match3Position, Match3Type } from '../Match3Utility';
 export class Match3SpecialAdvanced implements Match3SpecialHandler {
     constructor(public readonly match3: Match3, public readonly pieceType: Match3Type) {}
 
-    public async process(_matches: Match3Position[][]) { /* centrally resolved */ }
+    public async process() { /* centrally resolved */ }
 
     public async trigger(type: Match3Type, origin: Match3Position) {
         if (type !== this.pieceType) return;
