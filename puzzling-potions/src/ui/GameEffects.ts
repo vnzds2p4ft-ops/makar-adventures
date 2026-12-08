@@ -1,4 +1,5 @@
-import { Container } from 'pixi.js';
+import { Container, Graphics } from 'pixi.js';
+import { Match3Position } from '../match3/Match3Utility';
 import { Match3OnMatchData, Match3OnMoveData, Match3OnPopData } from '../match3/Match3';
 import { Match3Piece } from '../match3/Match3Piece';
 import { randomRange } from '../utils/random';
@@ -11,6 +12,20 @@ import { sfx } from '../utils/audio';
 import { PopExplosion } from './PopExplosion';
 import { waitFor } from '../utils/asyncUtils';
 import { throttle } from '../utils/throttle';
+
+type XY = { x: number; y: number };
+type Pulse = { x: number; y: number; colour: number; age: number; life: number; radius: number; strength: number };
+type Shard = { x: number; y: number; vx: number; vy: number; age: number; life: number; size: number; colour: number; spin: number };
+type Beam = { origin: XY; target: XY; age: number; life: number; colour: number; kind: 'rocket' | 'rainbow' | 'gather' };
+
+const pieceColours: Record<string, number> = {
+    'piece-dragon': 0xff5650,
+    'piece-frog': 0x60cfff,
+    'piece-newt': 0x76e957,
+    'piece-snake': 0xd972ff,
+    'piece-spider': 0xf7ce48,
+};
+const rainbow = [0xff5964, 0xffc644, 0x85ff6b, 0x55d7ff, 0xc781ff];
 
 /** Custom ease curve for x tweens of pieces flying to cauldron */
 const easeJumpToCauldronX = registerCustomEase('M0,0,C0,0,0.063,-0.304,0.374,-0.27,0.748,-0.228,1,1,1,1');
@@ -33,12 +48,153 @@ const easeJumpToCauldronScale = registerCustomEase('M0,0,C0,0,0.043,-1.694,0.356
 export class GameEffects extends Container {
     /** The game screen instance */
     private game: GameScreen;
+    private readonly boardFx = new Graphics();
+    private pulses: Pulse[] = [];
+    private shards: Shard[] = [];
+    private beams: Beam[] = [];
+    private shakeAge = 0;
+    private shakePower = 0;
 
     constructor(game: GameScreen) {
         super();
         this.game = game;
+        this.boardFx.eventMode = 'none';
+        this.game.match3.addChild(this.boardFx);
+        this.game.match3.board.onSpecialVisual = (name, origin, targets, spawning) => {
+            this.specialVisual(name, origin, targets, spawning);
+        };
         this.sortableChildren = true;
         this.onRender = () => this.renderUpdate();
+    }
+
+    /** Clear transient effects when leaving or restarting a level. */
+    public clearVisuals() {
+        this.pulses.length = 0;
+        this.shards.length = 0;
+        this.beams.length = 0;
+        this.shakeAge = 0;
+        this.shakePower = 0;
+        this.game.gameContainer.pivot.set(0);
+        this.boardFx.clear();
+    }
+
+    private pulse(point: XY, colour: number, radius: number, strength = 1, life = 320, delay = 0) {
+        if (this.pulses.length >= 48) this.pulses.shift();
+        this.pulses.push({ ...point, colour, age: -delay, life, radius, strength });
+    }
+
+    private burst(point: XY, colour: number, count: number, speed = 1) {
+        for (let i = 0; i < count; i++) {
+            if (this.shards.length >= 220) this.shards.shift();
+            const angle = Math.random() * Math.PI * 2;
+            const velocity = (45 + Math.random() * 105) * speed;
+            this.shards.push({ ...point, vx: Math.cos(angle) * velocity, vy: Math.sin(angle) * velocity,
+                age: 0, life: 180 + Math.random() * 240, size: 1.8 + Math.random() * 2.4,
+                colour: i % 4 === 0 ? 0xfff2bd : colour, spin: Math.random() * Math.PI });
+        }
+    }
+
+    private beam(origin: XY, target: XY, colour: number, kind: Beam['kind'], life: number) {
+        if (this.beams.length >= 64) this.beams.shift();
+        this.beams.push({ origin, target, colour, kind, life, age: 0 });
+    }
+
+    /** Visuals are tied to the actual targets supplied by the existing special handlers. */
+    private specialVisual(name: string, origin: Match3Position, targets: Match3Position[], spawning: boolean) {
+        const board = this.game.match3.board;
+        const source = board.getViewPositionByGridPosition(origin);
+        const unique = new Map<string, XY>();
+        for (const pos of targets) {
+            if (pos.row < 0 || pos.column < 0 || pos.row >= board.rows || pos.column >= board.columns) continue;
+            if (pos.row === origin.row && pos.column === origin.column) continue;
+            unique.set(`${pos.row}:${pos.column}`, board.getViewPositionByGridPosition(pos));
+        }
+        const points = [...unique.values()];
+        const tile = board.tileSize;
+        if (spawning) {
+            for (const point of points) this.beam(point, source, 0xffdb73, 'gather', 220);
+            this.pulse(source, 0xffda68, tile * 0.85, 0.9, 340);
+            this.burst(source, 0xffd565, 10);
+            return;
+        }
+        if (name === 'special-row' || name === 'special-column') {
+            const horizontal = name === 'special-row';
+            for (const sign of [-1, 1]) {
+                const side = points.filter(p => sign * (horizontal ? p.x - source.x : p.y - source.y) > 0);
+                side.sort((a, b) => Math.hypot(b.x - source.x, b.y - source.y) - Math.hypot(a.x - source.x, a.y - source.y));
+                if (side[0]) this.beam(source, side[0], 0xffa438, 'rocket', 300);
+            }
+            this.pulse(source, 0xffc764, tile * 1.1, 1.1);
+            this.burst(source, 0xff9734, 16, 1.2);
+        } else if (name === 'special-colour') {
+            points.forEach((point, i) => this.beam(source, point, rainbow[i % rainbow.length], 'rainbow', 380));
+            this.pulse(source, 0xf9dcff, tile * 1.8, 1.35, 450);
+            this.burst(source, 0xdb9cff, 22, 1.25);
+        } else {
+            const extent = Math.max(tile, ...points.map(point => Math.hypot(point.x - source.x, point.y - source.y)));
+            this.pulse(source, 0x72f8a2, extent + tile * 0.3, 1.4, 460);
+            this.pulse(source, 0xffd774, extent * 0.72, 0.8, 300);
+            this.burst(source, 0x8cffad, 24, 1.5);
+        }
+        for (const point of points) {
+            const delay = Math.min(130, Math.hypot(point.x - source.x, point.y - source.y) / Math.max(1, tile) * 23);
+            this.pulse(point, name === 'special-blast' ? 0x7efa9e : 0xffdc83, tile * 0.48, 0.45, 250, delay);
+        }
+        this.shakePower = Math.max(this.shakePower, name === 'special-blast' ? 3.4 : 2.2);
+        this.shakeAge = 240;
+        throttle('makar-special-vfx', 95, () => sfx.play('common/sfx-special.wav', { volume: 0.55 }));
+    }
+
+    /** Update a bounded number of particles in board-space, independent of screen scale. */
+    public tick(delta: number) {
+        const dt = Math.max(0, Math.min(50, delta));
+        if (!this.pulses.length && !this.shards.length && !this.beams.length && !this.shakeAge) return;
+        const g = this.boardFx;
+        g.clear();
+        this.pulses = this.pulses.filter(p => (p.age += dt) < p.life);
+        this.shards = this.shards.filter(p => (p.age += dt) < p.life);
+        this.beams = this.beams.filter(p => (p.age += dt) < p.life);
+        for (const p of this.pulses) {
+            if (p.age < 0) continue;
+            const t = p.age / p.life;
+            const fade = (1 - t) ** 1.5;
+            const radius = p.radius * (0.15 + 0.85 * (1 - (1 - t) ** 2));
+            g.circle(p.x, p.y, radius * 1.15).fill({ color: p.colour, alpha: fade * 0.10 * p.strength });
+            g.circle(p.x, p.y, radius * 0.7).fill({ color: p.colour, alpha: fade * 0.16 * p.strength });
+            g.circle(p.x, p.y, radius).stroke({ color: p.colour, width: 2.8 * (1 - t) + 0.6, alpha: fade * 0.65 });
+            if (t < 0.32) g.circle(p.x, p.y, radius * 0.38).fill({ color: 0xfff8df, alpha: (1 - t / 0.32) * 0.65 });
+        }
+        for (const b of this.beams) {
+            const t = b.age / b.life;
+            const progress = Math.min(1, t * (b.kind === 'gather' ? 1.2 : 2.7));
+            const tail = b.kind === 'gather' ? Math.max(0, progress - 0.28) : 0;
+            const x = b.origin.x + (b.target.x - b.origin.x) * progress;
+            const y = b.origin.y + (b.target.y - b.origin.y) * progress;
+            const sx = b.origin.x + (b.target.x - b.origin.x) * tail;
+            const sy = b.origin.y + (b.target.y - b.origin.y) * tail;
+            const width = b.kind === 'rocket' ? 7 : b.kind === 'rainbow' ? 3 : 2;
+            const alpha = Math.min(1, (1 - t) * 1.7);
+            g.moveTo(sx, sy).lineTo(x, y).stroke({color: b.colour, width: width * 2.7, alpha: alpha * 0.15});
+            g.moveTo(sx, sy).lineTo(x, y).stroke({color: b.colour, width, alpha: alpha * 0.85});
+            g.moveTo(sx, sy).lineTo(x, y).stroke({color: 0xfff8dd, width: width * 0.35, alpha});
+            g.circle(x, y, width * 1.4).fill({color: b.colour, alpha: alpha * 0.35});
+            g.circle(x, y, width * 0.6).fill({color: 0xfffdf1, alpha});
+        }
+        for (const p of this.shards) {
+            const t = p.age / p.life;
+            const seconds = p.age / 1000;
+            const x = p.x + p.vx * seconds;
+            const y = p.y + p.vy * seconds + 120 * seconds ** 2;
+            const size = p.size * (1 - t * 0.7);
+            const a = p.spin + t * 5;
+            const dx = Math.cos(a) * size;
+            const dy = Math.sin(a) * size;
+            g.moveTo(x + dx, y + dy).lineTo(x - dy * 0.6, y + dx * 0.6).lineTo(x - dx, y - dy).lineTo(x + dy * 0.6, y - dx * 0.6).closePath().fill({color: p.colour, alpha: 1 - t});
+        }
+        this.shakeAge = Math.max(0, this.shakeAge - dt);
+        const power = this.shakePower * this.shakeAge / 240;
+        this.game.gameContainer.pivot.set(Math.sin(this.shakeAge * 0.11) * power, Math.cos(this.shakeAge * 0.15) * power * 0.55);
+        if (!this.shakeAge) this.shakePower = 0;
     }
 
     /** Auto-update every frame */
@@ -62,10 +218,15 @@ export class GameEffects extends Container {
     /** Fired when a piece is popped out from the grid */
     public async onPop(data: Match3OnPopData, target?: { x: number; y: number }) {
         const position = this.toLocal(data.piece.getGlobalPosition());
-        this.playPopExplosion(position);
+        const boardPoint = this.game.match3.board.getViewPositionByGridPosition(data.piece.getGridPosition());
+        const colour = pieceColours[data.piece.name] ?? 0xffd66e;
+        if (!data.isSpecial) {
+            const strength = data.causedBySpecial ? 0.75 : 0.55;
+            this.pulse(boardPoint, colour, this.game.match3.board.tileSize * 0.58, strength, 240);
+            this.burst(boardPoint, colour, data.causedBySpecial ? 5 : 7);
+        }
 
         if (!data.isSpecial && target) {
-            const position = this.toLocal(data.piece.getGlobalPosition());
             const piece = pool.get(Match3Piece);
             piece.setup({
                 name: data.piece.name,
@@ -78,17 +239,17 @@ export class GameEffects extends Container {
             await this.playFlyToGoal(piece, this.toLocal(target));
             this.removeChild(piece);
             pool.giveBack(piece);
-        } else if (data.isSpecial) {
-            sfx.play('common/sfx-special.wav', { volume: 0.5 });
-            earthquake(this.game.pivot, 15);
         }
     }
 
     /** Fired when a match is detected */
     public async onMatch(data: Match3OnMatchData) {
         const progress = 0.04;
-        sfx.play('common/sfx-match.wav', { speed: 1 - progress + data.combo * progress });
-        if (data.combo > 1) earthquake(this.game.pivot, Math.min(1 + data.combo * 0.5, 20));
+        throttle('makar-match-vfx', 75, () => sfx.play('common/sfx-match.wav', { speed: Math.min(1.35, 1 - progress + data.combo * progress), volume: 0.55 }));
+        if (data.combo > 1) {
+            this.shakePower = Math.max(this.shakePower, Math.min(2.5, data.combo * 0.45));
+            this.shakeAge = 240;
+        }
     }
 
     /** Fly collected pieces towards the matching goal icon. */
