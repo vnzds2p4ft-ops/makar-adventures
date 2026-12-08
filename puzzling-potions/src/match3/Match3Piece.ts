@@ -103,12 +103,12 @@ export class Match3Piece extends Container {
         this.image.alpha = 1;
         this.scale.set(1);
         this.image.texture = Texture.from(opts.name);
-        this.image.width = opts.size - (opts.highlight ? 2 : 8);
+        this.image.width = opts.size - (opts.highlight ? 1 : 0);
         this.image.height = this.image.width;
         this.highlight.visible = opts.highlight;
         this.highlight.width = opts.size;
         this.highlight.height = opts.size;
-        this.highlight.alpha = 0.3;
+        this.highlight.alpha = 0.13;
         this.area.width = opts.size;
         this.area.height = opts.size;
         this.area.interactive = opts.interactive;
