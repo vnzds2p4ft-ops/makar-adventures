@@ -1,0 +1,57 @@
+name: Makar BETA 6.0 Test Build
+
+on:
+  push:
+    branches:
+      - beta-6-test
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract update
+        run: unzip -o makar-beta-6-test-update.zip
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install dependencies
+        working-directory: puzzling-potions
+        run: npm ci
+
+      - name: Check resources
+        working-directory: puzzling-potions
+        run: npm run test:build-assets
+
+      - name: Generate assets
+        working-directory: puzzling-potions
+        run: npm run assets
+
+      - name: Check TypeScript
+        working-directory: puzzling-potions
+        run: npm run types
+
+      - name: Build game
+        working-directory: puzzling-potions
+        run: npx --no-install vite build
+
+      - name: Check build
+        working-directory: puzzling-potions
+        run: npm run test:build-output
+
+      - name: Upload test build
+        uses: actions/upload-artifact@v4
+        with:
+          name: makar-beta-6-build
+          path: puzzling-potions/dist
+          if-no-files-found: error
