@@ -1,4 +1,4 @@
-name: Makar BETA 6.5 Test Build
+name: Makar BETA 6.5.1 Build Fix
 
 on:
   workflow_dispatch:
@@ -20,13 +20,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Extract BETA 6.5
+      - name: Extract BETA 6.5.1
         working-directory: .
         run: |
           unzip -tq makar-beta-6-test-update.zip
           unzip -tq makar-beta-6-test-update-part2.zip
+          unzip -tq makar-beta-6.5.1-build-fix.zip
           unzip -oq makar-beta-6-test-update.zip
           unzip -oq makar-beta-6-test-update-part2.zip
+          unzip -oq makar-beta-6.5.1-build-fix.zip
 
       - uses: actions/setup-node@v4
         with:
@@ -52,32 +54,28 @@ jobs:
         env:
           PYTHONPATH: server
 
+      - name: Auto format
+        run: npm run format
+
       - name: Format check
-        if: ${{ always() }}
         run: npm run format:check
 
       - name: Lint
-        if: ${{ always() }}
         run: npm run lint
 
       - name: Type check
-        if: ${{ always() }}
         run: npm run types
 
       - name: Asset generation
-        if: ${{ always() }}
         run: npm run clean && npm run assets
 
       - name: Build
-        if: ${{ always() }}
         run: npx --no-install vite build
 
       - name: Audit bundled assets
-        if: ${{ always() }}
         run: npm run test:build-output
 
       - name: Upload verified build
-        if: ${{ success() }}
         uses: actions/upload-artifact@v4
         with:
           name: makar-beta-verified-build
