@@ -4,9 +4,6 @@ on:
   workflow_dispatch:
   push:
     branches: [beta-6-test]
-    paths:
-      - makar-beta-6-test-update.zip
-      - makar-beta-6-test-update-part2.zip
 
 permissions:
   contents: read
