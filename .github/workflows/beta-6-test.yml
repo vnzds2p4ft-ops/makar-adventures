@@ -1,57 +1,88 @@
-name: Makar BETA 6.0 Test Build
+name: Makar BETA 6.5 Test Build
 
 on:
+  workflow_dispatch:
   push:
-    branches:
-      - beta-6-test
+    branches: [beta-6-test]
+    paths:
+      - makar-beta-6-test-update.zip
+      - makar-beta-6-test-update-part2.zip
 
 permissions:
   contents: read
 
 jobs:
-  build:
+  verify:
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
+    defaults:
+      run:
+        working-directory: puzzling-potions
+
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Extract update
-        run: unzip -o makar-beta-6-test-update.zip
+      - name: Extract BETA 6.5
+        working-directory: .
+        run: |
+          unzip -tq makar-beta-6-test-update.zip
+          unzip -tq makar-beta-6-test-update-part2.zip
+          unzip -oq makar-beta-6-test-update.zip
+          unzip -oq makar-beta-6-test-update-part2.zip
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: '24'
+          cache: npm
+          cache-dependency-path: puzzling-potions/package-lock.json
 
       - name: Install dependencies
-        working-directory: puzzling-potions
         run: npm ci
 
-      - name: Check resources
-        working-directory: puzzling-potions
+      - name: Source asset audit
         run: npm run test:build-assets
 
-      - name: Generate assets
-        working-directory: puzzling-potions
-        run: npm run assets
+      - name: Model regressions
+        run: |
+          set -e
+          for test in scripts/*-regression.cjs scripts/*-regression.mjs scripts/regression.cjs; do
+            node "$test"
+          done
 
-      - name: Check TypeScript
-        working-directory: puzzling-potions
+      - name: Server tests
+        run: python3 -m unittest discover -s server -p 'test_*.py'
+        env:
+          PYTHONPATH: server
+
+      - name: Format check
+        if: ${{ always() }}
+        run: npm run format:check
+
+      - name: Lint
+        if: ${{ always() }}
+        run: npm run lint
+
+      - name: Type check
+        if: ${{ always() }}
         run: npm run types
 
-      - name: Build game
-        working-directory: puzzling-potions
+      - name: Asset generation
+        if: ${{ always() }}
+        run: npm run clean && npm run assets
+
+      - name: Build
+        if: ${{ always() }}
         run: npx --no-install vite build
 
-      - name: Check build
-        working-directory: puzzling-potions
+      - name: Audit bundled assets
+        if: ${{ always() }}
         run: npm run test:build-output
 
-      - name: Upload test build
+      - name: Upload verified build
+        if: ${{ success() }}
         uses: actions/upload-artifact@v4
         with:
-          name: makar-beta-6-build
+          name: makar-beta-verified-build
           path: puzzling-potions/dist
           if-no-files-found: error
