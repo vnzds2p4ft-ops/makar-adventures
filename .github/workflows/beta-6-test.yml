@@ -1,4 +1,4 @@
-name: Makar BETA 6.5.1 Build Fix
+name: Makar BETA 7.0.2 Build Fix
 
 on:
   workflow_dispatch:
@@ -35,6 +35,10 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: puzzling-potions/package-lock.json
+
+      - name: Apply BETA 7.0.2 regression correction
+        working-directory: .
+        run: node ci/beta7-regression-fix.mjs
 
       - name: Install dependencies
         run: npm ci

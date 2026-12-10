@@ -15,9 +15,20 @@ jobs:
       uses: actions/setup-node@v4
       with:
         node-version: 24
+    - name: Extract Makar test overlays
+      if: github.ref_name == 'beta-6-test' && inputs.game == 'puzzling-potions'
+      run: |
+        unzip -oq makar-beta-6-test-update.zip
+        unzip -oq makar-beta-6-test-update-part2.zip
+        unzip -oq makar-beta-6.5.1-build-fix.zip
+        node ci/beta7-regression-fix.mjs
     - name: Install dependencies
       working-directory: ./${{ inputs.game }}
       run: npm ci
+    - name: Format extracted Makar test sources
+      if: github.ref_name == 'beta-6-test' && inputs.game == 'puzzling-potions'
+      working-directory: ./${{ inputs.game }}
+      run: npm run format
     - name: Build Game
       working-directory: ./${{ inputs.game }}
       run: npm run build
