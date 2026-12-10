@@ -1,0 +1,26 @@
+import fs from 'node:fs';
+const root = 'puzzling-potions/';
+function edit(path, from, to) {
+  const p = root + path, text = fs.readFileSync(p, 'utf8');
+  if (text.includes(to)) return;
+  if (text.split(from).length !== 2) throw new Error('Unexpected source: ' + path + ' / ' + from);
+  fs.writeFileSync(p, text.replace(from, to));
+}
+edit('src/ui/PremiumGameplayLayout.ts', 'const sceneWidth = Math.min(width, 375 * hudScale);', 'const sceneWidth = wide ? Math.min(width, 375 * hudScale) : width;');
+edit('src/ui/PremiumGameplayLayout.ts', 'const top = 152 * hudScale;', 'const top = 140 * hudScale;');
+edit('src/ui/PremiumGameplayLayout.ts', 'const bottom = height - 108 * hudScale;', 'const bottom = height - 84 * hudScale;');
+edit('src/ui/PremiumGameplayLayout.ts', '(sceneWidth - 26 * hudScale)', '(sceneWidth - 18 * hudScale)');
+edit('src/ui/PremiumGameplayLayout.ts', 'toolsY: height - 45 * hudScale', 'toolsY: height - 43 * hudScale');
+edit('src/screens/GameScreen.ts', "gameTypography(32, 0xffffff, 0x352061)", "{ ...gameTypography(37, 0xffffff, 0x28124d), fontFamily: 'system-ui, Arial Black, sans-serif', stroke: { color: 0x28124d, width: 2.8, join: 'round' } }");
+edit('src/screens/GameScreen.ts', 'gameTypography(17, 0xffffff, 0x352061)', "{ ...gameTypography(17, 0xffffff, 0x28124d), fontFamily: 'system-ui, Arial Black, sans-serif', stroke: { color: 0x28124d, width: 2, join: 'round' } }");
+edit('src/screens/GameScreen.ts', 'this.movesLabel.position.set(hc.moves.x, 80);','this.movesLabel.position.set(hc.moves.x, 79);');
+edit('src/ui/PremiumHud.ts', 'gameTypography(13,0xffffff,0x72132c)', "{ ...gameTypography(15,0xffffff,0x631126), fontFamily: 'system-ui, Arial Black, sans-serif', stroke: { color: 0x631126, width: 1.8, join: 'round' } }");
+edit('src/ui/PremiumHud.ts', 'gearArt.width = gearArt.height = 48;', 'gearArt.width = gearArt.height = 53;');
+edit('src/ui/Shelf.ts', 'cells.rect(x+c*s,y+r*s,s+.15,s+.15).fill((r+c)%2?0x858fd4:0x8995df);', 'cells.rect(x+c*s,y+r*s,s+.15,s+.15).fill((r+c)%2?0x7f8cd3:0x8491d9);');
+edit('src/ui/Shelf.ts', 'const layers=[{color:0x15336a,width:.29},{color:0xe7b34a,width:.23},{color:0x423281,width:.195},{color:0x7e72d4,width:.14},{color:0xa7a1ef,width:.055}];', 'const layers=[{color:0x102453,width:.38,offset:.035},{color:0xe7b450,width:.34,offset:0},{color:0x44246e,width:.29,offset:0},{color:0x6651ad,width:.22,offset:0},{color:0x9e97e0,width:.12,offset:-.018},{color:0x39317a,width:.065,offset:.026}];');
+edit('src/ui/Shelf.ts', 'contour.moveTo(x+(h?run.start:run.line)*s,y+(h?run.line:run.start)*s)\n                .lineTo(x+(h?run.end:run.line)*s,y+(h?run.line:run.end)*s)', 'contour.moveTo(x+(h?run.start:run.line)*s,y+(h?run.line:run.start)*s+layer.offset*s)\n                .lineTo(x+(h?run.end:run.line)*s,y+(h?run.line:run.end)*s+layer.offset*s)');
+edit('src/ui/Shelf.ts', 'this.framePadding={horizontal:s*.29,vertical:s*.29};','this.framePadding={horizontal:s*.38,vertical:s*.45};');
+edit('src/ui/TilePolish.ts', "'piece-frog': { width: .59, height: .18, y: .44, alpha: .34 }", "'piece-frog': { width: .66, height: .21, y: .40, alpha: .35 }");
+edit('src/ui/TilePolish.ts', "'piece-newt': { width: .71, height: .19, y: .44, alpha: .35 }", "'piece-newt': { width: .74, height: .22, y: .41, alpha: .35 }");
+edit('src/ui/TilePolish.ts', "'piece-dragon': { width: .70, height: .19, y: .40, alpha: .35 }", "'piece-dragon': { width: .74, height: .23, y: .40, alpha: .35 }");
+console.log('BETA 7.1 reference visual polish applied');

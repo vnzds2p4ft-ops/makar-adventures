@@ -22,6 +22,7 @@ jobs:
         unzip -oq makar-beta-6-test-update-part2.zip
         unzip -oq makar-beta-6.5.1-build-fix.zip
         node ci/beta7-regression-fix.mjs
+        node ci/beta7-visual-polish.mjs
     - name: Install dependencies
       working-directory: ./${{ inputs.game }}
       run: npm ci

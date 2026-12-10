@@ -1,4 +1,4 @@
-name: Makar BETA 7.0.2 Build Fix
+name: Makar BETA 7.1 Visual Polish
 
 on:
   workflow_dispatch:
@@ -38,7 +38,9 @@ jobs:
 
       - name: Apply BETA 7.0.2 regression correction
         working-directory: .
-        run: node ci/beta7-regression-fix.mjs
+        run: |
+          node ci/beta7-regression-fix.mjs
+          node ci/beta7-visual-polish.mjs
 
       - name: Install dependencies
         run: npm ci
