@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 const root='puzzling-potions/';
 function edit(file,a,b){const p=root+file,s=fs.readFileSync(p,'utf8');assert.equal(s.split(a).length,2,'Settings patch mismatch: '+file+' / '+a);fs.writeFileSync(p,s.replace(a,b));}
 const hud='src/ui/PremiumHud.ts';
-edit(hud,"import gsap from 'gsap';","import gsap from 'gsap';\nimport { hapticsEnabled } from '../utils/gameFeedback';");
+// Haptic preference is read directly to avoid initializing audio in the HUD module.
 edit(hud,'this.bindCircle(this.gear, () => this.toggleSettings());',[
 'this.bindCircle(this.gear, () => {',
 '            if (!this.interactiveChildren || this.canOpen?.() === false) return;',
@@ -15,7 +15,7 @@ edit(hud,'this.bindCircle(this.gear, () => this.toggleSettings());',[
 edit(hud,'    private toggleSettings() {',[
 '    private settingsTapFeedback() {',
 '        // Browser vibration is optional; respect the existing user preference.',
-'        try { if (hapticsEnabled() && typeof navigator !== "undefined" && typeof navigator.vibrate === "function") navigator.vibrate(8); } catch { /* optional hardware */ }',
+'        try { if (localStorage.getItem("makar.haptics") === "true" && typeof navigator !== "undefined" && typeof navigator.vibrate === "function") navigator.vibrate(8); } catch { /* optional hardware */ }',
 '        // Animate backing opacity, not layout scale or the touch area.',
 '        const backing=this.gear.children[0];',
 '        gsap.killTweensOf(backing);',
