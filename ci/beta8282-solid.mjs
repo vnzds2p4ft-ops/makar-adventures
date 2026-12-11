@@ -1,0 +1,37 @@
+// BETA 8.2.8.2 — solid cells and gravity-driven fragments. No new textures.
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const root='puzzling-potions/';
+function edit(file,a,b){const p=root+file,s=fs.readFileSync(p,'utf8');assert.equal(s.split(a).length,2,'Patch mismatch '+file+' / '+a);fs.writeFileSync(p,s.replace(a,b));}
+const state='src/match3/ObstacleState.ts';
+edit(state,"return ['ice','vine','crate','flower','vegetation'].includes(kind);","return ['ice','vine','crate','flower','vegetation','stone','lock','colorLock','generator'].includes(kind);");
+edit(state,"return kind === 'ice' ? 2 : isSolidObstacle(kind) ? 3 : undefined;","return kind === 'ice' ? 2 : ['vine','crate','flower','vegetation'].includes(kind) ? 3 : undefined;");
+const art='src/ui/PremiumObstacleArt.ts';
+edit(art,"import { stagedObstacleHp }", "import { isSolidObstacle, stagedObstacleHp }");
+edit(art,"if (stagedObstacleHp(kind) !== undefined) return {family:'object' as const,size:1,x:0,y:0};\n    if (['stone','flower','vegetation','lock','colorLock','generator'].includes(kind)) return {family,size:.87,x:.04,y:.04};","if (isSolidObstacle(kind)) return {family:kind === 'generator' ? 'device' as const : 'object' as const,size:1,x:0,y:0};");
+edit(art,"vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - size * .6,\n            gravity: size * 3.2, life: destroyed ? 440 : 250", "vx: Math.cos(angle) * speed * .30, vy: size * .40 + Math.abs(Math.sin(angle)) * speed * .55,\n            gravity: size * 4.2, life: destroyed ? 530 : 350");
+const layer='src/ui/ObstacleLayer.ts';
+edit(layer,"if(piece && isSolidObstacle(old.kind))piece.visible=true;","if(piece && isSolidObstacle(old.kind)){piece.visible=true;piece.unlock();}");
+edit(layer,"if(piece && isSolidObstacle(o.kind))piece.visible=true;","if(piece && isSolidObstacle(o.kind)){piece.visible=true;piece.unlock();}");
+edit(layer,"if(hidden && isSolidObstacle(o.kind))hidden.visible=false;","if(hidden && isSolidObstacle(o.kind)){hidden.visible=false;hidden.lock();}");
+edit(layer,"if(o.hp===0 && !reducedEffects()", "if(o.hp===0 && !isSolidObstacle(o.kind) && !reducedEffects()");
+edit(layer,"if(!reducedEffects() && this.transitions.length<obstacleEffectLimits.transitions)\n                    this.transitions.push({art:next", "if(!isSolidObstacle(o.kind) && !reducedEffects() && this.transitions.length<obstacleEffectLimits.transitions)\n                    this.transitions.push({art:next");
+edit(layer,"    tick(dt: number) {\n        for(let i=this.transitions", "    tick(dt: number) {\n        for(const o of this.state.cells){\n            if(!isSolidObstacle(o.kind))continue;\n            const piece=this.board.getPieceByPosition(o);\n            if(piece && (piece.visible || !piece.isLocked())){piece.visible=false;piece.lock();}\n        }\n        for(let i=this.transitions");
+edit(layer,"vx:f.vx*1.8,vy:f.vy*1.8,elapsed:0,life:destroyed?530:270", "vx:f.vx,vy:f.vy,elapsed:0,life:f.life");
+edit(layer,"Math.random, p=>!this.freeze.contains(p));", "Math.random, p=>!this.freeze.contains(p), p=>this.state.isFrozen(p));");
+const board='src/match3/Match3Board.ts';
+edit(board,"        this.piecesContainer.addChild(piece);\n        return piece;", "        this.piecesContainer.addChild(piece);\n        if(this.isFrozen?.(position)){piece.visible=false;piece.lock();}\n        return piece;");
+edit(board,"            if (this.isFrozen(position)) return;\n            match3SetPieceType(this.grid, position, 0);", "            return;");
+const devices='src/match3/BoardDevices.ts';
+edit(devices,"allowed:(p:Match3Position)=>boolean=()=>true) {\n    const next", "allowed:(p:Match3Position)=>boolean=()=>true, blocked:(p:Match3Position)=>boolean=()=>false) {\n    const next");
+edit(devices,"if (valid(from) && valid(to) &&", "if (valid(from) && valid(to) && !blocked(from) && !blocked(to) &&");
+edit(devices,"if (o.kind !== 'generator' || !valid(o) || next[o.row][o.column] !== 0 || !types.length) continue;", "if (o.kind !== 'generator' || !valid(o) || !types.length) continue;\n        const position = blocked(o) ? [[1,0],[0,1],[0,-1],[-1,0]].map(([dr,dc])=>({row:o.row+dr,column:o.column+dc})).find(p=>valid(p)&&!blocked(p)&&next[p.row][p.column]===0) : next[o.row][o.column]===0 ? {row:o.row,column:o.column} : undefined;\n        if(!position)continue;");
+edit(devices,"next[o.row][o.column] = type;\n        spawns.push({position:{row:o.row,column:o.column},type});", "next[position.row][position.column] = type;\n        spawns.push({position,type});");
+edit(devices,".find(p=>valid(p) && next[p.row][p.column]===0)", ".find(p=>valid(p) && !blocked(p) && next[p.row][p.column]===0)");
+const tile='src/ui/TileBreak.ts';
+edit(tile,'TILE_FRAGMENT_LIFE = 310','TILE_FRAGMENT_LIFE = 480');
+edit(tile,"    const angle = (index + 0.5) * Math.PI * 2 / TILE_FRAGMENT_COUNT - Math.PI / 2;\n    const spread = tile * (0.04 + 0.72 * (1 - (1 - t) ** 2));\n    return { x: Math.cos(angle) * spread, y: Math.sin(angle) * spread + tile * 0.48 * t * t,", "    const lane=(index+.5)/TILE_FRAGMENT_COUNT*2-1;\n    return { x: tile*lane*.26*t, y: tile*((.24+.09*(index%3))*t+1.35*t*t),");
+const p='scripts/premium655-regression.cjs';
+edit(p,"const staged=['ice','vine','crate','flower','vegetation'].includes(kind);\n  const referenceLarge=['stone','lock','colorLock','generator'].includes(kind);\n  check(staged?p.size===1&&p.x===0&&p.y===0:p.family==='overlay'?p.x===0&&p.y===0:referenceLarge?p.size===.87&&p.x===.04&&p.y===.04:p.size<=.56,'obstacle fits its cell');", "const staged=['ice','vine','crate','flower','vegetation'].includes(kind);\n  const solid=staged||['stone','lock','colorLock','generator'].includes(kind);\n  check(solid?p.size===1&&p.x===0&&p.y===0:p.family==='overlay'?p.x===0&&p.y===0:p.size<=.56,'obstacle fits its cell');");
+edit('scripts/premium-obstacle-art-regression.cjs',"!['ice','vine','honey','crate','flower','vegetation'].includes(kind)","!['ice','vine','honey','crate','flower','vegetation','stone','lock','colorLock','generator'].includes(kind)");
+console.log('BETA 8.2.8.2 solid obstacle and downward fragment patch applied');

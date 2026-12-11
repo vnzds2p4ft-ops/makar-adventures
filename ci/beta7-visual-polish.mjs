@@ -48,6 +48,7 @@ if (fs.existsSync('makar-beta-8-sapphire.zip')) {
         execFileSync('unzip', ['-oq', 'makar-beta-8.2.8.1-obstacles.zip'], { stdio: 'inherit' });
         await import('./beta8281-destruction.mjs');
         await import('./beta8281-regression-fix.mjs');
+        await import('./beta8282-solid.mjs');
     }
 } else {
     console.log('Sapphire archive not yet uploaded; retaining BETA 7.2 artwork.');
