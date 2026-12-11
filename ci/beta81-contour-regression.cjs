@@ -26,7 +26,7 @@ function test(rows,columns,mask){
     const [cells,art,contour]=shelf.children[0].children;
     const expected=[];for(let r=0;r<rows;r++)for(let c=0;c<columns;c++)if(mask?.[r]?.[c]!=='0')expected.push([r,c]);
     assert.equal(cells.rectangles.length,expected.length);assert.equal(art.children.length,expected.length);
-    expected.forEach(([r,c],i)=>{const x=(c-columns/2)*size,y=(r-rows/2)*size;assert.deepEqual(cells.rectangles[i],[x,y,size+.15,size+.15]);assert.equal(art.children[i].x,x+size/2);assert.equal(art.children[i].y,y+size/2);assert.equal(art.children[i].alpha,.12);assert.equal(cells.fills[i],sapphireCellColor(r,c,rows));});
+    expected.forEach(([r,c],i)=>{const x=(c-columns/2)*size,y=(r-rows/2)*size;assert.deepEqual(cells.rectangles[i],[x,y,size+.15,size+.15]);assert.equal(art.children[i].x,x+size/2);assert.equal(art.children[i].y,y+size/2);assert.equal(art.children[i].alpha,0);assert.equal(art.children[i].visible,false);assert.equal(cells.fills[i],sapphireCellColor(r,c,rows));});
     assert.deepEqual(shelf.framePadding,{horizontal:size*.38,vertical:size*.45});
     assert.ok(contour.paths.every(p=>p.style.width<=size*.4+1e-7),'unchanged maximum contour thickness');
     const {runs}=frameLayout(rows,columns,mask);
@@ -82,8 +82,8 @@ console.log('BETA 8.2.4.3 material profile verified');
 const components=c=>[(c>>16)&255,(c>>8)&255,c&255];
 for(let rows=1;rows<=12;rows++)for(let r=0;r<rows;r++){
  const a=components(sapphireCellColor(r,0,rows)),b=components(sapphireCellColor(r,1,rows));
- assert.ok(a.every((v,i)=>Math.abs(v-b[i])<=8),'subtle checkerboard');
- assert.ok(a[0]<=14&&a[1]<=73&&a[2]<=149,'reference-derived deep blue');
+ assert.ok(a.every((v,i)=>Math.abs(v-b[i])<=6),'subtle checkerboard');
+ assert.ok(a[0]<=13&&a[1]<=72&&a[2]<=148,'reference-derived deep blue');
 }
 assert.ok(sapphireCellColor(0,0,9)>sapphireCellColor(8,0,9),'depth gradient');
 console.log('Stage 5 sapphire cell colors and unchanged mask verified');

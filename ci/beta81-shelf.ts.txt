@@ -132,9 +132,9 @@ function drawContour(contour: Graphics, runs: FrameRun[], x: number, y: number, 
 export function sapphireCellColor(row: number, column: number, rows: number): number {
     const t = Math.max(0, Math.min(1, row / Math.max(1, rows - 1)));
     const alternate = (row + column) % 2 === 0 ? 1 : 0;
-    const r = Math.round(9 - 5 * t + 5 * alternate);
-    const g = Math.round(66 - 12 * t + 7 * alternate);
-    const b = Math.round(141 - 13 * t + 8 * alternate);
+    const r = Math.round(10 - 5 * t + 3 * alternate);
+    const g = Math.round(67 - 12 * t + 5 * alternate);
+    const b = Math.round(142 - 13 * t + 6 * alternate);
     return (r << 16) | (g << 8) | b;
 }
 
@@ -174,7 +174,9 @@ export class Shelf extends Container {
                 cell.position.set(x + (c + 0.5) * size, y + (r + 0.5) * size);
                 cell.width = size;
                 cell.height = size;
-                cell.alpha = 0.12;
+                // The original decorative inset is retained for compatibility but not drawn.
+                cell.alpha = 0;
+                cell.visible = false;
                 cell.eventMode = 'none';
                 cellArt.addChild(cell);
             }
