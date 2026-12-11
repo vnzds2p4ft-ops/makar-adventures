@@ -44,3 +44,19 @@ function test(rows,columns,mask){
 test(9,7,undefined);for(const mask of Object.values(boardShapes))test(9,7,mask);for(let i=1;i<=campaignSize;i++)test(9,7,campaignLevel(i).mask);
 for(let bits=0;bits<512;bits++){const mask=Array.from({length:3},(_,r)=>Array.from({length:3},(_,c)=>bits&(1<<(r*3+c))?'1':'0').join(''));test(3,3,mask);}
 console.log(cases+' Sapphire contour and cell mask cases passed (mocked graphics; no GPU rendering).');
+
+const {rasterSapphireFrame,sapphireFrameColor}=require('../src/ui/SapphireReferenceFrame.ts');
+const rectangle=[[{x:0,y:0},{x:7,y:0},{x:7,y:9},{x:0,y:9}]];
+const shape=[[{x:0,y:0},{x:3,y:0},{x:3,y:2},{x:5,y:2},{x:5,y:5},{x:0,y:5}]];
+for(const [loops,w,h] of [[rectangle,7,9],[shape,5,5],[[],3,3]]){
+ const r=rasterSapphireFrame(loops,w,h,24);
+ assert.equal(r.rgba.length,r.width*r.height*4);
+ const alphas=r.rgba.filter((_,i)=>i%4===3);
+ assert.equal(alphas.some(a=>a>0),loops.length>0);
+ assert.ok(alphas.some(a=>a===0));
+ assert.equal(r.pad,24*.22);
+}
+const glint=sapphireFrameColor(1,0,(180-62)/731,0,.1);
+const dark=sapphireFrameColor(1,0,(650-62)/731,0,.75);
+assert.ok(glint[0]>dark[0]+80,'reference glints preserved');
+console.log('Reference-derived raster frame texture checks passed (no device rendering).');

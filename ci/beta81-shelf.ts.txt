@@ -1,4 +1,5 @@
-import { Container, Graphics, Sprite } from 'pixi.js';
+import { Container, Graphics, Sprite, Texture } from 'pixi.js';
+import { rasterSapphireFrame } from './SapphireReferenceFrame';
 import { frameLayout } from './BoardFrameLayout';
 import type { FrameRun } from './BoardFrameLayout';
 import type { BoardWorld } from './BoardVisualStyle';
@@ -130,6 +131,7 @@ function drawContour(contour: Graphics, runs: FrameRun[], x: number, y: number, 
 /** BETA81_POLISH: Sapphire artwork, with original board mask and layout. */
 export class Shelf extends Container {
     private readonly base = new Container();
+    private frameTexture?: Texture;
     public framePadding?: { horizontal: number; vertical: number };
 
     constructor() {
@@ -171,7 +173,38 @@ export class Shelf extends Container {
         const { runs } = frameLayout(rows, columns, mask);
         const contour = new Graphics();
         drawContour(contour, runs, x, y, size);
-        this.base.addChild(contour);
+        // The approved material is drawn as a transparent raster, not stacked flat lines.
+        // Preserve the old vector contour as a fallback for unavailable canvas contexts.
+        if (typeof document !== 'undefined' && typeof document.createElement === 'function' && Texture) {
+            try {
+                const raster = rasterSapphireFrame(closedLoops(runs), columns, rows, size);
+                const canvas = document.createElement('canvas');
+                canvas.width = raster.width;
+                canvas.height = raster.height;
+                const ctx = canvas.getContext('2d');
+                if (ctx) {
+                    const pixels = ctx.createImageData(raster.width, raster.height);
+                    pixels.data.set(raster.rgba);
+                    ctx.putImageData(pixels, 0, 0);
+                    this.frameTexture = Texture.from(canvas);
+                    const frame = new Sprite(this.frameTexture);
+                    frame.position.set(x - raster.pad, y - raster.pad);
+                    frame.width = raster.logicalWidth;
+                    frame.height = raster.logicalHeight;
+                    frame.eventMode = 'none';
+                    contour.destroy();
+                    this.base.addChild(frame);
+                } else {
+                    this.base.addChild(contour);
+                }
+            } catch {
+                this.frameTexture?.destroy(true);
+                this.frameTexture = undefined;
+                this.base.addChild(contour);
+            }
+        } else {
+            this.base.addChild(contour);
+        }
         this.framePadding = { horizontal: size * 0.38, vertical: size * 0.45 };
     }
 
@@ -180,5 +213,7 @@ export class Shelf extends Container {
         for (const child of this.base.removeChildren()) {
             child.destroy({ children: true });
         }
+        this.frameTexture?.destroy(true);
+        this.frameTexture = undefined;
     }
 }

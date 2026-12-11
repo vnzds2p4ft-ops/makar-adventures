@@ -1,0 +1,81 @@
+// BETA 8.2.4.1: sampled RGB texture from the approved 853×1844 frame reference.
+// Straight bevels are sampled from its four edges; rounded corners blend adjacent directions.
+// This is an adapted raster texture, not a screenshot or a new generated asset.
+export type FramePoint = { x: number; y: number };
+type Strip = { positions: number[]; rows: number[][] };
+function strip(positions: number[], hex: string[]): Strip {
+    return { positions, rows: hex.map(row => Array.from({ length: 36 }, (_, i) => parseInt(row.slice(i * 2, i * 2 + 2), 16))) };
+}
+const horizontal = [62,110,180,220,300,350,430,470,550,650,760,793].map(x => (x - 62) / 731);
+const vertical = [490,720,960,1200,1420].map(y => (y - 490) / 930);
+const top = strip(horizontal, ["0463dc73d1fc51c2fc0f97fb1db2fd07bffd01c7fe01bafd0296f9046ded0367e60549ae","045fcbb1eafd8ad4fb0d76f40365e60153d1006cda019cf40296f60171e60876e600196c","e4fefdfcfefef9feffdbfefe7afafe2cd0fe18a6fd0c7afb0581fd1fc7fe0678d6012381","087ae8aaf4fe76e0fc0cabfc0393fb005ae80047cd0055d20078ea1ec3ff0a67d5012178","036bda90d8fd8de7fb47e5fb41e4fe0169f4024bd1004fcd006ae50aa3fd0a73da012d8c","0463dd6bd9fd4dd5fd98fbfda8fdff0296fb0563e80156d9006de721a5f9066ae5f39b06","25afee68fafe78fcfef2fefef7fefe5df8fe3ce9fe24c3fc2db7fc52d8fe0f75ef0368f7","0f78e19aebfe91f6fe3bf6fb3af3fd0476fd025ded0163eb0785f94ed9fe086ad8022382","0866c9a9e2fec1f7fb29c3fc0788f5015be80144cb005dd70080ed22c8fe066ed5001b77","1858c096e5fc6cc5fb0468ef015fe70163df1ac8fa1cd1fd0396f60272e40876df021c6e","0b64d4aaedfc60c1fb0275f30064e70057d60062db0082ec0198f9016be1086bdb021769","2164c986ddfd71d6fc3cbffc89f3fd53effd0dd4fe01bcf802aef5037eec035ada024dca"]);
+const bottom = strip(horizontal, ["092e80023086003da5002d9c0052cc00a8f70af1fd1cf3fe7af1fc4fd2fc27a5f81264d3","0b2f74032c7a0047a70033960268d607d7fc4afcfd16c4fd1086f91680f71580ef0a397f","03338f01358d015fc30042b1006be202c4fd1cf9fd1adefb55c2fd2493f8148cf7114ea1","012f840032850152b50038a30061da02c3fd14fafe1edcfe36b0fe1d89f6097cef09417e","0343a602439f016ad10143bd015ee101a9fe0cecfe54f6fc91e1fc389ff80f74e3062867","0247ad0147b4019bf8005ce50158ea019bfa06dffd44f2fbb0f1fd3ca2f6108cf61753a5","093ebd0842ca44c7fc34d7fb46f1fc92fdfff7fdfdf3fdfdaafdfe84e9fb3192ef011761","012c8c0134aa15a9fc0774f6066dfa02b6fd1cf5fd52f3fab0f4fd46b1f91697fb1453a8","03a1eb0490e20161c60032a20054d501a0fd06e9ff24e9f96dcefd2495f6047ee912489b","012e7a0032890047b0002e9b0058d601c3fc1dfafd10d2fd50bdfc339bf70e65cd001a54","0822640126730042a9002f9a0161de08d0fd35f8fd11c0fd0b82fa1c84f50a6ddf0f3c82","08277f0233880061c9003aae0058d50292f002e3fc55fbfddbfefe84f1fe64d7fd1284f3"]);
+const left = strip(vertical, ["035ccf025bd70058d8015dde029ffa01a4fb0194f6018cf6016ce70151d6013bc5023db4","055ccc0560d40987ec2ed2fe1fc9fc006de8016fe7016de50157d0003db30235a3001a6e","1877db0267d50045c30042c20062db01a1fa0ccffe04c6fd007de60152c40340b00c1e54","095ecf025dd20c80eb31c2fd23c3fe008ef201b5fd0ac5fd0078e10046b90237a8011b6f","297cd0066fd3015bd3005cd60059d40492f318e0fe0cd8fd01a0f90164dc0152d7001e76"]);
+const right = strip(vertical, ["0a36a60157cd0062d60188ed027ce9015bd90061e213b4ff0e9efc0150ca013aae002682","02268a0051d00070df13d8fe13cefe016fe50173f02dd2fe1187f20242af002e93021a68","0338a8014cc90069dd01a3fa007be8014ecc0154d5037eef0259d40233a4022c93022068","9471770a6fe00260d5025bd40061d80aaefd4ae2fd48c5fc1586f40248b70037a21585c9","014cc20071d4007fe3008aed008ff101c5fe03c4fc10bffd0586ee0249be0440ad001f7a"]);
+const clamp = (v: number) => Math.max(0, Math.min(1, v));
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+function sample(s: Strip, u: number, v: number, channel: number): number {
+    u = clamp(u); v = clamp(v) * 11;
+    let j = 0;
+    while (j < s.positions.length - 2 && u > s.positions[j + 1]) j++;
+    const p = clamp((u - s.positions[j]) / (s.positions[j + 1] - s.positions[j]));
+    const a = Math.floor(v), b = Math.min(11, a + 1), f = v - a;
+    return mix(mix(s.rows[j][a * 3 + channel], s.rows[j][b * 3 + channel], f),
+        mix(s.rows[j + 1][a * 3 + channel], s.rows[j + 1][b * 3 + channel], f), p);
+}
+export function sapphireFrameColor(dx: number, dy: number, u: number, v: number, across: number): number[] {
+    const h = dx >= 0 ? top : bottom;
+    const verticalStrip = dy >= 0 ? right : left;
+    const weight = Math.abs(dx) / Math.max(1e-9, Math.abs(dx) + Math.abs(dy));
+    return [0,1,2].map(c => Math.round(mix(sample(verticalStrip, v, across, c), sample(h, u, across, c), weight)));
+}
+function toward(a: FramePoint, b: FramePoint): FramePoint {
+    const d = Math.hypot(b.x-a.x,b.y-a.y);
+    if (!d) return a;
+    const f = Math.min(.19,d/2)/d;
+    return {x:mix(a.x,b.x,f),y:mix(a.y,b.y,f)};
+}
+function rounded(loop: FramePoint[]): FramePoint[] {
+    const out: FramePoint[] = [];
+    for(let i=0;i<loop.length;i++){
+        const p=loop[i],a=toward(p,loop[(i+loop.length-1)%loop.length]),b=toward(p,loop[(i+1)%loop.length]);
+        out.push(a);
+        for(let k=1;k<=8;k++){
+            const t=k/8, q=1-t;
+            out.push({x:q*q*a.x+2*q*t*p.x+t*t*b.x,y:q*q*a.y+2*q*t*p.y+t*t*b.y});
+        }
+    }
+    return out;
+}
+/** Render the actual sampled material along the original board mask. No cells are changed. */
+export function rasterSapphireFrame(loops: FramePoint[][], columns: number, rows: number, tile: number) {
+    const pad = tile * .22, logicalWidth = columns*tile+2*pad, logicalHeight = rows*tile+2*pad;
+    const scale = Math.min(2,1100/Math.max(logicalWidth,logicalHeight));
+    const width=Math.max(1,Math.ceil(logicalWidth*scale)),height=Math.max(1,Math.ceil(logicalHeight*scale));
+    const rgba=new Uint8ClampedArray(width*height*4),nearest=new Float32Array(width*height);
+    nearest.fill(Infinity);
+    const step=tile*scale, inset=pad*scale, half=step*.16, radius=half+1;
+    for(const loop of loops){
+        const path=rounded(loop);
+        for(let i=0;i<path.length;i++){
+            const a=path[i],b=path[(i+1)%path.length];
+            const ax=a.x*step+inset,ay=a.y*step+inset,bx=b.x*step+inset,by=b.y*step+inset;
+            const dx=bx-ax,dy=by-ay,len2=dx*dx+dy*dy;
+            if(len2<1e-8)continue;
+            const x0=Math.max(0,Math.floor(Math.min(ax,bx)-radius)),x1=Math.min(width-1,Math.ceil(Math.max(ax,bx)+radius));
+            const y0=Math.max(0,Math.floor(Math.min(ay,by)-radius)),y1=Math.min(height-1,Math.ceil(Math.max(ay,by)+radius));
+            for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+                const px=x+.5-ax,py=y+.5-ay,t=clamp((px*dx+py*dy)/len2),ex=px-dx*t,ey=py-dy*t,d2=ex*ex+ey*ey,k=y*width+x;
+                if(d2>=nearest[k]||d2>=radius*radius)continue;
+                const d=Math.sqrt(d2), alpha=clamp(half+.5-d);
+                if(alpha<=0)continue;
+                nearest[k]=d2;
+                const signed=(dx*py-dy*px)>=0?d:-d;
+                const color=sapphireFrameColor(dx,dy,(x-inset)/(columns*step),(y-inset)/(rows*step),.5+signed/(2*half));
+                const index=k*4;
+                rgba[index]=color[0];rgba[index+1]=color[1];rgba[index+2]=color[2];rgba[index+3]=Math.round(alpha*255);
+            }
+        }
+    }
+    return {rgba,width,height,logicalWidth,logicalHeight,pad};
+}

@@ -5,6 +5,7 @@ import { inflateSync, deflateSync } from 'node:zlib';
 const root='puzzling-potions/';
 function one(s,a,b){assert.equal(s.split(a).length,2,'BETA 8.1 missing or repeated: '+a);return s.replace(a,b);}
 function edit(path,fn){const p=root+path,s=fs.readFileSync(p,'utf8');if(s.includes('BETA81_POLISH'))return;const next=fn(s);assert.notEqual(next,s);fs.writeFileSync(p,next.includes('BETA81_POLISH')?next:next+'\n// BETA81_POLISH\n');}
+fs.copyFileSync(new URL('./beta824-reference-frame.ts.txt',import.meta.url),root+'src/ui/SapphireReferenceFrame.ts');
 edit('src/ui/Shelf.ts',s=>{
     assert.ok(s.includes('BETA8_SAPPHIRE'));
     return fs.readFileSync(new URL('./beta81-shelf.ts.txt',import.meta.url),'utf8');
