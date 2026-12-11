@@ -30,7 +30,7 @@ edit(hud,"        activeTools.forEach((kind, i) => {", "        const tray=Sprit
 edit(hud,'count.position.set(21,21);','count.position.set(i===3?22.44:22.88,22);');
 edit(hud,'button.addChild(base,art,plate,badge,count);','button.addChild(base,plate,count);');
 edit(hud,'button.position.set(-122+i*65,0);','button.position.set(slotX[i],0);');
-edit(hud,'const right = Math.min(width - 26 * scale, x + 134 * scale);','const boardBottom = boardHeight > 0 ? boardY + boardHeight/2 + 12*boardScale : height - 84*scale;\n        const footerScale=Math.min(scale, Math.max(.1,(height-boardBottom-8*scale)/86));\n        const footerY=Math.min(height-43*footerScale-3*scale,Math.max(boardBottom+43*footerScale+3*scale,height-69*scale));\n        const right = x + 145.4 * footerScale;');
+edit(hud,'const right = Math.min(width - 26 * scale, x + 134 * scale);','const boardBottom = boardHeight > 0 ? boardY + boardHeight/2 + 12*boardScale : height - 84*scale;\n        const horizontalFit=Math.max(.1,(Math.min(x,width-x)-3*scale)/174);\n        const footerScale=Math.min(scale,horizontalFit, Math.max(.1,(height-boardBottom-8*scale)/86));\n        const footerY=Math.min(height-43*footerScale-3*scale,Math.max(boardBottom+43*footerScale+3*scale,height-69*scale));\n        const right = x + 145.4 * footerScale;');
 edit(hud,'this.quickTools.scale.set(scale);','this.quickTools.scale.set(footerScale);\n        this.quickTools.pivot.set(0,(toolsY-footerY)/footerScale);');
 edit(hud,'this.gear.position.set(right, toolsY);','this.gear.position.set(right, footerY);');
 edit(hud,'this.gear.scale.set(scale);','this.gear.scale.set(footerScale);');
