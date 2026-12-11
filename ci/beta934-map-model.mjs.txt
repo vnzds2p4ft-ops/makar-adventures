@@ -1,0 +1,33 @@
+// Read-only map projection. The existing Economy remains the authority for purchases and claims.
+const difficultyCodes='EEEEEMMMMMMMMMMHHHHHHHHHHHHHHHMMMMMMMMMHHHHHHHHHMMMMHMMMMHMMMMHMMMMHMMMMHMMMMHMMMMHHHHHHHHHHHHHHHHHH';
+export function mapDifficulty(id){
+    if(!Number.isInteger(id)||id<1||id>difficultyCodes.length)return undefined;
+    return {E:'easy',M:'medium',H:'hard'}[difficultyCodes[id-1]];
+}
+export function mapResourceSummary(storage,now=Date.now()){
+    const valid=(n,fallback,max=1000000000)=>Number.isSafeInteger(n)&&n>=0&&n<=max?n:fallback;
+    let raw,unavailable=false;
+    try{raw=JSON.parse(storage.getItem('makar.economy.v1')||'null');}catch{unavailable=true;}
+    if(!raw||typeof raw!=='object')raw={};
+    const coins=valid(raw.coins,0),crystals=valid(raw.crystals,0);
+    let lives=valid(raw.lives,5,5),next=valid(raw.nextLifeAt,0,Number.MAX_SAFE_INTEGER);
+    const unlimited=valid(raw.unlimitedUntil,0,Number.MAX_SAFE_INTEGER);
+    const interval=1800000;
+    if(lives<5){
+        if(!next)next=now+interval;
+        if(now>=next){const gained=1+Math.floor((now-next)/interval);lives=Math.min(5,lives+gained);next+=gained*interval;}
+    }
+    if(lives===5)next=0;
+    const day=Math.floor(now/86400000),r=raw.rewards&&typeof raw.rewards==='object'?raw.rewards:{};
+    const storedDay=valid(r.day,day,Number.MAX_SAFE_INTEGER);
+    const lastDaily=Number.isSafeInteger(r.lastDaily)&&r.lastDaily>=-1?r.lastDaily:-1;
+    const wins=day>storedDay?0:valid(r.wins,0,3);
+    const questClaimed=day>storedDay?false:r.questClaimed===true;
+    const dailyReady=!unavailable&&day>=storedDay&&day>lastDaily;
+    const questReady=!unavailable&&day===storedDay&&wins>=3&&!questClaimed;
+    const stars=Object.values(mapWallet(storage).bestStars).reduce((a,b)=>a+b,0);
+    return {coins,crystals,stars,lives,nextLifeAt:next,unlimitedUntil:unlimited>now?unlimited:0,dailyReady,questReady,wins,unavailable};
+}
+export function mapTimer(ms){
+    const sec=Math.max(0,Math.ceil(ms/1000));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
+}

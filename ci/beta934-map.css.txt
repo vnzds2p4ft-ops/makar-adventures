@@ -1,0 +1,26 @@
+/* BETA 9.3 Sapphire map — original landscapes and trail preserved. */
+body.premium-map-page{background:radial-gradient(ellipse at top,#196db0,#081d3c 65%);color:#e9f5ff}
+.premium-map-page header a,.premium-map-page .map-actions a{background:linear-gradient(#2266ac,#11386f);border:1px solid #53c4f5;color:#fff;min-height:44px}
+.premium-map-page .hero,.premium-map-page .route,.premium-map-page .map-rewards{background:linear-gradient(145deg,#1b5696,#102b55);border-color:#53c4f5;box-shadow:0 4px 12px #06152890;color:#fff}
+.premium-map-page .map-actions{background:#081d3cf5}
+.premium-map-page .route small,.premium-map-page .notice,.premium-map-page .legend,.premium-map-page footer,.premium-map-page .route-state{color:#c9e4fa}
+.premium-map-page .world-jump,.premium-map-page .map-reward{background:linear-gradient(#205c9f,#12305e);border-color:#408cc8;color:white}
+.premium-map-page .world-jump.current-world{border-color:#edc66c}
+.premium-map-page .world-jump.locked-world{background:#132a43;color:#acbed2}
+.premium-map-page .map-reward.ready{border-color:#edc66c;background:linear-gradient(#1e649a,#133359)}
+.premium-map-page .levels{border-color:#398ac9;background:#0c2345}
+.premium-map-page .segment-label{background:#081d3ce8;color:#e9f5ff;border-color:#53c4f5}
+.premium-map-page progress{accent-color:#53c4f5}
+.premium-map-page .trail-segment .level:not(.locked).difficulty-easy{background:linear-gradient(#73c74c,#23752c);border-color:#b9e79d}
+.premium-map-page .trail-segment .level:not(.locked).difficulty-medium{background:linear-gradient(#f4d448,#c58b14);border-color:#fff0a0;color:#fff}
+.premium-map-page .trail-segment .level:not(.locked).difficulty-hard{background:linear-gradient(#353c49,#090d17);border-color:#a0b2cb}
+.premium-map-page .trail-segment .level.current{outline:2px solid #edc66c;outline-offset:3px}
+.premium-map-page .trail-segment .level.current .level-stars{color:#fff}
+.map-wallet{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:8px 0 12px}
+.map-wallet-item{min-width:0;text-align:center;background:#081d3ca8;border:1px solid #3789c8;border-radius:10px;padding:8px 3px}
+.map-wallet-item span{display:block;color:#bbd9f4;font-size:10px}
+.map-wallet-item strong{display:block;font-size:clamp(12px,3.6vw,19px);color:white;overflow-wrap:anywhere}
+.map-wallet-note{font-size:12px;color:#d4ebff;min-height:17px;margin:4px 0}
+.map-daily{display:block;text-align:center;border:1px solid #53c4f5;border-radius:12px;background:#12386e;padding:11px;margin-top:9px;text-decoration:none;color:white;min-height:44px}
+.premium-map-page .map-reward.ready strong{color:#ffe4a6}
+@media(prefers-reduced-motion:reduce){.premium-map-page .trail-segment .level.current{animation:none}}
