@@ -8,10 +8,10 @@ Feedback accepted 2026-12-11; future work, not implemented. Finish Perfect Desig
 - [ ] Begin absorbing the eligible target pieces immediately upon activation, without an initial charging or enlargement phase.
 - [ ] Draw affected pieces toward the sphere's center; shrink and remove each visual as it reaches the center. Preserve existing target selection, combos, obstacle damage and goal accounting.
 - [ ] Increase the sphere size only as pieces are absorbed, proportionally to the number absorbed, up to approximately 140% of its normal size.
-- [ ] After the final absorption, rapidly contract into a tiny black dot, then make the dot disappear completely. No final explosion or rotation.
+- [ ] After the final absorption, rapidly contract into a tiny black dot; finish with a small light flash, a thin shockwave and a few sparks as the dot disappears. The final pulse is strictly cosmetic: no additional tile removal, obstacle damage, chain activation or score. No large explosion or rotation.
 - [ ] Use one continuous animation with subtle distortion and absorption trails, without moving the sphere's center. Ordinary piece destruction outside this effect uses downward-falling debris.
 - [ ] Keep visual effects separate from gameplay state; support independent input in unaffected areas once continuous gameplay is implemented.
-- [ ] Verify zero rotation, immediate absorption, progressive growth, contraction and complete disappearance on iPhone.
+- [ ] Target total animation duration approximately 1–1.3 seconds; verify zero rotation, immediate absorption, progressive growth, contraction, cosmetic final pulse and complete disappearance on iPhone.
 
 ## 2. Continuous gameplay (high priority)
 
