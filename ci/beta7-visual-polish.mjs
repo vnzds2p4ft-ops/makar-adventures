@@ -42,6 +42,12 @@ if (fs.existsSync('makar-beta-8-sapphire.zip')) {
     await import('./beta827-powerups.mjs');
     await import('./beta8271-polish.mjs');
     await import('./beta828-obstacles.mjs');
+    // Install staged obstacles only when the approved binary asset archive has been uploaded.
+    if (fs.existsSync('makar-beta-8.2.8.1-obstacles.zip')) {
+        execFileSync('unzip', ['-tq', 'makar-beta-8.2.8.1-obstacles.zip'], { stdio: 'inherit' });
+        execFileSync('unzip', ['-oq', 'makar-beta-8.2.8.1-obstacles.zip'], { stdio: 'inherit' });
+        await import('./beta8281-destruction.mjs');
+    }
 } else {
     console.log('Sapphire archive not yet uploaded; retaining BETA 7.2 artwork.');
 }
