@@ -64,6 +64,7 @@ if (fs.existsSync('makar-beta-8-sapphire.zip')) {
         execFileSync('unzip', ['-oq', 'makar-beta-8.2.9.2-toolbar.zip'], { stdio: 'inherit' });
         await import('./beta8292-reference-toolbar.mjs');
         await import('./beta8210-counters.mjs');
+        await import('./beta8211-settings.mjs');
     }
 } else {
     console.log('Sapphire archive not yet uploaded; retaining BETA 7.2 artwork.');
