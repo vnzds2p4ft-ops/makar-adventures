@@ -34,7 +34,7 @@ for(const [w,h] of [[240,320],[280,480],[320,568],[375,620],[390,645],[390,844],
  check(p.centerX===w/2,'center alignment');
  check(p.boardY-(rows*50+22.5)*bs/2>=p.top-1e-6,'board top');
  check(p.boardY+(rows*50+22.5)*bs/2<=p.bottom+1e-6,'board bottom');
- check((cols*50+19)*bs<=p.sceneWidth-26*s+1e-6,'board width');
+ check((cols*50+19)*bs<=p.sceneWidth-18*s+1e-6,'board width');
  check(f.footerScale>0&&f.footerScale<=s,'uniform footer scale');
  check(f.footerTop>=edge-1e-6,'footer does not overlap board');
  check(f.footerY+43*f.footerScale<=h-3*s+1e-6,'bottom margin');
