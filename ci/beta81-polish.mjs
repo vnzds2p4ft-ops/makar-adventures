@@ -7,6 +7,8 @@ function one(s,a,b){assert.equal(s.split(a).length,2,'BETA 8.1 missing or repeat
 function edit(path,fn){const p=root+path,s=fs.readFileSync(p,'utf8');if(s.includes('BETA81_POLISH'))return;const next=fn(s);assert.notEqual(next,s);fs.writeFileSync(p,next+'\n// BETA81_POLISH\n');}
 edit('src/ui/Shelf.ts',s=>{
     s=one(s,'cell.alpha=.23','cell.alpha=.08');
+    s=one(s,'for(let r=0;r<rows;r++) for(let c=0;c<columns;c++) if(active(r,c)) {','for(let r=0;r<rows;r++) {\n            for(let c=0;c<columns;c++) {\n                if(active(r,c)) {');
+    s=one(s,'cellArt.addChild(cell);\n        }','cellArt.addChild(cell);\n                }\n            }\n        }');
     s=one(s,'0x3973d5:0x427fe1','0x3976cc:0x407dd3');
     const start=s.indexOf('        const layers=['),end=s.indexOf('        this.base.addChild(contour);',start);
     assert.ok(start>=0&&end>start);
@@ -22,7 +24,8 @@ edit('src/ui/Shelf.ts',s=>{
         '        const remaining=new Set(edges);',
         '        const loops:Point[][]=[];',
         '        while(remaining.size){',
-        '            const first=remaining.values().next().value!;',
+        '            const first=remaining.values().next().value;',
+        "            if(!first)throw new Error('Missing board contour edge');",
         '            remaining.delete(first);',
         '            const path=[first.a,first.b];',
         '            while(!same(path[path.length-1],path[0])){',
@@ -44,7 +47,8 @@ edit('src/ui/Shelf.ts',s=>{
         '            {color:0x2187ec,width:.10,offset:-.012,alpha:1},',
         '            {color:0x69d9ff,width:.032,offset:-.021,alpha:.82},',
         '        ];',
-        '        for(const layer of layers) for(const loop of loops){',
+        '        for(const layer of layers){',
+        '          for(const loop of loops){',
         '            const toward=(a:Point,b:Point)=>{const length=Math.hypot(b.x-a.x,b.y-a.y);',
         '                const r=Math.min(.15,length/2);return {x:a.x+(b.x-a.x)*r/length,y:a.y+(b.y-a.y)*r/length};};',
         '            const point=(p:Point)=>({x:x+p.x*s,y:y+(p.y+layer.offset)*s});',
@@ -56,6 +60,7 @@ edit('src/ui/Shelf.ts',s=>{
         '                contour.lineTo(a.x,a.y).quadraticCurveTo(b.x,b.y,c.x,c.y);',
         '            }',
         "            contour.closePath().stroke({color:layer.color,alpha:layer.alpha,width:s*layer.width,cap:'round',join:'round'});",
+        '          }',
         '        }',
         ''
     ].join('\n')+s.slice(end);
