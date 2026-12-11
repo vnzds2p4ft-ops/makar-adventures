@@ -71,7 +71,7 @@ function closedLoops(runs: FrameRun[]): Point[][] {
 function toward(a: Point, b: Point): Point {
     const length = Math.hypot(b.x - a.x, b.y - a.y);
     if (!length) return a;
-    const radius = Math.min(0.15, length / 2);
+    const radius = Math.min(0.19, length / 2);
     return {
         x: a.x + ((b.x - a.x) * radius) / length,
         y: a.y + ((b.y - a.y) * radius) / length,
@@ -79,13 +79,20 @@ function toward(a: Point, b: Point): Point {
 }
 
 const layers = [
-    { color: 0x27a6f7, width: 0.4, offset: 0, alpha: 0.12 },
-    { color: 0x0c275b, width: 0.32, offset: 0.025, alpha: 1 },
-    { color: 0x0d4dac, width: 0.28, offset: 0, alpha: 1 },
-    { color: 0x076add, width: 0.23, offset: 0, alpha: 1 },
-    { color: 0x0d3283, width: 0.17, offset: 0, alpha: 1 },
-    { color: 0x2187ec, width: 0.1, offset: -0.012, alpha: 1 },
-    { color: 0x69d9ff, width: 0.032, offset: -0.021, alpha: 0.82 },
+    { color: 0x219af4, width: 0.4, offset: 0, alpha: 0.1 },
+    { color: 0x0a2356, width: 0.32, offset: 0.025, alpha: 1 },
+    { color: 0x123a8b, width: 0.3, offset: 0.016, alpha: 1 },
+    { color: 0x1550ad, width: 0.28, offset: 0.008, alpha: 1 },
+    { color: 0x1868ce, width: 0.26, offset: 0, alpha: 1 },
+    { color: 0x1986e5, width: 0.24, offset: -0.008, alpha: 1 },
+    { color: 0x22a7f3, width: 0.22, offset: -0.016, alpha: 1 },
+    { color: 0x40c7fa, width: 0.2, offset: -0.024, alpha: 1 },
+    { color: 0x67dfff, width: 0.18, offset: -0.029, alpha: 1 },
+    { color: 0x39c2f9, width: 0.15, offset: -0.023, alpha: 1 },
+    { color: 0x209fe9, width: 0.12, offset: -0.013, alpha: 1 },
+    { color: 0x1880da, width: 0.09, offset: -0.004, alpha: 1 },
+    { color: 0x166acb, width: 0.06, offset: 0.006, alpha: 1 },
+    { color: 0x165bb8, width: 0.03, offset: 0.012, alpha: 1 },
 ];
 
 function drawContour(contour: Graphics, runs: FrameRun[], x: number, y: number, size: number) {

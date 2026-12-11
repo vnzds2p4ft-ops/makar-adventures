@@ -28,12 +28,14 @@ function test(rows,columns,mask){
     assert.equal(cells.rectangles.length,expected.length);assert.equal(art.children.length,expected.length);
     expected.forEach(([r,c],i)=>{const x=(c-columns/2)*size,y=(r-rows/2)*size;assert.deepEqual(cells.rectangles[i],[x,y,size+.15,size+.15]);assert.equal(art.children[i].x,x+size/2);assert.equal(art.children[i].y,y+size/2);assert.equal(art.children[i].alpha,.08);});
     assert.deepEqual(shelf.framePadding,{horizontal:size*.38,vertical:size*.45});
+    assert.ok(contour.paths.every(p=>p.style.width<=size*.4+1e-7),'unchanged maximum contour thickness');
     const {runs}=frameLayout(rows,columns,mask);
     const edgeKey=(a,b)=>a.join(',')+'>'+b.join(',');
     const expectedEdges=runs.map(run=>{let a=run.axis==='h'?[run.start,run.line]:[run.line,run.start],b=run.axis==='h'?[run.end,run.line]:[run.line,run.end];if(!(run.axis==='h'?run.side===-1:run.side===1))[a,b]=[b,a];return edgeKey(a,b);}).sort();
-    for(const width of [.4,.32,.28,.23,.17,.1,.032]){
+    for(const [color,width,offset,alpha] of [[2202356,0.4,0,0.1],[664406,0.32,0.025,1],[1194635,0.3,0.016,1],[1396909,0.28,0.008,1],[1599694,0.26,0,1],[1672933,0.24,-0.008,1],[2271219,0.22,-0.016,1],[4245498,0.2,-0.024,1],[6807551,0.18,-0.029,1],[3785465,0.15,-0.023,1],[2138089,0.12,-0.013,1],[1605850,0.09,-0.004,1],[1469131,0.06,0.006,1],[1465272,0.03,0.012,1]]){
         const paths=contour.paths.filter(p=>Math.abs(p.style.width-size*width)<1e-7);
         const actual=[];
+        for(const p of paths){assert.equal(p.style.color,color);assert.equal(p.style.alpha,alpha);assert.equal(p.style.cap,'round');assert.equal(p.style.join,'round');assert.ok(p.corners.every(([cx,cy])=>Math.abs(cy/size+rows/2-offset-Math.round(cy/size+rows/2-offset))<1e-7));}
         for(const path of paths){assert.ok(path.closed);assert.ok(path.points.flat().every(Number.isFinite));const corners=path.corners.map(([x,y])=>[Math.round(x/size+columns/2),Math.round(y/size+rows/2)]);for(let i=0;i<corners.length;i++)actual.push(edgeKey(corners[i],corners[(i+1)%corners.length]));}
         assert.deepEqual(actual.sort(),expectedEdges,'all original directed boundary runs retained');
     }
