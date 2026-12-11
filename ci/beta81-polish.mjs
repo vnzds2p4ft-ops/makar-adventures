@@ -47,3 +47,16 @@ function chunk(type,data){const body=Buffer.concat([Buffer.from(type),data]),len
 const out=Buffer.alloc(h*(stride+1));for(let y=0;y<h;y++)pixels.copy(out,y*(stride+1)+1,y*stride,(y+1)*stride);
 fs.writeFileSync(portrait,Buffer.concat([signature,chunk('IHDR',ihdr),chunk('IDAT',deflateSync(out)),chunk('IEND',Buffer.alloc(0))]));
 console.log('BETA 8.1 visual polish applied; shield pixels recolored:',changed);
+
+
+// Preserve source-integration checks with the new explicit mask guard and whitespace-independent syntax.
+for(const [name,old,next] of [
+    ['premium673-regression.cjs',"shelf.includes('if(active(r,c))')&&shelf.includes('frameLayout(rows,columns,mask)')", "shelf.replace(/\\s/g,'').includes(\"if(mask?.[r]?.[c]==='0')continue;\")&&shelf.replace(/\\s/g,'').includes('frameLayout(rows,columns,mask)')"],
+    ['premium676-regression.cjs',"shelf.includes('frameLayout(rows,columns,mask)')","shelf.replace(/\\s/g,'').includes('frameLayout(rows,columns,mask)')"],
+]){
+    const file=root+'scripts/'+name;
+    const text=fs.readFileSync(file,'utf8');
+    if(!text.includes(next))fs.writeFileSync(file,one(text,old,next));
+}
+fs.copyFileSync(new URL('./beta81-contour-regression.cjs',import.meta.url),root+'scripts/sapphire81-contour-regression.cjs');
+console.log('BETA 8.1.3 source checks and behavioral contour tests installed');
