@@ -77,9 +77,9 @@ for(const page of ['campaign.html','story.html','editor.html']){
 edit('public/premium-map/map.css',s=>s.replace(/font-family:"Arial Rounded MT Bold","Arial Black",[^;}]+/g,'font-family:"M PLUS Rounded 1c","Arial Rounded MT Bold",sans-serif'));
 // Preserve all gameplay coordinates except the three approved HUD improvements.
 edit('src/ui/PremiumHudComposition.ts',s=>{
-    s=one(s,'goalIconY: 76','goalIconY: 70');
-    s=one(s,'goalCountY: 91','goalCountY: 95');
-    return one(s,'goalIconSize: 34','goalIconSize: 28');
+    s=one(s,'goalIconY: 76','goalIconY: 69');
+    s=one(s,'goalCountY: 91','goalCountY: 92');
+    return one(s,'goalIconSize: 34','goalIconSize: 31');
 });
 edit('src/screens/GameScreen.ts',s=>one(s,'goalX(index, this.level.spec.goals.length)+9, hc.goalCountY','goalX(index, this.level.spec.goals.length), hc.goalCountY'));
 edit('src/ui/PremiumGameplayLayout.ts',s=>one(s,'boardY: (top + bottom) / 2','boardY: (top + bottom) / 2 - Math.max(0, bottom - top - (boardHeight + Math.max(12, framePadding?.vertical ?? 0)) * boardScale) * 0.4'));
