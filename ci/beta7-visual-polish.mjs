@@ -52,6 +52,12 @@ if (fs.existsSync('makar-beta-8-sapphire.zip')) {
         await import('./beta8283-physics.mjs');
         await import('./beta8284-activation.mjs');
     }
+    // BETA 8.2.9: approved ability icon overlay, no layout or gameplay changes.
+    if (fs.existsSync('makar-beta-8.2.9-abilities.zip')) {
+        execFileSync('unzip', ['-tq', 'makar-beta-8.2.9-abilities.zip'], { stdio: 'inherit' });
+        execFileSync('unzip', ['-oq', 'makar-beta-8.2.9-abilities.zip'], { stdio: 'inherit' });
+        console.log('BETA 8.2.9 Premium Super Abilities art installed');
+    }
 } else {
     console.log('Sapphire archive not yet uploaded; retaining BETA 7.2 artwork.');
 }
