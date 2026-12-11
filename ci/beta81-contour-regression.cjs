@@ -5,9 +5,9 @@ const ts = require(process.env.TYPESCRIPT_PATH || 'typescript');
 Module._extensions['.ts'] = (m,f) => m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText,f);
 class Container { constructor(){this.children=[];} addChild(...children){this.children.push(...children);} removeChildren(){return this.children.splice(0);} destroy(){this.destroyed=true;} }
 class Graphics extends Container {
-    constructor(){super();this.rectangles=[];this.paths=[];this.path=null;}
+    constructor(){super();this.rectangles=[];this.fills=[];this.paths=[];this.path=null;}
     rect(...v){this.rectangles.push(v);return this;}
-    fill(){return this;}
+    fill(color){this.fills.push(color);return this;}
     moveTo(x,y){assert.equal(this.path,null);this.path={points:[[x,y]],corners:[],closed:false};return this;}
     lineTo(x,y){this.path.points.push([x,y]);return this;}
     quadraticCurveTo(x,y,ex,ey){this.path.corners.push([x,y]);this.path.points.push([ex,ey]);return this;}
@@ -16,7 +16,7 @@ class Graphics extends Container {
 }
 class Sprite extends Container { constructor(){super();this.anchor={set(){}};this.position={set:(x,y)=>{this.x=x;this.y=y;}};} static from(){return new Sprite();} }
 const load=Module._load;Module._load=function(name,...args){if(name==='pixi.js')return {Container,Graphics,Sprite};return load.call(this,name,...args);};
-const {Shelf}=require('../src/ui/Shelf.ts');
+const {Shelf,sapphireCellColor}=require('../src/ui/Shelf.ts');
 const {frameLayout}=require('../src/ui/BoardFrameLayout.ts');
 const {boardShapes}=require('../src/match3/BoardShape.ts');
 const {campaignLevel,campaignSize}=require('../src/match3/Campaign.ts');
@@ -26,7 +26,7 @@ function test(rows,columns,mask){
     const [cells,art,contour]=shelf.children[0].children;
     const expected=[];for(let r=0;r<rows;r++)for(let c=0;c<columns;c++)if(mask?.[r]?.[c]!=='0')expected.push([r,c]);
     assert.equal(cells.rectangles.length,expected.length);assert.equal(art.children.length,expected.length);
-    expected.forEach(([r,c],i)=>{const x=(c-columns/2)*size,y=(r-rows/2)*size;assert.deepEqual(cells.rectangles[i],[x,y,size+.15,size+.15]);assert.equal(art.children[i].x,x+size/2);assert.equal(art.children[i].y,y+size/2);assert.equal(art.children[i].alpha,.08);});
+    expected.forEach(([r,c],i)=>{const x=(c-columns/2)*size,y=(r-rows/2)*size;assert.deepEqual(cells.rectangles[i],[x,y,size+.15,size+.15]);assert.equal(art.children[i].x,x+size/2);assert.equal(art.children[i].y,y+size/2);assert.equal(art.children[i].alpha,.12);assert.equal(cells.fills[i],sapphireCellColor(r,c,rows));});
     assert.deepEqual(shelf.framePadding,{horizontal:size*.38,vertical:size*.45});
     assert.ok(contour.paths.every(p=>p.style.width<=size*.4+1e-7),'unchanged maximum contour thickness');
     const {runs}=frameLayout(rows,columns,mask);
@@ -78,3 +78,12 @@ assert.ok(luminance(cross(.225))>luminance(cross(.025))+65,'distinct dark edge a
 assert.ok(luminance(cross(.79))>luminance(cross(.93))+55,'defined recessed inner lip');
 assert.ok(luminance(peak)>luminance(sapphireFrameColor(1,0,(180-62)/731+.05,.3,.19))+60,'narrow rather than broad specular peak');
 console.log('BETA 8.2.4.3 material profile verified');
+
+const components=c=>[(c>>16)&255,(c>>8)&255,c&255];
+for(let rows=1;rows<=12;rows++)for(let r=0;r<rows;r++){
+ const a=components(sapphireCellColor(r,0,rows)),b=components(sapphireCellColor(r,1,rows));
+ assert.ok(a.every((v,i)=>Math.abs(v-b[i])<=8),'subtle checkerboard');
+ assert.ok(a[0]<=14&&a[1]<=73&&a[2]<=149,'reference-derived deep blue');
+}
+assert.ok(sapphireCellColor(0,0,9)>sapphireCellColor(8,0,9),'depth gradient');
+console.log('Stage 5 sapphire cell colors and unchanged mask verified');

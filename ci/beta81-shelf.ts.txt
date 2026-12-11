@@ -128,6 +128,16 @@ function drawContour(contour: Graphics, runs: FrameRun[], x: number, y: number, 
     }
 }
 
+/** Stage 5: sampled deep-blue palette, softly alternating tiles and a vertical depth gradient. */
+export function sapphireCellColor(row: number, column: number, rows: number): number {
+    const t = Math.max(0, Math.min(1, row / Math.max(1, rows - 1)));
+    const alternate = (row + column) % 2 === 0 ? 1 : 0;
+    const r = Math.round(9 - 5 * t + 5 * alternate);
+    const g = Math.round(66 - 12 * t + 7 * alternate);
+    const b = Math.round(141 - 13 * t + 8 * alternate);
+    return (r << 16) | (g << 8) | b;
+}
+
 /** BETA81_POLISH: Sapphire artwork, with original board mask and layout. */
 export class Shelf extends Container {
     private readonly base = new Container();
@@ -156,7 +166,7 @@ export class Shelf extends Container {
         for (let r = 0; r < rows; r++) {
             for (let c = 0; c < columns; c++) {
                 if (mask?.[r]?.[c] === '0') continue;
-                const color = (r + c) % 2 ? 0x3976cc : 0x407dd3;
+                const color = sapphireCellColor(r, c, rows);
                 cells.rect(x + c * size, y + r * size, size + 0.15, size + 0.15);
                 cells.fill(color);
                 const cell = Sprite.from('sapphire-cell');
@@ -164,7 +174,7 @@ export class Shelf extends Container {
                 cell.position.set(x + (c + 0.5) * size, y + (r + 0.5) * size);
                 cell.width = size;
                 cell.height = size;
-                cell.alpha = 0.08;
+                cell.alpha = 0.12;
                 cell.eventMode = 'none';
                 cellArt.addChild(cell);
             }
