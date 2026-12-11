@@ -14,7 +14,7 @@ edit(hud,"import { gameTypography, premiumText } from './GameTypography';","impo
 edit(hud,'const horizontalFit=Math.max(.1,(Math.min(x,width-x)-3*scale)/174);\n        const footerScale=Math.min(scale,horizontalFit, Math.max(.1,(height-boardBottom-8*scale)/86));\n        const footerY=Math.min(height-43*footerScale-3*scale,Math.max(boardBottom+43*footerScale+3*scale,height-69*scale));\n        const right = x + 145.4 * footerScale;',
 'const {footerScale,footerY,right,hintY,hintScale}=premiumFooterLayout(x,width,height,scale,boardBottom,boardHeight>0);');
 edit(hud,'this.hint.position.set(x, Math.min(height-46*scale, toolsY-43*scale));\n        this.hint.scale.set(scale);','this.hint.position.set(x, hintY);\n        this.hint.scale.set(hintScale);');
-edit(hud,'this.settings.scale.set(columnScale);','this.settings.scale.set(Math.min(columnScale,Math.max(.1,(footerY-8*scale)/200)));');
+// Keep the previously tested settings column layout unchanged.
 const shelf='src/ui/Shelf.ts';
 edit(shelf,'function drawContour(contour: Graphics, runs: FrameRun[], x: number, y: number, size: number) {\n    const loops = closedLoops(runs);\n    for (const layer of layers) {',
 'export const sapphireContactShadows = [\n    {color:0x05182f,width:.34,offset:.055,alpha:.10},\n    {color:0x061a35,width:.30,offset:.065,alpha:.13},\n    {color:0x071e3b,width:.26,offset:.075,alpha:.16},\n];\nfunction drawContour(contour: Graphics, runs: FrameRun[], x: number, y: number, size: number, material = layers) {\n    const loops = closedLoops(runs);\n    for (const layer of material) {');
