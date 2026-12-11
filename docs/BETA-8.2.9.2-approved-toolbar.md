@@ -1,0 +1,3 @@
+# BETA 8.2.9.2 — Approved unified super ability toolbar
+
+Approved on 2026-12-11. The last reference is the mandatory visual source, saved in the asset archive at docs/reference/BETA-8.2.9.2-approved-toolbar.png. Replace ONLY the bottom super ability / settings area. Preserve the board, pieces, obstacles, top HUD, portrait, background and gameplay. One continuous sapphire tray with four large reference buttons, red live counters and smaller circular settings control. No regeneration of the approved artwork. The archive contains exact reference crops with alpha masking and removal of printed counter digits so the existing inventory text remains live. On small screens only the footer scales to avoid the board. Device visual approval remains pending.
