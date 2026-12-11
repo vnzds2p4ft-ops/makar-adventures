@@ -11,7 +11,7 @@ const before=frozen.map(sha);
 function edit(file,a,b){const p=root+file,s=fs.readFileSync(p,'utf8');assert.equal(s.split(a).length,2,'Sapphire menu source mismatch: '+file+' / '+a);fs.writeFileSync(p,s.replace(a,b));}
 fs.copyFileSync(new URL('./beta90-sapphire-theme.ts.txt',import.meta.url),root+'src/ui/SapphireTheme.ts');
 const home='src/screens/HomeScreen.ts';
-edit(home,"import { premiumText, gameTypography } from '../ui/GameTypography';","import { premiumText, gameTypography } from '../ui/GameTypography';\nimport { sapphire, sapphireGradient, homeChapterProgress } from '../ui/SapphireTheme';");
+edit(home,"import { premiumText } from '../ui/GameTypography';","import { premiumText } from '../ui/GameTypography';\nimport { sapphire, sapphireGradient, homeChapterProgress } from '../ui/SapphireTheme';");
 edit(home,'private readonly eventShade=new Graphics();','private readonly chapterPlate=new Graphics();\n    private readonly chapterProgress=new Graphics();\n    private readonly chapterLabel=text("",12);\n    private readonly eventShade=new Graphics();');
 edit(home,'this.eventCount,this.chapter,this.settings,this.play','this.eventCount,this.chapter,this.chapterPlate,this.chapterProgress,this.chapterLabel,this.settings,this.play');
 edit(home,'this.eventCount,this.chapter])item.visible=home;','this.eventCount,this.chapter,this.chapterPlate,this.chapterProgress,this.chapterLabel])item.visible=home;');
@@ -77,7 +77,7 @@ function recolor(path,excludeLeft=0,blueGold=false){
  fs.writeFileSync(root+path,Buffer.concat([png.subarray(0,8),chunk('IHDR',ihdr),chunk('IDAT',deflateSync(out)),chunk('IEND',Buffer.alloc(0))]));
  console.log('Sapphire menu texture',path,changed,'pixels; original alpha and size preserved');
 }
-for(const n of ['play_easy','play_medium','play_hard','button_purple','settings','nav_team','notification_badge'])recolor('public/premium-home/'+n+'.png');
+for(const n of ['button_purple','settings','nav_team'])recolor('public/premium-home/'+n+'.png');
 for(const n of ['resource_coins','resource_crystals'])recolor('public/premium-home/'+n+'.png',.28);
 const common='raw-assets/common{m}/common-atlas{tps}/premium645-';
 for(const n of ['dialog_frame','header_leaf','button_purple','slot_purple','pagination_inactive_1','switch_off'])recolor(common+n+'.png',0,n==='dialog_frame'||n==='header_leaf');

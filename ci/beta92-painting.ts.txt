@@ -1,0 +1,44 @@
+/** Stable paint progress is derived from contiguous campaign wins, not from replays or a new mutable counter. */
+export const PAINTING_REGIONS=30;
+export const paintingArt=[
+    {name:'Атлантида',asset:'atlantis'},
+    {name:'Таинственные джунгли',asset:'jungle'},
+    {name:'Сафари',asset:'safari'},
+] as const;
+export type PaintPoint={x:number;y:number};
+function random(seed:number){let state=seed>>>0;return()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};}
+export function paintingOrder(chapter:number){
+    const rng=random(Math.imul(chapter,0x9e3779b1)^0x73c8d901);
+    const a=Array.from({length:PAINTING_REGIONS},(_,i)=>i);
+    for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+    return a;
+}
+export function paintingState(completed:number){
+    const count=Number.isSafeInteger(completed)?Math.max(0,completed):0;
+    const chapter=Math.floor(count/30),revealed=count%30;
+    return {chapter,revealed,available:chapter<paintingArt.length,finished:Math.min(chapter,paintingArt.length),regions:paintingOrder(chapter+1).slice(0,revealed)};
+}
+/** Prototype organic regions: clipped jittered Voronoi cells, exact full-image coverage.
+ * Future authored masks can replace these polygons without changing save data or order.
+ */
+export function paintingPolygons(chapter:number):PaintPoint[][]{
+    const rng=random(Math.imul(chapter,0x27d4eb2d)^0x172be5a9);
+    const seeds=Array.from({length:30},(_,i)=>({x:(i%5+.19+.62*rng())/5,y:(Math.floor(i/5)+.19+.62*rng())/6}));
+    return seeds.map((a,i)=>{
+        let poly:PaintPoint[]=[{x:0,y:0},{x:1,y:0},{x:1,y:1},{x:0,y:1}];
+        for(const [j,b] of seeds.entries()){
+            if(j===i)continue;
+            const dx=b.x-a.x,dy=b.y-a.y,k=(b.x*b.x+b.y*b.y-a.x*a.x-a.y*a.y)/2;
+            const dist=(p:PaintPoint)=>p.x*dx+p.y*dy-k;
+            const next:PaintPoint[]=[];
+            for(let n=0;n<poly.length;n++){
+                const p=poly[n],q=poly[(n+1)%poly.length],dp=dist(p),dq=dist(q),inside=dp<=0,end=dq<=0;
+                if(inside)next.push(p);
+                if(inside!==end){const t=dp/(dp-dq);next.push({x:p.x+(q.x-p.x)*t,y:p.y+(q.y-p.y)*t});}
+            }
+            poly=next;
+        }
+        return poly;
+    });
+}
+export function completedPaintings(completed:number){return paintingArt.slice(0,paintingState(completed).finished);}

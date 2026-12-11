@@ -1,0 +1,53 @@
+import { Assets, Container, Sprite, Texture } from 'pixi.js';
+import { MakarWindow, makarButton, windowText, fitWindowText } from '../ui/MakarWindow';
+import { Label } from '../ui/Label';
+import { navigation } from '../utils/navigation';
+import { completedCount } from '../match3/Campaign';
+import { paintingArt, paintingState } from '../match3/PaintingAdventure';
+import { economy } from '../utils/economy';
+
+/** Local gallery: only genuinely completed paintings can be viewed or rewarded. */
+export class PaintingGalleryPopup extends Container {
+    public static assetBundles=['common'];
+    private readonly window=new MakarWindow('Коллекция картин',550);
+    private readonly picture=new Sprite(Texture.EMPTY);
+    private readonly caption=new Label('',windowText(18,true));
+    private readonly status=new Label('',{...windowText(13),wordWrap:true,wordWrapWidth:280});
+    private readonly prev=makarButton('‹',()=>this.move(-1),true);
+    private readonly next=makarButton('›',()=>this.move(1),true);
+    private readonly reward=makarButton('Получить награду',()=>this.claim(),false);
+    private index=0;
+    private request=0;
+    constructor(){
+        super();this.addChild(this.window);
+        this.picture.anchor.set(.5);this.picture.y=-32;this.picture.eventMode='none';
+        this.caption.y=-159;this.status.y=132;
+        this.prev.setSize(62,38);this.prev.position.set(-110,174);
+        this.next.setSize(62,38);this.next.position.set(110,174);
+        this.reward.setSize(204,42);this.reward.y=218;
+        this.window.panel.addChild(this.picture,this.caption,this.status,this.prev,this.next,this.reward);
+        this.window.addClose(()=>{void navigation.dismissPopup();});
+    }
+    private move(delta:number){const count=paintingState(completedCount()).finished;this.index=Math.max(0,Math.min(Math.max(0,count-1),this.index+delta));void this.refresh();}
+    private claim(){if(this.index>=paintingState(completedCount()).finished)return;economy.claimPainting(this.index+1);void this.refresh();}
+    private async refresh(){
+        const request=++this.request,progress=paintingState(completedCount()),count=progress.finished;
+        this.prev.setEnabled(this.index>0);this.next.setEnabled(this.index+1<count);
+        this.reward.visible=count>0;this.picture.visible=false;
+        if(!count){this.caption.text='Пока нет завершённых картин';fitWindowText(this.caption,280,32);this.status.text='Пройди 30 уровней, чтобы открыть первую картину.';return;}
+        const item=paintingArt[this.index];if(!item)return;
+        this.caption.text=item.name+' · '+(this.index+1)+'/'+count;fitWindowText(this.caption,280,32);
+        const claimed=economy.snapshot().rewards.claimed.includes('painting'+(this.index+1));
+        this.reward.setText(claimed?'Награда получена':'Получить 300 монет');this.reward.setEnabled(!claimed);
+        this.status.text='30/30 фрагментов';
+        try{
+            const texture=await Assets.load<Texture>(new URL('premium-home/'+item.asset+'.png',document.baseURI).href);
+            if(request!==this.request)return;
+            this.picture.texture=texture;this.picture.scale.set(Math.min(270/texture.width,230/texture.height));this.picture.visible=true;
+        }catch{if(request===this.request)this.status.text='Не удалось загрузить картину. Открой коллекцию снова.';}
+    }
+    public prepare(){this.index=Math.max(0,paintingState(completedCount()).finished-1);void this.refresh();}
+    public resize(w:number,h:number){this.window.resize(w,h);}
+    public async show(){await this.window.show();}
+    public async hide(){this.request++;await this.window.hide();}
+}
