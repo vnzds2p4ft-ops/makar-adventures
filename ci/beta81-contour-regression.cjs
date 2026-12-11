@@ -60,3 +60,16 @@ const glint=sapphireFrameColor(1,0,(180-62)/731,0,.1);
 const dark=sapphireFrameColor(1,0,(650-62)/731,0,.75);
 assert.ok(glint[0]>dark[0]+80,'reference glints preserved');
 console.log('Reference-derived raster frame texture checks passed (no device rendering).');
+
+const luminance = ([r,g,b])=>.2126*r+.7152*g+.0722*b;
+const cross = a=>sapphireFrameColor(1,0,.66,.3,a);
+assert.ok(luminance(cross(.93))<luminance(cross(.79)),'deep internal bevel behind narrow lip');
+assert.ok(luminance(cross(.025))<luminance(cross(.19)),'dark external edge');
+const peak=sapphireFrameColor(1,0,(180-62)/731,.3,.19);
+const away=sapphireFrameColor(1,0,.66,.3,.19);
+assert.ok(luminance(peak)>luminance(away)+45,'localized specular reflection');
+for(const dir of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1]])for(let i=0;i<=20;i++)for(let j=0;j<=20;j++){
+ const rgb=sapphireFrameColor(...dir,i/20,.5,j/20);
+ assert.ok(rgb.every(c=>Number.isInteger(c)&&c>=0&&c<=255),'bounded material colors');
+}
+console.log('Sapphire final material: dark bevel, narrow lip, localized reflection and color ranges verified');
