@@ -1,0 +1,15 @@
+/** Sapphire tokens shared by menus; do not import into the approved match-three board. */
+export const sapphire = {
+    ink:0x102452, deep:0x081d3c, panel:0x11386f, face:0x1656a8, edge:0x53c4f5,
+    lip:0x9bdefc, light:0xe9f5ff, gold:0xedc66c, danger:0xda283c,
+    success:0x34852e, shadow:0x071528
+} as const;
+export function sapphireGradient(index:number,steps:number,top=0x277ac8,bottom=0x0c2e65){
+    const t=Math.max(0,Math.min(1,index/Math.max(1,steps-1)));
+    const c=(shift:number)=>Math.round(((top>>shift)&255)*(1-t)+((bottom>>shift)&255)*t);
+    return (c(16)<<16)|(c(8)<<8)|c(0);
+}
+export function homeChapterProgress(completed:number){
+    const count=Number.isFinite(completed)?Math.max(0,Math.floor(completed)):0;
+    return {chapter:Math.floor(count/30)+1,completed:count%30,total:30};
+}
