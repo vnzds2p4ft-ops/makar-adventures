@@ -1,0 +1,177 @@
+import { Container, Graphics, Sprite } from 'pixi.js';
+import { frameLayout } from './BoardFrameLayout';
+import type { FrameRun } from './BoardFrameLayout';
+import type { BoardWorld } from './BoardVisualStyle';
+
+type Point = { x: number; y: number };
+type Edge = { a: Point; b: Point };
+
+function edgeFor(run: FrameRun): Edge {
+    let a: Point;
+    let b: Point;
+    let forward: boolean;
+    if (run.axis === 'h') {
+        a = { x: run.start, y: run.line };
+        b = { x: run.end, y: run.line };
+        forward = run.side === -1;
+    } else {
+        a = { x: run.line, y: run.start };
+        b = { x: run.line, y: run.end };
+        forward = run.side === 1;
+    }
+    if (forward) return { a, b };
+    return { a: b, b: a };
+}
+
+function same(a: Point, b: Point): boolean {
+    return a.x === b.x && a.y === b.y;
+}
+
+function direction(a: Point, b: Point): number {
+    if (b.x > a.x) return 0;
+    if (b.y > a.y) return 1;
+    if (b.x < a.x) return 2;
+    return 3;
+}
+
+function closedLoops(runs: FrameRun[]): Point[][] {
+    const remaining = runs.map(edgeFor);
+    const loops: Point[][] = [];
+    const turns = [1, 0, 3, 2];
+    while (remaining.length > 0) {
+        const first = remaining.shift();
+        if (!first) break;
+        const path = [first.a, first.b];
+        while (!same(path[path.length - 1], path[0])) {
+            const last = path[path.length - 1];
+            const prev = path[path.length - 2];
+            const incoming = direction(prev, last);
+            let best = -1;
+            let bestRank = 5;
+            for (let i = 0; i < remaining.length; i++) {
+                const edge = remaining[i];
+                if (!same(edge.a, last)) continue;
+                const turn = (direction(edge.a, edge.b) - incoming + 4) % 4;
+                const rank = turns.indexOf(turn);
+                if (rank < bestRank) {
+                    best = i;
+                    bestRank = rank;
+                }
+            }
+            if (best < 0) throw new Error('Open board contour');
+            const next = remaining.splice(best, 1)[0];
+            path.push(next.b);
+        }
+        path.pop();
+        loops.push(path);
+    }
+    return loops;
+}
+
+function toward(a: Point, b: Point): Point {
+    const length = Math.hypot(b.x - a.x, b.y - a.y);
+    if (!length) return a;
+    const radius = Math.min(0.15, length / 2);
+    return {
+        x: a.x + ((b.x - a.x) * radius) / length,
+        y: a.y + ((b.y - a.y) * radius) / length,
+    };
+}
+
+const layers = [
+    { color: 0x27a6f7, width: 0.4, offset: 0, alpha: 0.12 },
+    { color: 0x0c275b, width: 0.32, offset: 0.025, alpha: 1 },
+    { color: 0x0d4dac, width: 0.28, offset: 0, alpha: 1 },
+    { color: 0x076add, width: 0.23, offset: 0, alpha: 1 },
+    { color: 0x0d3283, width: 0.17, offset: 0, alpha: 1 },
+    { color: 0x2187ec, width: 0.1, offset: -0.012, alpha: 1 },
+    { color: 0x69d9ff, width: 0.032, offset: -0.021, alpha: 0.82 },
+];
+
+function drawContour(contour: Graphics, runs: FrameRun[], x: number, y: number, size: number) {
+    const loops = closedLoops(runs);
+    for (const layer of layers) {
+        for (const loop of loops) {
+            const point = (p: Point): Point => ({
+                x: x + p.x * size,
+                y: y + (p.y + layer.offset) * size,
+            });
+            const first = point(toward(loop[0], loop[loop.length - 1]));
+            contour.moveTo(first.x, first.y);
+            for (let i = 0; i < loop.length; i++) {
+                const p = loop[i];
+                const prev = loop[(i + loop.length - 1) % loop.length];
+                const next = loop[(i + 1) % loop.length];
+                const a = point(toward(p, prev));
+                const b = point(p);
+                const c = point(toward(p, next));
+                contour.lineTo(a.x, a.y);
+                contour.quadraticCurveTo(b.x, b.y, c.x, c.y);
+            }
+            contour.closePath();
+            contour.stroke({
+                color: layer.color,
+                alpha: layer.alpha,
+                width: size * layer.width,
+                cap: 'round',
+                join: 'round',
+            });
+        }
+    }
+}
+
+/** BETA81_POLISH: Sapphire artwork, with original board mask and layout. */
+export class Shelf extends Container {
+    private readonly base = new Container();
+    public framePadding?: { horizontal: number; vertical: number };
+
+    constructor() {
+        super();
+        this.addChild(this.base);
+        this.eventMode = 'none';
+    }
+
+    public setup(options: {
+        rows: number;
+        columns: number;
+        tileSize: number;
+        mask?: readonly string[];
+        world?: BoardWorld;
+    }) {
+        this.reset();
+        const { rows, columns, tileSize: size, mask } = options;
+        const x = (-columns * size) / 2;
+        const y = (-rows * size) / 2;
+        const cells = new Graphics();
+        const cellArt = new Container();
+        for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < columns; c++) {
+                if (mask?.[r]?.[c] === '0') continue;
+                const color = (r + c) % 2 ? 0x3976cc : 0x407dd3;
+                cells.rect(x + c * size, y + r * size, size + 0.15, size + 0.15);
+                cells.fill(color);
+                const cell = Sprite.from('sapphire-cell');
+                cell.anchor.set(0.5);
+                cell.position.set(x + (c + 0.5) * size, y + (r + 0.5) * size);
+                cell.width = size;
+                cell.height = size;
+                cell.alpha = 0.08;
+                cell.eventMode = 'none';
+                cellArt.addChild(cell);
+            }
+        }
+        this.base.addChild(cells, cellArt);
+        const { runs } = frameLayout(rows, columns, mask);
+        const contour = new Graphics();
+        drawContour(contour, runs, x, y, size);
+        this.base.addChild(contour);
+        this.framePadding = { horizontal: size * 0.38, vertical: size * 0.45 };
+    }
+
+    public reset() {
+        this.framePadding = undefined;
+        for (const child of this.base.removeChildren()) {
+            child.destroy({ children: true });
+        }
+    }
+}
