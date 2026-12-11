@@ -1,0 +1,3 @@
+# Makar Sapphire Soft Black 1.0
+
+Approved type direction: Sapphire Soft, original rounded thick contours. Local generator built TTF, WOFF and WOFF2; WOFF2 round-trip and required Russian, Ukrainian, Latin, numerals and currency coverage passed. 351 mapped Unicode codepoints; tabular digits. Source stored losslessly as gzip/base64 with SHA256 verification. Font family is loaded before UI and used for Pixi and HTML with original M PLUS Rounded 1c fallback. No changes to approved panel or board geometry. Exact small-screen layout, spacing and optical kerning require device verification. This is a custom first version inspired by the approved visual, not a pixel-exact trace. Build/deploy not confirmed until both workflows pass.
