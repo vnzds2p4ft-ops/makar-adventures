@@ -1,4 +1,4 @@
-// BETA 8.2.4.2: refined material; original sampled RGB texture from the approved 853×1844 frame reference.
+// BETA 8.2.4.3: refined material; original sampled RGB texture from the approved 853×1844 frame reference.
 // Straight bevels are sampled from its four edges; rounded corners blend adjacent directions.
 // This is an adapted raster texture, not a screenshot or a new generated asset.
 export type FramePoint = { x: number; y: number };
@@ -30,25 +30,39 @@ export function sapphireFrameColor(dx: number, dy: number, u: number, v: number,
     const a = clamp(across);
     const raw = [0,1,2].map(c => mix(sample(verticalStrip, v, a, c), sample(h, u, a, c), weight));
     const bell = (x: number, center: number, spread: number) => Math.exp(-Math.pow((x-center)/spread,2));
-    // Keep the sampled light pattern, but compress broad cyan reflections into a deep sapphire body.
-    const outer = bell(a, .025, .10);
-    const inner = bell(a, .93, .095);
-    const lip = bell(a, .79, .045);
-    const topGlints = Math.max(bell(u,(180-62)/731,.023),bell(u,(430-62)/731,.022));
-    const bottomGlint = bell(u,(430-62)/731,.023);
-    const sideGlints = dy >= 0 ? bell(v,(1200-490)/930,.032) : bell(v,(1200-490)/930,.025);
-    const local = mix(sideGlints,dx >= 0 ? topGlints : bottomGlint,weight);
-    const crest = bell(a, dx < 0 && weight > .5 ? .64 : .19, .15);
-    const specular = clamp(local * crest);
-    const shade = (1-.36*outer)*(1-.45*inner);
-    const base = [raw[0]*.73,raw[1]*.72,raw[2]*.91];
-    const deep = [5,26,83], highlight = [224,252,255], rim = [32,110,223];
-    return base.map((channel,c) => {
-        let value = mix(deep[c],channel,shade);
-        value = mix(value,rim[c],lip*.40);
-        // Small high-contrast specular peaks; no continuous neon stroke.
-        value = mix(value,highlight[c],specular*.78);
-        return Math.round(clamp(value/255)*255);
+    // A polished sapphire bevel: separate dark edge, convex face, recessed lip and inner edge.
+    // The approved reference RGB samples modulate the material, rather than flooding the whole rim with cyan.
+    const profile = [
+        [0, 4, 18, 54],
+        [.07, 7, 35, 102],
+        [.15, 19, 83, 195],
+        [.225, 39, 151, 241],
+        [.30, 13, 92, 211],
+        [.44, 5, 58, 157],
+        [.60, 7, 41, 124],
+        [.72, 8, 53, 156],
+        [.79, 50, 155, 241],
+        [.85, 13, 76, 191],
+        [.93, 4, 22, 69],
+        [1, 3, 14, 43],
+    ];
+    let k=0;
+    while(k<profile.length-2 && a>profile[k+1][0])k++;
+    const p=profile[k], q=profile[k+1], f=clamp((a-p[0])/(q[0]-p[0]));
+    const eased=f*f*(3-2*f);
+    const topGlints=Math.max(bell(u,(180-62)/731,.014),bell(u,(430-62)/731,.018));
+    const bottomGlints=bell(u,(430-62)/731,.019);
+    const sideGlints=dy>=0?bell(v,(1200-490)/930,.016):bell(v,(720-490)/930,.016);
+    const local=mix(sideGlints,dx>=0?topGlints:bottomGlints,weight);
+    const crest=bell(a,dx<0&&weight>.5?.64:.19,.105);
+    const pinpoint=bell(a,dx<0&&weight>.5?.64:.19,.037)*Math.pow(local,3);
+    const reflection=clamp(local*crest*.69+pinpoint*.30);
+    const highlight=[242,253,255];
+    const sampledWeight=.17;
+    return [0,1,2].map(c=>{
+        const body=mix(p[c+1],q[c+1],eased);
+        const detail=mix(body,raw[c],sampledWeight*(1-.75*bell(a,.96,.10)));
+        return Math.round(clamp(mix(detail,highlight[c],reflection)/255)*255);
     });
 }
 function toward(a: FramePoint, b: FramePoint): FramePoint {

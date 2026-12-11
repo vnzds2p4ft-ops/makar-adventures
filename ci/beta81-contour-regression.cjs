@@ -73,3 +73,8 @@ for(const dir of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1]])for(let i=0;i<=20;i++
  assert.ok(rgb.every(c=>Number.isInteger(c)&&c>=0&&c<=255),'bounded material colors');
 }
 console.log('Sapphire final material: dark bevel, narrow lip, localized reflection and color ranges verified');
+
+assert.ok(luminance(cross(.225))>luminance(cross(.025))+65,'distinct dark edge and glossy face');
+assert.ok(luminance(cross(.79))>luminance(cross(.93))+55,'defined recessed inner lip');
+assert.ok(luminance(peak)>luminance(sapphireFrameColor(1,0,(180-62)/731+.05,.3,.19))+60,'narrow rather than broad specular peak');
+console.log('BETA 8.2.4.3 material profile verified');
