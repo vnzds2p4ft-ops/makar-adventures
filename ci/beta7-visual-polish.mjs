@@ -26,3 +26,12 @@ edit('src/ui/TilePolish.ts', "'piece-dragon': { width: .70, height: .19, y: .40,
 console.log('BETA 7.1 reference visual polish applied');
 
 await import('./beta72-abilities.mjs');
+
+// Install the approved Sapphire art overlay only after its archive is uploaded.
+if (fs.existsSync('makar-beta-8-sapphire.zip')) {
+    const { execFileSync } = await import('node:child_process');
+    execFileSync('unzip', ['-oq', 'makar-beta-8-sapphire.zip'], { stdio: 'inherit' });
+    await import('./beta8-sapphire.mjs');
+} else {
+    console.log('Sapphire archive not yet uploaded; retaining BETA 7.2 artwork.');
+}
