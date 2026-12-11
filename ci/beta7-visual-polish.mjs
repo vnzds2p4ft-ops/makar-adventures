@@ -24,3 +24,5 @@ edit('src/ui/TilePolish.ts', "'piece-frog': { width: .59, height: .18, y: .44, a
 edit('src/ui/TilePolish.ts', "'piece-newt': { width: .71, height: .19, y: .44, alpha: .35 }", "'piece-newt': { width: .74, height: .22, y: .41, alpha: .35 }");
 edit('src/ui/TilePolish.ts', "'piece-dragon': { width: .70, height: .19, y: .40, alpha: .35 }", "'piece-dragon': { width: .74, height: .23, y: .40, alpha: .35 }");
 console.log('BETA 7.1 reference visual polish applied');
+
+await import('./beta72-abilities.mjs');
