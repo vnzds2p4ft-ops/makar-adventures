@@ -11,18 +11,27 @@ edit('src/ui/PremiumHudComposition.ts',s=>{
     s=one(s,'goalIconSize: 31','goalIconSize: 34');
     return s+[
         '',
+        '/** Centers of the visible blue title plates, measured in original PNG pixels. */',
+        'export function hudTitleCenter(kind: "moves" | "goals") {',
+        '    const panel = hudComposition[kind];',
+        '    const textureWidth = kind === "moves" ? 183 : 411;',
+        '    const plateX = kind === "moves" ? 102 : 206;',
+        '    const plateY = 27;',
+        '    return { x: panel.x + (plateX / textureWidth - 0.5) * panel.width, y: panel.y + (plateY / 176 - 0.5) * panel.height };',
+        '}',
+        '',
         '/** A shared slot for 1–4 goals, including a right-aligned counter. */',
         'export function goalSlot(index: number, count: number) {',
         '    const n = Math.max(1, Math.min(4, count));',
         '    const center = goalX(index, n);',
         '    const size = Math.min(hudComposition.goalIconSize, 150 / n - 5);',
-        '    return { iconX: center - 4, iconY: hudComposition.goalIconY, size, countX: center + 17, countY: hudComposition.goalCountY, countWidth: 26, countHeight: 19 };',
+        '    return { iconX: center - 4, iconY: hudComposition.goalIconY, size, countX: center + 17, countY: hudComposition.goalCountY, countWidth: 29, countHeight: 22 };',
         '}',
         ''
     ].join('\n');
 });
 edit('src/screens/GameScreen.ts',s=>{
-    s=one(s,'import { hudComposition as hc, goalX }','import { hudComposition as hc, goalSlot }');
+    s=one(s,'import { hudComposition as hc, goalX }','import { hudComposition as hc, goalSlot, hudTitleCenter }');
     // Keep the exact approved typeface; lighten the heavy strokes and give moves a soft shadow.
     const font='fontFamily: "M PLUS Rounded 1c, Arial Rounded MT Bold, Arial Black, system-ui, sans-serif"';
     function style(size,outline,width,distance,blur){
@@ -35,9 +44,11 @@ edit('src/screens/GameScreen.ts',s=>{
     labelLine('movesLabel',style(32,'0x102452',2.3,1.8,.5));
     labelLine('movesTitle',style(14,'0x092d64',1.9,1.1,.3));
     labelLine('goalsTitle',style(14,'0x092d64',1.9,1.1,.3));
+    s=one(s,'this.movesTitle.position.set(hc.moves.x, 48);','const movesPlate = hudTitleCenter("moves");\n        this.movesTitle.position.set(movesPlate.x, movesPlate.y);');
+    s=one(s,'this.goalsTitle.position.set(hc.goalsTitle.x, hc.goalsTitle.y);','const goalsPlate = hudTitleCenter("goals");\n        this.goalsTitle.position.set(goalsPlate.x, goalsPlate.y);');
     const re=/const label = new Label\(goal\.count, .*?\);/;
     assert.ok(re.test(s),'goal label');
-    s=s.replace(re,"const label = new Label(goal.count, "+style(17,'0x102452',2.0,1.1,.25)+");\n            label.anchor.set(1, 0.5);");
+    s=s.replace(re,"const label = new Label(goal.count, "+style(20,'0x102452',2.2,1.1,.25)+");\n            label.anchor.set(1, 0.5);");
     s=one(s,'icon.width = icon.height = hc.goalIconSize;','icon.width = icon.height = goalSlot(i, spec.goals.length).size;');
     s=one(s,'icon.width=icon.height=hc.goalIconSize*(1+.12*pulse);','icon.width = icon.height = goalSlot(i, this.level.spec.goals.length).size * (1 + .12 * pulse);');
     s=one(s,"label.text = index >= this.level.remaining.length ? '' : this.level.remaining[index] === 0 ? '✓' : this.level.remaining[index];","label.text = index >= this.level.remaining.length ? '' : this.level.remaining[index] === 0 ? '✓' : this.level.remaining[index];\n            const slot = goalSlot(index, this.level.spec.goals.length);\n            label.scale.set(1);\n            label.scale.set(Math.min(1, slot.countWidth / Math.max(1, label.width), slot.countHeight / Math.max(1, label.height)));");
