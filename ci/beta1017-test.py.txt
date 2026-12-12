@@ -49,6 +49,8 @@ class TestOnlineEvents(unittest.TestCase):
                 _,ft=s.provision_test_player('fixture',100)
                 with self.assertRaises(SocialError):state(s,ft)
             with patch('online_events.time.time',return_value=w+WEEK):
+                # The previous access token need not survive the weekly boundary.
+                a=s.login('eventone','test-password-123')['token']
                 self.assertFalse(state(s,a)['current']['joined']);self.assertEqual(state(s,a)['previous']['wins'],3)
                 self.assertIsNotNone(state(s,a)['previous']['claimed'])
                 with self.assertRaises(SocialError):action(s,a,{'action':'join','week':w})

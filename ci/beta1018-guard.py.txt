@@ -1,0 +1,41 @@
+"""Strict closed-beta request validation. No external dependencies."""
+import json,re
+from urllib.parse import urlsplit
+from social import SocialError
+
+def validate_origin(origin):
+    if not isinstance(origin,str) or any(ord(c)<=32 or ord(c)>=127 for c in origin):
+        raise ValueError('Set an exact HTTPS origin')
+    p=urlsplit(origin)
+    port=p.port
+    if p.scheme!='https' or not p.hostname or p.username is not None or p.password is not None or p.path or p.query or p.fragment or origin!='https://'+p.netloc:
+        raise ValueError('Set an exact HTTPS origin')
+    if port is not None and not 1<=port<=65535:raise ValueError('Invalid port')
+
+def strict_body(headers,stream,limit):
+    for name in ('Content-Length','Content-Type','Origin','Authorization'):
+        if len(headers.get_all(name,[]))>1:raise SocialError(400,'ambiguous headers')
+    if headers.get_all('Transfer-Encoding'):raise SocialError(400,'transfer encoding unsupported')
+    if headers.get('Content-Type','').split(';')[0].strip().lower()!='application/json':raise SocialError(415,'json required')
+    value=headers.get('Content-Length','')
+    if not re.fullmatch(r'[0-9]{1,6}',value):raise SocialError(400,'invalid content length')
+    length=int(value)
+    if length>limit:raise SocialError(413,'body too large')
+    raw=stream.read(length)
+    if len(raw)!=length:raise SocialError(400,'incomplete body')
+    def pairs(items):
+        result={}
+        for key,value in items:
+            if key in result:raise SocialError(400,'duplicate JSON key')
+            result[key]=value
+        return result
+    def constant(_):raise SocialError(400,'invalid JSON constant')
+    data=json.loads(raw.decode('utf-8'),object_pairs_hook=pairs,parse_constant=constant)
+    if not isinstance(data,dict):raise SocialError(400,'invalid body')
+    return data
+
+def validate_headers(headers,path):
+    if len(path)>512:raise SocialError(414,'path too long')
+    if any(len(headers.get_all(name,[]))>1 for name in ('Origin','Authorization','Content-Type','Content-Length')):
+        raise SocialError(400,'ambiguous headers')
+    if headers.get_all('Transfer-Encoding'):raise SocialError(400,'transfer encoding unsupported')
