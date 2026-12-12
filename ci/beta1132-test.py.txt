@@ -1,0 +1,90 @@
+import concurrent.futures,sqlite3,tempfile,unittest
+from pathlib import Path
+from unittest.mock import patch
+from social import Social,SocialError
+from premium_rankings import initialize
+from cloud_wallet import initialize_wallet,snapshot,operate,history,INTERVAL
+from campaign_life import reserve_life
+
+class CampaignLifeTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
+        self.service=Social(Path(self.tmp.name)/'life.db')
+        initialize(self.service);initialize_wallet(self.service)
+        self.token=self.service.register('lifetestuser','test-password-123')['token']
+        self.player=self.service.me(self.token)['id']
+        self.other=self.service.register('lifetestother','test-password-123')['token']
+        self.now=1797048000
+        self.snap()
+    def snap(self,now=None,token=None):
+        with patch('cloud_wallet.time.time',return_value=self.now if now is None else now):
+            return snapshot(self.service,token or self.token)
+    def start(self,n,now=None):
+        with self.service.db() as c:
+            c.execute('BEGIN IMMEDIATE')
+            return reserve_life(c,self.player,f'{n:032x}',self.now if now is None else now)
+    def test_recovery_and_retry(self):
+        self.assertEqual(self.snap()['lives'],5)
+        first=self.start(1);self.assertEqual(first['receipt']['delta'],{'lives':-1})
+        self.assertEqual(self.snap()['next_life'],self.now+INTERVAL)
+        self.assertEqual(self.start(1,self.now+1)['receipt'],first['receipt'])
+        self.assertTrue(self.start(1,self.now+2)['replayed'])
+        self.assertEqual(self.snap()['lives'],4)
+        for n in range(2,6):self.start(n,self.now+100)
+        self.assertEqual(self.snap(self.now+100)['lives'],0)
+        self.assertEqual(self.snap(self.now+100)['next_life'],self.now+INTERVAL)
+        with self.assertRaises(SocialError):self.start(6,self.now+INTERVAL-1)
+        self.assertEqual(self.snap(self.now+INTERVAL-1)['lives'],0)
+        self.assertEqual(self.snap(self.now+INTERVAL)['lives'],1)
+        self.start(6,self.now+INTERVAL)
+        self.assertEqual(self.snap(self.now+INTERVAL)['lives'],0)
+        self.assertEqual(self.snap(self.now+INTERVAL)['next_life'],self.now+2*INTERVAL)
+        self.assertEqual(self.snap(self.now+6*INTERVAL)['lives'],5)
+        self.assertEqual(self.snap(self.now+6*INTERVAL)['next_life'],0)
+        self.assertEqual(self.snap(token=self.other)['lives'],5)
+    def test_unlimited_and_expiry(self):
+        with self.service.db() as c:
+            c.execute('UPDATE cloud_wallet_v1 SET lives=0,next_life=?,unlimited=? WHERE player=?',(self.now+INTERVAL,self.now+900,self.player))
+        first=self.start(1)
+        self.assertTrue(first['receipt']['unlimited'])
+        self.assertEqual(first['receipt']['delta'],{'lives':0})
+        self.assertEqual(self.snap()['lives'],0)
+        self.assertTrue(self.start(1,self.now+900)['replayed'])
+        with self.assertRaises(SocialError):self.start(2,self.now+900)
+        self.assertEqual(self.snap(self.now+900)['unlimited'],0)
+        self.assertEqual(self.snap(self.now+INTERVAL)['lives'],1)
+        self.assertEqual(self.start(2,self.now+INTERVAL)['receipt']['delta'],{'lives':-1})
+    def test_purchase_durations(self):
+        for i,(item,duration) in enumerate((('unlimited15',900),('unlimited30',1800),('unlimited60',3600))):
+            with self.service.db() as c:
+                c.execute('UPDATE cloud_wallet_v1 SET coins=1000,crystals=100,unlimited=0 WHERE player=?',(self.player,))
+            with patch('cloud_wallet.time.time',return_value=self.now):
+                result=operate(self.service,self.token,{'operation':f'{100+i:032x}','action':'buy','item':item})
+            self.assertEqual(result['wallet']['unlimited'],self.now+duration)
+            self.assertTrue(self.start(i+1,self.now+duration-1)['receipt']['unlimited'])
+            self.assertFalse(self.start(i+11,self.now+duration)['receipt']['unlimited'])
+    def test_atomicity_concurrency_and_public_rejection(self):
+        with concurrent.futures.ThreadPoolExecutor(4) as pool:
+            results=list(pool.map(lambda _:self.start(1),range(4)))
+        self.assertEqual(sum(not r['replayed'] for r in results),1)
+        self.assertEqual(self.snap()['lives'],4)
+        with self.service.db() as c:
+            c.execute("CREATE TRIGGER life_receipt_fail BEFORE INSERT ON cloud_wallet_receipts_v1 BEGIN SELECT RAISE(ABORT,'test failure'); END")
+        with self.assertRaises(sqlite3.Error):self.start(2)
+        self.assertEqual(self.snap()['lives'],4)
+        with self.service.db() as c:c.execute('DROP TRIGGER life_receipt_fail')
+        # Caller must persist the new attempt in the same transaction; failure rolls back both.
+        with self.assertRaises(RuntimeError):
+            with self.service.db() as c:
+                c.execute('BEGIN IMMEDIATE')
+                reserve_life(c,self.player,'2'*32,self.now)
+                raise RuntimeError('attempt insert failed')
+        self.assertEqual(self.snap()['lives'],4)
+        self.assertEqual(len(history(self.service,self.token)['receipts']),1)
+        with self.service.db() as c:
+            with self.assertRaises(RuntimeError):reserve_life(c,self.player,'3'*32,self.now)
+        with self.assertRaises(SocialError):
+            operate(self.service,self.token,{'action':'internal_campaign_life_start','operation':'3'*32,'attempt':'4'*32})
+        self.assertEqual(self.snap()['lives'],4)
+        self.assertEqual(self.snap()['coins'],0)
+        self.assertEqual(self.snap()['crystals'],0)

@@ -1,0 +1,45 @@
+"""Private start-of-attempt life admission, not a public endpoint.
+
+Only a trusted future campaign service may call this after validating account,
+level and attempt ownership. Persist the admitted attempt in the SAME outer
+write transaction. Shadow/pilot sessions remain free. Never use client time.
+Finalization/refund policy must be integrated with authoritative outcomes.
+"""
+import hashlib,json,re
+from cloud_wallet import read,INTERVAL,MAX_LIVES
+from social import SocialError
+
+def reserve_life(c,player,attempt,now):
+    if not c.in_transaction:
+        raise RuntimeError('caller must open authoritative write transaction')
+    if (not isinstance(attempt,str) or not re.fullmatch('[a-f0-9]{32}',attempt)
+        or type(now) is not int or not 0<=now<=2**53//1000-86400):
+        raise SocialError(400,'invalid internal life admission')
+    ident=hashlib.sha256(('campaign-life-start-v1:'+attempt).encode()).hexdigest()[:32]
+    request=json.dumps({'action':'internal_campaign_life_start','attempt':attempt},sort_keys=True,separators=(',',':'))
+    c.execute('SAVEPOINT campaign_life_start')
+    try:
+        old=c.execute('SELECT request,receipt FROM cloud_wallet_receipts_v1 WHERE player=? AND operation=?',(player,ident)).fetchone()
+        if old:
+            if old['request']!=request:raise SocialError(409,'life admission conflict')
+            result={'receipt':json.loads(old['receipt']),'replayed':True}
+        else:
+            s=read(c,player,now)
+            unlimited=s['unlimited']>now
+            if not unlimited and s['lives']<=0:raise SocialError(409,'no lives available')
+            debit=0 if unlimited else 1
+            if debit:
+                # Retain a running recovery deadline; start a new timer only from full lives.
+                next_life=now+INTERVAL if s['lives']==MAX_LIVES else s['next_life']
+                changed=c.execute('UPDATE cloud_wallet_v1 SET lives=lives-1,next_life=? WHERE player=? AND lives>0',(next_life,player))
+                if changed.rowcount!=1:raise SocialError(409,'no lives available')
+            receipt={'operation':ident,'action':'internal_campaign_life_start','attempt':attempt,'created':now,
+                     'unlimited':unlimited,'delta':{'lives':-debit}}
+            c.execute('INSERT INTO cloud_wallet_receipts_v1 VALUES(?,?,?,?,?)',(player,ident,request,now,json.dumps(receipt)))
+            result={'receipt':receipt,'replayed':False}
+        c.execute('RELEASE campaign_life_start')
+        return result
+    except Exception:
+        c.execute('ROLLBACK TO campaign_life_start')
+        c.execute('RELEASE campaign_life_start')
+        raise
