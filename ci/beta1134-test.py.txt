@@ -1,0 +1,95 @@
+import concurrent.futures,sqlite3,tempfile,unittest
+from pathlib import Path
+from unittest.mock import patch
+from social import Social,SocialError
+from premium_rankings import initialize
+from cloud_wallet import initialize_wallet,snapshot,operate,TOOLS,CAP
+from campaign_life import reserve_life
+from campaign_rewards import initialize_campaign_rewards,settle_reward
+from campaign_inventory import grant_inventory,use_admitted_tool
+
+class CampaignInventoryTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
+        self.s=Social(Path(self.tmp.name)/'inventory.db')
+        initialize(self.s);initialize_wallet(self.s);initialize_campaign_rewards(self.s)
+        self.token=self.s.register('inventorytester','test-password-123')['token'];self.player=self.s.me(self.token)['id']
+        self.other=self.s.register('inventoryother','test-password-123')['token'];self.other_id=self.s.me(self.other)['id']
+        self.now=1797048000;self.attempt='a'*32
+        self.snap()
+    def snap(self,token=None):
+        with patch('cloud_wallet.time.time',return_value=self.now):return snapshot(self.s,token or self.token)
+    def grant(self,n,items,source='reward'):
+        with self.s.db() as c:
+            c.execute('BEGIN IMMEDIATE')
+            return grant_inventory(c,self.player,source,f'{n:032x}',items,self.now)
+    def use(self,sequence,tool,player=None):
+        with self.s.db() as c:
+            c.execute('BEGIN IMMEDIATE')
+            return use_admitted_tool(c,player or self.player,self.attempt,sequence,tool,self.now)
+    def admit(self):
+        with self.s.db() as c:
+            c.execute('BEGIN IMMEDIATE');reserve_life(c,self.player,self.attempt,self.now)
+    def test_grant_and_use(self):
+        items=dict.fromkeys(TOOLS,2)
+        first=self.grant(1,items)
+        self.assertEqual(first['receipt']['delta'],items)
+        self.assertEqual(self.grant(1,dict(reversed(list(items.items()))))['receipt'],first['receipt'])
+        self.assertTrue(self.grant(1,items)['replayed'])
+        with self.assertRaises(SocialError):self.grant(1,{'hammer':1})
+        with self.assertRaises(SocialError):self.use(0,'hammer')
+        self.admit()
+        for i,tool in enumerate(TOOLS):
+            r=self.use(i,tool);self.assertEqual(r['receipt']['delta'],{tool:-1})
+            self.assertEqual(self.use(i,tool)['receipt'],r['receipt'])
+            with self.assertRaises(SocialError):self.use(i,TOOLS[(i+1)%len(TOOLS)])
+        self.assertEqual(self.snap()['inventory'],dict.fromkeys(TOOLS,1))
+        with self.assertRaises(SocialError):self.use(20,'hammer',self.other_id)
+        with self.s.db() as c:
+            c.execute('BEGIN IMMEDIATE')
+            settle_reward(c,self.player,self.attempt,1,'easy','loss',0,self.now)
+        self.assertTrue(self.use(0,'hammer')['replayed'])
+        with self.assertRaises(SocialError):self.use(20,'hammer')
+        self.assertEqual(self.snap()['inventory'],dict.fromkeys(TOOLS,1))
+        self.assertEqual(self.snap(self.other)['inventory'],dict.fromkeys(TOOLS,0))
+    def test_atomic_grant_and_capacity(self):
+        with concurrent.futures.ThreadPoolExecutor(4) as pool:
+            results=list(pool.map(lambda _:self.grant(1,{'hammer':2,'glove':1}),range(4)))
+        self.assertEqual(sum(not r['replayed'] for r in results),1)
+        self.assertEqual(self.snap()['inventory']['hammer'],2)
+        with self.s.db() as c:
+            c.execute('UPDATE cloud_inventory_v1 SET quantity=? WHERE player=? AND tool=?',(CAP,self.player,'hammer'))
+        with self.assertRaises(SocialError):self.grant(2,{'compass':3,'hammer':1})
+        self.assertEqual(self.snap()['inventory']['compass'],0)
+        with self.s.db() as c:c.execute("CREATE TRIGGER grant_fail BEFORE INSERT ON cloud_wallet_receipts_v1 BEGIN SELECT RAISE(ABORT,'test failure'); END")
+        with self.s.db() as c:
+            c.execute('BEGIN IMMEDIATE')
+            with self.assertRaises(sqlite3.Error):grant_inventory(c,self.player,'event','f'*32,{'compass':1},self.now)
+        self.assertEqual(self.snap()['inventory']['compass'],0)
+        with self.s.db() as c:c.execute('DROP TRIGGER grant_fail')
+        with self.assertRaises(RuntimeError):
+            with self.s.db() as c:
+                c.execute('BEGIN IMMEDIATE')
+                grant_inventory(c,self.player,'event','f'*32,{'compass':1},self.now)
+                raise RuntimeError('source persistence failed')
+        self.assertEqual(self.snap()['inventory']['compass'],0)
+        self.assertEqual(self.grant(3,{'compass':1},'event')['receipt']['delta'],{'compass':1})
+        for items in ({},{'fake':1},{'hammer':0},{'hammer':True},{'hammer':1001}):
+            with self.assertRaises(SocialError):self.grant(4,items)
+        with self.assertRaises(SocialError):self.grant(4,{'hammer':1},'client')
+        with self.assertRaises(SocialError):operate(self.s,self.token,{'action':'internal_inventory_grant','operation':'b'*32,'items':{'hammer':1}})
+    def test_concurrent_debit_and_outer_rollback(self):
+        self.grant(1,{'compass':1,'trap':1});self.admit()
+        with concurrent.futures.ThreadPoolExecutor(4) as pool:
+            results=list(pool.map(lambda _:self.use(0,'compass'),range(4)))
+        self.assertEqual(sum(not r['replayed'] for r in results),1)
+        self.assertEqual(self.snap()['inventory']['compass'],0)
+        with self.assertRaises(SocialError):self.use(1,'compass')
+        with self.assertRaises(RuntimeError):
+            with self.s.db() as c:
+                c.execute('BEGIN IMMEDIATE')
+                use_admitted_tool(c,self.player,self.attempt,2,'trap',self.now)
+                raise RuntimeError('board persistence failed')
+        self.assertEqual(self.snap()['inventory']['trap'],1)
+        self.assertFalse(self.use(2,'trap')['replayed'])
+        self.assertEqual(self.snap()['inventory']['trap'],0)

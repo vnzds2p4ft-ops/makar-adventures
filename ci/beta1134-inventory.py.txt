@@ -1,0 +1,76 @@
+"""Private inventory mutations for trusted future campaign/economy callers.
+
+The caller must verify reward entitlement or purchase and persist the source
+operation in the same outer transaction. No public route or client-supplied
+grants. For tool use, the caller must verify owner, active attempt, action
+sequence and effect, and atomically persist the board. Admission receipts
+are necessary but not proof of those conditions. Pilot/shadow remain free.
+"""
+import hashlib,json,re
+from cloud_wallet import TOOLS,CAP
+from campaign_tools import consume_for_action
+from social import SocialError
+
+SOURCES=('shop','reward','event','chapter')
+def valid_id(v):
+    return isinstance(v,str) and re.fullmatch('[a-f0-9]{32}',v) is not None
+
+def operation_id(prefix,value):
+    return hashlib.sha256((prefix+value).encode()).hexdigest()[:32]
+
+def canonical(value):
+    return json.dumps(value,sort_keys=True,separators=(',',':'))
+
+def grant_inventory(c,player,source,source_id,items,now):
+    if not c.in_transaction:raise RuntimeError('caller must open authoritative write transaction')
+    if (not isinstance(source,str) or source not in SOURCES or not valid_id(source_id)
+        or not isinstance(items,dict) or not items or len(items)>len(TOOLS)
+        or any(k not in TOOLS or type(v) is not int or not 1<=v<=1000 for k,v in items.items())
+        or type(now) is not int or now<0):
+        raise SocialError(400,'invalid internal inventory grant')
+    op=operation_id('inventory-grant-v1:',source+':'+source_id)
+    request=canonical({'action':'internal_inventory_grant','source':source,'source_id':source_id,'items':items})
+    c.execute('SAVEPOINT inventory_grant')
+    try:
+        old=c.execute('SELECT request,receipt FROM cloud_wallet_receipts_v1 WHERE player=? AND operation=?',(player,op)).fetchone()
+        if old:
+            if old['request']!=request:raise SocialError(409,'inventory grant conflict')
+            result={'receipt':json.loads(old['receipt']),'replayed':True}
+        else:
+            delta={}
+            for tool,quantity in sorted(items.items()):
+                row=c.execute('SELECT quantity FROM cloud_inventory_v1 WHERE player=? AND tool=?',(player,tool)).fetchone()
+                before=row['quantity'] if row else 0
+                if quantity>CAP-before:raise SocialError(409,'inventory capacity exceeded')
+                c.execute('INSERT INTO cloud_inventory_v1 VALUES(?,?,?) ON CONFLICT(player,tool) DO UPDATE SET quantity=quantity+excluded.quantity',(player,tool,quantity))
+                delta[tool]=quantity
+            receipt={'operation':op,'action':'internal_inventory_grant','source':source,
+                     'source_id':source_id,'created':now,'delta':delta}
+            c.execute('INSERT INTO cloud_wallet_receipts_v1 VALUES(?,?,?,?,?)',(player,op,request,now,canonical(receipt)))
+            result={'receipt':receipt,'replayed':False}
+        c.execute('RELEASE inventory_grant')
+        return result
+    except Exception:
+        c.execute('ROLLBACK TO inventory_grant')
+        c.execute('RELEASE inventory_grant')
+        raise
+
+def use_admitted_tool(c,player,attempt,sequence,tool,now):
+    if not c.in_transaction:raise RuntimeError('caller must open authoritative write transaction')
+    if (not valid_id(attempt) or type(sequence) is not int or not 0<=sequence<10000
+        or not isinstance(tool,str) or tool not in TOOLS or type(now) is not int or now<0):
+        raise SocialError(400,'invalid internal inventory action')
+    # An exact replay of an already-debited action is harmless even after settlement.
+    debit_op=operation_id('campaign-tool-v1:',attempt+':'+str(sequence))
+    old=c.execute('SELECT request FROM cloud_wallet_receipts_v1 WHERE player=? AND operation=?',(player,debit_op)).fetchone()
+    if old:
+        return consume_for_action(c,player,attempt,sequence,tool,now)
+    admission=operation_id('campaign-life-start-v1:',attempt)
+    row=c.execute('SELECT request,receipt FROM cloud_wallet_receipts_v1 WHERE player=? AND operation=?',(player,admission)).fetchone()
+    if not row or row['request']!=canonical({'action':'internal_campaign_life_start','attempt':attempt}):
+        raise SocialError(409,'attempt not admitted')
+    if json.loads(row['receipt'])['created']>now:raise SocialError(409,'invalid tool action time')
+    settlement=operation_id('campaign-reward-v1:',attempt)
+    if c.execute('SELECT 1 FROM cloud_wallet_receipts_v1 WHERE player=? AND operation=?',(player,settlement)).fetchone():
+        raise SocialError(409,'attempt settled')
+    return consume_for_action(c,player,attempt,sequence,tool,now)
