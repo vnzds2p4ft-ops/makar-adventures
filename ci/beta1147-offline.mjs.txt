@@ -1,0 +1,86 @@
+// Offline coordination for private device saves, never server reward authority.
+// The host must supply current session identity and connectivity events.
+export function createOfflineSync({account,sync,save,storage,activeAccount,initialOnline=true}){
+ if(typeof account!=='string'||!account||save?.account!==account||
+    !sync||['inspect','confirmEqual','uploadLocal'].some(k=>typeof sync[k]!=='function')||
+    !storage||typeof activeAccount!=='function'||typeof initialOnline!=='boolean')
+  throw new Error('invalid offline sync configuration');
+ const key='makar.cloud.offline.v1:'+encodeURIComponent(account);
+ let online=initialOnline,epoch=0,busy=false,choice=null,reviewChoice=null;
+ function identity(){if(activeAccount()!==account)throw new Error('session changed');}
+ function marker(){
+  const raw=storage.getItem(key);
+  if(raw===null)return null;
+  const value=JSON.parse(raw);
+  if(!value||value.schema!==1||value.account!==account||
+     !Number.isSafeInteger(value.generation)||value.generation<1||
+     Object.keys(value).length!==3)throw new Error('invalid offline marker');
+  return value;
+ }
+ function mark(){
+  const prior=marker();
+  if(prior?.generation===Number.MAX_SAFE_INTEGER)throw new Error('offline marker limit');
+  const raw=JSON.stringify({schema:1,account,generation:(prior?.generation??0)+1});
+  storage.setItem(key,raw);
+  if(storage.getItem(key)!==raw)throw new Error('offline marker not persisted');
+ }
+ function checkOnline(){identity();if(!online)throw new Error('offline');}
+ function checkEpoch(expected){checkOnline();if(epoch!==expected)throw new Error('connection changed; inspect again');}
+ async function exclusive(fn){
+  checkOnline();if(busy)throw new Error('offline sync already running');
+  busy=true;try{return await fn(epoch);}finally{busy=false;}
+ }
+ function clearIfUnchanged(generation){
+  if(marker()?.generation===generation)storage.removeItem(key);
+ }
+ return Object.freeze({
+  state:()=>{identity();return {online,busy,dirty:marker()!==null,needsReview:save.state().needsReview};},
+  setOnline:value=>{
+   identity();if(typeof value!=='boolean')throw new Error('invalid connectivity');
+   if(online!==value){online=value;epoch++;choice=null;reviewChoice=null;}
+  },
+  markLocalChanged:()=>{identity();mark();choice=null;reviewChoice=null;},
+  inspect:()=>exclusive(async expected=>{
+   choice=null;
+   if(save.state().needsReview)throw new Error('review uncertain upload first');
+   const plan=await sync.inspect();checkEpoch(expected);
+   if(plan.account!==account)throw new Error('sync account mismatch');
+   choice=Object.freeze({plan,markerGeneration:marker()?.generation??null});
+   return choice;
+  }),
+  confirmEqual:selection=>exclusive(async expected=>{
+   if(!choice||selection!==choice||selection.plan.status!=='equal')throw new Error('inspect equal copies first');
+   choice=null;
+   const result=await sync.confirmEqual(selection.plan);checkEpoch(expected);
+   clearIfUnchanged(selection.markerGeneration);
+   return result;
+  }),
+  upload:selection=>exclusive(async expected=>{
+   if(!choice||selection!==choice)throw new Error('inspect and confirm sync first');
+   choice=null;
+   if(!['local-only','local-ahead','conflict','unlinked-conflict'].includes(selection.plan.status))
+    throw new Error('local upload unavailable');
+   // Durable marker BEFORE transmission, retained across loss of response/restart.
+   mark();const generation=marker().generation;
+   const result=await sync.uploadLocal(selection.plan);checkEpoch(expected);
+   if(result.plan.status==='equal')clearIfUnchanged(generation);
+   return result;
+  }),
+  reviewUncertain:()=>exclusive(async expected=>{
+   choice=null;reviewChoice=null;
+   const result=await save.review();checkEpoch(expected);
+   reviewChoice=Object.freeze({current:result.current,matchesDraft:result.matchesDraft,originalRevision:result.originalRevision});
+   return reviewChoice;
+  }),
+  acknowledgeReview:selection=>exclusive(async expected=>{
+   if(!reviewChoice||selection!==reviewChoice)throw new Error('review uncertain upload first');
+   const fresh=await save.review();checkEpoch(expected);
+   if(fresh.current.revision!==selection.current.revision||
+      JSON.stringify(fresh.current.payload)!==JSON.stringify(selection.current.payload)){
+    reviewChoice=null;throw new Error('save changed; review again');
+   }
+   await save.acknowledge();checkEpoch(expected);reviewChoice=null;
+   // Preserve durable marker; a fresh comparison is still required.
+  })
+ });
+}

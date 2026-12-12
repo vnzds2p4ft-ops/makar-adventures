@@ -1,0 +1,70 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {webcrypto} from 'node:crypto';
+import {createPrivateCloudSave} from '../public/private-cloud-save.mjs';
+import {createMultiDeviceSync} from '../public/multi-device-sync.mjs';
+import {createOfflineSync} from '../public/offline-sync.mjs';
+if(!globalThis.crypto)Object.defineProperty(globalThis,'crypto',{value:webcrypto});
+const draft=n=>({schema:1,entries:{'makar.campaign.completed.v2':JSON.stringify(Array.from({length:n},(_,i)=>i+1))}});
+function fixture(){
+ const m=new Map(),storage={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};
+ let local=draft(1),cloud={revision:0,payload:null},account='A',reads=0,writes=0,lost=false,hook=null;
+ function make(online=true){
+  const save=createPrivateCloudSave({transport:{account,latest:async()=>{reads++;return structuredClone(cloud);},
+   history:async()=>({}),version:async()=>({}),write:async({expected,payload})=>{
+    if(expected!==cloud.revision)throw new Error('conflict');
+    writes++;cloud={revision:expected+1,updated:100,payload:structuredClone(payload),verified:false};
+    if(hook)hook();
+    if(lost){lost=false;throw new Error('response lost');}
+    return {revision:cloud.revision};
+   }}});
+  const sync=createMultiDeviceSync({save,storage,readLocal:()=>local});
+  return createOfflineSync({account,sync,save,storage,activeAccount:()=>account,initialOnline:online});
+ }
+ return {make,storage,change:n=>local=draft(n),remote:(r,n)=>cloud={revision:r,payload:draft(n),updated:100,verified:false},
+  switchAccount:a=>account=a,reads:()=>reads,writes:()=>writes,lose:()=>lost=true,onWrite:fn=>hook=fn};
+}
+test('offline local changes survive restart without network; reconnect compares before upload',async()=>{
+ const f=fixture(),a=f.make(false);
+ f.change(2);a.markLocalChanged();
+ assert.equal(a.state().dirty,true);await assert.rejects(a.inspect(),/offline/);
+ assert.equal(f.reads(),0);assert.equal(f.writes(),0);
+ const b=f.make(false);assert.equal(b.state().dirty,true);b.setOnline(true);
+ const p=await b.inspect();assert.equal(p.plan.status,'local-only');assert.equal(f.writes(),0);
+ assert.equal((await b.upload(p)).plan.status,'equal');
+ assert.equal(b.state().dirty,false);assert.equal(f.writes(),1);
+});
+test('lost write acknowledgement across restart never automatically retries',async()=>{
+ const f=fixture(),a=f.make();a.markLocalChanged();f.lose();
+ await assert.rejects(a.upload(await a.inspect()),/response lost/);
+ assert.equal(a.state().dirty,true);assert.equal(a.state().needsReview,true);
+ const b=f.make();const p=await b.inspect();assert.equal(p.plan.status,'equal');
+ assert.equal(f.writes(),1);await b.confirmEqual(p);
+ assert.equal(b.state().dirty,false);assert.equal(f.writes(),1);
+});
+test('uncertain same-session upload requires review and fresh comparison',async()=>{
+ const f=fixture(),a=f.make();f.lose();
+ await assert.rejects(a.upload(await a.inspect()),/response lost/);
+ await assert.rejects(a.inspect(),/review uncertain/);
+ const r=await a.reviewUncertain();assert.equal(r.matchesDraft,true);
+ await a.acknowledgeReview(r);assert.equal(a.state().dirty,true);
+ await a.confirmEqual(await a.inspect());assert.equal(a.state().dirty,false);assert.equal(f.writes(),1);
+});
+test('divergent remote progress and account switch do not auto-send',async()=>{
+ const f=fixture(),a=f.make(false);a.markLocalChanged();f.remote(1,3);a.setOnline(true);
+ const p=await a.inspect();assert.equal(p.plan.status,'unlinked-conflict');
+ f.switchAccount('B');await assert.rejects(a.upload(p),/session changed/);
+ const b=f.make();assert.equal(b.state().dirty,false);assert.equal(f.writes(),0);
+});
+test('disconnect during upload retains durable marker; explicit reconnect resolves',async()=>{
+ const f=fixture(),a=f.make();f.onWrite(()=>a.setOnline(false));
+ await assert.rejects(a.upload(await a.inspect()),/offline/);
+ assert.equal(a.state().dirty,true);a.setOnline(true);
+ await a.confirmEqual(await a.inspect());assert.equal(a.state().dirty,false);assert.equal(f.writes(),1);
+});
+test('new local edits invalidate consent and marker failure prevents upload',async()=>{
+ const f=fixture(),a=f.make();const p=await a.inspect();
+ f.change(2);a.markLocalChanged();await assert.rejects(a.upload(p),/inspect and confirm/);
+ const q=await a.inspect();f.storage.setItem=()=>{throw new Error('quota');};
+ await assert.rejects(a.upload(q),/quota/);assert.equal(f.writes(),0);
+});
