@@ -1,0 +1,62 @@
+import concurrent.futures,sqlite3,tempfile,unittest
+from pathlib import Path
+from social import Social,SocialError
+from premium_rankings import initialize
+from cloud_wallet import initialize_wallet,snapshot,operate,TOOLS
+from campaign_tools import consume_for_action
+
+class TestCampaignToolDebit(unittest.TestCase):
+    def test_atomic_inventory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s=Social(Path(tmp)/'test.db');initialize(s);initialize_wallet(s)
+            a=s.register('tooltesterone','test-password-123')['token']
+            b=s.register('tooltestertwo','test-password-123')['token']
+            p=s.me(a)['id'];q=s.me(b)['id'];now=1797048000;attempt='a'*32
+            self.assertEqual(snapshot(s,a)['inventory'],dict.fromkeys(TOOLS,0))
+            # Trusted inventory fixture; no public credit or debit route.
+            with s.db() as c:
+                c.executemany('INSERT INTO cloud_inventory_v1 VALUES(?,?,?)',[(p,k,2) for k in TOOLS])
+            def consume(seq,tool,who=p):
+                with s.db() as c:
+                    c.execute('BEGIN IMMEDIATE')
+                    return consume_for_action(c,who,attempt,seq,tool,now)
+            for i,tool in enumerate(TOOLS):
+                first=consume(i,tool);again=consume(i,tool)
+                self.assertFalse(first['replayed']);self.assertTrue(again['replayed'])
+                self.assertEqual(first['receipt'],again['receipt'])
+                self.assertEqual(snapshot(s,a)['inventory'][tool],1)
+                with self.assertRaises(SocialError):consume(i,TOOLS[(i+1)%len(TOOLS)])
+            with self.assertRaises(SocialError):consume(20,'unknown')
+            with self.assertRaises(SocialError):consume(20,'hammer',q)
+            with self.assertRaises(SocialError):operate(s,a,{'action':'internal_campaign_tool','operation':'a'*32,'tool':'hammer'})
+            # Four concurrent identical actions debit once.
+            with concurrent.futures.ThreadPoolExecutor(4) as pool:
+                results=list(pool.map(lambda _:consume(21,'hammer'),range(4)))
+            self.assertEqual(sum(not r['replayed'] for r in results),1)
+            self.assertEqual(snapshot(s,a)['inventory']['hammer'],0)
+            with self.assertRaises(SocialError):consume(22,'hammer')
+            # Independent actions cannot overdraw the last item.
+            def compete(seq):
+                try:consume(seq,'cannon');return True
+                except SocialError:return False
+            with concurrent.futures.ThreadPoolExecutor(2) as pool:
+                self.assertEqual(sum(pool.map(compete,[23,24])),1)
+            self.assertEqual(snapshot(s,a)['inventory']['cannon'],0)
+            # Savepoint protects debit even if the caller catches a receipt failure.
+            with s.db() as c:
+                c.execute("CREATE TRIGGER tool_fail BEFORE INSERT ON cloud_wallet_receipts_v1 BEGIN SELECT RAISE(ABORT,'test failure'); END")
+            with s.db() as c:
+                c.execute('BEGIN IMMEDIATE')
+                with self.assertRaises(sqlite3.Error):consume_for_action(c,p,attempt,25,'compass',now)
+            self.assertEqual(snapshot(s,a)['inventory']['compass'],1)
+            with s.db() as c:c.execute('DROP TRIGGER tool_fail')
+            # Outer transaction must be able to roll back both board and debit.
+            with self.assertRaises(RuntimeError):
+                with s.db() as c:
+                    c.execute('BEGIN IMMEDIATE')
+                    consume_for_action(c,p,attempt,26,'glove',now)
+                    raise RuntimeError('simulated board persist failure')
+            self.assertEqual(snapshot(s,a)['inventory']['glove'],1)
+            self.assertFalse(consume(26,'glove')['replayed'])
+            self.assertEqual(snapshot(s,a)['inventory']['glove'],0)
+            self.assertEqual(snapshot(s,b)['inventory'],dict.fromkeys(TOOLS,0))

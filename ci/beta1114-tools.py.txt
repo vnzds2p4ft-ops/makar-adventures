@@ -1,0 +1,39 @@
+"""Internal inventory primitive, NOT a public route or proof of a valid move.
+
+A future authoritative campaign transaction must first validate ownership,
+sequence, board state and tool effect, then call this function and persist
+the resulting board in the SAME transaction. No pilot or client may call it.
+"""
+import hashlib,json,re
+from cloud_wallet import TOOLS
+from social import SocialError
+
+def consume_for_action(c,player,attempt,sequence,tool,now):
+    if not c.in_transaction:
+        raise RuntimeError('caller must open authoritative transaction')
+    if (not isinstance(attempt,str) or not re.fullmatch('[a-f0-9]{32}',attempt)
+        or type(sequence) is not int or not 0<=sequence<10000
+        or not isinstance(tool,str) or tool not in TOOLS
+        or type(now) is not int or now<0):
+        raise SocialError(400,'invalid internal tool action')
+    # One operation per attempt/sequence, independent of requested tool.
+    ident=hashlib.sha256(('campaign-tool-v1:'+attempt+':'+str(sequence)).encode()).hexdigest()[:32]
+    request=json.dumps({'action':'internal_campaign_tool','attempt':attempt,'sequence':sequence,'tool':tool},sort_keys=True,separators=(',',':'))
+    c.execute('SAVEPOINT campaign_tool_debit')
+    try:
+        prior=c.execute('SELECT request,receipt FROM cloud_wallet_receipts_v1 WHERE player=? AND operation=?',(player,ident)).fetchone()
+        if prior:
+            if prior['request']!=request:raise SocialError(409,'tool action conflict')
+            result={'receipt':json.loads(prior['receipt']),'replayed':True}
+        else:
+            changed=c.execute('UPDATE cloud_inventory_v1 SET quantity=quantity-1 WHERE player=? AND tool=? AND quantity>0',(player,tool))
+            if changed.rowcount!=1:raise SocialError(409,'no tool available')
+            receipt={'operation':ident,'action':'internal_campaign_tool','attempt':attempt,'sequence':sequence,'tool':tool,'created':now,'delta':{tool:-1}}
+            c.execute('INSERT INTO cloud_wallet_receipts_v1 VALUES(?,?,?,?,?)',(player,ident,request,now,json.dumps(receipt)))
+            result={'receipt':receipt,'replayed':False}
+        c.execute('RELEASE campaign_tool_debit')
+        return result
+    except Exception:
+        c.execute('ROLLBACK TO campaign_tool_debit')
+        c.execute('RELEASE campaign_tool_debit')
+        raise
