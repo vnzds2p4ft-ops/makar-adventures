@@ -1,0 +1,65 @@
+// BETA 11.2.1: actual final-overlaid campaign inventory, not a win-rate simulation.
+const assert=require('node:assert/strict');
+const {createHash}=require('node:crypto');
+const {catalog,capabilities,revision}=require('../server/campaign_shadow.cjs');
+const C=require('../src/match3/Campaign.ts');
+const {PAINTING_REGIONS,paintingArt,paintingState,paintingOrder}=require('../src/match3/PaintingAdventure.ts');
+const {match3GetBlocks}=require('../src/match3/Match3Config.ts');
+function normalized(value){
+ if(Array.isArray(value))return value.map(normalized);
+ if(value&&typeof value==='object')return Object.fromEntries(Object.keys(value).sort().map(k=>[k,normalized(value[k])]));
+ return value;
+}
+const canonical=x=>JSON.stringify(normalized(x));
+const hash=x=>createHash('sha256').update(canonical(x)).digest('hex');
+const difficulty=s=>s.hard?'hard':s.obstacles.length?'medium':'easy';
+const add=(map,key)=>{map[key]=(map[key]||0)+1;};
+(async()=>{
+ const map=await import('../public/campaign-regions.mjs');
+ const specs=catalog(),cap=capabilities();
+ assert.equal(specs.length,C.campaignSize);assert.equal(specs.length,100,'baseline size; expansion requires explicit update of this audit');
+ assert.equal(cap.revision,revision);assert.equal(PAINTING_REGIONS,30);
+ const groups=new Map(),chapters=[],obstacles={},goalKinds={},firstObstacle={},firstGoal={},difficultyCounts={easy:0,medium:0,hard:0},warnings=[],rows=[];
+ for(const [i,s] of specs.entries()){
+  assert.equal(s.id,i+1);C.validateLevel(s);
+  assert.ok(Number.isInteger(s.moves)&&s.moves>0);
+  assert.ok(Array.isArray(s.goals)&&s.goals.length>0);
+  assert.ok(s.goals.every(g=>typeof g.name==='string'&&g.name.length&&Number.isInteger(g.count)&&g.count>0));
+  const d=difficulty(s),ch=Math.floor(i/PAINTING_REGIONS),names=match3GetBlocks(s.hard?'hard':'normal');
+  assert.equal(map.mapDifficulty(s.id),d,'map/game difficulty mismatch '+s.id);
+  if(!chapters[ch])chapters[ch]={chapter:ch+1,from:s.id,to:s.id,levels:0,easy:0,medium:0,hard:0,painting:paintingArt[ch]?.name??null};
+  const chapter=chapters[ch];chapter.to=s.id;chapter.levels++;chapter[d]++;difficultyCounts[d]++;
+  for(const o of s.obstacles){add(obstacles,o.kind);firstObstacle[o.kind]??=s.id;}
+  for(const g of s.goals){add(goalKinds,g.name);firstGoal[g.name]??=s.id;if(g.name.startsWith('piece-')&&!names.includes(g.name))warnings.push({level:s.id,reason:'piece goal not in current mode',goal:g.name});}
+  if(new Set(s.goals.map(g=>g.name)).size!==s.goals.length)warnings.push({level:s.id,reason:'repeated goal name'});
+  const sortedGoals=[...s.goals].sort((a,b)=>canonical(a).localeCompare(canonical(b)));
+  const sortedObstacles=[...s.obstacles].sort((a,b)=>canonical(a).localeCompare(canonical(b)));
+  const signature=hash({hard:!!s.hard,moves:s.moves,goals:sortedGoals,mask:s.mask??null,obstacles:sortedObstacles});
+  if(!groups.has(signature))groups.set(signature,[]);
+  groups.get(signature).push(s.id);
+  rows.push({level:s.id,difficulty:d,moves:s.moves,goals:s.goals,obstacles:s.obstacles.length,mask:!!s.mask,goalUnitsPerMove:Math.round(100*s.goals.reduce((n,g)=>n+g.count,0)/s.moves)/100});
+ }
+ assert.equal(Object.values(difficultyCounts).reduce((a,b)=>a+b,0),specs.length);
+ assert.equal(chapters.reduce((n,c)=>n+c.levels,0),specs.length);
+ for(let count=0;count<=specs.length;count++){
+  const p=paintingState(count);
+  assert.equal(p.revealed,count%30);assert.equal(p.chapter,Math.floor(count/30));
+  assert.equal(p.available,p.chapter<paintingArt.length);
+  assert.equal(new Set(p.regions).size,p.revealed);assert.deepEqual(p.regions,paintingOrder(p.chapter+1).slice(0,p.revealed));
+ }
+ const duplicateConfigurations=[...groups.values()].filter(ids=>ids.length>1);
+ const report={revision,catalogLevels:specs.length,difficultyCounts,chapters,
+   moves:{min:Math.min(...rows.map(r=>r.moves)),max:Math.max(...rows.map(r=>r.moves))},
+   maskLevels:rows.filter(r=>r.mask).length,obstacleLevels:rows.filter(r=>r.obstacles>0).length,
+   firstObstacle,obstacleOccurrences:obstacles,firstGoal,goalOccurrences:goalKinds,
+   uniqueConfigurationSignatures:groups.size,duplicateConfigurations,
+   goalLoadTop10:[...rows].sort((a,b)=>b.goalUnitsPerMove-a.goalUnitsPerMove||a.level-b.level).slice(0,10).map(({level,moves,goalUnitsPerMove})=>({level,moves,goalUnitsPerMove})),
+   paintingsAvailable:paintingArt.length,paintedLevelCapacity:paintingArt.length*30,
+   levelsWithoutPainting:Math.max(0,specs.length-paintingArt.length*30),
+   ordinarySwapShadowCandidates:cap.ordinary_swap_candidates,warnings,
+   fullCampaignSolvabilityVerified:false,winRateMeasured:false};
+ console.log('BETA 11.2.1 campaign audit:',JSON.stringify(report));
+ // An explicit per-level output is retained in CI logs for the next balance pass.
+ for(const row of rows)console.log('CAMPAIGN_LEVEL',JSON.stringify(row));
+ console.log('BETA 11.2.1 structural catalog, map and painting progression checks passed. Goal units per move is only a screening heuristic, not difficulty or win rate.');
+})().catch(e=>{console.error(e);process.exitCode=1;});
