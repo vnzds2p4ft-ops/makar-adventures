@@ -1,0 +1,79 @@
+"""Private team chest prototype. No public grant route or automatic settlement.
+
+Only trusted orchestration may snapshot achievements after authoritative
+gameplay and policy checks. Test rewards are not production entitlements.
+"""
+import hashlib,json
+from social import SocialError
+from premium_rankings import account
+from cloud_wallet import CAP,read
+from economy_receipts import find_receipt
+from team_achievements import MILESTONES,progress_values
+
+def initialize_team_rewards(service):
+    with service.db() as c:
+        c.executescript("""CREATE TABLE IF NOT EXISTS team_chests_v1(
+          team TEXT NOT NULL, family TEXT NOT NULL, tier INTEGER NOT NULL,
+          unlocked INTEGER NOT NULL, value INTEGER NOT NULL,
+          PRIMARY KEY(team,family,tier));
+        CREATE TABLE IF NOT EXISTS team_chest_awards_v1(
+          player TEXT NOT NULL REFERENCES credentials(player),
+          family TEXT NOT NULL, tier INTEGER NOT NULL, team TEXT NOT NULL,
+          unlocked INTEGER NOT NULL, coins INTEGER NOT NULL, crystals INTEGER NOT NULL,
+          PRIMARY KEY(player,family,tier),
+          FOREIGN KEY(team,family,tier) REFERENCES team_chests_v1(team,family,tier));""")
+
+def snapshot_chests(c,team,now):
+    if not c.in_transaction:raise RuntimeError('trusted write transaction required')
+    if not isinstance(team,str) or not team or type(now) is not int or not 0<=now<2**53:
+        raise SocialError(400,'invalid team snapshot')
+    owner=c.execute("""SELECT t.owner FROM teams t JOIN members m ON m.team=t.id AND m.player=t.owner
+        JOIN credentials a ON a.player=t.owner WHERE t.id=?""",(team,)).fetchone()
+    if not owner:raise SocialError(404,'team unavailable')
+    eligible=[r['player'] for r in c.execute("""SELECT m.player FROM members m
+        JOIN credentials a ON a.player=m.player JOIN rank_verified_clears v ON v.player=m.player
+        WHERE m.team=? AND v.level<=19 AND v.verified_at>=0 AND v.verified_at<=?
+        GROUP BY m.player HAVING count(*)=19""",(team,now))]
+    if owner['owner'] not in eligible:raise SocialError(409,'team owner not eligible')
+    values=progress_values(c,team,now)
+    # Clear milestones require the existing receipt-integrity gate. This
+    # checks opted-in ledger records globally, conservatively failing closed.
+    if values['clears']>=MILESTONES['clears'][0]:
+        from ranking_integrity import verify_week
+        verify_week(c,0,now+1)
+    c.execute('SAVEPOINT team_chest_snapshot')
+    try:
+        unlocked=awards=0
+        for family,goals in MILESTONES.items():
+            for tier,target in enumerate(goals,1):
+                if values[family]<target:break
+                if not c.execute('INSERT OR IGNORE INTO team_chests_v1 VALUES(?,?,?,?,?)',
+                                 (team,family,tier,now,values[family])).rowcount:continue
+                unlocked+=1
+                for player in eligible:
+                    awards+=c.execute('INSERT OR IGNORE INTO team_chest_awards_v1 VALUES(?,?,?,?,?,?,?)',
+                        (player,family,tier,team,now,100*tier,tier)).rowcount
+        c.execute('RELEASE team_chest_snapshot')
+        return {'unlocked':unlocked,'awards':awards}
+    except Exception:
+        c.execute('ROLLBACK TO team_chest_snapshot');c.execute('RELEASE team_chest_snapshot');raise
+
+def claim_chest(service,token,family,tier,now):
+    if not isinstance(family,str) or family not in MILESTONES or type(tier) is not int or not 1<=tier<=len(MILESTONES[family]) or type(now) is not int or now<0:
+        raise SocialError(400,'invalid chest')
+    operation=hashlib.sha256(('team-chest-v1:'+family+':'+str(tier)).encode()).hexdigest()[:32]
+    request=json.dumps({'action':'internal_team_chest','family':family,'tier':tier},sort_keys=True,separators=(',',':'))
+    with service.db() as c:
+        c.execute('BEGIN IMMEDIATE');player=account(service,c,token)
+        award=c.execute('SELECT * FROM team_chest_awards_v1 WHERE player=? AND family=? AND tier=?',(player,family,tier)).fetchone()
+        if not award or now<award['unlocked']:raise SocialError(404,'chest unavailable')
+        old=find_receipt(c,player,operation,request)
+        if old:
+            if old.get('family')!=family or old.get('tier')!=tier:raise SocialError(409,'chest receipt mismatch')
+            return {'receipt':old,'replayed':True}
+        w=read(c,player,now)
+        delta={'coins':min(CAP-w['coins'],award['coins']),'crystals':min(CAP-w['crystals'],award['crystals'])}
+        c.execute('UPDATE cloud_wallet_v1 SET coins=coins+?,crystals=crystals+? WHERE player=?',(delta['coins'],delta['crystals'],player))
+        receipt={'operation':operation,'action':'internal_team_chest','family':family,'tier':tier,'created':now,'delta':delta}
+        c.execute('INSERT INTO cloud_wallet_receipts_v1 VALUES(?,?,?,?,?)',(player,operation,request,now,json.dumps(receipt)))
+        return {'receipt':receipt,'replayed':False}

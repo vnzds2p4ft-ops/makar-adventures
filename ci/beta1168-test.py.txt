@@ -1,0 +1,52 @@
+import tempfile,unittest,time
+from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
+from social import Social,SocialError
+from premium_rankings import initialize
+from premium_teams import initialize_teams,action,state
+from cloud_wallet import initialize_wallet,snapshot
+from life_exchange import initialize_life_exchange
+from team_rewards import initialize_team_rewards,snapshot_chests,claim_chest
+
+class TeamRewardTests(unittest.TestCase):
+    def test_chest_roster_snapshot_and_cross_team_deduplication(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s=Social(Path(tmp)/'chests.db');initialize(s);initialize_teams(s);initialize_wallet(s);initialize_life_exchange(s);initialize_team_rewards(s)
+            tokens=[s.register('chestfixture'+str(i),'fixture-password-for-tests')['token'] for i in range(6)]
+            ids=[s.me(t)['id'] for t in tokens]
+            with s.db() as c:
+                for p in ids:
+                    for level in range(1,20):
+                        c.execute('INSERT INTO rank_verified_clears VALUES(?,?,?)',(p,level,1))
+            a,b,c,d,e,f=tokens
+            action(s,a,{'action':'create','name':'Explorers'})
+            action(s,a,{'action':'open','open':True})
+            first=state(s,a)['team']['id']
+            for t in (b,c,d,e):action(s,t,{'action':'join','team':first})
+            now=int(time.time())
+            with s.db() as db:
+                db.execute('BEGIN IMMEDIATE')
+                self.assertEqual(snapshot_chests(db,first,now),{'unlocked':1,'awards':5})
+                self.assertEqual(snapshot_chests(db,first,now),{'unlocked':0,'awards':0})
+            with self.assertRaises(SocialError):claim_chest(s,f,'members',1,now)
+            with ThreadPoolExecutor(2) as pool:
+                results=list(pool.map(lambda _:claim_chest(s,b,'members',1,now),range(2)))
+            self.assertEqual(sorted(r['replayed'] for r in results),[False,True])
+            self.assertEqual(results[0]['receipt'],results[1]['receipt'])
+            self.assertEqual((snapshot(s,b)['coins'],snapshot(s,b)['crystals']),(100,1))
+            action(s,f,{'action':'create','name':'Rangers'})
+            action(s,f,{'action':'open','open':True})
+            second=state(s,f)['team']['id']
+            for t in (b,c,d,e):
+                action(s,t,{'action':'leave'})
+                action(s,t,{'action':'join','team':second})
+            with s.db() as db:
+                db.execute('BEGIN IMMEDIATE')
+                self.assertEqual(snapshot_chests(db,second,now),{'unlocked':1,'awards':1})
+            self.assertTrue(claim_chest(s,b,'members',1,now)['replayed'])
+            self.assertEqual(snapshot(s,b)['coins'],100)
+            self.assertFalse(claim_chest(s,c,'members',1,now)['replayed'])
+            self.assertFalse(claim_chest(s,f,'members',1,now)['replayed'])
+            with self.assertRaises(SocialError):claim_chest(s,f,'members',2,now)
+            s.logout(f)
+            with self.assertRaises(SocialError):claim_chest(s,f,'members',1,now)

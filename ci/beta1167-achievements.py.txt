@@ -20,26 +20,30 @@ def describe(key,value):
             'remaining':max(0,target-value) if target is not None else 0,
             'complete':target is None}
 
+def progress_values(c,ident,now):
+    rows=c.execute("""WITH verified AS (
+        SELECT v.player,count(*) AS score,
+          sum(CASE WHEN v.level<=19 THEN 1 ELSE 0 END) AS prefix
+        FROM rank_verified_clears v JOIN credentials a ON a.player=v.player
+        WHERE v.verified_at>=0 AND v.verified_at<=? GROUP BY v.player)
+        SELECT count(*) AS members,
+          COALESCE(sum(CASE WHEN p.player IS NOT NULL THEN v.score ELSE 0 END),0) AS clears
+        FROM members m JOIN verified v ON m.player=v.player AND v.prefix=19
+        LEFT JOIN rank_public p ON p.player=m.player WHERE m.team=?""",(now,ident)).fetchone()
+    # Historical successful transfers retain their original team association.
+    help_count=c.execute("""SELECT count(*) FROM cloud_life_transfers_v1 x
+        JOIN cloud_life_requests_v1 q ON q.id=x.request
+        WHERE q.team=? AND x.created>=q.created AND x.created<q.expires AND x.created<=?""",
+        (ident,now)).fetchone()[0]
+    values={'clears':rows['clears'],'members':rows['members'],'help':help_count}
+    return values
+
 def achievements(service,token):
     now=int(time.time())
     with service.db() as c:
         c.execute('BEGIN');player=verified(service,c,token);team=membership(c,player)
         ident=team['id']
-        rows=c.execute("""WITH verified AS (
-            SELECT v.player,count(*) AS score,
-              sum(CASE WHEN v.level<=19 THEN 1 ELSE 0 END) AS prefix
-            FROM rank_verified_clears v JOIN credentials a ON a.player=v.player
-            WHERE v.verified_at>=0 AND v.verified_at<=? GROUP BY v.player)
-            SELECT count(*) AS members,
-              COALESCE(sum(CASE WHEN p.player IS NOT NULL THEN v.score ELSE 0 END),0) AS clears
-            FROM members m JOIN verified v ON m.player=v.player AND v.prefix=19
-            LEFT JOIN rank_public p ON p.player=m.player WHERE m.team=?""",(now,ident)).fetchone()
-        # Historical successful transfers retain their original team association.
-        help_count=c.execute("""SELECT count(*) FROM cloud_life_transfers_v1 x
-            JOIN cloud_life_requests_v1 q ON q.id=x.request
-            WHERE q.team=? AND x.created>=q.created AND x.created<q.expires AND x.created<=?""",
-            (ident,now)).fetchone()[0]
-        values={'clears':rows['clears'],'members':rows['members'],'help':help_count}
+        values=progress_values(c,ident,now)
         return {'mode':'team-achievement-progress-v1','server_time':now,
                 'achievements':[describe(key,values[key]) for key in MILESTONES],
                 'rewards_enabled':False}
