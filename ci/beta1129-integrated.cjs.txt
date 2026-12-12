@@ -1,0 +1,106 @@
+// Lightweight DOM harness for actual UI modules, not a browser/rendering or device test.
+const assert=require('node:assert/strict'),fs=require('node:fs');
+require('../server/campaign_shadow.cjs');
+const {Economy,ECONOMY_KEY}=require('../src/match3/Economy.ts');
+const {campaignSize}=require('../src/match3/Campaign.ts');
+const {previewCatalog}=require('../src/match3/CampaignPreview.ts');
+class Element{
+ constructor(tag='div'){this.tag=tag;this.children=[];this.events={};this.attrs={};this.textContent='';this.className='';this.disabled=false;this.open=false;}
+ append(...children){this.children.push(...children);}
+ replaceChildren(...children){this.children=children;}
+ setAttribute(k,v){this.attrs[k]=String(v);}
+ addEventListener(k,f){(this.events[k]??=[]).push(f);}
+ fire(k,e={}){for(const f of this.events[k]??[])f(e);}
+ click(){if(!this.disabled)this.fire('click');}
+}
+(async()=>{
+ const t=await import('../public/tutorial-model.mjs');
+ const {readCollection}=await import('../public/painting-collection-model.mjs');
+ const {readChapterRewards}=await import('../public/chapter-rewards-model.mjs');
+ const {worlds,activeLimit}=await import('../public/painting-collection-data.mjs');
+ const now=20000*86400000+12000;
+ const nodes=new Map();
+ const html=fs.readFileSync('public/campaign.html','utf8');
+ for(const id of ['makar-tutorial','tutorial-lessons','tutorial-title','tutorial-text','tutorial-grid','tutorial-feedback','tutorial-done','tutorial-count','tutorial-skip','tutorial-reset','painting-collection-preview','painting-collection-list','painting-collection-summary','chapter-rewards-preview','chapter-rewards-list','chapter-rewards-summary']){
+  assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1,id);
+  nodes.set(id,new Element());
+ }
+ const get=id=>nodes.get(id);
+ const stars=n=>Object.fromEntries(Array.from({length:n},(_,i)=>[i+1,1]));
+ const initial={coins:100,crystals:5,lives:5,bestStars:stars(30),rewards:{claimed:[]}};
+ const values=new Map([[ECONOMY_KEY,JSON.stringify(initial)]]);
+ let writes=0;
+ const storage={getItem:k=>values.get(k)??null,setItem:(k,v)=>{writes++;values.set(k,v);},removeItem:k=>{writes++;values.delete(k);}};
+ global.document={getElementById:get,createElement:tag=>new Element(tag)};
+ global.window=new Element('window');window.localStorage=storage;
+ await import('../public/tutorial-ui.mjs');
+ await import('../public/painting-collection-ui.mjs');
+ await import('../public/chapter-rewards-ui.mjs');
+ assert.equal(writes,0,'opening actual modules does not write wallet');
+ assert.equal(get('painting-collection-summary').textContent,'1 из 6 картин · 30/180 фрагментов');
+ assert.equal(get('chapter-rewards-summary').textContent,'Доступно: 1');
+ assert.equal(get('painting-collection-list').children.length,6);
+ assert.equal(get('chapter-rewards-list').children.length,6);
+ assert.equal(get('tutorial-done').disabled,true);
+ const initialWallet=values.get(ECONOMY_KEY);
+ const grid=get('tutorial-grid');
+ grid.children[1].click();grid.children[4].click();
+ assert.equal(get('tutorial-done').disabled,false);
+ get('tutorial-done').click();
+ assert.equal(t.loadTutorial(storage).match,'done');
+ assert.equal(get('tutorial-title').textContent,'Ракеты');
+ get('tutorial-skip').click();assert.equal(t.loadTutorial(storage).rocket,'skipped');
+ get('tutorial-lessons').children[0].click();get('tutorial-skip').click();
+ assert.equal(t.loadTutorial(storage).match,'done','replay skip must not downgrade completion');
+ assert.equal(values.get(ECONOMY_KEY),initialWallet,'tutorial cannot affect wallet');
+ // Exercise every legal practice swap and require the actual swapped cells on screen.
+ const icons=['','◆','●','▲'];let valid=0;
+ for(let a=0;a<9;a++)for(let b=0;b<9;b++)if(t.isPracticeSwap(a,b)){
+  get('tutorial-lessons').children[0].click();
+  grid.children[a].click();grid.children[b].click();
+  const expected=t.practiceGrid.flat();[expected[a],expected[b]]=[expected[b],expected[a]];
+  assert.deepEqual(grid.children.map(x=>x.textContent),expected.map(v=>icons[v]));
+  valid++;
+ }
+ assert.ok(valid>=2);
+ // Resume a new module instance from persisted progress.
+ await import('../public/tutorial-ui.mjs?resume');
+ assert.equal(get('tutorial-title').textContent,t.lessons.find(l=>!t.loadTutorial(storage)[l.id]).title);
+ const e=new Economy(storage,()=>now);
+ assert.equal(e.claimPainting(1),true);assert.equal(e.claimPainting(1),false);
+ get('chapter-rewards-preview').open=true;get('painting-collection-preview').open=true;
+ get('chapter-rewards-preview').fire('toggle');get('painting-collection-preview').fire('toggle');
+ assert.equal(get('chapter-rewards-list').children[0].children[2].textContent,'Получено');
+ assert.equal(readChapterRewards(storage,worlds).rows[0].status,'claimed');
+ assert.equal(e.snapshot().coins,400);
+ // Simulate a saved later legacy state; test fixtures are not a grant or live migration.
+ const snapshot=e.snapshot();
+ for(const count of [29,30,59,60,89,90,99,100,101,180]){
+  values.set(ECONOMY_KEY,JSON.stringify({...snapshot,bestStars:stars(count)}));
+  window.fire('storage',{key:ECONOMY_KEY});
+  const live=readCollection(storage,worlds,activeLimit);
+  const rewards=readChapterRewards(storage,worlds,activeLimit);
+  assert.equal(live.completed,Math.min(count,100));
+  assert.equal(get('painting-collection-summary').textContent,live.finished+' из 6 картин · '+live.completed+'/180 фрагментов');
+  for(let i=0;i<6;i++){
+   const mosaic=get('painting-collection-list').children[i].children[2];
+   assert.equal(mosaic.children.filter(x=>x.className==='revealed').length,live.paintings[i].revealed);
+   assert.equal(rewards.rows[i].revealed,live.paintings[i].revealed);
+   if(i>=3)assert.equal(rewards.rows[i].status,'planned');
+  }
+ }
+ assert.equal(campaignSize,100);assert.equal(previewCatalog().length,180);
+ assert.equal(previewCatalog().filter(x=>x.candidate).length,80);
+ assert.equal(readCollection(storage,worlds,activeLimit).completed,100);
+ const finalWriteCount=writes;
+ values.set(ECONOMY_KEY,'{bad');
+ window.fire('storage',{key:ECONOMY_KEY});
+ assert.ok(get('painting-collection-summary').textContent.includes('недоступен'));
+ assert.equal(get('chapter-rewards-summary').textContent,'Прогресс недоступен');
+ assert.equal(writes,finalWriteCount);
+ // Storage access itself can throw in restricted browser environments.
+ Object.defineProperty(window,'localStorage',{get(){throw Error('denied');}});
+ await import('../public/tutorial-ui.mjs?denied');
+ assert.ok(get('tutorial-title').textContent.length>0);
+ console.log('BETA 11.2.9 integrated map module interactions passed: '+valid+' legal directed practice swaps, nine legacy progress boundaries, existing actual reward claim/reload, restricted and corrupt storage; 100 active / 80 locked.');
+})().catch(e=>{console.error(e);process.exitCode=1;});
