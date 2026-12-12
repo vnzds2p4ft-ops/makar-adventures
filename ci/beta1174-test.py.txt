@@ -1,0 +1,73 @@
+import tempfile,unittest,time
+from pathlib import Path
+from unittest.mock import patch
+from social import Social,SocialError
+from premium_rankings import initialize,participation
+from premium_teams import initialize_teams
+from cloud_wallet import initialize_wallet
+from campaign_rewards import initialize_campaign_rewards,settle_reward
+from campaign_life import reserve_life
+from ranking_ledger import credit_first_clear
+from premium_event_system import initialize_event_system,join_event
+from magic_tournament import initialize_tournament,credit_magic,magic_state,finish_magic
+from weekly_rankings import week_bounds
+
+class MagicTournamentTests(unittest.TestCase):
+    def test_weighted_scoring_and_finish(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s=Social(Path(tmp)/'magic.db')
+            initialize(s);initialize_teams(s);initialize_wallet(s);initialize_campaign_rewards(s);initialize_event_system(s);initialize_tournament(s)
+            tokens=[s.register('magicfixture'+str(i),'fixture-password-for-tests')['token'] for i in range(3)]
+            ids=[s.me(t)['id'] for t in tokens]
+            period,end=week_bounds(int(time.time()));joined=period+100
+            for i,t in enumerate(tokens):
+                participation(s,t,{'enabled':True,'alias':'Mage'+str(i),'country':'UA'})
+            with s.db() as db:
+                for p in ids:
+                    for n in range(1,15):
+                        db.execute('INSERT INTO rank_verified_clears VALUES(?,?,?)',(p,n,1))
+                        db.execute('INSERT INTO campaign_reward_stars_v1 VALUES(?,?,?)',(p,n,3))
+                    db.execute('INSERT OR IGNORE INTO cloud_wallet_v1(player) VALUES(?)',(p,))
+                    db.execute('UPDATE cloud_wallet_v1 SET unlimited=? WHERE player=?',(end,p))
+            with patch('premium_event_system.time') as clock:
+                clock.time.return_value=joined
+                for t in tokens[:2]:join_event(s,t,{'event':'magic_tournament','period':period})
+            def win(db,i,n,difficulty,stars,stamp):
+                p=ids[i];attempt=format((i+1)*100+n,'032x')
+                reserve_life(db,p,attempt,stamp)
+                settle_reward(db,p,attempt,n,difficulty,'win',stars,stamp)
+                credit_first_clear(db,p,attempt,n,difficulty,stars,stamp)
+                return credit_magic(db,p,attempt,n,difficulty,stars,stamp)
+            with s.db() as db:
+                db.execute('BEGIN IMMEDIATE')
+                self.assertFalse(win(db,0,15,'hard',3,joined))
+                self.assertFalse(win(db,2,15,'hard',3,joined+1))
+                self.assertTrue(win(db,0,16,'hard',3,joined+2))
+                self.assertFalse(win(db,0,16,'hard',3,joined+2))
+                self.assertTrue(win(db,1,15,'medium',3,joined+3))
+                self.assertTrue(win(db,1,16,'easy',3,joined+4))
+                with self.assertRaises(SocialError):credit_magic(db,ids[0],format(116,'032x'),16,'easy',3,joined+5)
+                with self.assertRaises(SocialError):finish_magic(db,period,end-1)
+            with patch('magic_tournament.time') as clock:
+                clock.time.return_value=joined+5
+                result=magic_state(s,tokens[0])
+                self.assertEqual([r['rank'] for r in result['rows']],[1,1])
+                self.assertEqual([r['score'] for r in result['rows']],[9,9])
+                self.assertEqual(result['own_clears'],1)
+                self.assertEqual(magic_state(s,tokens[1])['own_clears'],2)
+                self.assertEqual(magic_state(s,tokens[2])['own_score'],0)
+            with s.db() as db:
+                db.execute('BEGIN IMMEDIATE')
+                self.assertTrue(finish_magic(db,period,end))
+                self.assertFalse(finish_magic(db,period,end))
+                self.assertFalse(credit_magic(db,ids[0],format(116,'032x'),16,'hard',3,end))
+            participation(s,tokens[0],{'enabled':False})
+            with patch('magic_tournament.time') as clock:
+                clock.time.return_value=joined+5
+                result=magic_state(s,tokens[0])
+                self.assertEqual(result['own_score'],9)
+                self.assertIsNone(result['own_rank'])
+                clock.time.return_value=end
+                self.assertEqual(magic_state(s,tokens[0])['previous_result'],{'rank':1,'score':9,'clears':1})
+            s.logout(tokens[0])
+            with self.assertRaises(SocialError):magic_state(s,tokens[0])
