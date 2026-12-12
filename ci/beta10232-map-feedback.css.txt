@@ -1,0 +1,35 @@
+
+/* Device feedback: keep the approved corner artwork but reserve an actual content inset. */
+.premium-map-page .hero,.premium-map-page .map-rewards{padding:19px 19px 19px;border-radius:20px}
+.premium-map-page .hero:after,.premium-map-page .map-rewards:after,.premium-map-page .reference-preview:after{border-width:11px;clip-path:inset(0 round 19px);z-index:0}
+.premium-map-page .hero>*{position:relative;z-index:1;min-width:0}
+.premium-map-page .hero-heading>img{margin:-9px 0 0;flex:none}
+.premium-map-page #summary{font-size:10px;opacity:.8}
+.premium-map-page .hero .continue{margin:9px 6px 1px;min-height:48px}
+.premium-map-page header a,.premium-map-page .continue,.premium-map-page .map-actions a{overflow:hidden;background:transparent;border-radius:18px}
+.premium-map-page header a:before,.premium-map-page .continue:before,.premium-map-page .map-actions a:before{clip-path:inset(0 round 18px)}
+.premium-map-page .map-rewards{margin-top:18px;padding-top:15px}
+.premium-map-page .map-rewards summary{margin:-24px 4px 10px;z-index:3}
+.premium-map-page .reward-list{position:relative;z-index:1}
+.premium-map-page .map-reward{padding:6px 3px 8px;overflow:hidden}
+.premium-map-page .map-reward progress{max-width:100%}
+.premium-map-page .map-wallet-item{padding-left:20px}
+.premium-map-page .map-wallet-item:before{width:17px}
+.premium-map-page .map-wallet-item span{font-size:clamp(7.5px,1.95vw,11px)}
+.premium-map-page .reference-preview{aspect-ratio:1.85;min-height:190px;overflow:hidden;border-radius:20px}
+.premium-map-page .reference-preview:before{inset:10px;background-position:center 36%;border-radius:10px}
+.premium-map-page .reference-preview:after{z-index:0}
+.premium-map-page .preview-path{inset:0;z-index:1}
+.premium-map-page .preview-node{z-index:2;width:clamp(33px,9.2vw,48px);height:clamp(33px,9.2vw,48px)}
+.premium-map-page .route{border:2px solid #edbd59;border-radius:18px;background:linear-gradient(155deg,#236cc2,#182e78 58%,#322081);box-shadow:inset 0 1px 0 #86d7ff,0 3px 0 #795324,0 5px 9px #0008;margin:12px 0}
+.premium-map-page .route.locked{border-color:#557fae;background:linear-gradient(#245d9a,#172e5a);opacity:1}
+.premium-map-page .route .symbol{background:linear-gradient(#226ba8,#102f64);border:1px solid #e7c371;border-radius:12px}
+.premium-map-page .route summary{min-height:72px;padding:12px}
+.premium-map-page .levels{border-radius:14px}
+.premium-map-page .route .trail-segment{background-size:cover;background-position:center;background-repeat:no-repeat}
+.premium-map-page .route[data-world=atlantis] .trail-segment{background-image:linear-gradient(#061e4b40,#071a3940),url('../atlantis.webp')}
+.premium-map-page .route[data-world=jungle] .trail-segment{background-image:linear-gradient(#061e4b40,#071a3940),url('../jungle.webp')}
+.premium-map-page .route[data-world=safari] .trail-segment{background-image:linear-gradient(#061e4b40,#071a3940),url('../safari.webp')}
+.premium-map-page .route[data-world=next-expedition] .trail-segment{background-image:radial-gradient(ellipse at 50% 30%,#4c6987,#101e46)}
+.premium-map-page .trail-segment .level.current{outline:none;box-shadow:0 0 0 3px #ffd45a,0 0 16px #ffd45a,0 4px 0 #7c4c18}
+@media(max-width:350px){.premium-map-page .hero,.premium-map-page .map-rewards{padding-left:14px;padding-right:14px}.premium-map-page .map-wallet-item{padding:5px 2px}.premium-map-page .map-wallet-item:before{position:static;display:block;transform:none;margin:0 auto 2px;height:15px;width:17px}}
