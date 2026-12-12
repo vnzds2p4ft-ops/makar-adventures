@@ -41,9 +41,9 @@
         const title=new Label(name,windowText(19));title.position.set(40,-99);fitWindowText(title,186,25);
         const sub=new Label('Пройдено: '+p.completed+' уровней',windowText(12));sub.position.set(40,-77);fitWindowText(sub,186,18);
         this.body.addChild(title,sub);
-        this.action('Изменить имя',40,-51,142,()=>this.rename());
-        this.action('Статистика',-72,-25,138,()=>{this.profilePage=0;this.feedback='';this.refresh();});
-        this.action('Достижения',72,-25,138,()=>{this.profilePage=1;this.feedback='';this.refresh();});
+        this.action('Изменить имя',40,-57,142,()=>this.rename());
+        this.action('Статистика',-72,-22,138,()=>{this.profilePage=0;this.feedback='';this.refresh();});
+        this.action('Достижения',72,-22,138,()=>{this.profilePage=1;this.feedback='';this.refresh();});
         if(this.profilePage===0){
             this.metric('Уровни',String(p.completed),-98,20);
             this.metric('Звёзды',String(p.stars),0,20);
@@ -67,5 +67,5 @@
             this.action('Сундуки',-72,151,138,()=>void this.openRelated(ChestsPopup));
             this.action('Коллекция',72,151,138,()=>void this.openRelated(PaintingGalleryPopup));
         }
-        if(socialAccountAvailable())this.action(cloudBetaEnabled()?'Облачная копия':'Аккаунт · тест',0,185,214,()=>openSocialAccount(completedCount(),economy));
+        if(socialAccountAvailable())this.action(cloudBetaEnabled()?'Облачная копия':'Аккаунт · тест',0,180,214,()=>openSocialAccount(completedCount(),economy));
     }
