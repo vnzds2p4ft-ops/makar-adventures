@@ -1,0 +1,61 @@
+import tempfile,unittest
+from pathlib import Path
+from datetime import datetime,timezone
+from concurrent.futures import ThreadPoolExecutor
+from social import Social,SocialError
+from premium_rankings import initialize,participation
+from cloud_wallet import initialize_wallet,snapshot
+from weekly_rankings import WEEK
+from ranking_rewards import initialize_ranking_rewards,finalize_week,claim_week_prize
+
+class RankingRewardTests(unittest.TestCase):
+    def test_close_ties_and_exact_once_claim(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s=Social(Path(tmp)/'prizes.db');initialize(s);initialize_wallet(s);initialize_ranking_rewards(s)
+            tokens=[s.register('prizefixture'+str(i),'fixture-password-for-tests')['token'] for i in range(5)]
+            ids=[s.me(t)['id'] for t in tokens]
+            week=int(datetime(2026,12,7,tzinfo=timezone.utc).timestamp())
+            now=week+WEEK
+            for i,t in enumerate(tokens):
+                participation(s,t,{'enabled':True,'alias':'Player'+str(i),'country':'UA'})
+            with s.db() as c:
+                for p,count in zip(ids,[3,3,2,1,5]):
+                    for level in range(1,count+1):
+                        c.execute('INSERT INTO rank_verified_clears VALUES(?,?,?)',(p,level,week))
+                c.execute('INSERT INTO rank_verified_clears VALUES(?,?,?)',(ids[2],3,now))
+            participation(s,tokens[4],{'enabled':False})
+            with s.db() as c:
+                c.execute('BEGIN IMMEDIATE')
+                with self.assertRaises(SocialError):finalize_week(c,week,now-1)
+                self.assertTrue(finalize_week(c,week,now))
+                self.assertFalse(finalize_week(c,week,now))
+            with s.db() as c:
+                self.assertEqual([r['place'] for r in c.execute('SELECT place FROM rank_week_prizes_v1 ORDER BY place')],[1,1,3])
+            # Changes after closing do not change eligibility or stored award.
+            participation(s,tokens[0],{'enabled':False})
+            participation(s,tokens[4],{'enabled':True,'alias':'Player4','country':'UA'})
+            with ThreadPoolExecutor(2) as pool:
+                results=list(pool.map(lambda _:claim_week_prize(s,tokens[0],week,now),range(2)))
+            self.assertEqual(sorted(r['replayed'] for r in results),[False,True])
+            self.assertEqual(results[0]['receipt'],results[1]['receipt'])
+            self.assertEqual((snapshot(s,tokens[0])['coins'],snapshot(s,tokens[0])['crystals']),(500,10))
+            self.assertEqual(claim_week_prize(s,tokens[1],week,now)['receipt']['place'],1)
+            self.assertEqual(claim_week_prize(s,tokens[2],week,now)['receipt']['delta'],{'coins':100,'crystals':2})
+            for t in tokens[3:]:
+                with self.assertRaises(SocialError):claim_week_prize(s,t,week,now)
+            self.assertEqual(snapshot(s,tokens[3])['coins'],0)
+            s.logout(tokens[0])
+            with self.assertRaises(SocialError):claim_week_prize(s,tokens[0],week,now)
+    def test_empty_close_and_rollback(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s=Social(Path(tmp)/'empty.db');initialize(s);initialize_wallet(s);initialize_ranking_rewards(s)
+            week=int(datetime(2026,12,7,tzinfo=timezone.utc).timestamp());now=week+WEEK
+            with self.assertRaisesRegex(RuntimeError,'abort fixture'):
+                with s.db() as c:
+                    c.execute('BEGIN IMMEDIATE');self.assertTrue(finalize_week(c,week,now))
+                    raise RuntimeError('abort fixture')
+            with s.db() as c:
+                c.execute('BEGIN IMMEDIATE')
+                self.assertTrue(finalize_week(c,week,now))
+                self.assertFalse(finalize_week(c,week,now))
+                self.assertEqual(c.execute('SELECT count(*) FROM rank_week_prizes_v1').fetchone()[0],0)

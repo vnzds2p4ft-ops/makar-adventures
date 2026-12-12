@@ -1,0 +1,74 @@
+"""Private weekly prize prototype. No public claim route or scheduled closing."""
+import hashlib,json
+from social import SocialError
+from cloud_wallet import CAP,read
+from premium_rankings import account
+from economy_receipts import find_receipt
+from weekly_rankings import week_bounds,WEEK
+
+# Test economy only; production prize policy requires approval.
+PRIZES={1:(500,10),2:(250,5),3:(100,2)}
+
+def initialize_ranking_rewards(service):
+    with service.db() as c:
+        c.executescript("""CREATE TABLE IF NOT EXISTS rank_week_closed_v1(
+            week INTEGER PRIMARY KEY,closed_at INTEGER NOT NULL);
+        CREATE TABLE IF NOT EXISTS rank_week_prizes_v1(
+            week INTEGER NOT NULL REFERENCES rank_week_closed_v1(week),
+            player TEXT NOT NULL REFERENCES credentials(player),
+            place INTEGER NOT NULL CHECK(place BETWEEN 1 AND 3),
+            score INTEGER NOT NULL CHECK(score>0),
+            coins INTEGER NOT NULL,crystals INTEGER NOT NULL,
+            PRIMARY KEY(week,player));""")
+
+def finalize_week(c,week,now):
+    if not c.in_transaction:raise RuntimeError('caller must open write transaction')
+    if type(week) is not int or type(now) is not int or week<0 or now<0:
+        raise SocialError(400,'invalid week')
+    # Only the immediately previous UTC week; never close an active week.
+    if week_bounds(now)[0]!=week+WEEK or week_bounds(week)[0]!=week:
+        raise SocialError(409,'only previous completed week may close')
+    if c.execute('SELECT 1 FROM rank_week_closed_v1 WHERE week=?',(week,)).fetchone():
+        return False
+    c.execute('SAVEPOINT rank_close')
+    try:
+        c.execute('INSERT INTO rank_week_closed_v1 VALUES(?,?)',(week,now))
+        rows=c.execute("""WITH scores AS (
+              SELECT v.player,count(*) AS score FROM rank_verified_clears v
+              JOIN credentials a ON a.player=v.player JOIN rank_public p ON p.player=v.player
+              WHERE v.verified_at>=? AND v.verified_at<? GROUP BY v.player),
+            ranked AS (SELECT *,rank() OVER(ORDER BY score DESC) AS place FROM scores)
+            SELECT * FROM ranked WHERE place<=3""",(week,week+WEEK)).fetchall()
+        for row in rows:
+            coins,crystals=PRIZES[row['place']]
+            c.execute('INSERT INTO rank_week_prizes_v1 VALUES(?,?,?,?,?,?)',
+                      (week,row['player'],row['place'],row['score'],coins,crystals))
+        c.execute('RELEASE rank_close')
+        return True
+    except Exception:
+        c.execute('ROLLBACK TO rank_close');c.execute('RELEASE rank_close');raise
+
+def claim_week_prize(service,token,week,now):
+    if type(week) is not int or type(now) is not int or week<0 or now<week+WEEK:
+        raise SocialError(400,'invalid prize period')
+    operation=hashlib.sha256(('rank-week-prize-v1:'+str(week)).encode()).hexdigest()[:32]
+    request=json.dumps({'action':'internal_weekly_rank_prize','week':week},sort_keys=True,separators=(',',':'))
+    with service.db() as c:
+        c.execute('BEGIN IMMEDIATE');player=account(service,c,token)
+        row=c.execute("""SELECT p.*,w.closed_at FROM rank_week_prizes_v1 p
+            JOIN rank_week_closed_v1 w ON w.week=p.week
+            WHERE p.week=? AND p.player=?""",(week,player)).fetchone()
+        if not row or now<row['closed_at']:raise SocialError(404,'prize unavailable')
+        old=find_receipt(c,player,operation,request)
+        if old is not None:
+            if old.get('week')!=week or old.get('place')!=row['place'] or old.get('score')!=row['score']:
+                raise SocialError(409,'prize receipt mismatch')
+            return {'receipt':old,'replayed':True}
+        wallet=read(c,player,now)
+        coins=min(CAP-wallet['coins'],row['coins']);crystals=min(CAP-wallet['crystals'],row['crystals'])
+        c.execute('UPDATE cloud_wallet_v1 SET coins=coins+?,crystals=crystals+? WHERE player=?',(coins,crystals,player))
+        receipt={'operation':operation,'action':'internal_weekly_rank_prize','week':week,
+                 'place':row['place'],'score':row['score'],'created':now,
+                 'delta':{'coins':coins,'crystals':crystals}}
+        c.execute('INSERT INTO cloud_wallet_receipts_v1 VALUES(?,?,?,?,?)',(player,operation,request,now,json.dumps(receipt)))
+        return {'receipt':receipt,'replayed':False}
