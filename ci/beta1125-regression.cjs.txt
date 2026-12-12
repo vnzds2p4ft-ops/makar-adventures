@@ -1,12 +1,15 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
 require('../server/campaign_shadow.cjs');
-const {previewCatalog}=require('../src/match3/CampaignPreview.ts');
+const {previewCatalog,previewWorlds}=require('../src/match3/CampaignPreview.ts');
 const {campaignSize}=require('../src/match3/Campaign.ts');
 const html=fs.readFileSync('public/campaign.html','utf8'),css=fs.readFileSync('public/premium-map/reference/map-reference.css','utf8');
 const m=html.match(/<section id="campaign-expansion-preview"[\s\S]*?<\/section>/);assert.ok(m);
 const panel=m[0],nodes=[...panel.matchAll(/<span class="future-level difficulty-(easy|medium|hard)" data-candidate-level="(\d+)" aria-disabled="true"/g)];
 const expected=previewCatalog().filter(x=>x.candidate);
 assert.equal(campaignSize,100);assert.equal(nodes.length,80);
+assert.equal(previewWorlds.length,6);
+for(const w of previewWorlds){assert.equal(previewCatalog().filter(x=>x.chapter===w.chapter&&x.chapterName===w.name).length,30);if(w.chapter>=4)assert.ok(panel.includes('<summary><span>'+w.name+'<small>'));}
+assert.ok(!/<summary><span>Глава [456]/.test(panel));
 for(const [i,node] of nodes.entries()){assert.equal(Number(node[2]),expected[i].id);assert.equal(node[1],expected[i].difficulty);}
 assert.equal((panel.match(/<details class="future-route">/g)||[]).length,3);
 assert.equal((panel.match(/<details[^>]*\bopen\b/g)||[]).length,0);

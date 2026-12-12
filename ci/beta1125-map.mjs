@@ -9,12 +9,13 @@ const data=JSON.parse(fs.readFileSync(new URL('./beta1125-map-candidates.json',i
 assert.equal(data.length,80);
 const names={easy:'лёгкий',medium:'средний',hard:'сложный'};
 for(const [i,x] of data.entries()){assert.equal(x.id,i+101);assert.ok(Object.hasOwn(names,x.difficulty));}
-const groups=[{chapter:4,first:101,last:120},{chapter:5,first:121,last:150},{chapter:6,first:151,last:180}];
+const worlds=JSON.parse(fs.readFileSync(new URL('./beta11251-worlds.json',import.meta.url),'utf8'));
+const groups=worlds.filter(w=>w.last>100).map(w=>({...w,first:Math.max(101,w.first)}));
 const routes=groups.map(g=>{
  const nodes=data.filter(x=>x.id>=g.first&&x.id<=g.last).map(x=>'<span class="future-level difficulty-'+x.difficulty+'" data-candidate-level="'+x.id+'" aria-disabled="true" aria-label="Уровень '+x.id+' · '+names[x.difficulty]+' · готовится">'+x.id+'<small aria-hidden="true">🔒</small></span>').join('');
- return '<details class="future-route"><summary><span>Глава '+g.chapter+'<small>Уровни '+g.first+'–'+g.last+'</small></span><span class="future-state">Готовится</span></summary><div class="future-levels">'+nodes+'</div></details>';
+ return '<details class="future-route"><summary><span>'+g.name+'<small>Уровни '+g.first+'–'+g.last+'</small></span><span class="future-state">Готовится</span></summary><div class="future-levels">'+nodes+'</div></details>';
 }).join('');
-const panel='<section id="campaign-expansion-preview" aria-labelledby="future-route-title"><h2 id="future-route-title">Продолжение приключений</h2><p>180 уровней в плане · 100 доступны сейчас</p><p class="future-note">Новые маршруты откроются после проверки. Главы 4–6 · уровни 101–180.</p><div class="future-legend"><span class="difficulty-easy">Лёгкий</span><span class="difficulty-medium">Средний</span><span class="difficulty-hard">Сложный</span></div>'+routes+'</section>';
+const panel='<section id="campaign-expansion-preview" aria-labelledby="future-route-title"><h2 id="future-route-title">Продолжение приключений</h2><p>180 уровней в плане · 100 доступны сейчас</p><p class="future-note">Новые маршруты откроются после проверки. Три новых тематических мира · уровни 101–180.</p><div class="future-legend"><span class="difficulty-easy">Лёгкий</span><span class="difficulty-medium">Средний</span><span class="difficulty-hard">Сложный</span></div>'+routes+'</section>';
 const path=root+'public/campaign.html';let html=fs.readFileSync(path,'utf8');
 const anchor='<section id="routes" aria-label="Участки карты"></section>';
 assert.equal(html.split(anchor).length,2,'existing map route anchor');html=html.replace(anchor,anchor+panel);

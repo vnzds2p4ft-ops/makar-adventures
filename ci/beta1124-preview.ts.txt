@@ -12,6 +12,7 @@ export type PreviewDifficulty = 'easy' | 'medium' | 'hard';
 export interface PreviewLevel {
     readonly id: number;
     readonly chapter: number;
+    readonly chapterName: string;
     readonly withinChapter: number;
     readonly difficulty: PreviewDifficulty;
     readonly candidate: boolean;
@@ -23,7 +24,7 @@ export function previewLevel(id: number): PreviewLevel | undefined {
     if (!source || source.id !== id) throw new Error('Unexpected campaign preview level');
     const spec = JSON.parse(JSON.stringify(source)) as LevelSpec;
     return {
-        id, chapter: Math.floor((id-1)/previewChapterSize)+1, withinChapter:(id-1)%previewChapterSize+1,
+        id, chapter: Math.floor((id-1)/previewChapterSize)+1, chapterName:previewWorlds[Math.floor((id-1)/previewChapterSize)].name, withinChapter:(id-1)%previewChapterSize+1,
         difficulty:spec.hard?'hard':spec.obstacles.length?'medium':'easy',
         candidate:id>campaignSize, spec,
     };
