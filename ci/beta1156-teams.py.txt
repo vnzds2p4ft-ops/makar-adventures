@@ -1,0 +1,37 @@
+"""Read-only public team rankings over eligible current members."""
+import time
+from premium_rankings import account
+
+def team_standings(service,token):
+    now=int(time.time())
+    with service.db() as c:
+        c.execute('BEGIN');player=account(service,c,token)
+        own=c.execute('SELECT team FROM members WHERE player=?',(player,)).fetchone()
+        team=own['team'] if own else None
+        rows=c.execute("""WITH verified AS (
+            SELECT v.player,count(*) AS score,
+              sum(CASE WHEN v.level<=19 THEN 1 ELSE 0 END) AS prefix
+            FROM rank_verified_clears v JOIN credentials a ON a.player=v.player
+            WHERE v.verified_at>=0 AND v.verified_at<=? GROUP BY v.player),
+          scores AS (
+            SELECT t.id,t.name,sum(v.score) AS score,count(*) AS contributing_members
+            FROM teams t JOIN team_discovery d ON d.team=t.id AND d.open=1
+            JOIN verified owner ON owner.player=t.owner AND owner.prefix=19
+            JOIN members leader ON leader.player=t.owner AND leader.team=t.id
+            JOIN members m ON m.team=t.id
+            JOIN verified v ON v.player=m.player AND v.prefix=19
+            JOIN rank_public p ON p.player=m.player
+            GROUP BY t.id,t.name),
+          ranked AS (
+            SELECT *,rank() OVER(ORDER BY score DESC) AS rank,
+              row_number() OVER(ORDER BY score DESC,name COLLATE NOCASE,id) AS position,
+              count(*) OVER() AS total FROM scores)
+          SELECT * FROM ranked WHERE position<=100 OR id=? ORDER BY position""",(now,team)).fetchall()
+        mine=next((r for r in rows if r['id']==team),None)
+        return {'scope':'teams','mode':'verified-current-team-first-clears',
+                'rows':[{k:r[k] for k in ('rank','position','name','score','contributing_members')}|{'own':r['id']==team}
+                        for r in rows if r['position']<=100],
+                'own_rank':mine['rank'] if mine else None,
+                'own_position':mine['position'] if mine else None,
+                'own_score':mine['score'] if mine else None,
+                'participant_count':rows[0]['total'] if rows else 0}

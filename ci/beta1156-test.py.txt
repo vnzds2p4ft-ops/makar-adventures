@@ -1,0 +1,48 @@
+import tempfile,unittest
+from pathlib import Path
+from social import Social,SocialError
+from premium_rankings import initialize,participation
+from premium_teams import initialize_teams,action
+from team_rankings import team_standings
+
+class TeamRankingTests(unittest.TestCase):
+    def test_verified_open_teams_membership_and_privacy(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s=Social(Path(tmp)/'teams.db');initialize(s);initialize_teams(s)
+            tokens=[s.register('teamrank'+str(i),'fixture-password-for-tests')['token'] for i in range(5)]
+            ids=[s.me(t)['id'] for t in tokens]
+            for i,t in enumerate(tokens):
+                participation(s,t,{'enabled':True,'alias':'Player'+str(i),'country':'UA'})
+            with s.db() as c:
+                for player,count in zip(ids,[20,20,40,19,18]):
+                    for n in range(1,count+1):
+                        c.execute('INSERT INTO rank_verified_clears VALUES(?,?,?)',(player,n,1))
+            a,b,c,d,e=tokens
+            action(s,a,{'action':'create','name':'Explorers'})
+            action(s,a,{'action':'open','open':True})
+            with s.db() as db:
+                team=db.execute('SELECT team FROM members WHERE player=?',(ids[0],)).fetchone()['team']
+            action(s,b,{'action':'join','team':team})
+            action(s,c,{'action':'create','name':'Rangers'})
+            action(s,c,{'action':'open','open':True})
+            action(s,d,{'action':'create','name':'Hidden'})
+            with self.assertRaises(SocialError):action(s,e,{'action':'join','team':team})
+            board=team_standings(s,a)
+            self.assertEqual([r['name'] for r in board['rows']],['Explorers','Rangers'])
+            self.assertEqual([r['score'] for r in board['rows']],[40,40])
+            self.assertEqual([r['rank'] for r in board['rows']],[1,1])
+            self.assertEqual(board['own_score'],40)
+            self.assertEqual(board['participant_count'],2)
+            self.assertEqual(board['rows'][0]['contributing_members'],2)
+            self.assertNotIn('id',board['rows'][0])
+            self.assertIsNone(team_standings(s,d)['own_rank'])
+            participation(s,b,{'enabled':False})
+            self.assertEqual(team_standings(s,a)['own_score'],20)
+            participation(s,b,{'enabled':True,'alias':'Player1','country':'UA'})
+            action(s,b,{'action':'leave'})
+            self.assertEqual(team_standings(s,a)['own_score'],20)
+            action(s,a,{'action':'open','open':False})
+            self.assertIsNone(team_standings(s,a)['own_rank'])
+            self.assertEqual(team_standings(s,c)['participant_count'],1)
+            s.logout(a)
+            with self.assertRaises(SocialError):team_standings(s,a)
