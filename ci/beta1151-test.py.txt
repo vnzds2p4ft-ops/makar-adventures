@@ -1,0 +1,66 @@
+import tempfile,unittest
+from pathlib import Path
+from unittest.mock import patch
+from social import Social,SocialError
+from premium_rankings import initialize,participation,standings
+from cloud_wallet import initialize_wallet,snapshot
+from campaign_rewards import initialize_campaign_rewards,settle_reward
+from campaign_life import reserve_life
+from ranking_ledger import credit_first_clear
+
+class RankingLedgerTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
+        self.s=Social(Path(self.tmp.name)/'ranking.db')
+        initialize(self.s);initialize_wallet(self.s);initialize_campaign_rewards(self.s)
+        self.a=self.s.register('rankingone','private-test-password')['token']
+        self.b=self.s.register('rankingtwo','private-test-password')['token']
+        self.player=self.s.me(self.a)['id'];self.other=self.s.me(self.b)['id']
+        self.now=1797048000
+        for t,n in [(self.a,'Explorer'),(self.b,'Other')]:
+            participation(self.s,t,{'enabled':True,'alias':n,'country':'UA'})
+            snapshot(self.s,t)
+    def board(self,scope='global'):
+        with patch('premium_rankings.time.time',return_value=self.now):
+            return standings(self.s,self.a,scope)
+    def finish(self,c,attempt,level=1,outcome='win',stars=3):
+        reserve_life(c,self.player,attempt,self.now)
+        return settle_reward(c,self.player,attempt,level,'easy',outcome,stars,self.now)
+    def test_private_first_clear_idempotency_and_isolation(self):
+        a='a'*32
+        self.s.personal_progress(self.a,100)
+        self.assertEqual(self.board()['rows'],[])
+        with self.s.db() as c:
+            c.execute('BEGIN IMMEDIATE')
+            with self.assertRaises(SocialError):
+                credit_first_clear(c,self.player,a,1,'easy',3,self.now)
+            self.finish(c,a)
+            self.assertTrue(credit_first_clear(c,self.player,a,1,'easy',3,self.now))
+            self.assertFalse(credit_first_clear(c,self.player,a,1,'easy',3,self.now))
+            with self.assertRaises(SocialError):
+                credit_first_clear(c,self.other,a,1,'easy',3,self.now)
+            self.finish(c,'b'*32)
+            self.assertFalse(credit_first_clear(c,self.player,'b'*32,1,'easy',3,self.now))
+            self.finish(c,'c'*32,2,'loss',0)
+            with self.assertRaises(SocialError):
+                credit_first_clear(c,self.player,'c'*32,2,'easy',3,self.now)
+        self.assertEqual([r['score'] for r in self.board()['rows']],[1])
+        self.assertEqual(self.board()['own_rank'],1)
+        participation(self.s,self.a,{'enabled':False})
+        self.assertEqual(self.board()['rows'],[])
+    def test_atomic_rollback_and_future_exclusion(self):
+        a='d'*32
+        with self.assertRaisesRegex(RuntimeError,'abort fixture'):
+            with self.s.db() as c:
+                c.execute('BEGIN IMMEDIATE');self.finish(c,a)
+                self.assertTrue(credit_first_clear(c,self.player,a,1,'easy',3,self.now))
+                raise RuntimeError('abort fixture')
+        self.assertEqual(self.board()['rows'],[])
+        with self.s.db() as c:
+            c.execute('BEGIN IMMEDIATE');self.finish(c,a)
+            self.assertTrue(credit_first_clear(c,self.player,a,1,'easy',3,self.now))
+            c.execute('INSERT INTO rank_verified_clears VALUES(?,?,?)',(self.other,1,self.now+1))
+        self.assertEqual([r['score'] for r in self.board()['rows']],[1])
+        self.assertEqual(len(self.board('weekly')['rows']),1)
+        self.now+=1
+        self.assertEqual(len(self.board()['rows']),2)

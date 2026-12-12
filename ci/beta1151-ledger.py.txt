@@ -1,0 +1,36 @@
+"""Private ranking ledger transaction boundary.
+
+Only the future authoritative campaign verifier may call this function after
+validating a terminal attempt and persisting the result in the SAME transaction.
+An economy receipt alone is NOT proof of gameplay. Never call from pilot,
+shadow, client upload, or unverified local results. No HTTP mutation route.
+"""
+import hashlib,json,re
+from social import SocialError
+from economy_receipts import find_receipt
+
+def credit_first_clear(c,player,attempt,level,difficulty,stars,now):
+    if not c.in_transaction:raise RuntimeError('caller must open authoritative write transaction')
+    if (not isinstance(attempt,str) or not re.fullmatch('[a-f0-9]{32}',attempt)
+        or type(level) is not int or not 1<=level<=100
+        or not isinstance(difficulty,str) or difficulty not in ('easy','medium','hard')
+        or type(stars) is not int or not 1<=stars<=3
+        or type(now) is not int or not 0<=now<=2**53-1):
+        raise SocialError(400,'invalid ranking settlement')
+    if not c.execute('SELECT 1 FROM credentials WHERE player=?',(player,)).fetchone():
+        raise SocialError(403,'registered account required')
+    operation=hashlib.sha256(('campaign-reward-v1:'+attempt).encode()).hexdigest()[:32]
+    request=json.dumps({'action':'internal_campaign_settlement','attempt':attempt,'level':level,
+                        'difficulty':difficulty,'outcome':'win','stars':stars},sort_keys=True,separators=(',',':'))
+    receipt=find_receipt(c,player,operation,request,'ranking settlement conflict')
+    if receipt is None or receipt['created']>now:
+        raise SocialError(409,'matching campaign settlement required')
+    if type(receipt.get('first')) is not bool:
+        raise SocialError(409,'invalid first clear receipt')
+    if not receipt['first']:return False
+    if (receipt.get('best_stars')!=stars or receipt['delta'].get('stars')!=stars or
+        not c.execute('SELECT 1 FROM campaign_reward_stars_v1 WHERE player=? AND level=? AND stars>=?',(player,level,stars)).fetchone()):
+        raise SocialError(409,'inconsistent first clear settlement')
+    # A level receives at most one point; retain its original timestamp.
+    return bool(c.execute('INSERT OR IGNORE INTO rank_verified_clears VALUES(?,?,?)',
+                          (player,level,receipt['created'])).rowcount)
