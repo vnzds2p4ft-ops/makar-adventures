@@ -44,16 +44,17 @@ class RankingRewardTests(unittest.TestCase):
             # Changes after closing do not change eligibility or stored award.
             participation(s,tokens[0],{'enabled':False})
             participation(s,tokens[4],{'enabled':True,'alias':'Player4','country':'UA'})
+            before=[snapshot(s,t) for t in tokens]
             with ThreadPoolExecutor(2) as pool:
                 results=list(pool.map(lambda _:claim_week_prize(s,tokens[0],week,now),range(2)))
             self.assertEqual(sorted(r['replayed'] for r in results),[False,True])
             self.assertEqual(results[0]['receipt'],results[1]['receipt'])
-            self.assertEqual((snapshot(s,tokens[0])['coins'],snapshot(s,tokens[0])['crystals']),(500,10))
+            self.assertEqual((snapshot(s,tokens[0])['coins']-before[0]['coins'],snapshot(s,tokens[0])['crystals']-before[0]['crystals']),(500,10))
             self.assertEqual(claim_week_prize(s,tokens[1],week,now)['receipt']['place'],1)
             self.assertEqual(claim_week_prize(s,tokens[2],week,now)['receipt']['delta'],{'coins':100,'crystals':2})
             for t in tokens[3:]:
                 with self.assertRaises(SocialError):claim_week_prize(s,t,week,now)
-            self.assertEqual(snapshot(s,tokens[3])['coins'],0)
+            self.assertEqual(snapshot(s,tokens[3])['coins'],before[3]['coins'])
             s.logout(tokens[0])
             with self.assertRaises(SocialError):claim_week_prize(s,tokens[0],week,now)
     def test_empty_close_and_rollback(self):

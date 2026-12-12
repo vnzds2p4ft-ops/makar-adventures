@@ -1,0 +1,3 @@
+# BETA 11.5.9 — Premium Rankings Integration
+Add real temporary HTTP gateway + SQLite integration regression for five ranking scopes, opt-in registered fixtures, actual private settlement, team membership, pre-approved friendship fixture, private prize closure and replay, session revocation, origin and account isolation. Correct 11.5.7 reward fixture expectations to measure prize deltas after 11.5.8 began crediting campaign fixture rewards. No production mutation, no deployment.
+Open items: friendship invitation and removal implementation, real authoritative campaign verifier, UI wiring, production reward eligibility/budget/closure policy, team competition history, physical-device tests. This is test coverage, not production-ready rankings. CI pending. Next 11.6 teams.

@@ -1,0 +1,91 @@
+"""HTTP ranking projections and private reward closure integration with isolated fixtures."""
+import tempfile,unittest,threading,http.client,json,time
+from pathlib import Path
+from http.server import ThreadingHTTPServer
+from unittest.mock import patch
+from social import Social,SocialError
+from cloud_beta import cloud_handler
+from cloud_wallet import initialize_wallet,snapshot
+from premium_rankings import participation
+from premium_teams import action
+from campaign_rewards import initialize_campaign_rewards,settle_reward
+from campaign_life import reserve_life
+from ranking_ledger import credit_first_clear
+from ranking_rewards import initialize_ranking_rewards,finalize_week,claim_week_prize
+from weekly_rankings import week_bounds,WEEK
+
+class RankingsIntegrationTests(unittest.TestCase):
+    def test_http_scopes_private_prizes_and_account_isolation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);dist=root/'dist';dist.mkdir()
+            (dist/'index.html').write_text('game')
+            s=Social(root/'ranking.sqlite')
+            origin='https://test.example'
+            server=ThreadingHTTPServer(('127.0.0.1',0),cloud_handler(s,dist,'private-closed-beta-invite-123456',origin))
+            worker=threading.Thread(target=server.serve_forever,daemon=True);worker.start()
+            def call(path,token=None,data=None,src=origin):
+                conn=http.client.HTTPConnection('127.0.0.1',server.server_port,timeout=8)
+                headers={'Origin':src}
+                if token:headers['Authorization']='Bearer '+token
+                if data is not None:headers['Content-Type']='application/json'
+                try:
+                    conn.request('GET' if data is None else 'POST','/social-api'+path,
+                        body=None if data is None else json.dumps(data).encode(),headers=headers)
+                    r=conn.getresponse()
+                    self.assertEqual(r.getheader('Cache-Control'),'no-store')
+                    return r.status,json.loads(r.read())
+                finally:conn.close()
+            try:
+                initialize_campaign_rewards(s);initialize_ranking_rewards(s);initialize_wallet(s)
+                a,b,d=[s.register('rankflow'+str(i),'fixture-password-for-tests')['token'] for i in range(3)]
+                ids=[s.me(t)['id'] for t in (a,b,d)]
+                for t,n,country in [(a,'Alpha','UA'),(b,'Bravo','UA'),(d,'Delta','PL')]:
+                    participation(s,t,{'enabled':True,'alias':n,'country':country})
+                current=week_bounds(int(time.time()))[0]
+                week=current-WEEK
+                with s.db() as c:
+                    c.execute('BEGIN IMMEDIATE')
+                    for i,(player,count) in enumerate(zip(ids,[20,19,1])):
+                        for level in range(1,count+1):
+                            attempt=format((i+1)*100+level,'032x')
+                            # Fixture uses unlimited lives to avoid repeated refill, not a public grant.
+                            c.execute('INSERT OR IGNORE INTO cloud_wallet_v1(player) VALUES(?)',(player,))
+                            c.execute('UPDATE cloud_wallet_v1 SET unlimited=? WHERE player=?',(current+WEEK,player))
+                            reserve_life(c,player,attempt,week)
+                            settle_reward(c,player,attempt,level,'easy','win',3,week)
+                            credit_first_clear(c,player,attempt,level,'easy',3,week)
+                    c.execute('INSERT INTO rank_friends_v1 VALUES(?,?)',tuple(sorted(ids[:2])))
+                action(s,a,{'action':'create','name':'Explorers'})
+                action(s,a,{'action':'open','open':True})
+                with s.db() as c:
+                    team=c.execute('SELECT team FROM members WHERE player=?',(ids[0],)).fetchone()['team']
+                action(s,b,{'action':'join','team':team})
+                expected={'global':[20,19,1],'national':[20,19],'weekly':[],
+                          'friends':[20,19],'teams':[39]}
+                for scope,scores in expected.items():
+                    path='/rankings/v1/'+scope
+                    status,result=call(path,a)
+                    self.assertEqual(status,200)
+                    self.assertEqual([r['score'] for r in result['rows']],scores)
+                    self.assertTrue(all('player' not in r and 'id' not in r for r in result['rows']))
+                    self.assertEqual(call(path)[0],401)
+                    self.assertEqual(call(path,a,src='https://evil.example')[0],403)
+                self.assertEqual([r['score'] for r in call('/rankings/v1/friends',d)[1]['rows']],[1])
+                with s.db() as c:
+                    c.execute('BEGIN IMMEDIATE')
+                    self.assertTrue(finalize_week(c,week,current))
+                    self.assertFalse(finalize_week(c,week,current))
+                before=snapshot(s,a)
+                first=claim_week_prize(s,a,week,current)
+                replay=claim_week_prize(s,a,week,current)
+                self.assertFalse(first['replayed']);self.assertTrue(replay['replayed'])
+                self.assertEqual(first['receipt'],replay['receipt'])
+                after=snapshot(s,a)
+                self.assertEqual((after['coins']-before['coins'],after['crystals']-before['crystals']),(500,10))
+                self.assertEqual(claim_week_prize(s,b,week,current)['receipt']['place'],2)
+                self.assertEqual(claim_week_prize(s,d,week,current)['receipt']['place'],3)
+                s.logout(a)
+                self.assertEqual(call('/rankings/v1/global',a)[0],401)
+                self.assertEqual(call('/rankings/v1/global',b)[0],200)
+            finally:
+                server.shutdown();server.server_close();worker.join()
