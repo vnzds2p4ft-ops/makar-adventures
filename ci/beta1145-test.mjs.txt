@@ -1,0 +1,59 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createProgressRecovery} from '../public/progress-recovery.mjs';
+import {createPrivateCloudSave} from '../public/private-cloud-save.mjs';
+const keys=['makar.campaign.completed.v2','makar.economy.v1'];
+const draft={schema:1,entries:{[keys[0]]:'[1,2]',[keys[1]]:'{"coins":100}'}};
+function fixture(){
+ const m=new Map([[keys[0],'[1]'],[keys[1],'{broken'],['unrelated','keep']]);
+ const storage={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};
+ let account='A',locked=true,remote=structuredClone(draft);
+ const save=createPrivateCloudSave({transport:{account:'A',latest:async()=>({revision:0,payload:null}),history:async()=>({}),write:async()=>({}),
+ version:async revision=>({revision,updated:100,payload:structuredClone(remote),verified:false})}});
+ const options={save,storage,keys,activeAccount:()=>account,assertExclusive:()=>locked,
+ validateComplete:p=>keys.every(k=>typeof p.entries[k]==='string')&&Array.isArray(JSON.parse(p.entries[keys[0]]))&&typeof JSON.parse(p.entries[keys[1]]).coins==='number'};
+ return {storage,make:()=>createProgressRecovery(options),setAccount:v=>account=v,setLock:v=>locked=v,setRemote:v=>remote=v};
+}
+test('explicit restore preserves corrupted original for rollback; unrelated data untouched',async()=>{
+ const f=fixture(),r=f.make(),p=await r.preview(2);
+ assert.equal(p.changedKeys,2);assert.equal(f.storage.getItem(keys[1]),'{broken');
+ assert.equal((await r.apply(p)).rollbackAvailable,true);
+ assert.equal(f.storage.getItem(keys[1]),draft.entries[keys[1]]);
+ const restarted=f.make();assert.equal(restarted.inspectJournal().status,'applied');
+ await restarted.rollback();assert.equal(f.storage.getItem(keys[1]),'{broken');
+ assert.equal(f.storage.getItem(keys[0]),'[1]');assert.equal(f.storage.getItem('unrelated'),'keep');
+ await restarted.finalize();assert.equal(restarted.inspectJournal(),null);
+});
+test('partial write interruption persists journal and permits rollback after restart',async()=>{
+ const f=fixture(),r=f.make(),p=await r.preview(1);
+ const original=f.storage.setItem;
+ f.storage.setItem=(k,v)=>{if(k===keys[1])throw new Error('interrupted');original(k,v);};
+ await assert.rejects(r.apply(p),/interrupted/);
+ f.storage.setItem=original;
+ const restarted=f.make();assert.equal(restarted.inspectJournal().status,'partial');
+ await assert.rejects(restarted.finalize(),/unresolved/);
+ await restarted.rollback();await restarted.finalize();
+ assert.equal(f.storage.getItem(keys[0]),'[1]');
+});
+test('storage quota failure before journal prevents any game write',async()=>{
+ const f=fixture(),r=f.make(),p=await r.preview(1);
+ f.storage.setItem=()=>{throw new Error('quota');};
+ await assert.rejects(r.apply(p),/quota/);
+ assert.equal(f.storage.getItem(keys[0]),'[1]');assert.equal(r.inspectJournal(),null);
+});
+test('stale preview, account switch, lock and invalid cloud payload rejected',async()=>{
+ const f=fixture(),r=f.make();let p=await r.preview(1);
+ f.setLock(false);await assert.rejects(r.apply(p),/exclusive/);f.setLock(true);
+ f.storage.setItem(keys[0],'[1,3]');await assert.rejects(r.apply(p),/preview again/);
+ p=await r.preview(1);f.setAccount('B');await assert.rejects(r.apply(p),/session changed/);
+ f.setAccount('A');f.setRemote({schema:1,entries:{[keys[0]]:'[1]'}});
+ await assert.rejects(r.preview(1),/incomplete/);
+});
+test('never overwrite unrelated later local edits or another account journal',async()=>{
+ const f=fixture(),r=f.make();await r.apply(await r.preview(1));
+ f.setAccount('B');assert.throws(()=>r.inspectJournal(),/session changed/);
+ f.setAccount('A');f.storage.setItem(keys[0],'[1,2,3]');
+ await assert.rejects(r.rollback(),/manual recovery/);
+ await assert.rejects(r.finalize(),/unresolved/);
+ assert.equal(f.storage.getItem(keys[0]),'[1,2,3]');
+});

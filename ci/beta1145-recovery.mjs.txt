@@ -1,0 +1,97 @@
+// Private device restore. Caller must supply the actual complete-save validator
+// and hold an exclusive local-game write lock while applying or rolling back.
+import {normalizeBackupPayload} from './private-cloud-save.mjs';
+const JOURNAL='makar.cloud.restore-journal.v1';
+const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+const validRevision=n=>Number.isSafeInteger(n)&&n>0;
+export function createProgressRecovery({save,storage,keys,validateComplete,activeAccount,assertExclusive}){
+ if(!save||typeof save.account!=='string'||!save.account||typeof save.version!=='function'||
+    !storage||!Array.isArray(keys)||!keys.length||keys.length>64||new Set(keys).size!==keys.length||
+    keys.some(k=>typeof k!=='string'||!/^makar\.[a-zA-Z0-9_.-]{1,100}$/.test(k)||k.startsWith('makar.cloud.'))||
+    typeof validateComplete!=='function'||typeof activeAccount!=='function'||typeof assertExclusive!=='function')
+  throw new Error('invalid recovery configuration');
+ const account=save.account,allowed=[...keys].sort();
+ let selected=null,busy=false;
+ function requireAccount(){if(activeAccount()!==account)throw new Error('session changed');}
+ function guard(){requireAccount();if(assertExclusive()!==true)throw new Error('exclusive game access required');}
+ async function exclusive(fn){if(busy)throw new Error('restore already running');busy=true;try{return await fn();}finally{busy=false;}}
+ function snapshot(){return Object.fromEntries(allowed.map(k=>[k,storage.getItem(k)]));}
+ function checked(raw){
+  const p=normalizeBackupPayload(raw);
+  if(Object.keys(p.entries).some(k=>!allowed.includes(k)))throw new Error('unexpected restore key');
+  // Validation is a mandatory synchronous predicate, not a permissive default.
+  if(validateComplete(structuredClone(p))!==true)throw new Error('incomplete or invalid save');
+  return Object.fromEntries(allowed.map(k=>[k,own(p.entries,k)?p.entries[k]:null]));
+ }
+ function readJournal(){
+  const raw=storage.getItem(JOURNAL);if(raw===null)return null;
+  const j=JSON.parse(raw);
+  if(!j||j.schema!==1||typeof j.account!=='string'||!validRevision(j.revision)||
+    !['before','after'].every(field=>j[field]&&Object.keys(j[field]).length===allowed.length&&
+      allowed.every(k=>own(j[field],k)&&(j[field][k]===null||typeof j[field][k]==='string'))))
+   throw new Error('invalid restore journal');
+  if(j.account!==account)throw new Error('restore belongs to another account');
+  const entries=Object.fromEntries(allowed.filter(k=>j.after[k]!==null).map(k=>[k,j.after[k]]));
+  if(!eq(checked({schema:1,entries}),j.after))throw new Error('invalid restore target');
+  return j;
+ }
+ function writeSnapshot(target){
+  for(const k of allowed){
+   if(target[k]===null)storage.removeItem(k);else storage.setItem(k,target[k]);
+  }
+  if(!eq(snapshot(),target))throw new Error('restore verification failed');
+ }
+ function classify(j){
+  const current=snapshot();
+  if(eq(current,j.after))return 'applied';
+  if(eq(current,j.before))return 'original';
+  if(allowed.every(k=>current[k]===j.before[k]||current[k]===j.after[k]))return 'partial';
+  return 'diverged';
+ }
+ return Object.freeze({
+  inspectJournal:()=>{requireAccount();const j=readJournal();return j?{revision:j.revision,status:classify(j)}:null;},
+  preview:revision=>exclusive(async()=>{
+   requireAccount();if(!validRevision(revision))throw new Error('invalid revision');
+   if(readJournal())throw new Error('resolve previous restore first');
+   selected=null;
+   const remote=await save.version(revision);requireAccount();
+   if(remote?.revision!==revision||remote.verified!==false)throw new Error('invalid private backup version');
+   const target=checked(remote.payload),before=snapshot();
+   const plan=Object.freeze({account,revision,changedKeys:allowed.filter(k=>before[k]!==target[k]).length});
+   selected={plan,before,target};return plan;
+  }),
+  apply:plan=>exclusive(async()=>{
+   guard();
+   if(!selected||selected.plan!==plan)throw new Error('preview and confirm restore first');
+   if(readJournal())throw new Error('resolve previous restore first');
+   const choice=selected;selected=null;
+   const remote=await save.version(plan.revision);
+   guard();
+   if(remote?.revision!==plan.revision||remote.verified!==false||!eq(checked(remote.payload),choice.target)||
+      !eq(snapshot(),choice.before)||readJournal())
+    throw new Error('restore changed; preview again');
+   const j={schema:1,account,revision:plan.revision,before:choice.before,after:choice.target};
+   const raw=JSON.stringify(j);
+   // Do not touch game keys unless the exact rollback journal is durably readable.
+   storage.setItem(JOURNAL,raw);
+   if(storage.getItem(JOURNAL)!==raw)throw new Error('restore journal not persisted');
+   writeSnapshot(j.after);
+   return {revision:j.revision,status:'applied',rollbackAvailable:true};
+  }),
+  rollback:()=>exclusive(async()=>{
+   guard();const j=readJournal();if(!j)throw new Error('no restore journal');
+   if(classify(j)==='diverged')throw new Error('local data changed; manual recovery required');
+   writeSnapshot(j.before);
+   return {revision:j.revision,status:'original',rollbackAvailable:true};
+  }),
+  finalize:()=>exclusive(async()=>{
+   guard();const j=readJournal();if(!j)throw new Error('no restore journal');
+   const status=classify(j);
+   if(status!=='applied'&&status!=='original')throw new Error('restore unresolved');
+   storage.removeItem(JOURNAL);
+   if(storage.getItem(JOURNAL)!==null)throw new Error('journal not removed');
+   return {revision:j.revision,status,rollbackAvailable:false};
+  })
+ });
+}
