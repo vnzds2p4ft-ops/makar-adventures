@@ -1,0 +1,75 @@
+// Private account management. Only explicit edits of the existing revisioned profile.
+const max=Number.MAX_SAFE_INTEGER;
+function name(value){
+ if(typeof value!=='string'||value.length>100)throw new Error('invalid display name');
+ const n=value.normalize('NFC').trim(),chars=[...n];
+ if(chars.length<2||chars.length>24||!/^\p{L}|^\p{N}/u.test(n)||
+    !/^[\p{L}\p{N}\p{M} _.-]+$/u.test(n))throw new Error('invalid display name');
+ return n;
+}
+function validate(raw,account){
+ if(!raw||raw.account_id!==account||raw.mode!=='registered-cloud-beta'||
+    raw.campaign_connected!==false||raw.real_money!==false||
+    !Number.isSafeInteger(raw.revision)||raw.revision<0||
+    (raw.revision===0?raw.display_name!==null:typeof raw.display_name!=='string'))
+  throw new Error('invalid private profile');
+ if(raw.display_name!==null&&name(raw.display_name)!==raw.display_name)throw new Error('invalid private profile name');
+ return Object.freeze({account_id:account,display_name:raw.display_name,revision:raw.revision});
+}
+export function createAccountManagement({transport}){
+ if(!transport||typeof transport.account!=='string'||!transport.account||
+    typeof transport.read!=='function'||typeof transport.update!=='function')
+  throw new Error('invalid profile transport');
+ const account=transport.account;
+ let current=null,pending=null,reviewed=null,busy=false,plan=null;
+ async function exclusive(fn){
+  if(busy)throw new Error('profile operation already running');
+  busy=true;try{return await fn();}finally{busy=false;}
+ }
+ async function read(){
+  const value=validate(await transport.read(),account);
+  if(current&&(value.revision<current.revision||
+     (value.revision===current.revision&&value.display_name!==current.display_name)))
+   throw new Error('profile revision regressed');
+  current=value;return current;
+ }
+ return Object.freeze({
+  account,
+  state:()=>({busy,needsReview:pending!==null,revision:current?.revision??null}),
+  refresh:()=>exclusive(async()=>{plan=null;reviewed=null;return read();}),
+  preview:raw=>exclusive(async()=>{
+   if(pending)throw new Error('review previous profile edit first');
+   const display_name=name(raw),profile=await read();
+   plan=Object.freeze({account,display_name,expected:profile.revision,previous:profile.display_name});
+   return plan;
+  }),
+  apply:choice=>exclusive(async()=>{
+   if(pending||!plan||choice!==plan)throw new Error('preview profile edit first');
+   const p=plan;plan=null;
+   const latest=await read();
+   if(latest.revision!==p.expected||latest.display_name!==p.previous)
+    throw new Error('profile changed; preview again');
+   if(latest.display_name===p.display_name)return latest;
+   if(latest.revision>=max)throw new Error('profile revision limit');
+   pending=p;reviewed=null;
+   const result=validate(await transport.update({display_name:p.display_name,expected:p.expected}),account);
+   if(result.revision!==p.expected+1||result.display_name!==p.display_name)
+    throw new Error('unexpected profile update; review required');
+   current=result;pending=null;return result;
+  }),
+  review:()=>exclusive(async()=>{
+   if(!pending)throw new Error('no uncertain profile edit');
+   const value=await read();
+   reviewed=Object.freeze({profile:value,matchesDraft:value.display_name===pending.display_name});
+   return reviewed;
+  }),
+  acknowledge:choice=>exclusive(async()=>{
+   if(!pending||!reviewed||choice!==reviewed)throw new Error('review edit first');
+   const latest=await read();
+   if(latest.revision!==reviewed.profile.revision||latest.display_name!==reviewed.profile.display_name){
+    reviewed=null;throw new Error('profile changed; review again');
+   }
+   pending=null;reviewed=null;return latest;
+  })
+ });
+}

@@ -1,0 +1,66 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createAccountManagement} from '../public/account-management.mjs';
+import {createAccountSession} from '../public/account-session.mjs';
+const raw=(account='A',display_name=null,revision=0)=>({account_id:account,mode:'registered-cloud-beta',campaign_connected:false,real_money:false,display_name,revision});
+function fixture(){
+ let state=raw(),lost=false,writes=0;
+ const transport={account:'A',read:async()=>({...state}),update:async p=>{
+  writes++;
+  if(p.expected!==state.revision)throw new Error('conflict');
+  state=raw('A',p.display_name,p.expected+1);
+  if(lost){lost=false;throw new Error('response lost');}
+  return {...state};
+ }};
+ return {transport,writes:()=>writes,lose:()=>lost=true,change:(n,r)=>state=raw('A',n,r)};
+}
+test('explicit profile edit and no-op preserve revision',async()=>{
+ const f=fixture(),m=createAccountManagement(f);
+ assert.equal((await m.refresh()).revision,0);
+ const p=await m.preview('  Макар  ');
+ assert.equal(p.display_name,'Макар');
+ await assert.rejects(m.apply({...p}),/preview/);
+ assert.equal((await m.apply(p)).revision,1);
+ assert.equal((await m.apply(await m.preview('Макар'))).revision,1);
+ assert.equal(f.writes(),1);
+ for(const n of ['x','<script>','A\u202eB','X'.repeat(25)])await assert.rejects(m.preview(n),/invalid display name/);
+});
+test('two clients cannot silently overwrite a newer profile',async()=>{
+ const f=fixture(),a=createAccountManagement(f),b=createAccountManagement(f);
+ const pa=await a.preview('Explorer'),pb=await b.preview('Adventurer');
+ await a.apply(pa);
+ await assert.rejects(b.apply(pb),/preview again/);
+ assert.equal(f.writes(),1);
+ assert.equal((await b.refresh()).display_name,'Explorer');
+});
+test('lost acknowledgement requires explicit review, no duplicate update',async()=>{
+ const f=fixture(),m=createAccountManagement(f),p=await m.preview('Makar');
+ f.lose();await assert.rejects(m.apply(p),/response lost/);
+ await assert.rejects(m.preview('Other'),/review/);
+ const r=await m.review();assert.equal(r.matchesDraft,true);
+ await assert.rejects(m.acknowledge({...r}),/review/);
+ assert.equal((await m.acknowledge(r)).revision,1);
+ assert.equal(f.writes(),1);assert.equal(m.state().needsReview,false);
+});
+test('regressed profile and account mismatch rejected',async()=>{
+ const f=fixture(),m=createAccountManagement(f);
+ await m.apply(await m.preview('Makar'));f.change(null,0);
+ await assert.rejects(m.refresh(),/regressed/);
+ const b=createAccountManagement({transport:{...f.transport,account:'B'}});
+ await assert.rejects(b.refresh(),/invalid private profile/);
+});
+test('actual session transport rejects old account edits',async()=>{
+ let writes=0;
+ const session=createAccountSession({fetcher:async(path,opt)=>{
+  const account=opt.headers.Authorization.endsWith('A')?'A':'B';
+  if(opt.method==='POST')writes++;
+  return {ok:true,status:200,json:async()=>raw(account)};
+ }});
+ await session.connect('token-A');
+ const a=createAccountManagement({transport:session.profileTransport()});
+ const plan=await a.preview('Makar');
+ await session.connect('token-B');
+ await assert.rejects(a.apply(plan),/session changed/);
+ assert.equal(writes,0);
+ assert.equal((await createAccountManagement({transport:session.profileTransport()}).refresh()).account_id,'B');
+});
