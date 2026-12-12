@@ -1,0 +1,21 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),ts=require(process.env.TYPESCRIPT_PATH||'typescript');
+require.extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,f);
+const {clips}=require('../src/ui/LivingMakar.ts'),{portraitLight,absorptionPose}=require('../src/ui/LivingPremiumMotion.ts');
+let n=0;const check=(v,m)=>{assert.ok(v,m);n++;};
+for(const [clip,ms] of Object.entries(clips)){
+ check(portraitLight(clip,0,true,false)===0xffffff,'start neutral');
+ check(portraitLight(clip,ms*12,true,false)===0xffffff,'settle neutral');
+ for(let t=0;t<=ms*12;t+=11){
+   const v=portraitLight(clip,t,true,false);
+   check((v>>16)>=204&&((v>>8)&255)>=204&&(v&255)>=204,'bounded tint');
+   check(portraitLight(clip,t,true,true)===0xffffff,'reduced motion');
+ }
+}
+let last=0;
+for(let i=0;i<=100;i++){const p=absorptionPose(i/100);check(p.travel>=last&&p.tail<=p.travel&&p.size>=.25&&p.size<=1,'inward and shrinking');last=p.travel;}
+check(last===1,'reaches center');
+const screen=fs.readFileSync('src/screens/GameScreen.ts','utf8'),piece=fs.readFileSync('src/match3/Match3Piece.ts','utf8'),fx=fs.readFileSync('src/ui/GameEffects.ts','utf8');
+check(screen.includes("const name='beta7-portrait'"),'original art');check(screen.includes('this.portraitArt.tint=tint'),'light reactions');
+check(!piece.includes('discoPhase')&&!piece.includes('premium648-disco-'),'no sphere spin');
+check(fx.includes("this.beam(point,source,colour,'absorb',travel+35)"),'inward trail');
+console.log(n+' living reaction and stationary sphere checks passed (not GPU rendering).');

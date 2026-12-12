@@ -1,0 +1,16 @@
+import { clips, type Clip } from './LivingMakar';
+export function portraitLight(clip:Clip,elapsed:number,active:boolean,reduced:boolean):number{
+    if(reduced||!active||!Number.isFinite(elapsed)||elapsed<0)return 0xffffff;
+    const t=Math.min(1,elapsed/(clips[clip]*12));
+    const pulse=Math.sin(Math.PI*t)**2;
+    const strength=clip==='victory'||clip==='superjoy'||clip==='applause'?.18:clip==='worry'||clip==='sadness'||clip==='disappointment'?.20:clip==='idle'||clip==='observe'?.025:.09;
+    const cool=clip==='worry'||clip==='sadness'||clip==='disappointment';
+    const r=Math.round(255*(1-(cool?strength:.0)*pulse));
+    const g=Math.round(255*(1-(cool?strength*.4:strength*.18)*pulse));
+    const b=Math.round(255*(1-(cool?0:strength)*pulse));
+    return (r<<16)|(g<<8)|b;
+}
+export function absorptionPose(progress:number){
+    const t=Math.max(0,Math.min(1,Number.isFinite(progress)?progress:0));
+    return {travel:t*t,tail:Math.max(0,t*t-.28),size:1-.75*t,alpha:1-t*.65};
+}
