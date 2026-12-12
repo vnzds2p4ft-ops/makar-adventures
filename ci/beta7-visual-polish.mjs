@@ -107,6 +107,12 @@ if (fs.existsSync('makar-beta-8-sapphire.zip')) {
                     execFileSync('unzip',['-tq',ratingArchive],{stdio:'inherit'});
                     execFileSync('unzip',['-oq',ratingArchive],{stdio:'inherit'});
                     await import('./beta1024-rating-install.mjs');
+                    const teamArchive='makar-beta-10.2.5-team-reference.zip';
+                    if(fs.existsSync(teamArchive)){
+                        execFileSync('unzip',['-tq',teamArchive],{stdio:'inherit'});
+                        execFileSync('unzip',['-oq',teamArchive],{stdio:'inherit'});
+                        await import('./beta1025-team-install.mjs');
+                    }else console.log('BETA 10.2.5 team archive pending; existing team retained.');
                 }else console.log('BETA 10.2.4 rating archive pending; existing rating retained.');
             }else console.log('BETA 10.2.3 map archive not yet uploaded; retaining existing map.');
         }else console.log('BETA 10.2.2 approved Home archive not uploaded; keep previous working Home.');
