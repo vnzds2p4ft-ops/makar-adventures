@@ -1,0 +1,47 @@
+"""Version history for private, untrusted device saves. No wallet or ranking mutations."""
+import json
+from premium_rankings import account
+from social import SocialError
+
+RETAIN=10
+
+def initialize_save_history(service):
+    with service.db() as c:
+        # Current backup plus nine prior versions. Archive and pruning are part of
+        # the same SQL transaction as the existing compare-and-swap update.
+        c.executescript("""CREATE TABLE IF NOT EXISTS private_backup_history_v1(
+          player TEXT NOT NULL REFERENCES players(id), revision INTEGER NOT NULL,
+          payload TEXT NOT NULL, updated INTEGER NOT NULL, PRIMARY KEY(player,revision));
+        CREATE TRIGGER IF NOT EXISTS archive_private_backup_v1 AFTER UPDATE OF revision ON private_backups
+        WHEN NEW.revision > OLD.revision BEGIN
+          INSERT INTO private_backup_history_v1 VALUES(OLD.player,OLD.revision,OLD.payload,OLD.updated);
+          DELETE FROM private_backup_history_v1 WHERE player=NEW.player AND revision<=NEW.revision-10;
+        END;""")
+
+def summary(row):
+    value=json.loads(row['payload'])
+    # Legacy partial backups are listed too; restoration requires client validation.
+    try:
+        levels=json.loads(value['entries']['makar.campaign.completed.v2'])
+        count=len(levels) if isinstance(levels,list) and levels==list(range(1,len(levels)+1)) and len(levels)<=100 else None
+    except (KeyError,TypeError,ValueError): count=None
+    return {'revision':row['revision'],'updated':row['updated'],'completed':count,'verified':False}
+
+def list_versions(service,token):
+    with service.db() as c:
+        c.execute('BEGIN');player=account(service,c,token)
+        rows=c.execute("""SELECT revision,payload,updated FROM private_backups WHERE player=?
+            UNION ALL SELECT revision,payload,updated FROM private_backup_history_v1 WHERE player=?
+            ORDER BY revision DESC LIMIT 10""",(player,player)).fetchall()
+        return {'mode':'private-save-history-v1','versions':[summary(r) for r in rows],'retention':RETAIN}
+
+def get_version(service,token,data):
+    if not isinstance(data,dict) or set(data)!={'revision'} or type(data['revision']) is not int or not 1<=data['revision']<=2**53-1:
+        raise SocialError(400,'invalid revision')
+    revision=data['revision']
+    with service.db() as c:
+        c.execute('BEGIN');player=account(service,c,token)
+        row=c.execute("""SELECT revision,payload,updated FROM private_backups WHERE player=? AND revision=?
+            UNION ALL SELECT revision,payload,updated FROM private_backup_history_v1 WHERE player=? AND revision=?""",(player,revision,player,revision)).fetchone()
+        if not row:raise SocialError(404,'version unavailable')
+        return {'revision':row['revision'],'updated':row['updated'],'payload':json.loads(row['payload']),'verified':False}

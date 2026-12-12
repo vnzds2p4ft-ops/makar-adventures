@@ -1,0 +1,26 @@
+        if(cloud&&backup.revision>0)action(panel,'История облачных копий',async()=>{
+            const session=token;
+            const history=await request<{mode:string;retention:number;versions:{revision:number;updated:number;completed:number|null;verified:false}[]}>('/progress/backup/history');
+            if(!dialog.open||token!==session)return;
+            if(history.mode!=='private-save-history-v1'||!Array.isArray(history.versions))throw Error('История недоступна.');
+            // One history panel per refresh; never inject payload values as HTML.
+            panel.querySelector('[data-save-history]')?.remove();
+            const section=document.createElement('section');section.setAttribute('data-save-history','true');panel.append(section);
+            line(section,'История · до 10 версий','h3');
+            line(section,'Восстановление заменяет только локальные данные. Серверный баланс и рейтинг не изменяются.');
+            for(const v of history.versions){
+                if(!Number.isSafeInteger(v.revision)||v.revision<1||v.verified!==false)continue;
+                line(section,'Версия '+v.revision+' · '+new Date(v.updated*1000).toLocaleString()+' · '+(v.completed===null?'частичная копия':v.completed+'/100'));
+                action(section,'Восстановить версию '+v.revision,async()=>{
+                    if(autoBackup.busy)throw Error('Дождитесь окончания текущей копии.');
+                    stopAutoBackup();
+                    if(localStorage.getItem(pendingGiftKey)!==null)throw Error('Сначала завершите получение подарка.');
+                    const selected=await request<Backup>('/progress/backup/version',{revision:v.revision});
+                    if(!dialog.open||token!==session||selected.revision!==v.revision||selected.verified!==false||!selected.payload)throw Error('Версия недоступна. Обновите историю.');
+                    const plan=prepareRestore(selected.payload);
+                    if(!confirm('Версия '+selected.revision+': уровней '+plan.completed+'/100, монет '+plan.coins+', кристаллов '+plan.crystals+'. Заменить данные этого устройства? Текущая локальная копия будет сохранена для отката. Закройте другие вкладки игры.'))return;
+                    replaceLocalSave(localStorage,plan.entries);
+                    location.reload();
+                });
+            }
+        });

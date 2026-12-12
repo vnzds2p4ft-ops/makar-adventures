@@ -1,0 +1,44 @@
+import tempfile,unittest,sqlite3
+from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
+from social import Social,SocialError
+from premium_rankings import initialize,participation,standings
+from cloud_wallet import initialize_wallet,snapshot
+from save_history import initialize_save_history,list_versions,get_version
+
+class TestSaveHistory(unittest.TestCase):
+    def test_versions_and_conflicts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'test.db';s=Social(path);initialize(s);initialize_wallet(s)
+            a=s.register('saveone','test-password-123')['token'];b=s.register('savetwo','test-password-123')['token']
+            def payload(n):return {'schema':1,'entries':{'makar.campaign.completed.v2':str(list(range(1,n+1))),'makar.economy.v1':'{"coins":999999}'}}
+            s.private_backup(a,payload(1),0) # migrate existing latest copy
+            initialize_save_history(s);initialize_save_history(s)
+            self.assertEqual([v['revision'] for v in list_versions(s,a)['versions']],[1])
+            self.assertEqual(list_versions(s,b)['versions'],[])
+            for n in range(2,13):s.private_backup(a,payload(n),n-1)
+            self.assertEqual([v['revision'] for v in list_versions(s,a)['versions']],list(range(12,2,-1)))
+            self.assertEqual(get_version(s,a,{'revision':3})['payload'],payload(3))
+            self.assertEqual(s.private_backup(a)['payload'],payload(12))
+            for token,n in [(a,2),(b,12)]:
+                with self.assertRaises(SocialError):get_version(s,token,{'revision':n})
+            for invalid in [True,-1,1.5,'12',2**53]:
+                with self.assertRaises(SocialError):get_version(s,a,{'revision':invalid})
+            def attempt(n):
+                try:return s.private_backup(a,payload(n),12)['revision']
+                except SocialError as e:return e.code
+            with ThreadPoolExecutor(2) as pool:self.assertEqual(sorted(pool.map(attempt,[13,14])),[13,409])
+            self.assertEqual(get_version(s,a,{'revision':12})['payload'],payload(12))
+            self.assertEqual(len(list_versions(Social(path),a)['versions']),10)
+            self.assertEqual(snapshot(s,a)['coins'],0)
+            participation(s,a,{'enabled':True,'alias':'Explorer','country':'UA'})
+            self.assertEqual(standings(s,a,'global')['rows'],[])
+            self.assertFalse(get_version(s,a,{'revision':13})['verified'])
+            _,fixture=s.provision_test_player('fixture',100)
+            with self.assertRaises(SocialError):list_versions(s,fixture)
+            with self.assertRaises(SocialError):list_versions(s,'')
+            # Archival failure rolls back the current save as well.
+            before=s.private_backup(a)
+            with s.db() as c:c.execute("CREATE TRIGGER archive_failure BEFORE INSERT ON private_backup_history_v1 BEGIN SELECT RAISE(ABORT,'test failure'); END")
+            with self.assertRaises(sqlite3.Error):s.private_backup(a,payload(15),13)
+            self.assertEqual(s.private_backup(a),before)
