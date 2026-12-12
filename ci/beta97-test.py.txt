@@ -1,0 +1,38 @@
+import tempfile,unittest
+from pathlib import Path
+from unittest.mock import patch
+from social import Social,SocialError
+from premium_rankings import initialize,participation,standings,record_verified_clear
+
+class TestPremiumRankings(unittest.TestCase):
+    def test_registered_opt_in_verified_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s=Social(Path(tmp)/'test.db');initialize(s);initialize(s)
+            a=s.register('testone','password-test-one')['token'];b=s.register('testtwo','password-test-two')['token'];c=s.register('testthree','password-test-three')['token']
+            fixture,ft=s.provision_test_player('operator-fixture',100)
+            for t,alias,country in [(a,'Макар','UA'),(b,'Explorer','PL'),(c,'Other','UA')]:
+                participation(s,t,{'enabled':True,'alias':alias,'country':country})
+            with self.assertRaises(SocialError): standings(s,ft,'global')
+            with self.assertRaises(SocialError): record_verified_clear(s,fixture,1)
+            with self.assertRaises(SocialError): participation(s,a,{'enabled':True,'alias':'<bad>','country':'UA'})
+            s.personal_progress(a,100)
+            self.assertEqual(standings(s,a,'global')['rows'],[])
+            aid,bid,cid=[s.me(t)['id'] for t in (a,b,c)]
+            # This is a server-only test fixture for the future authoritative verifier.
+            with patch('premium_rankings.time.time',return_value=1796601600):
+                self.assertTrue(record_verified_clear(s,aid,1))
+                self.assertFalse(record_verified_clear(s,aid,1))
+            with patch('premium_rankings.time.time',return_value=1797048000):
+                for player,level in [(aid,2),(bid,1),(bid,2),(bid,3),(cid,1)]: record_verified_clear(s,player,level)
+                rows=standings(s,a,'global')['rows']
+                self.assertEqual([r['score'] for r in rows],[3,2,1])
+                self.assertEqual(standings(s,a,'global')['own_rank'],2)
+                self.assertEqual([r['country'] for r in standings(s,a,'national')['rows']],['UA','UA'])
+                self.assertEqual([r['score'] for r in standings(s,a,'weekly')['rows']],[3,1,1])
+                self.assertTrue(all('player' not in r for r in rows))
+                participation(s,b,{'enabled':False})
+                self.assertEqual(len(standings(s,a,'global')['rows']),2)
+                self.assertIsNone(standings(s,b,'global')['own_rank'])
+                self.assertEqual(standings(s,b,'national')['rows'],[])
+            with self.assertRaises(SocialError): standings(s,'','global')
+            with self.assertRaises(SocialError): standings(s,a,'bad')

@@ -1,0 +1,60 @@
+"""Opt-in rankings over server-verified first clears only. No public score submission."""
+import re,time,unicodedata
+from social import SocialError
+
+def initialize(service):
+    with service.db() as c:
+        c.executescript("""CREATE TABLE IF NOT EXISTS rank_public(player TEXT PRIMARY KEY REFERENCES credentials(player),alias TEXT NOT NULL,country TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS rank_verified_clears(player TEXT NOT NULL REFERENCES credentials(player),level INTEGER NOT NULL CHECK(level BETWEEN 1 AND 100),verified_at INTEGER NOT NULL,PRIMARY KEY(player,level));
+        CREATE INDEX IF NOT EXISTS rank_clears_time ON rank_verified_clears(verified_at);""")
+
+def account(service,c,token):
+    p=service.auth(c,token)
+    if not c.execute('SELECT 1 FROM credentials WHERE player=?',(p['id'],)).fetchone(): raise SocialError(403,'registered account required')
+    return p['id']
+
+def participation(service,token,data):
+    if set(data)=={'enabled'} and data['enabled'] is False:
+        with service.db() as c:
+            c.execute('BEGIN IMMEDIATE');player=account(service,c,token)
+            c.execute('DELETE FROM rank_public WHERE player=?',(player,))
+        return {'enabled':False}
+    if set(data)!={'enabled','alias','country'} or data['enabled'] is not True: raise SocialError(400,'invalid participation')
+    alias,country=data['alias'],data['country']
+    if not isinstance(alias,str) or not isinstance(country,str): raise SocialError(400,'invalid alias or country')
+    alias=unicodedata.normalize('NFC',alias).strip()
+    if not 2<=len(alias)<=20 or not alias[0].isalpha() or not all(ch.isalnum() or ch in ' _.-' or unicodedata.category(ch).startswith('M') for ch in alias): raise SocialError(400,'invalid alias')
+    if not re.fullmatch('[A-Z]{2}',country): raise SocialError(400,'country must be a two-letter code')
+    with service.db() as c:
+        c.execute('BEGIN IMMEDIATE');player=account(service,c,token)
+        c.execute('INSERT INTO rank_public VALUES(?,?,?) ON CONFLICT(player) DO UPDATE SET alias=excluded.alias,country=excluded.country',(player,alias,country))
+    return {'enabled':True}
+
+def record_verified_clear(service,player,level):
+    # Internal trusted game-server integration point ONLY. No route, no client upload.
+    # Caller must already have verified a genuine first clear. Not wired to gameplay yet.
+    if type(level) is not int or not 1<=level<=100: raise SocialError(400,'invalid level')
+    with service.db() as c:
+        c.execute('BEGIN IMMEDIATE')
+        if not c.execute('SELECT 1 FROM credentials WHERE player=?',(player,)).fetchone(): raise SocialError(403,'registered account required')
+        return bool(c.execute('INSERT OR IGNORE INTO rank_verified_clears VALUES(?,?,?)',(player,level,int(time.time()))).rowcount)
+
+def standings(service,token,scope):
+    if scope not in ('global','national','weekly'): raise SocialError(400,'invalid scope')
+    now=int(time.time());start=(now//86400-(now//86400+3)%7)*86400
+    with service.db() as c:
+        c.execute('BEGIN');player=account(service,c,token)
+        own=c.execute('SELECT alias,country FROM rank_public WHERE player=?',(player,)).fetchone()
+        info=dict(own) if own else None
+        if scope=='national' and not own:
+            return {'scope':scope,'participation':info,'rows':[],'own_rank':None,'ends_at':None,'mode':'verified-first-clears'}
+        country=own['country'] if scope=='national' else None
+        args=(start if scope=='weekly' else 0,country,country)
+        sql="""WITH scores AS (SELECT r.player,r.alias,r.country,count(*) AS score FROM rank_public r JOIN rank_verified_clears v ON v.player=r.player
+          WHERE v.verified_at>=? AND (? IS NULL OR r.country=?) GROUP BY r.player,r.alias,r.country),
+          ranked AS (SELECT *,row_number() OVER(ORDER BY score DESC,alias COLLATE NOCASE,player) AS rank FROM scores)
+          SELECT rank,alias,country,score,player FROM ranked WHERE rank<=100 OR player=? ORDER BY rank"""
+        results=c.execute(sql,(*args,player)).fetchall()
+        rows=[{k:r[k] for k in ('rank','alias','country','score')}|{'own':r['player']==player} for r in results if r['rank']<=100]
+        mine=next((r['rank'] for r in results if r['player']==player),None)
+        return {'scope':scope,'participation':info,'rows':rows,'own_rank':mine,'ends_at':start+604800 if scope=='weekly' else None,'mode':'verified-first-clears'}
