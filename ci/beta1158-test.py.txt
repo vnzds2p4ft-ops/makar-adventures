@@ -1,0 +1,40 @@
+import tempfile,unittest
+from pathlib import Path
+from datetime import datetime,timezone
+from social import Social,SocialError
+from premium_rankings import initialize,participation
+from cloud_wallet import initialize_wallet
+from campaign_rewards import initialize_campaign_rewards,settle_reward
+from campaign_life import reserve_life
+from ranking_ledger import credit_first_clear
+from ranking_rewards import initialize_ranking_rewards,finalize_week
+from ranking_integrity import verify_week
+from weekly_rankings import WEEK
+
+class RankingIntegrityTests(unittest.TestCase):
+    def test_unsubstantiated_and_changed_records_block_close(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s=Social(Path(tmp)/'integrity.db')
+            initialize(s);initialize_wallet(s);initialize_campaign_rewards(s);initialize_ranking_rewards(s)
+            token=s.register('integrityfixture','fixture-password-for-tests')['token']
+            player=s.me(token)['id']
+            participation(s,token,{'enabled':True,'alias':'Explorer','country':'UA'})
+            week=int(datetime(2026,12,7,tzinfo=timezone.utc).timestamp());end=week+WEEK
+            with s.db() as c:
+                c.execute('BEGIN IMMEDIATE')
+                c.execute('INSERT INTO rank_verified_clears VALUES(?,?,?)',(player,1,week))
+                with self.assertRaises(SocialError):finalize_week(c,week,end)
+                self.assertEqual(c.execute('SELECT count(*) FROM rank_week_closed_v1').fetchone()[0],0)
+                c.execute('DELETE FROM rank_verified_clears WHERE player=?',(player,))
+                attempt='a'*32
+                reserve_life(c,player,attempt,week)
+                settle_reward(c,player,attempt,1,'easy','win',3,week)
+                credit_first_clear(c,player,attempt,1,'easy',3,week)
+                self.assertEqual(verify_week(c,week,end),1)
+                c.execute('UPDATE rank_verified_clears SET verified_at=? WHERE player=?',(week+1,player))
+                with self.assertRaises(SocialError):finalize_week(c,week,end)
+                c.execute('UPDATE rank_verified_clears SET verified_at=? WHERE player=?',(week,player))
+                c.execute('INSERT INTO rank_verified_clears VALUES(?,?,?)',(player,3,week))
+                with self.assertRaises(SocialError):finalize_week(c,week,end)
+                c.execute('DELETE FROM rank_verified_clears WHERE player=? AND level=3',(player,))
+                self.assertTrue(finalize_week(c,week,end))

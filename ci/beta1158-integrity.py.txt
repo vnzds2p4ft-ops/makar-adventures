@@ -1,0 +1,48 @@
+"""Integrity gate for private weekly prizes. Receipts are consistency evidence,
+not a substitute for an authoritative gameplay verifier."""
+import hashlib,json,re
+from social import SocialError
+from economy_receipts import find_receipt
+
+def verify_week(c,week,end):
+    if not c.in_transaction:raise RuntimeError('caller must hold transaction')
+    # Check every scored participant before closing, not just current winners.
+    rows=c.execute("""SELECT v.player,v.level,v.verified_at FROM rank_verified_clears v
+        JOIN rank_public p ON p.player=v.player JOIN credentials a ON a.player=v.player
+        WHERE v.verified_at>=? AND v.verified_at<? ORDER BY v.player,v.level""",(week,end)).fetchall()
+    if not rows:return 0
+    if not c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='campaign_reward_stars_v1'").fetchone():
+        raise SocialError(409,'ranking evidence unavailable')
+    checked=0
+    for row in rows:
+        player,level,ts=row['player'],row['level'],row['verified_at']
+        if c.execute('SELECT count(*) FROM rank_verified_clears WHERE player=? AND level<=? AND verified_at<=?',(player,level,ts)).fetchone()[0]!=level:
+            raise SocialError(409,'ranking sequence invalid')
+        stars=c.execute('SELECT stars FROM campaign_reward_stars_v1 WHERE player=? AND level=?',(player,level)).fetchone()
+        if not stars:raise SocialError(409,'ranking evidence unavailable')
+        matches=0
+        candidates=c.execute('SELECT operation,request,receipt FROM cloud_wallet_receipts_v1 WHERE player=? AND created=?',(player,ts)).fetchall()
+        for candidate in candidates:
+            try:
+                request=json.loads(candidate['request']);receipt=json.loads(candidate['receipt'])
+            except (TypeError,ValueError):raise SocialError(409,'ranking receipt invalid')
+            if not isinstance(request,dict) or not isinstance(receipt,dict):
+                raise SocialError(409,'ranking receipt invalid')
+            if request.get('action')!='internal_campaign_settlement' or request.get('level')!=level or request.get('outcome')!='win' or receipt.get('first') is not True:
+                continue
+            attempt=request.get('attempt');earned=request.get('stars')
+            if (not isinstance(attempt,str) or not re.fullmatch('[a-f0-9]{32}',attempt)
+                or type(earned) is not int or not 1<=earned<=stars['stars']
+                or request.get('difficulty') not in ('easy','medium','hard')
+                or set(request)!={'action','attempt','level','difficulty','outcome','stars'}):
+                raise SocialError(409,'ranking receipt invalid')
+            operation=hashlib.sha256(('campaign-reward-v1:'+attempt).encode()).hexdigest()[:32]
+            canonical=json.dumps(request,sort_keys=True,separators=(',',':'))
+            if candidate['operation']!=operation:raise SocialError(409,'ranking receipt invalid')
+            valid=find_receipt(c,player,operation,canonical)
+            if valid is None or valid.get('best_stars')!=earned or valid['delta'].get('stars')!=earned:
+                raise SocialError(409,'ranking receipt invalid')
+            matches+=1
+        if matches!=1:raise SocialError(409,'ranking evidence unavailable or ambiguous')
+        checked+=1
+    return checked

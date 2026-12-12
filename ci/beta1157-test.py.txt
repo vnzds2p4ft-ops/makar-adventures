@@ -6,12 +6,15 @@ from social import Social,SocialError
 from premium_rankings import initialize,participation
 from cloud_wallet import initialize_wallet,snapshot
 from weekly_rankings import WEEK
+from campaign_rewards import initialize_campaign_rewards,settle_reward
+from campaign_life import reserve_life
+from ranking_ledger import credit_first_clear
 from ranking_rewards import initialize_ranking_rewards,finalize_week,claim_week_prize
 
 class RankingRewardTests(unittest.TestCase):
     def test_close_ties_and_exact_once_claim(self):
         with tempfile.TemporaryDirectory() as tmp:
-            s=Social(Path(tmp)/'prizes.db');initialize(s);initialize_wallet(s);initialize_ranking_rewards(s)
+            s=Social(Path(tmp)/'prizes.db');initialize(s);initialize_wallet(s);initialize_campaign_rewards(s);initialize_ranking_rewards(s)
             tokens=[s.register('prizefixture'+str(i),'fixture-password-for-tests')['token'] for i in range(5)]
             ids=[s.me(t)['id'] for t in tokens]
             week=int(datetime(2026,12,7,tzinfo=timezone.utc).timestamp())
@@ -19,10 +22,17 @@ class RankingRewardTests(unittest.TestCase):
             for i,t in enumerate(tokens):
                 participation(s,t,{'enabled':True,'alias':'Player'+str(i),'country':'UA'})
             with s.db() as c:
-                for p,count in zip(ids,[3,3,2,1,5]):
+                c.execute('BEGIN IMMEDIATE')
+                for i,(p,count) in enumerate(zip(ids,[3,3,2,1,5])):
                     for level in range(1,count+1):
-                        c.execute('INSERT INTO rank_verified_clears VALUES(?,?,?)',(p,level,week))
-                c.execute('INSERT INTO rank_verified_clears VALUES(?,?,?)',(ids[2],3,now))
+                        attempt=format(i*100+level,'032x')
+                        reserve_life(c,p,attempt,week)
+                        settle_reward(c,p,attempt,level,'easy','win',3,week)
+                        credit_first_clear(c,p,attempt,level,'easy',3,week)
+                attempt=format(203,'032x')
+                reserve_life(c,ids[2],attempt,now)
+                settle_reward(c,ids[2],attempt,3,'easy','win',3,now)
+                credit_first_clear(c,ids[2],attempt,3,'easy',3,now)
             participation(s,tokens[4],{'enabled':False})
             with s.db() as c:
                 c.execute('BEGIN IMMEDIATE')

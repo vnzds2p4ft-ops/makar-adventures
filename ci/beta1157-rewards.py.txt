@@ -30,6 +30,8 @@ def finalize_week(c,week,now):
         raise SocialError(409,'only previous completed week may close')
     if c.execute('SELECT 1 FROM rank_week_closed_v1 WHERE week=?',(week,)).fetchone():
         return False
+    from ranking_integrity import verify_week
+    verify_week(c,week,week+WEEK)
     c.execute('SAVEPOINT rank_close')
     try:
         c.execute('INSERT INTO rank_week_closed_v1 VALUES(?,?)',(week,now))
