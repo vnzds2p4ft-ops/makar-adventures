@@ -1,0 +1,48 @@
+const assert=require('node:assert/strict');
+const {replay,catalog}=require('../server/campaign_shadow.cjs');
+const {MakarLevel}=require('../src/match3/MakarLevel.ts');
+const {RegionalActions}=require('../src/match3/RegionalActions.ts');
+const {LevelCompletion,settledOutcome}=require('../src/match3/LevelCompletion.ts');
+const {Economy,ECONOMY_KEY}=require('../src/match3/Economy.ts');
+let checks=0;const eq=(a,b,m)=>{assert.deepEqual(a,b,m);checks++;};
+for(let moves=0;moves<=5;moves++)for(let a=0;a<=3;a++)for(let b=0;b<=3;b++)for(let pendingEffects=0;pendingEffects<=3;pendingEffects++){
+ const state={moves,remaining:[a,b],pendingEffects};
+ eq(settledOutcome(state),pendingEffects?'waiting':a+b===0?'win':moves===0?'loss':'playing');
+}
+for(const state of [{moves:-1,remaining:[0],pendingEffects:0},{moves:0,remaining:[],pendingEffects:0},{moves:0,remaining:[NaN],pendingEffects:0},{moves:0,remaining:[0],pendingEffects:1.5}])assert.throws(()=>settledOutcome(state));
+const base=catalog().find(s=>!s.mask&&!s.obstacles.length);
+const level=new MakarLevel();level.reset({...base,moves:1,goals:[{name:'piece-fixture',count:2}]});
+const region=new RegionalActions(9,7);region.reset(1);
+const completion=new LevelCompletion(),observe=()=>completion.observe({moves:level.moves,remaining:level.remaining,pendingEffects:region.activeCount});
+eq(observe(),'playing');eq(completion.deliver(()=>true),false);
+const ticket=region.reserve({cells:[{row:0,column:0}],gravityColumns:[0]});assert.ok(ticket);
+eq(region.commit(ticket),true);level.spendMove(true);
+eq(level.moves,0);eq(observe(),'waiting');
+level.collect('piece-fixture');eq(observe(),'waiting');
+level.collect('piece-fixture');eq(observe(),'waiting');
+eq(region.release(ticket),true);eq(observe(),'win');eq(level.outcome(),'win');
+let payouts=0;
+eq(completion.deliver(()=>false),false);eq(completion.delivered,false);
+assert.throws(()=>completion.deliver(()=>{throw Error('storage failure');}),/storage failure/);
+eq(completion.deliver(receipt=>{eq(receipt.outcome,'win');eq(completion.deliver(()=>true),false);payouts++;return true;}),true);
+eq(completion.deliver(()=>{payouts++;return true;}),false);eq(payouts,1);
+eq(completion.observe({moves:0,remaining:[2],pendingEffects:0}),'win','terminal result immutable');
+assert.ok(Object.isFrozen(completion.terminal)&&Object.isFrozen(completion.terminal.remaining));
+const loss=new LevelCompletion();eq(loss.observe({moves:0,remaining:[1],pendingEffects:1}),'waiting');eq(loss.observe({moves:0,remaining:[1],pendingEffects:0}),'loss');
+eq(loss.observe({moves:0,remaining:[0],pendingEffects:0}),'loss');
+const now=20000*86400000+12000;
+let value=JSON.stringify({coins:100,crystals:10,lives:5,bestStars:{}});
+const store={getItem:key=>key===ECONOMY_KEY?value:null,setItem:(key,v)=>{eq(key,ECONOMY_KEY);value=v;}};
+const e=new Economy(store,()=>now),attempt=e.begin(1);assert.ok(attempt);
+const reward={difficulty:'easy',first:true,stars:3,chapter:false};
+e.finish(attempt,true,reward);
+const after=e.snapshot();
+assert.ok(after.bestStars[1]>=1);
+e.finish(attempt,true,reward);eq(e.snapshot(),after,'repeat finish cannot credit twice');
+const restored=new Economy(store,()=>now);eq(restored.snapshot(),after,'persisted wallet matches');
+(async()=>{
+ const state=await replay({level:base.id,seed:'ab'.repeat(32),actions:[]});
+ eq(settledOutcome({moves:state.moves,remaining:state.goals.map(g=>g.remaining),pendingEffects:0}),state.outcome);
+ eq(state.campaign_credit,false);
+ console.log('BETA 11.1.7 '+checks+' completion, last move, terminal receipt and local economy assertions; live adapter and server rewards not connected.');
+})().catch(e=>{console.error(e);process.exitCode=1;});

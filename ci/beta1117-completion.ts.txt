@@ -1,0 +1,57 @@
+/** Internal terminal-state gate. Not a reward authority or persistence layer. */
+export type CompletionOutcome = 'playing' | 'waiting' | 'win' | 'loss';
+export interface CompletionObservation {
+    readonly moves: number;
+    readonly remaining: readonly number[];
+    readonly pendingEffects: number;
+}
+export function settledOutcome(observation: CompletionObservation): CompletionOutcome {
+    const { moves, remaining, pendingEffects } = observation;
+    if (!Number.isSafeInteger(moves) || moves < 0 || !Number.isSafeInteger(pendingEffects) || pendingEffects < 0 ||
+        !remaining.length || remaining.some(n => !Number.isSafeInteger(n) || n < 0)) {
+        throw new RangeError('Invalid completion state');
+    }
+    if (pendingEffects > 0) return 'waiting';
+    if (remaining.every(n => n === 0)) return 'win';
+    return moves === 0 ? 'loss' : 'playing';
+}
+export interface TerminalReceipt {
+    readonly outcome: 'win' | 'loss';
+    readonly moves: number;
+    readonly remaining: readonly number[];
+}
+/** One instance per attempt; only trusted engine observations may be supplied. */
+export class LevelCompletion {
+    private receipt?: TerminalReceipt;
+    private applying = false;
+    private applied = false;
+
+    public observe(observation: CompletionObservation): CompletionOutcome {
+        if (this.receipt) return this.receipt.outcome;
+        const outcome = settledOutcome(observation);
+        if (outcome === 'win' || outcome === 'loss') {
+            this.receipt = Object.freeze({
+                outcome, moves: observation.moves, remaining: Object.freeze([...observation.remaining]),
+            });
+        }
+        return outcome;
+    }
+
+    public get terminal() { return this.receipt; }
+    public get delivered() { return this.applied; }
+
+    /** Callback must commit atomically and return true only after durable success.
+     * In-memory guard only; cross-reload retries require an attempt-keyed persistent receipt.
+     */
+    public deliver(commit: (receipt: TerminalReceipt) => boolean) {
+        if (!this.receipt || this.applied || this.applying) return false;
+        this.applying = true;
+        try {
+            if (commit(this.receipt) !== true) return false;
+            this.applied = true;
+            return true;
+        } finally {
+            this.applying = false;
+        }
+    }
+}
