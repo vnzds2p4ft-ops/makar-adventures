@@ -1,0 +1,66 @@
+import tempfile,unittest,time
+from pathlib import Path
+from unittest.mock import patch
+from concurrent.futures import ThreadPoolExecutor
+from social import Social,SocialError
+from premium_rankings import initialize
+from premium_teams import initialize_teams
+from cloud_wallet import initialize_wallet,snapshot
+from campaign_rewards import initialize_campaign_rewards,settle_reward
+from campaign_life import reserve_life
+from ranking_ledger import credit_first_clear
+from premium_event_system import initialize_event_system,join_event
+from treasure_hunt import initialize_treasure,credit_find
+from event_rewards import initialize_event_rewards,credit_daily,daily_state,claim_event_reward,DAY
+from weekly_rankings import week_bounds
+
+class EventRewardTests(unittest.TestCase):
+    def test_daily_and_treasure_claims(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s=Social(Path(tmp)/'rewards.db');initialize(s);initialize_teams(s);initialize_wallet(s)
+            initialize_campaign_rewards(s);initialize_event_system(s);initialize_treasure(s);initialize_event_rewards(s)
+            a,b=[s.register('eventreward'+str(i),'fixture-password-for-tests')['token'] for i in range(2)]
+            player=s.me(a)['id']
+            period,end=week_bounds(int(time.time()));day=period+DAY;joined=day+100
+            with s.db() as db:
+                for n in range(1,5):
+                    db.execute('INSERT INTO rank_verified_clears VALUES(?,?,?)',(player,n,1))
+                    db.execute('INSERT INTO campaign_reward_stars_v1 VALUES(?,?,?)',(player,n,3))
+                db.execute('INSERT OR IGNORE INTO cloud_wallet_v1(player) VALUES(?)',(player,))
+                db.execute('UPDATE cloud_wallet_v1 SET unlimited=? WHERE player=?',(end,player))
+            with patch('premium_event_system.time') as clock:
+                clock.time.return_value=joined
+                join_event(s,a,{'event':'treasure_hunt','period':period})
+            with s.db() as db:
+                db.execute('BEGIN IMMEDIATE')
+                for n,diff in ((5,'easy'),(6,'medium'),(7,'hard')):
+                    attempt=format(n,'032x');stamp=joined+n
+                    reserve_life(db,player,attempt,stamp)
+                    settle_reward(db,player,attempt,n,diff,'win',3,stamp)
+                    credit_first_clear(db,player,attempt,n,diff,3,stamp)
+                    self.assertTrue(credit_daily(db,player,attempt,n,diff,3,stamp))
+                    self.assertTrue(credit_find(db,player,attempt,n,diff,3,stamp))
+                self.assertFalse(credit_daily(db,player,format(7,'032x'),7,'hard',3,joined+8))
+            now=joined+10
+            with patch('event_rewards.time') as clock:
+                clock.time.return_value=now
+                self.assertTrue(all(r['completed'] for r in daily_state(s,a)['quests']))
+                self.assertFalse(any(r['completed'] for r in daily_state(s,b)['quests']))
+            before=snapshot(s,a)
+            with ThreadPoolExecutor(2) as pool:
+                rs=list(pool.map(lambda _:claim_event_reward(s,a,'daily_wins',day,1,now),range(2)))
+            self.assertEqual(sorted(r['replayed'] for r in rs),[False,True])
+            self.assertEqual(rs[0]['receipt'],rs[1]['receipt'])
+            self.assertFalse(claim_event_reward(s,a,'treasure_hunt',period,1,now)['replayed'])
+            after=snapshot(s,a)
+            self.assertEqual((after['coins']-before['coins'],after['crystals']-before['crystals']),(200,1))
+            for t,f,p,tier,stamp in ((b,'daily_wins',day,1,now),(a,'treasure_hunt',period,2,now),
+                                     (a,'daily_hard',day,1,day+2*DAY)):
+                with self.assertRaises(SocialError):claim_event_reward(s,t,f,p,tier,stamp)
+            with patch('event_rewards.time') as clock:
+                clock.time.return_value=now
+                self.assertTrue(next(r for r in daily_state(s,a)['quests'] if r['id']=='wins')['claimed'])
+                clock.time.return_value=day+DAY
+                self.assertFalse(any(r['completed'] for r in daily_state(s,a)['quests']))
+            s.logout(a)
+            with self.assertRaises(SocialError):claim_event_reward(s,a,'daily_wins',day,1,now)

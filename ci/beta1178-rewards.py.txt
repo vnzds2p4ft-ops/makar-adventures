@@ -1,0 +1,116 @@
+"""Private daily quests and event prize settlement prototype.
+Only trusted verifier/orchestration may invoke credit or claim. No public
+reward endpoint, production reward policy or live campaign hook.
+"""
+import time,hashlib,json
+from social import SocialError
+from premium_rankings import account
+from cloud_wallet import CAP,read
+from economy_receipts import find_receipt
+from event_clear_evidence import first_clear_evidence
+from weekly_rankings import week_bounds,WEEK
+from treasure_hunt import collection,TARGETS
+from makars_ascent import route,CHECKPOINTS
+from secret_adventure import journey
+
+DAY=86400
+DAILY={'wins':(3,100,0),'stars':(6,150,0),'hard':(1,200,1)}
+RANK_PRIZES={1:(500,5),2:(300,3),3:(200,2)}
+
+def initialize_event_rewards(service):
+    with service.db() as c:
+        c.executescript("""CREATE TABLE IF NOT EXISTS daily_quest_wins_v1(
+            player TEXT NOT NULL REFERENCES credentials(player),day INTEGER NOT NULL,
+            level INTEGER NOT NULL CHECK(level BETWEEN 1 AND 100),attempt TEXT NOT NULL,
+            stars INTEGER NOT NULL CHECK(stars BETWEEN 1 AND 3),
+            difficulty TEXT NOT NULL CHECK(difficulty IN ('easy','medium','hard')),
+            won INTEGER NOT NULL,PRIMARY KEY(player,day,level),UNIQUE(player,attempt));""")
+
+def credit_daily(c,player,attempt,level,difficulty,stars,now):
+    proof=first_clear_evidence(c,player,attempt,level,difficulty,stars,now)
+    if proof is None:return False
+    won,_,_=proof
+    day=won//DAY*DAY
+    if now>=day+DAY:return False
+    return bool(c.execute('INSERT OR IGNORE INTO daily_quest_wins_v1 VALUES(?,?,?,?,?,?,?)',
+                          (player,day,level,attempt,stars,difficulty,won)).rowcount)
+
+def daily_values(c,player,day,now):
+    r=c.execute("""SELECT count(*) AS wins,COALESCE(sum(stars),0) AS stars,
+        COALESCE(sum(difficulty='hard'),0) AS hard FROM daily_quest_wins_v1
+        WHERE player=? AND day=? AND won>=? AND won<? AND won<=?""",
+        (player,day,day,day+DAY,now)).fetchone()
+    return dict(r)
+
+def identity(family,period,tier):
+    request={'action':'internal_event_reward','family':family,'period':period,'tier':tier}
+    canonical=json.dumps(request,sort_keys=True,separators=(',',':'))
+    return hashlib.sha256(('event-reward-v1:'+canonical).encode()).hexdigest()[:32],canonical
+
+def daily_state(service,token):
+    now=int(time.time());day=now//DAY*DAY
+    with service.db() as c:
+        c.execute('BEGIN');player=account(service,c,token)
+        values=daily_values(c,player,day,now)
+        rows=[]
+        for key,(target,coins,crystals) in DAILY.items():
+            op,req=identity('daily_'+key,day,1)
+            old=find_receipt(c,player,op,req)
+            rows.append({'id':key,'target':target,'progress':values[key],
+                         'completed':values[key]>=target,'claimed':old is not None,
+                         'preview_coins':coins,'preview_crystals':crystals})
+        return {'mode':'private-daily-quests-v1','server_time':now,'day':day,'ends_at':day+DAY,
+                'quests':rows,'rewards_enabled':False,'campaign_connected':False}
+
+def reward_quote(c,player,family,period,tier,now):
+    if family.startswith('daily_') and family[6:] in DAILY:
+        if tier!=1 or period%DAY or not period<=now<period+2*DAY:return None
+        key=family[6:];target,coins,crystals=DAILY[key]
+        return (coins,crystals) if daily_values(c,player,period,now)[key]>=target else None
+    if week_bounds(period)[0]!=period or not period<=now<period+2*WEEK:return None
+    if family=='treasure_hunt' and 1<=tier<=len(TARGETS):
+        return (100*tier,tier) if collection(c,player,period,now)['stages'][tier-1]['unlocked'] else None
+    if family=='makars_ascent' and 1<=tier<=len(CHECKPOINTS):
+        return (100*tier,tier) if route(c,player,period,now)['checkpoints'][tier-1]['reached'] else None
+    if family=='secret_adventure' and tier==1:
+        return (500,5) if journey(c,player,period,now)['final_chest_unlocked'] else None
+    if tier!=1 or now<period+WEEK:return None
+    if family=='royal_race':
+        r=c.execute('SELECT rank FROM royal_race_results_v1 WHERE player=? AND period=?',(player,period)).fetchone()
+    elif family=='magic_tournament':
+        r=c.execute('SELECT rank FROM magic_tournament_results_v1 WHERE player=? AND period=?',(player,period)).fetchone()
+    elif family=='team_battle':
+        # Original-team contributors only, not departed players.
+        r=c.execute("""SELECT r.rank FROM team_battle_results_v1 r
+            JOIN premium_event_entries_v1 e ON e.team=r.team AND e.period=r.period AND e.event='team_battle'
+            WHERE e.player=? AND r.period=? AND EXISTS(SELECT 1 FROM team_battle_points_v1 p
+              WHERE p.player=e.player AND p.period=e.period AND p.team=e.team)
+            AND NOT EXISTS(SELECT 1 FROM team_battle_departures_v1 d WHERE d.player=e.player AND d.period=e.period)""",
+            (player,period)).fetchone()
+    else:return None
+    return RANK_PRIZES.get(r['rank']) if r else None
+
+def claim_event_reward(service,token,family,period,tier,now):
+    if (not isinstance(family,str) or family not in ('royal_race','treasure_hunt','magic_tournament',
+        'makars_ascent','team_battle','secret_adventure','daily_wins','daily_stars','daily_hard')
+        or type(period) is not int or not 0<=period<2**53 or type(tier) is not int or not 1<=tier<=5
+        or type(now) is not int or not period<=now<2**53):
+        raise SocialError(400,'invalid event reward')
+    op,req=identity(family,period,tier)
+    with service.db() as c:
+        c.execute('BEGIN IMMEDIATE');player=account(service,c,token)
+        old=find_receipt(c,player,op,req)
+        if old is not None:
+            if (old.get('family'),old.get('period'),old.get('tier'))!=(family,period,tier):
+                raise SocialError(409,'event receipt mismatch')
+            return {'receipt':old,'replayed':True}
+        quote=reward_quote(c,player,family,period,tier,now)
+        if quote is None:raise SocialError(409,'event reward unavailable')
+        w=read(c,player,now)
+        delta={'coins':min(CAP-w['coins'],quote[0]),'crystals':min(CAP-w['crystals'],quote[1])}
+        c.execute('UPDATE cloud_wallet_v1 SET coins=coins+?,crystals=crystals+? WHERE player=?',
+                  (delta['coins'],delta['crystals'],player))
+        receipt={'operation':op,'action':'internal_event_reward','family':family,'period':period,
+                 'tier':tier,'created':now,'delta':delta}
+        c.execute('INSERT INTO cloud_wallet_receipts_v1 VALUES(?,?,?,?,?)',(player,op,req,now,json.dumps(receipt)))
+        return {'receipt':receipt,'replayed':False}
