@@ -1,0 +1,2 @@
+# BETA 10.2.2.2 — iPhone visual feedback
+Full-bleed portrait derivatives of existing paintings, central pixels unchanged; outer scenery extended. No new artwork generation. Clean single timer ribbons and safe-area dock backing. Original gallery, gameplay and approved reference unchanged. Reveal regions retain counts/order but adapt spatially to portrait framing. Character art and color mask remain the original painting, not yet exact reference. Device verification required.
