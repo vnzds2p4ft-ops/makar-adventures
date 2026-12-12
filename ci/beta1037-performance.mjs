@@ -15,9 +15,7 @@ edit(home,'if(!this.ready)return;this.syncSharedDock();const now=performance.now
 const dock='public/shared-dock.js';
 edit(dock,'nav.hidden=false;if(!pending)setActive(i);','if(nav.hidden)nav.hidden=false;if(!pending)setActive(i);');
 edit(dock,'function hide(){if(nav)nav.hidden=true;}','function hide(){if(nav&&!nav.hidden)nav.hidden=true;}');
-// Resize once per animation frame; initial resize remains synchronous.
-const main='src/main.ts';
-edit(main,"window.addEventListener('resize', resize);", "let resizePending=false;\n    window.addEventListener('resize',()=>{if(resizePending)return;resizePending=true;window.requestAnimationFrame(()=>{resizePending=false;resize();});});");
+// Preserve the existing final resize listener from the earlier archive overlays.
 // Four adjacent root-level CSS files have identical URL bases. Keep exact order and bytes.
 const names=['premium-ui-harmony.css','premium-mobile.css','premium-smooth.css','premium-windows.css'];
 const parts=names.map(n=>fs.readFileSync(root+'public/'+n,'utf8'));
@@ -42,12 +40,6 @@ let n=writes();for(let i=0;i<600;i++)controller.mount(2,cb);eq(writes(),n);
 for(const i of [0,3,1,4,2]){controller.select(i);eq(nav.dataset.active,String(i));eq(tabs.filter(b=>b.attrs['aria-current']==='page').length,1);}
 controller.hide();n=writes();for(let i=0;i<120;i++)controller.hide();eq(writes(),n);controller.mount(2,cb);eq(nav.hidden,false);
 eq(selected,[0,3,1,4,2]);eq(urls,[]);
-// Verify the exact new resize listener source in a minimal event/RAF double.
-const code=fs.readFileSync(root+main,'utf8'),start=code.indexOf('let resizePending=false;'),end=code.indexOf('\n',code.indexOf("window.addEventListener('resize',()=>",start));
-assert.ok(start>=0&&end>start);
-let resizeCount=0,listener,queue=[];
-vm.runInNewContext(code.slice(start,end),{window:{addEventListener:(k,f)=>{listener=f;},requestAnimationFrame:f=>queue.push(f)},resize:()=>resizeCount++});
-for(let i=0;i<100;i++)listener();eq(queue.length,1);queue.shift()();eq(resizeCount,1);listener();eq(queue.length,1);queue.shift()();eq(resizeCount,2);
 eq(fs.readFileSync(root+'public/premium-menu.css','utf8'),parts.join('\n'));
 for(let i=0;i<frozen.length;i++)eq(hash(frozen[i]),before[i]);
-console.log('BETA 10.3.7 '+checks+' controller, resize, CSS order and frozen-file checks passed; performance on device not measured.');
+console.log('BETA 10.3.7 '+checks+' controller, CSS order and frozen-file checks passed; performance on device not measured.');
