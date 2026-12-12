@@ -25,7 +25,21 @@ def initialize_event_system(service):
           team TEXT, PRIMARY KEY(player,event,period),
           CHECK(joined>=period AND joined<period+604800));
         CREATE INDEX IF NOT EXISTS premium_event_period_v1
-          ON premium_event_entries_v1(event,period);""")
+          ON premium_event_entries_v1(event,period);
+        CREATE TABLE IF NOT EXISTS team_battle_departures_v1(
+          player TEXT NOT NULL REFERENCES credentials(player),period INTEGER NOT NULL,
+          team TEXT NOT NULL,PRIMARY KEY(player,period));""")
+
+def battle_departed(c,player,period):
+    return c.execute('SELECT 1 FROM team_battle_departures_v1 WHERE player=? AND period=?',(player,period)).fetchone() is not None
+
+def mark_battle_departure(c,player,team):
+    # Team-only tests or an older database may not initialize event storage.
+    if not c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='team_battle_departures_v1'").fetchone():return
+    period,_=week_bounds(int(time.time()))
+    c.execute("""INSERT OR IGNORE INTO team_battle_departures_v1
+        SELECT player,period,team FROM premium_event_entries_v1
+        WHERE player=? AND period=? AND event='team_battle' AND team=?""",(player,period,team))
 
 def eligible(c,player,key):
     rule=RULES[key]
@@ -50,7 +64,7 @@ def event_state(service,token):
             current=entries.get((key,start));previous=entries.get((key,start-WEEK))
             rows.append({'id':key,'min_level':rule['min_level'],'requires_team':rule['team'],
                 'eligible':allowed,'joined':current is not None,'joined_at':current['joined'] if current else None,
-                'team_valid':not rule['team'] or bool(current and allowed and current['team']==team),
+                'team_valid':not rule['team'] or bool(current and allowed and current['team']==team and not battle_departed(c,player,start)),
                 'previous_joined':previous is not None,'starts_at':start,'ends_at':end,
                 'status':'foundation','scoring_enabled':False,'rewards_enabled':False})
         return {'mode':'premium-event-foundation-v1','server_time':now,'timezone':'UTC',
@@ -68,6 +82,7 @@ def join_event(service,token,data):
         c.execute('BEGIN IMMEDIATE');player=account(service,c,token)
         allowed,team=eligible(c,player,key)
         if not allowed:raise SocialError(403,'event eligibility required')
+        if key=='team_battle' and battle_departed(c,player,period):raise SocialError(409,'event team changed')
         prior=c.execute('SELECT joined,team FROM premium_event_entries_v1 WHERE player=? AND event=? AND period=?',
                         (player,key,period)).fetchone()
         if prior:

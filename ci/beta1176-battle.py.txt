@@ -1,0 +1,84 @@
+"""Private Team Battle: one point per first clear for original team.
+No client mutation, live verifier, prize or scheduler.
+"""
+import time
+from social import SocialError
+from premium_rankings import account
+from premium_event_system import eligible,battle_departed
+from event_clear_evidence import first_clear_evidence
+from weekly_rankings import week_bounds,WEEK
+
+def initialize_battle(service):
+    with service.db() as c:
+        c.executescript("""CREATE TABLE IF NOT EXISTS team_battle_points_v1(
+          player TEXT NOT NULL REFERENCES credentials(player),period INTEGER NOT NULL,
+          team TEXT NOT NULL,level INTEGER NOT NULL CHECK(level BETWEEN 1 AND 100),
+          attempt TEXT NOT NULL,won INTEGER NOT NULL,
+          PRIMARY KEY(player,period,level),UNIQUE(player,attempt));
+        CREATE TABLE IF NOT EXISTS team_battle_closed_v1(period INTEGER PRIMARY KEY,closed INTEGER NOT NULL);
+        CREATE TABLE IF NOT EXISTS team_battle_results_v1(
+          period INTEGER NOT NULL REFERENCES team_battle_closed_v1(period),
+          team TEXT NOT NULL,rank INTEGER NOT NULL,score INTEGER NOT NULL,
+          contributors INTEGER NOT NULL,PRIMARY KEY(period,team));""")
+
+def credit_battle(c,player,attempt,level,difficulty,stars,now):
+    evidence=first_clear_evidence(c,player,attempt,level,difficulty,stars,now)
+    if evidence is None:return False
+    won,period,end=evidence
+    if now>=end or battle_departed(c,player,period):return False
+    entry=c.execute("SELECT joined,team FROM premium_event_entries_v1 WHERE player=? AND event='team_battle' AND period=?",(player,period)).fetchone()
+    if not entry or not entry['team'] or won<=entry['joined'] or won>=end:return False
+    allowed,team=eligible(c,player,'team_battle')
+    if not allowed or team!=entry['team']:return False
+    if c.execute('SELECT 1 FROM team_battle_closed_v1 WHERE period=?',(period,)).fetchone():return False
+    return bool(c.execute('INSERT OR IGNORE INTO team_battle_points_v1 VALUES(?,?,?,?,?,?)',
+                          (player,period,team,level,attempt,won)).rowcount)
+
+def battle_rows(c,period,now):
+    return c.execute("""WITH scores AS (
+      SELECT v.team,t.name,count(*) AS score,count(DISTINCT v.player) AS contributors
+      FROM team_battle_points_v1 v JOIN teams t ON t.id=v.team
+      JOIN team_discovery d ON d.team=t.id AND d.open=1
+      JOIN members leader ON leader.team=t.id AND leader.player=t.owner
+      JOIN credentials a ON a.player=t.owner
+      JOIN premium_event_entries_v1 e ON e.player=v.player AND e.period=v.period AND e.event='team_battle' AND e.team=v.team
+      WHERE v.period=? AND v.won>e.joined AND v.won<? AND v.won<=?
+      GROUP BY v.team,t.name),
+      ranked AS (SELECT *,rank() OVER(ORDER BY score DESC) AS rank,
+        row_number() OVER(ORDER BY score DESC,name COLLATE NOCASE,team) AS position FROM scores)
+      SELECT * FROM ranked ORDER BY position""",(period,period+WEEK,now)).fetchall()
+
+def battle_state(service,token):
+    now=int(time.time());period,end=week_bounds(now)
+    with service.db() as c:
+        c.execute('BEGIN');player=account(service,c,token)
+        entry=c.execute("SELECT team FROM premium_event_entries_v1 WHERE player=? AND event='team_battle' AND period=?",(player,period)).fetchone()
+        team=entry['team'] if entry else None
+        allowed,current=eligible(c,player,'team_battle')
+        active=bool(entry and allowed and current==team and not battle_departed(c,player,period))
+        rows=battle_rows(c,period,now)
+        own=next((r for r in rows if r['team']==team),None) if active else None
+        contribution=c.execute('SELECT count(*) FROM team_battle_points_v1 WHERE player=? AND period=? AND won<=?',(player,period,now)).fetchone()[0]
+        old=c.execute("""SELECT r.rank,r.score,r.contributors FROM team_battle_results_v1 r
+            JOIN premium_event_entries_v1 e ON e.team=r.team AND e.period=r.period AND e.event='team_battle'
+            WHERE e.player=? AND r.period=?""",(player,period-WEEK)).fetchone()
+        return {'mode':'team-battle-private-v1','starts_at':period,'ends_at':end,
+                'joined':entry is not None,'active':active,'own_contribution':contribution,
+                'own_team_rank':own['rank'] if own else None,'own_team_score':own['score'] if own else None,
+                'rows':[{k:r[k] for k in ('rank','position','name','score','contributors')}|{'own':active and r['team']==team} for r in rows[:100]],
+                'previous_result':dict(old) if old else None,'rewards_enabled':False,'campaign_connected':False}
+
+def finish_battle(c,period,now):
+    if not c.in_transaction:raise RuntimeError('trusted write transaction required')
+    if type(period) is not int or type(now) is not int or period<0 or week_bounds(period)[0]!=period or now<period+WEEK:
+        raise SocialError(409,'battle not finished')
+    if c.execute('SELECT 1 FROM team_battle_closed_v1 WHERE period=?',(period,)).fetchone():return False
+    c.execute('SAVEPOINT battle_finish')
+    try:
+        c.execute('INSERT INTO team_battle_closed_v1 VALUES(?,?)',(period,now))
+        for r in battle_rows(c,period,now):
+            c.execute('INSERT INTO team_battle_results_v1 VALUES(?,?,?,?,?)',(period,r['team'],r['rank'],r['score'],r['contributors']))
+        c.execute('RELEASE battle_finish')
+        return True
+    except Exception:
+        c.execute('ROLLBACK TO battle_finish');c.execute('RELEASE battle_finish');raise
