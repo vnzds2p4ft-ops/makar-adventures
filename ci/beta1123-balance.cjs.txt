@@ -1,0 +1,87 @@
+// Deterministic screening of initial moves and full ordinary-swap traces.
+// Obstacles, bonus activation, masked boards, human skill and live timing are NOT simulated.
+const assert=require('node:assert/strict');
+const {catalog,replay,replayCandidate}=require('../server/campaign_shadow.cjs');
+const {expansionCandidates}=require('../src/match3/CampaignExpansion.ts');
+const {match3GetBlocks}=require('../src/match3/Match3Config.ts');
+const U=require('../src/match3/Match3Utility.ts');
+const {isSolidObstacle}=require('../src/match3/ObstacleState.ts');
+const clone=g=>g.map(row=>row.slice()),key=p=>p.row*7+p.column;
+const pos=(r,c)=>({row:r,column:c});
+const typesFor=s=>match3GetBlocks(s.hard?'hard':'normal').flatMap((n,i)=>n.startsWith('piece-')?[i+1]:[]);
+function legal(grid,types,frozen=()=>false,weights=new Map()){
+ const moves=[];
+ for(let r=0;r<9;r++)for(let c=0;c<7;c++)for(const [x,y] of [[r+1,c],[r,c+1]]){
+  if(x>=9||y>=7||!types.includes(grid[r][c])||!types.includes(grid[x][y])||grid[r][c]===grid[x][y])continue;
+  const a=pos(r,c),b=pos(x,y);
+  if(frozen(a)||frozen(b))continue;
+  const copy=clone(grid);U.match3SwapPieces(copy,a,b);
+  const matches=U.match3GetGroups(copy,types,[b,a],3,frozen).filter(g=>g.cells.some(p=>key(p)===key(a)||key(p)===key(b)));
+  if(!matches.length)continue;
+  const cells=new Map(matches.flatMap(g=>g.cells.map(p=>[key(p),p])));
+  let score=0;for(const p of cells.values())score+=1+(weights.get(copy[p.row][p.column])||0);
+  moves.push({from:[r,c],to:[x,y],score});
+ }
+ return moves.sort((a,b)=>b.score-a.score);
+}
+function rng(seed){let state=seed>>>0;return()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};}
+const seeds=[17,271,8191,65537];
+function screen(spec){
+ const types=typesFor(spec),blocked=new Set(spec.obstacles.filter(o=>isSolidObstacle(o.kind)).map(key));
+ const frozen=p=>blocked.has(key(p))||Boolean(spec.mask&&spec.mask[p.row]?.[p.column]!=='1');
+ const original=Math.random;const samples=[];
+ try{
+  for(const seed of seeds){
+   Math.random=rng(seed+spec.id*1009);
+   const grid=U.match3CreateGrid(9,7,types);
+   for(let r=0;r<9;r++)for(let c=0;c<7;c++)if(spec.mask&&spec.mask[r]?.[c]!=='1')grid[r][c]=-1;
+   samples.push(legal(grid,types,frozen).length);
+  }
+ }finally{Math.random=original;}
+ const goalUnits=spec.goals.reduce((n,g)=>n+g.count,0);
+ return {level:spec.id,openingSamples:samples,zeroOpeningSamples:samples.filter(x=>x===0).length,goalUnitsPerMove:Math.round(100*goalUnits/spec.moves)/100,obstacles:spec.obstacles.length,mask:!!spec.mask};
+}
+async function trial(spec,seed,run){
+ const request={level:spec.id,seed,actions:[]},names=match3GetBlocks(spec.hard?'hard':'normal'),types=typesFor(spec);
+ let state=await run(request),reason='settled';
+ for(let n=0;n<spec.moves&&state.outcome==='playing';n++){
+  const weights=new Map(state.goals.filter(g=>g.remaining>0).map(g=>[names.indexOf(g.name)+1,4]));
+  const moves=legal(state.grid,types,()=>false,weights);
+  if(!moves.length){reason='no-ordinary-swap';break;}
+  let advanced=false;
+  // Try the best three ordinary swaps. Unsupported bonus chains are not treated as losses.
+  for(const {from,to} of moves.slice(0,3)){
+   const next={...request,actions:[...request.actions,{from,to}]};
+   try{
+    const result=await run(next);
+    assert.equal(result.campaign_credit,false);assert.equal(result.moves,state.moves-1);
+    request.actions=next.actions;state=result;advanced=true;break;
+   }catch(e){
+    if(!/unsupported special activation|unsupported bonus or equal swap|swap must create match|unrecoverable board|cascade limit/.test(String(e.message)))throw e;
+   }
+  }
+  if(!advanced){reason='unsupported-or-unresolved';break;}
+ }
+ return {level:spec.id,seed,status:state.outcome==='playing'?reason:state.outcome,actions:request.actions.length,remaining:state.goals.map(g=>g.remaining),moves:state.moves};
+}
+(async()=>{
+ const old=catalog(),extra=expansionCandidates(),all=[...old,...extra];
+ assert.equal(old.length,100);assert.equal(extra.length,80);
+ const rows=all.map(screen);assert.equal(rows.length,180);
+ for(const r of rows){assert.equal(r.openingSamples.length,seeds.length);assert.ok(r.openingSamples.every(n=>Number.isInteger(n)&&n>=0));}
+ for(const r of rows)console.log('BALANCE_OPENING',JSON.stringify(r));
+ // Only the subset the existing worker can replay. One deterministic run per eligible level.
+ const eligible=all.filter(s=>!s.mask&&!s.obstacles.length);
+ const results=[];
+ for(const s of eligible){
+  const seed=s.id.toString(16).padStart(64,'0');
+  const t=await trial(s,seed,s.id<=100?replay:replayCandidate);results.push(t);
+  console.log('BALANCE_TRIAL',JSON.stringify(t));
+ }
+ assert.equal(results.length,eligible.length);
+ const candidate=extra.find(s=>!s.mask&&!s.obstacles.length);assert.ok(candidate);
+ await assert.rejects(replay({level:candidate.id,seed:'ab'.repeat(32),actions:[]}),/invalid level/);
+ const counts={};for(const r of results)counts[r.status]=(counts[r.status]||0)+1;
+ const flagged=rows.filter(r=>r.zeroOpeningSamples).map(r=>({level:r.level,zeroOpeningSamples:r.zeroOpeningSamples}));
+ console.log('BETA 11.2.3 screening:',JSON.stringify({levels:rows.length,openingSamples:rows.length*seeds.length,zeroOpeningFlags:flagged,ordinaryTrials:results.length,outcomes:counts,notSimulated:all.length-eligible.length,fullCampaignSolvabilityVerified:false,liveCampaignSize:old.length,winRateMeasured:false}));
+})().catch(e=>{console.error(e);process.exitCode=1;});
