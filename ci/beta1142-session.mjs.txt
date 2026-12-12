@@ -1,0 +1,81 @@
+// Private cloud client. Bearer tokens are memory-only; no implicit account switching.
+export class SessionError extends Error {
+ constructor(message,status=0){super(message);this.name='SessionError';this.status=status;}
+}
+export function createAccountSession({fetcher=globalThis.fetch?.bind(globalThis)}={}){
+ if(typeof fetcher!=='function')throw new TypeError('fetch unavailable');
+ let session=null,epoch=0;
+ const controllers=new Set();
+ function clear(){
+  epoch++;session=null;
+  for(const controller of controllers)controller.abort();
+  controllers.clear();
+ }
+ function current(expected){return expected===epoch&&session!==null;}
+ function assertCurrent(expected){
+  if(!current(expected))throw new SessionError('session changed');
+ }
+ async function request(path,token,body,signal){
+  const headers={'Accept':'application/json','Authorization':'Bearer '+token};
+  if(body!==undefined)headers['Content-Type']='application/json';
+  const response=await fetcher('/social-api'+path,{method:body===undefined?'GET':'POST',headers,
+    body:body===undefined?undefined:JSON.stringify(body),credentials:'omit',cache:'no-store',redirect:'error',signal});
+  if(!response.ok)throw new SessionError('cloud request rejected',response.status);
+  return response.json();
+ }
+ async function activeRequest(expected,path,body){
+  assertCurrent(expected);
+  const controller=new AbortController();controllers.add(controller);
+  try{
+   const value=await request(path,session.token,body,controller.signal);
+   assertCurrent(expected);
+   return value;
+  }catch(error){
+   if(current(expected)&&error instanceof SessionError&&error.status===401)clear();
+   throw error;
+  }finally{controllers.delete(controller);}
+ }
+ async function connect(token){
+  if(typeof token!=='string'||!token||token.length>512||/[^\x21-\x7e]/.test(token))
+   throw new SessionError('invalid session token');
+  clear();
+  const expected=epoch,controller=new AbortController();controllers.add(controller);
+  try{
+   const profile=await request('/account/v1',token,undefined,controller.signal);
+   if(expected!==epoch)throw new SessionError('session changed');
+   if(profile?.mode!=='registered-cloud-beta'||typeof profile.account_id!=='string'||!profile.account_id||
+      profile.campaign_connected!==false||profile.real_money!==false)
+    throw new SessionError('invalid account identity');
+   session={token,account:profile.account_id};
+   return profile;
+  }finally{controllers.delete(controller);}
+ }
+ function walletTransport(){
+  if(!session)throw new SessionError('not authenticated');
+  const expected=epoch,account=session.account;
+  return Object.freeze({account,
+   snapshot:()=>activeRequest(expected,'/wallet/v1'),
+   operate:request=>activeRequest(expected,'/wallet/v1/action',request)});
+ }
+ async function refreshProfile(){
+  const expected=epoch,account=session?.account;
+  const profile=await activeRequest(expected,'/account/v1');
+  if(profile?.account_id!==account||profile?.mode!=='registered-cloud-beta'||
+     profile.campaign_connected!==false||profile.real_money!==false){
+   if(current(expected))clear();
+   throw new SessionError('account identity changed');
+  }
+  return profile;
+ }
+ async function logout(){
+  const token=session?.token;
+  clear();
+  if(!token)return {localCleared:true,serverRevoked:false};
+  try{
+   const result=await request('/session/logout',token,{});
+   return {localCleared:true,serverRevoked:result?.logged_out===true};
+  }catch{return {localCleared:true,serverRevoked:false};}
+ }
+ return Object.freeze({connect,refreshProfile,walletTransport,logout,clear,
+  state:()=>({authenticated:session!==null,account:session?.account??null})});
+}

@@ -1,0 +1,61 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createAccountSession} from '../public/account-session.mjs';
+import {createCloudEconomySync} from '../public/cloud-economy-sync.mjs';
+const profile=id=>({account_id:id,mode:'registered-cloud-beta',campaign_connected:false,real_money:false});
+const response=(value,status=200)=>({ok:status>=200&&status<300,status,json:async()=>value});
+test('same-origin memory-only authenticated transport and logout',async()=>{
+ const calls=[];
+ const s=createAccountSession({fetcher:async(path,opt)=>{
+  calls.push([path,opt]);
+  return response(path.endsWith('/account/v1')?profile('A'):path.endsWith('/session/logout')?{logged_out:true}:{account_id:'A'});
+ }});
+ await s.connect('token-A');
+ const old=s.walletTransport();
+ assert.equal(old.account,'A');assert.deepEqual(await old.snapshot(),{account_id:'A'});
+ assert.equal(calls[1][1].headers.Authorization,'Bearer token-A');
+ assert.equal(calls[1][1].cache,'no-store');assert.equal(calls[1][1].credentials,'omit');assert.equal(calls[1][1].redirect,'error');
+ assert.deepEqual(s.state(),{authenticated:true,account:'A'});
+ assert.deepEqual(await s.logout(),{localCleared:true,serverRevoked:true});
+ assert.deepEqual(s.state(),{authenticated:false,account:null});
+ await assert.rejects(old.snapshot(),/session changed/);
+});
+test('expired token clears session; 403 does not silently sign in elsewhere',async()=>{
+ let code=403;
+ const s=createAccountSession({fetcher:async path=>path.endsWith('/account/v1')?response(profile('A')):response({},code)});
+ await s.connect('token-A');const t=s.walletTransport();
+ await assert.rejects(t.snapshot(),e=>e.status===403);assert.equal(s.state().authenticated,true);
+ code=401;await assert.rejects(t.snapshot(),e=>e.status===401);assert.equal(s.state().authenticated,false);
+});
+test('old account response is discarded after account switch even if abort ignored',async()=>{
+ let release,signal;
+ const s=createAccountSession({fetcher:async(path,opt)=>{
+  if(path.endsWith('/account/v1'))return response(profile(opt.headers.Authorization.endsWith('A')?'A':'B'));
+  signal=opt.signal;return new Promise(resolve=>{release=resolve;});
+ }});
+ await s.connect('token-A');const old=s.walletTransport();
+ const pending=old.snapshot();await s.connect('token-B');
+ assert.equal(signal.aborted,true);release(response({account_id:'A'}));
+ await assert.rejects(pending,/session changed/);assert.equal(s.state().account,'B');
+ await assert.rejects(old.operate({action:'daily'}),/session changed/);
+});
+test('failed remote logout still clears locally, reports unconfirmed revocation',async()=>{
+ const s=createAccountSession({fetcher:async path=>{
+  if(path.endsWith('/account/v1'))return response(profile('A'));
+  throw new Error('offline');
+ }});
+ await s.connect('token-A');
+ assert.deepEqual(await s.logout(),{localCleared:true,serverRevoked:false});
+ assert.equal(s.state().authenticated,false);
+});
+test('wallet adapter cannot send old account pending operation through a new session',async()=>{
+ const s=createAccountSession({fetcher:async(path,opt)=>response(profile(opt.headers.Authorization.endsWith('A')?'A':'B'))});
+ await s.connect('token-A');const t=s.walletTransport(),m=new Map();
+ const storage={get length(){return m.size;},key:i=>[...m.keys()][i]??null,getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};
+ const a=createCloudEconomySync({account:t.account,storage,transport:t,newOperation:()=> 'a'.repeat(32)});
+ await s.connect('token-B');
+ await assert.rejects(a.start('daily'),/session changed/);
+ assert.equal(a.pending().length,1);
+ const b=s.walletTransport();
+ assert.equal(createCloudEconomySync({account:b.account,storage,transport:b}).pending().length,0);
+});
