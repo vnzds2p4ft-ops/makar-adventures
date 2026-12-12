@@ -1,0 +1,81 @@
+import concurrent.futures,sqlite3,tempfile,unittest
+from pathlib import Path
+from unittest.mock import patch
+from social import Social,SocialError
+from premium_rankings import initialize
+from cloud_wallet import initialize_wallet,snapshot,operate,CAP,DAILY
+from campaign_life import reserve_life
+from campaign_rewards import initialize_campaign_rewards,settle_reward
+from campaign_daily import daily_status,quest_status,claim_quest,DAY
+
+class CampaignDailyTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
+        self.s=Social(Path(self.tmp.name)/'daily.db')
+        initialize(self.s);initialize_wallet(self.s);initialize_campaign_rewards(self.s)
+        self.token=self.s.register('dailytester','test-password-123')['token'];self.player=self.s.me(self.token)['id']
+        self.other=self.s.register('dailyother','test-password-123')['token'];self.other_id=self.s.me(self.other)['id']
+        self.now=20800*DAY+120
+        self.snap()
+    def snap(self,now=None):
+        with patch('cloud_wallet.time.time',return_value=self.now if now is None else now):return snapshot(self.s,self.token)
+    def daily(self,n,now):
+        with patch('cloud_wallet.time.time',return_value=now):return operate(self.s,self.token,{'operation':f'{n:032x}','action':'daily'})
+    def quest(self,now=None,player=None):
+        with self.s.db() as c:return quest_status(c,player or self.player,self.now if now is None else now)
+    def claim(self,day=None,now=None):
+        with self.s.db() as c:
+            c.execute('BEGIN IMMEDIATE')
+            return claim_quest(c,self.player,self.now//DAY if day is None else day,self.now if now is None else now)
+    def finish(self,n,outcome='win'):
+        with self.s.db() as c:
+            c.execute('BEGIN IMMEDIATE')
+            attempt=f'{n:032x}';reserve_life(c,self.player,attempt,self.now)
+            return settle_reward(c,self.player,attempt,1,'easy',outcome,3 if outcome=='win' else 0,self.now)
+    def test_daily_cycle(self):
+        self.assertEqual(DAILY,(50,75,100,125,150,200,250))
+        for i,coins in enumerate(DAILY):
+            now=self.now+i*DAY
+            result=self.daily(i+1,now)
+            self.assertEqual(result['receipt']['delta']['coins'],coins)
+            self.assertEqual(result['wallet']['streak'],i+1)
+            self.assertEqual(result['receipt']['delta']['crystals'],3 if i==6 else 0)
+            self.assertTrue(self.daily(i+1,now)['replayed'])
+            self.assertEqual(daily_status(result['wallet'],now)['next_claim_at'],(now//DAY+1)*DAY)
+            with self.assertRaises(SocialError):self.daily(i+100,now)
+        self.assertEqual(self.snap(self.now+6*DAY)['coins'],950)
+        self.assertEqual(self.snap(self.now+6*DAY)['crystals'],3)
+        self.assertEqual(self.daily(8,self.now+7*DAY)['wallet']['streak'],1)
+        self.assertEqual(self.daily(9,self.now+8*DAY)['wallet']['streak'],2)
+        self.assertEqual(self.daily(10,self.now+10*DAY)['wallet']['streak'],1)
+        with self.assertRaises(SocialError):self.daily(11,self.now+9*DAY)
+    def test_quest_and_duplicate(self):
+        self.assertFalse(self.quest()['ready'])
+        with self.assertRaises(SocialError):self.claim()
+        self.daily(1,self.now)
+        self.assertEqual(self.quest()['wins'],0)
+        self.finish(1,'loss');self.assertEqual(self.quest()['wins'],0)
+        self.finish(2);self.finish(2);self.assertEqual(self.quest()['wins'],1)
+        self.finish(3);self.finish(4);self.assertTrue(self.quest()['ready'])
+        self.assertEqual(self.quest(player=self.other_id)['wins'],0)
+        before=self.snap()['coins']
+        with concurrent.futures.ThreadPoolExecutor(4) as pool:results=list(pool.map(lambda _:self.claim(),range(4)))
+        self.assertEqual(sum(not x['replayed'] for x in results),1)
+        self.assertEqual(self.snap()['coins'],before+100)
+        self.assertTrue(self.quest()['claimed']);self.assertFalse(self.quest()['ready'])
+        self.assertEqual(self.quest(self.now+DAY)['wins'],0)
+        self.assertTrue(self.claim(now=self.now+DAY)['replayed'])
+        with self.assertRaises(SocialError):self.claim(day=self.now//DAY+1,now=self.now+DAY)
+        with self.assertRaises(SocialError):operate(self.s,self.token,{'action':'internal_campaign_daily_quest','operation':'a'*32,'day':self.now//DAY})
+    def test_quest_atomic_and_cap(self):
+        for i in range(1,4):self.finish(i)
+        before=self.snap()['coins']
+        with self.s.db() as c:c.execute("CREATE TRIGGER quest_fail BEFORE INSERT ON cloud_wallet_receipts_v1 WHEN json_extract(NEW.receipt,'$.action')='internal_campaign_daily_quest' BEGIN SELECT RAISE(ABORT,'test failure'); END")
+        with self.assertRaises(sqlite3.Error):self.claim()
+        self.assertEqual(self.snap()['coins'],before);self.assertTrue(self.quest()['ready'])
+        with self.s.db() as c:
+            c.execute('DROP TRIGGER quest_fail')
+            c.execute('UPDATE cloud_wallet_v1 SET coins=? WHERE player=?',(CAP-5,self.player))
+        self.assertEqual(self.claim()['receipt']['delta']['coins'],5)
+        self.assertEqual(self.snap()['coins'],CAP)
+        self.assertTrue(self.quest()['claimed'])

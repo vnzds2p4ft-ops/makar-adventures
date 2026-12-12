@@ -1,0 +1,69 @@
+"""Daily calendar and private quest claim. UTC, trusted server clock.
+Quest progress comes ONLY from internal authoritative settlement receipts;
+the future caller must authenticate and verify entitlement. No public quest
+route and no local/pilot/shadow credits. Existing daily claim is unchanged.
+"""
+import hashlib,json
+from cloud_wallet import DAILY,CAP,read
+from social import SocialError
+
+DAY=86400
+QUEST_WINS=3
+QUEST_COINS=100
+
+def daily_status(s,now):
+    day=now//DAY
+    ready=day>s['last_daily']
+    next_streak=s['streak']%7+1 if s['last_daily']==day-1 else 1
+    return {'ready':ready,'next_streak':next_streak if ready else s['streak']%7+1,
+            'next_claim_at':now if ready else (max(day,s['last_daily'])+1)*DAY,
+            'day':day}
+
+def apply_daily(s,now):
+    status=daily_status(s,now)
+    if not status['ready']:raise SocialError(409,'daily reward already claimed')
+    s['streak']=status['next_streak'];s['last_daily']=status['day']
+    s['coins']=min(CAP,s['coins']+DAILY[s['streak']-1])
+    if s['streak']==7:s['crystals']=min(CAP,s['crystals']+3)
+
+def quest_operation(day):
+    return hashlib.sha256(('campaign-daily-quest-v1:'+str(day)).encode()).hexdigest()[:32]
+
+def quest_status(c,player,now):
+    if type(now) is not int or now<0:raise SocialError(400,'invalid trusted time')
+    day=now//DAY
+    wins=c.execute("""SELECT count(*) FROM cloud_wallet_receipts_v1
+        WHERE player=? AND created>=? AND created<? AND created<=?
+        AND json_extract(request,'$.action')='internal_campaign_settlement'
+        AND json_extract(receipt,'$.action')='internal_campaign_settlement'
+        AND json_extract(receipt,'$.outcome')='win'""",(player,day*DAY,(day+1)*DAY,now)).fetchone()[0]
+    claimed=c.execute('SELECT 1 FROM cloud_wallet_receipts_v1 WHERE player=? AND operation=?',(player,quest_operation(day))).fetchone() is not None
+    return {'day':day,'wins':min(wins,QUEST_WINS),'required':QUEST_WINS,'coins':QUEST_COINS,
+            'claimed':claimed,'ready':wins>=QUEST_WINS and not claimed,'next_reset_at':(day+1)*DAY}
+
+def claim_quest(c,player,day,now):
+    if not c.in_transaction:raise RuntimeError('caller must open authoritative write transaction')
+    if type(day) is not int or day<0 or type(now) is not int or now<0 or day>now//DAY:
+        raise SocialError(400,'invalid quest day')
+    op=quest_operation(day)
+    request=json.dumps({'action':'internal_campaign_daily_quest','day':day},sort_keys=True,separators=(',',':'))
+    c.execute('SAVEPOINT daily_quest')
+    try:
+        old=c.execute('SELECT request,receipt FROM cloud_wallet_receipts_v1 WHERE player=? AND operation=?',(player,op)).fetchone()
+        if old:
+            if old['request']!=request:raise SocialError(409,'quest conflict')
+            result={'receipt':json.loads(old['receipt']),'replayed':True}
+        else:
+            if day!=now//DAY:raise SocialError(409,'quest expired')
+            if not quest_status(c,player,now)['ready']:raise SocialError(409,'quest not completed')
+            wallet=read(c,player,now);grant=min(CAP-wallet['coins'],QUEST_COINS)
+            c.execute('UPDATE cloud_wallet_v1 SET coins=coins+? WHERE player=?',(grant,player))
+            receipt={'operation':op,'action':'internal_campaign_daily_quest','day':day,'created':now,'delta':{'coins':grant}}
+            c.execute('INSERT INTO cloud_wallet_receipts_v1 VALUES(?,?,?,?,?)',(player,op,request,now,json.dumps(receipt)))
+            result={'receipt':receipt,'replayed':False}
+        c.execute('RELEASE daily_quest')
+        return result
+    except Exception:
+        c.execute('ROLLBACK TO daily_quest')
+        c.execute('RELEASE daily_quest')
+        raise
