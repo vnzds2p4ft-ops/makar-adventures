@@ -1,0 +1,62 @@
+interface PremiumTeamMember {id:string;name:string;level:number;role:'leader'|'deputy'|'member';own:boolean;}
+interface PremiumTeamState {mode:'verified-teams';level:number;eligible:boolean;team:{id:string;name:string;role:PremiumTeamMember['role'];open:boolean;members:PremiumTeamMember[]}|null;directory:{id:string;name:string;members:number}[];}
+export function openPremiumTeams(completed:number,giftWallet?:TestGiftWallet) {
+    if(document.getElementById('makar-premium-teams')||document.getElementById('makar-social-account'))return;
+    const d=document.createElement('dialog');d.id='makar-premium-teams';d.setAttribute('aria-label','Команды');
+    Object.assign(d.style,{width:'min(350px,86vw)',maxHeight:'80dvh',overflow:'auto',padding:'16px',border:'4px solid #e9bf67',borderRadius:'22px',background:'#fff3d7',color:'#102452',fontFamily:'Makar Sapphire Soft, M PLUS Rounded 1c, system-ui',boxShadow:'0 0 0 3px #154d90,0 15px 50px #10245299'});
+    const line=(parent:HTMLElement,value:string,tag='p')=>{const e=document.createElement(tag);e.textContent=value;parent.append(e);return e;};
+    const button=(parent:HTMLElement,title:string,fn:()=>void)=>{const b=document.createElement('button');b.type='button';b.textContent=title;Object.assign(b.style,{minHeight:'44px',margin:'4px',padding:'8px 12px',font:'inherit',border:'2px solid #d9af58',borderRadius:'12px',color:'#fff',background:'linear-gradient(#277ac8,#0c2e65)'});b.onclick=fn;parent.append(b);return b;};
+    const field=(parent:HTMLElement,title:string,max:number)=>{const l=document.createElement('label');l.textContent=title;const i=document.createElement('input');i.maxLength=max;Object.assign(i.style,{width:'100%',boxSizing:'border-box',font:'inherit',padding:'10px',border:'1px solid #d9af58',borderRadius:'9px'});l.append(i);parent.append(l);return i;};
+    line(d,'Команды','h2');const status=line(d,'');status.setAttribute('role','status');const body=document.createElement('section');d.append(body);
+    let busy=false,seq=0,notice='';
+    const close=()=>{seq++;d.close();};
+    const account=()=>{close();openSocialAccount(completed,giftWallet);};
+    const act=async(data:object)=>{
+        if(busy)return;busy=true;for(const b of Array.from(d.querySelectorAll('button')))b.disabled=true;
+        try{const result=await request<{ok:boolean;code?:string}>('/teams/v1/action',data);notice=result.code?'Одноразовый код на 24 часа: '+result.code:'Готово.';}
+        catch(e){notice=e instanceof Error?e.message:'Не удалось выполнить действие.';}
+        finally{busy=false;for(const b of Array.from(d.querySelectorAll('button')))b.disabled=false;}
+        if(d.open)void refresh();
+    };
+    const roles={leader:'Лидер',deputy:'Заместитель',member:'Участник'};
+    async function refresh(){
+        const id=++seq;body.replaceChildren();
+        if(!cloudBetaEnabled()){status.textContent='Команды доступны в закрытой облачной бете. Локальные тестовые команды не входят в неё.';return;}
+        if(!token){status.textContent='Войди в аккаунт.';button(body,'Войти',account);return;}
+        status.textContent='Загрузка…';
+        try{
+            const s=await request<PremiumTeamState>('/teams/v1/state');
+            if(!d.open||seq!==id)return;
+            if(s.mode!=='verified-teams')throw Error('invalid teams');
+            status.textContent=notice||('Подтверждённый уровень: '+s.level);notice='';
+            if(!s.eligible){line(body,'Команды открываются на 20-м подтверждённом уровне. Локальный прогресс пока не подтверждается игровым сервером.');return;}
+            if(!s.team){
+                const name=field(body,'Название новой команды',30);button(body,'Создать',()=>void act({action:'create',name:name.value}));
+                const code=field(body,'Код приглашения',128);button(body,'Вступить по коду',()=>void act({action:'redeem',code:code.value.trim()}));
+                line(body,'Открытые команды','h3');const search=field(body,'Поиск по названию',30),list=document.createElement('div');body.append(list);
+                function renderList(){list.replaceChildren();const q=search.value.trim().toLocaleLowerCase();const rows=s.directory.filter(x=>x.name.toLocaleLowerCase().includes(q));if(!rows.length)line(list,'Нет подходящих команд.');for(const t of rows){line(list,t.name+' · '+t.members+'/50');button(list,'Вступить',()=>void act({action:'join',team:t.id}));}}
+                search.oninput=renderList;renderList();return;
+            }
+            const t=s.team;line(body,t.name+' · '+t.members.length+'/50','h3');line(body,roles[t.role]);
+            if(t.role!=='member')button(body,'Создать приглашение',()=>void act({action:'invite'}));
+            if(t.role==='leader')button(body,t.open?'Закрыть свободный вход':'Открыть свободный вход',()=>void act({action:'open',open:!t.open}));
+            for(const m of t.members){
+                line(body,m.name+' · ур. '+m.level+' · '+roles[m.role]+(m.own?' · Ты':''));
+                if(!m.own&&m.role!=='leader'&&t.role==='leader'){
+                    button(body,m.role==='deputy'?'Снять заместителя':'Назначить заместителем',()=>void act({action:'deputy',player:m.id,enabled:m.role!=='deputy'}));
+                    button(body,'Передать лидерство',()=>{if(confirm('Передать лидерство?'))void act({action:'transfer',player:m.id});});
+                }
+                if(!m.own&&m.role!=='leader'&&(t.role==='leader'||(t.role==='deputy'&&m.role==='member')))button(body,'Исключить',()=>{if(confirm('Исключить участника?'))void act({action:'kick',player:m.id});});
+            }
+            button(body,'Покинуть команду',()=>{if(confirm('Покинуть команду?'))void act({action:'leave'});});
+            line(body,'Чат команды','h3');
+            const msg=field(body,'Сообщение',300);button(body,'Отправить',()=>void act({action:'chat',body:msg.value}));
+            const messages=document.createElement('section');body.append(messages);
+            try{const page=await request<{messages:{id:number;name:string;body:string;can_delete:boolean}[]}>('/teams/v1/chat');if(!d.open||seq!==id)return;for(const m of page.messages){line(messages,m.name+': '+m.body);if(m.can_delete)button(messages,'Удалить',()=>void act({action:'delete',id:m.id}));}if(!page.messages.length)line(messages,'Сообщений пока нет.');}
+            catch{if(seq===id&&d.open)line(messages,'Чат недоступен.');}
+            line(body,'Обмен жизнями и командные награды пока не подключены к подтверждённому кошельку.');
+        }catch{if(d.open&&seq===id){status.textContent=token?'Команды недоступны.':'Сессия завершена.';if(!token)button(body,'Войти',account);}}
+    }
+    button(d,'Обновить',()=>{if(!busy)void refresh();});button(d,'Закрыть',close);
+    d.addEventListener('close',()=>{seq++;d.remove();},{once:true});document.body.append(d);d.showModal();void refresh();
+}

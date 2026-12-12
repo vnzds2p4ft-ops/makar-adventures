@@ -1,0 +1,124 @@
+"""Closed-cloud team management using the existing team tables and verified clear ledger."""
+import secrets,time
+from social import SocialError
+from premium_rankings import account
+
+def initialize_teams(service):
+    with service.db() as c:
+        c.executescript("""CREATE TABLE IF NOT EXISTS team_discovery(team TEXT PRIMARY KEY REFERENCES teams(id) ON DELETE CASCADE, open INTEGER NOT NULL CHECK(open IN (0,1)));
+        CREATE TABLE IF NOT EXISTS team_deputies(player TEXT PRIMARY KEY REFERENCES members(player) ON DELETE CASCADE, team TEXT NOT NULL REFERENCES teams(id) ON DELETE CASCADE);""")
+
+def level(c,player):
+    # Count the contiguous verified prefix; unlocking level 20 requires clears 1..19.
+    rows=c.execute('SELECT level FROM rank_verified_clears WHERE player=? ORDER BY level',(player,)).fetchall()
+    n=0
+    for row in rows:
+        if row['level']!=n+1: break
+        n+=1
+    return min(100,n+1)
+
+def verified(service,c,token):
+    player=account(service,c,token)
+    if level(c,player)<20: raise SocialError(403,'verified level 20 required')
+    return player
+
+def membership(c,player):
+    t=c.execute('SELECT t.* FROM teams t JOIN members m ON m.team=t.id WHERE m.player=?',(player,)).fetchone()
+    if not t: raise SocialError(403,'team membership required')
+    return t
+
+def role(c,player,t):
+    if player==t['owner']: return 'leader'
+    if c.execute('SELECT 1 FROM team_deputies WHERE player=? AND team=?',(player,t['id'])).fetchone(): return 'deputy'
+    return 'member'
+
+def state(service,token):
+    with service.db() as c:
+        c.execute('BEGIN');player=account(service,c,token);lv=level(c,player)
+        info={'level':lv,'eligible':lv>=20,'team':None,'directory':[],'mode':'verified-teams'}
+        if lv<20:return info
+        t=c.execute('SELECT t.* FROM teams t JOIN members m ON m.team=t.id WHERE m.player=?',(player,)).fetchone()
+        if t:
+            members=c.execute('SELECT p.id,COALESCE(r.alias,\'Игрок \'||substr(p.id,1,6)) AS name FROM players p JOIN members m ON m.player=p.id JOIN credentials a ON a.player=p.id LEFT JOIN rank_public r ON r.player=p.id WHERE m.team=? ORDER BY name,p.id',(t['id'],)).fetchall()
+            op=c.execute('SELECT open FROM team_discovery WHERE team=?',(t['id'],)).fetchone()
+            info['team']={'id':t['id'],'name':t['name'],'role':role(c,player,t),'open':bool(op and op['open']),'members':[{'id':m['id'],'name':m['name'],'level':level(c,m['id']),'role':role(c,m['id'],t),'own':m['id']==player} for m in members]}
+        else:
+            info['directory']=[dict(r) for r in c.execute("""SELECT t.id,t.name,count(m.player) AS members FROM teams t JOIN credentials a ON a.player=t.owner JOIN team_discovery d ON d.team=t.id AND d.open=1 JOIN members m ON m.team=t.id GROUP BY t.id,t.name HAVING count(m.player)<50 ORDER BY t.name,t.id LIMIT 100""")]
+        return info
+
+def action(service,token,data):
+    if not isinstance(data,dict):raise SocialError(400,'invalid action')
+    cmd=data.get('action')
+    keys={'create':{'name'},'join':{'team'},'invite':set(),'redeem':{'code'},'open':{'open'},'deputy':{'player','enabled'},'kick':{'player'},'transfer':{'player'},'leave':set(),'chat':{'body'},'delete':{'id'}}
+    if not isinstance(cmd,str) or cmd not in keys or set(data)!=keys[cmd]|{'action'}:raise SocialError(400,'invalid action')
+    with service.db() as c:
+        c.execute('BEGIN IMMEDIATE');player=verified(service,c,token)
+        if cmd in ('create','join','redeem'):
+            if c.execute('SELECT 1 FROM members WHERE player=?',(player,)).fetchone():raise SocialError(409,'already in team')
+            if cmd=='create':
+                name=service.name(data['name'])
+                ident=secrets.token_hex(16);c.execute('INSERT INTO teams VALUES(?,?,?)',(ident,name,player))
+                c.execute('INSERT INTO members VALUES(?,?)',(player,ident));return {'ok':True}
+            if cmd=='join':
+                ident=data['team']
+                if not isinstance(ident,str):raise SocialError(400,'invalid team')
+                t=c.execute('SELECT t.id FROM teams t JOIN team_discovery d ON d.team=t.id AND d.open=1 JOIN credentials a ON a.player=t.owner WHERE t.id=?',(ident,)).fetchone()
+            else:
+                code=data['code']
+                if not isinstance(code,str) or not 20<=len(code)<=128:raise SocialError(400,'invalid invite')
+                t=c.execute('SELECT t.id FROM invites i JOIN teams t ON t.id=i.team JOIN credentials a ON a.player=t.owner WHERE i.digest=? AND i.expires>?',(service.digest(code),int(time.time()))).fetchone()
+            if not t:raise SocialError(404,'team unavailable')
+            if c.execute('SELECT count(*) FROM members WHERE team=?',(t['id'],)).fetchone()[0]>=50:raise SocialError(409,'team full')
+            c.execute('INSERT INTO members VALUES(?,?)',(player,t['id']))
+            if cmd=='redeem':c.execute('DELETE FROM invites WHERE digest=?',(service.digest(code),))
+            return {'ok':True}
+        t=membership(c,player);ident=t['id'];mine=role(c,player,t)
+        if cmd=='invite':
+            if mine not in ('leader','deputy'):raise SocialError(403,'moderator required')
+            code=secrets.token_urlsafe(24);c.execute('INSERT INTO invites VALUES(?,?,?)',(service.digest(code),ident,int(time.time())+86400));return {'ok':True,'code':code}
+        if cmd=='open':
+            if mine!='leader' or type(data['open']) is not bool:raise SocialError(403,'leader required')
+            c.execute('INSERT INTO team_discovery VALUES(?,?) ON CONFLICT(team) DO UPDATE SET open=excluded.open',(ident,int(data['open'])))
+        elif cmd in ('deputy','kick','transfer'):
+            target=data['player']
+            if not isinstance(target,str) or target==player or target==t['owner']:raise SocialError(400,'invalid member')
+            if not c.execute('SELECT 1 FROM members m JOIN credentials a ON a.player=m.player WHERE m.player=? AND m.team=?',(target,ident)).fetchone():raise SocialError(404,'member not found')
+            if mine!='leader' and not(cmd=='kick' and mine=='deputy' and role(c,target,t)=='member'):raise SocialError(403,'permission denied')
+            if cmd=='deputy':
+                if type(data['enabled']) is not bool:raise SocialError(400,'invalid role')
+                if data['enabled']:c.execute('INSERT OR IGNORE INTO team_deputies VALUES(?,?)',(target,ident))
+                else:c.execute('DELETE FROM team_deputies WHERE player=?',(target,))
+                c.execute('DELETE FROM invites WHERE team=?',(ident,))
+            elif cmd=='kick':
+                c.execute('UPDATE life_requests SET closed=1 WHERE player=? AND team=?',(target,ident));c.execute('DELETE FROM members WHERE player=?',(target,));c.execute('DELETE FROM invites WHERE team=?',(ident,))
+            else:
+                c.execute('UPDATE teams SET owner=? WHERE id=?',(target,ident));c.execute('DELETE FROM team_deputies WHERE player=?',(target,));c.execute('DELETE FROM invites WHERE team=?',(ident,))
+        elif cmd=='leave':
+            if mine=='leader' and c.execute('SELECT count(*) FROM members WHERE team=?',(ident,)).fetchone()[0]>1:raise SocialError(409,'transfer leadership first')
+            c.execute('UPDATE life_requests SET closed=1 WHERE player=? AND team=?',(player,ident))
+            c.execute('DELETE FROM members WHERE player=?',(player,))
+            if mine=='leader':
+                c.execute('DELETE FROM invites WHERE team=?',(ident,));c.execute('DELETE FROM teams WHERE id=?',(ident,))
+            elif mine=='deputy':c.execute('DELETE FROM invites WHERE team=?',(ident,))
+        elif cmd=='chat':
+            body=data['body']
+            if not isinstance(body,str) or not 1<=len(body.strip())<=300 or any(ord(ch)<32 or 127<=ord(ch)<=159 for ch in body):raise SocialError(400,'invalid message')
+            now=int(time.time());last=c.execute('SELECT last_sent FROM chat_limits WHERE player=?',(player,)).fetchone()
+            if last and now-last['last_sent']<3:raise SocialError(429,'slow down')
+            c.execute('INSERT INTO chat_limits VALUES(?,?) ON CONFLICT(player) DO UPDATE SET last_sent=excluded.last_sent',(player,now))
+            c.execute('INSERT INTO messages(team,sender,body,created) VALUES(?,?,?,?)',(ident,player,body.strip(),now))
+            c.execute('DELETE FROM messages WHERE team=? AND id NOT IN (SELECT id FROM messages WHERE team=? ORDER BY id DESC LIMIT 500)',(ident,ident))
+        elif cmd=='delete':
+            mid=data['id']
+            if type(mid) is not int or not 1<=mid<=9223372036854775807:raise SocialError(400,'invalid message')
+            msg=c.execute('SELECT sender FROM messages WHERE team=? AND id=?',(ident,mid)).fetchone()
+            if not msg:raise SocialError(404,'message not found')
+            if msg['sender']!=player and mine not in ('leader','deputy'):raise SocialError(403,'permission denied')
+            c.execute('DELETE FROM messages WHERE id=?',(mid,))
+        return {'ok':True}
+
+def chat(service,token):
+    with service.db() as c:
+        c.execute('BEGIN');player=verified(service,c,token);t=membership(c,player)
+        rows=c.execute("""SELECT m.id,COALESCE(r.alias,'Игрок '||substr(m.sender,1,6)) AS name,m.body,m.created,m.sender FROM messages m JOIN credentials a ON a.player=m.sender LEFT JOIN rank_public r ON r.player=m.sender WHERE m.team=? ORDER BY m.id DESC LIMIT 50""",(t['id'],)).fetchall()
+        return {'messages':[{'id':r['id'],'name':r['name'],'body':r['body'],'created':r['created'],'can_delete':r['sender']==player or role(c,player,t) in ('leader','deputy')} for r in reversed(rows)]}

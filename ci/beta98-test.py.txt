@@ -1,0 +1,40 @@
+import tempfile,unittest
+from pathlib import Path
+from social import Social,SocialError
+from premium_rankings import initialize,record_verified_clear
+from premium_teams import initialize_teams,state,action,chat
+class TestPremiumTeams(unittest.TestCase):
+    def test_management(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s=Social(Path(tmp)/'test.db');initialize(s);initialize_teams(s)
+            a,b,c=[s.register(n,'password-test-123')['token'] for n in ('leader','deputy','member')]
+            fixture,ft=s.provision_test_player('fixture',100)
+            with self.assertRaises(SocialError):state(s,ft)
+            self.assertFalse(state(s,a)['eligible'])
+            with self.assertRaises(SocialError):action(s,a,{'action':'create','name':'Team'})
+            for token in (a,b,c):
+                p=s.me(token)['id']
+                for n in range(1,20):record_verified_clear(s,p,n)
+            self.assertEqual(state(s,a)['level'],20)
+            action(s,a,{'action':'create','name':'Team'});t=state(s,a)['team']['id']
+            self.assertEqual(state(s,b)['directory'],[])
+            code=action(s,a,{'action':'invite'})['code']
+            action(s,b,{'action':'redeem','code':code})
+            with self.assertRaises(SocialError):action(s,c,{'action':'redeem','code':code})
+            action(s,a,{'action':'open','open':True});self.assertEqual(len(state(s,c)['directory']),1)
+            action(s,c,{'action':'join','team':t})
+            bid,cid=[s.me(x)['id'] for x in (b,c)]
+            with self.assertRaises(SocialError):action(s,b,{'action':'kick','player':cid})
+            action(s,a,{'action':'deputy','player':bid,'enabled':True})
+            self.assertEqual(state(s,b)['team']['role'],'deputy')
+            action(s,c,{'action':'chat','body':'Hello'})
+            self.assertEqual(chat(s,b)['messages'][0]['body'],'Hello')
+            mid=chat(s,a)['messages'][0]['id']
+            action(s,b,{'action':'delete','id':mid});self.assertEqual(chat(s,a)['messages'],[])
+            action(s,b,{'action':'kick','player':cid});self.assertIsNone(state(s,c)['team'])
+            with self.assertRaises(SocialError):chat(s,c)
+            with self.assertRaises(SocialError):action(s,a,{'action':'leave'})
+            action(s,a,{'action':'transfer','player':bid})
+            self.assertEqual(state(s,b)['team']['role'],'leader')
+            action(s,a,{'action':'leave'});action(s,b,{'action':'leave'})
+            self.assertIsNone(state(s,b)['team'])
