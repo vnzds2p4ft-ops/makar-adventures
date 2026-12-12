@@ -1,0 +1,41 @@
+import json,tempfile,unittest
+from pathlib import Path
+from unittest.mock import patch
+from social import Social,SocialError
+from premium_rankings import initialize
+from campaign_shadow import replay_internal
+from campaign_shadow_attempts import initialize_shadow_attempts,create,move
+from verified_attempts import matches,swap
+
+class TestShadowIntegrity(unittest.TestCase):
+    def test_prefix_consistency(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s=Social(Path(tmp)/'test.db');initialize(s);initialize_shadow_attempts(s)
+            token=s.register('integritytester','test-password-123')['token'];seed='ab'*32
+            with patch('campaign_shadow_attempts.secrets.token_hex',side_effect=[seed,'2'*32]):
+                p=create(s,token,{'level':1})
+            action=None
+            for r in range(9):
+                if action:break
+                for col in range(7):
+                    if action:break
+                    for x,y in ((r+1,col),(r,col+1)):
+                        if x>=9 or y>=7 or p['board'][r][col]==p['board'][x][y]:continue
+                        board=[row[:] for row in p['board']];swap(board,(r,col),(x,y))
+                        if not matches(board):continue
+                        candidate={'from':[r,col],'to':[x,y]}
+                        try:replay_internal(1,seed,[candidate])
+                        except SocialError:continue
+                        action={'id':p['id'],'seq':0,**candidate};break
+            self.assertIsNotNone(action)
+            with s.db() as c:
+                original=c.execute('SELECT state FROM campaign_shadow_attempts_v1 WHERE id=?',(p['id'],)).fetchone()['state']
+                modified=json.loads(original);modified['moves']+=1
+                c.execute('UPDATE campaign_shadow_attempts_v1 SET state=? WHERE id=?',(json.dumps(modified),p['id']))
+            with self.assertRaises(SocialError):move(s,token,action)
+            with s.db() as c:
+                self.assertEqual(c.execute('SELECT count(*) FROM campaign_shadow_actions_v1 WHERE attempt=?',(p['id'],)).fetchone()[0],0)
+                c.execute('UPDATE campaign_shadow_attempts_v1 SET state=? WHERE id=?',(original,p['id']))
+            result=move(s,token,action)
+            self.assertEqual(result['seq'],1);self.assertFalse(result['campaign_credit'])
+            self.assertEqual(move(s,token,action),result)

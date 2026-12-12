@@ -1,0 +1,28 @@
+const assert=require('node:assert/strict');
+const {catalog,capabilities,revision,replay}=require('../server/campaign_shadow.cjs');
+const {Match3Special}=require('../src/match3/Match3Special.ts');
+const {match3GetBlocks}=require('../src/match3/Match3Config.ts');
+const {names,matrix}=require('../server/combo_contract.cjs');
+const {RegionalActions}=require('../src/match3/RegionalActions.ts');
+const {LevelCompletion}=require('../src/match3/LevelCompletion.ts');
+const registry=new Match3Special({});
+const registered=names.filter(n=>registry.isSpecialAvailable(n)),missing=names.filter(n=>!registry.isSpecialAvailable(n));
+const availableByMode=Object.fromEntries(['test','easy','normal','hard'].map(mode=>[mode,match3GetBlocks(mode).filter(n=>registered.includes(n))]));
+const cap=capabilities();
+const supported=cap.levels.filter(l=>l.ordinary_swap_candidate);
+assert.equal(cap.revision,revision);
+assert.equal(cap.levels.length,catalog().length);
+assert.equal(cap.campaign_credit,false);
+assert.equal(matrix().length,36);
+assert.equal(new Set(registered.concat(missing)).size,names.length);
+(async()=>{
+ for(const candidate of supported){
+  const result=await replay({level:candidate.level,seed:'ab'.repeat(32),actions:[]});
+  assert.equal(result.campaign_credit,false);assert.equal(result.revision,revision);
+  const region=new RegionalActions(9,7);region.reset(result.moves);
+  const terminal=new LevelCompletion();
+  assert.equal(terminal.observe({moves:region.remainingMoves,remaining:result.goals.map(g=>g.remaining),pendingEffects:region.activeCount}),result.outcome);
+  assert.equal(terminal.deliver(()=>true),false);
+ }
+ console.log('BETA 11.1.9 readiness:',JSON.stringify({catalogLevels:cap.levels.length,ordinarySwapCandidates:supported.length,unsupportedLevels:cap.levels.length-supported.length,registered,missing,availableByMode,plannedPairs:matrix().length,registeredPairCandidates:registered.length*(registered.length+1)/2,liveRegionalInput:false,authoritativeCampaignCredit:false,publicBackend:false,fullParity:false}));
+})().catch(e=>{console.error(e);process.exitCode=1;});
