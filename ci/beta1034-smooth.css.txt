@@ -1,0 +1,33 @@
+/* BETA 10.3.4: short, transform-only menu feedback. No fade of the opaque category surface. */
+#makar-shared-dock .makar-dock-selection{transition:transform 220ms cubic-bezier(.2,.78,.27,1)}
+#makar-shared-dock .makar-dock-icon{transition:transform 190ms cubic-bezier(.2,.78,.27,1)}
+#makar-shared-dock .makar-dock-tab:active .makar-dock-icon{transform:scale(.91)}
+#makar-shared-dock .makar-dock-tab[aria-current=page]:active .makar-dock-icon{transform:translateY(-8px) scale(1.08)}
+:is(.premium-rating,.premium-team,.premium-shop) :is(.rating-button,.rating-tab,.team-button,.team-tab,.shop-button,.shop-tab):not(:disabled),
+.premium-map-page :is(.map-actions a,.continue,.world-jump){transition:transform 100ms ease,filter 100ms ease;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:is(.premium-rating,.premium-team,.premium-shop) :is(.rating-button,.rating-tab,.team-button,.team-tab,.shop-button,.shop-tab):not(:disabled):active,
+.premium-map-page :is(.map-actions a,.continue,.world-jump):active{transform:scale(.975);filter:brightness(1.06)}
+#makar-shared-dock button{-webkit-tap-highlight-color:transparent}
+#makar-shared-dock button:focus:not(:focus-visible),
+:is(.premium-rating,.premium-team,.premium-shop) button:focus:not(:focus-visible){outline:none}
+#makar-premium-map .map-loading{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;color:#e9f6ff;background:radial-gradient(ellipse at 50% 35%,#235999,#102452 70%);font:700 16px "Makar Sapphire Soft",system-ui,sans-serif;text-align:center;padding:20px;box-sizing:border-box}
+#makar-premium-map .map-loading[hidden]{display:none}
+#makar-premium-map .map-loading::before{content:"";width:27px;height:27px;border:3px solid #6087bf;border-top-color:#ffdf82;border-radius:50%;animation:makar-map-spin .8s linear infinite}
+#makar-premium-map iframe{opacity:0;transition:opacity 140ms ease}
+#makar-premium-map[data-map-ready=true] iframe{opacity:1}
+#makar-premium-map .map-loading a{color:#ffe19a}
+@keyframes makar-map-spin{to{transform:rotate(360deg)}}
+@keyframes makar-category-enter{from{transform:translateY(5px)}to{transform:translateY(0)}}
+#makar-premium-rankings.makar-category[open]>.rating-header,
+#makar-premium-teams.makar-category[open]>.team-header,
+#makar-premium-shop.makar-category[open]>.shop-header{animation:makar-category-enter 140ms ease-out both}
+@media(prefers-reduced-motion:reduce){
+ #makar-shared-dock .makar-dock-selection,#makar-shared-dock .makar-dock-icon,
+ #makar-premium-map iframe,
+ :is(.premium-rating,.premium-team,.premium-shop) button,
+ .premium-map-page :is(.map-actions a,.continue,.world-jump){transition:none!important}
+ #makar-premium-map .map-loading::before,
+ #makar-premium-rankings.makar-category[open]>.rating-header,
+ #makar-premium-teams.makar-category[open]>.team-header,
+ #makar-premium-shop.makar-category[open]>.shop-header{animation:none!important}
+}
