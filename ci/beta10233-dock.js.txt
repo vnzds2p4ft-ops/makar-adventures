@@ -1,0 +1,43 @@
+// A single dock controller for all five main categories. No game state is stored here.
+(function(){
+ const tabs=['map','rating','home','team','shop'],labels=['Карта','Рейтинг','Главная','Команда','Магазин'];
+ // Icon-only regions of the approved 941 x 204 Home nav texture, kept in its original palette.
+ const rects=[[27,59,139,95],[217,57,118,95],[388,27,173,123],[608,62,121,90],[780,62,135,92]];
+ const mapPage=document.body.classList.contains('premium-map-page');
+ let nav,plate,buttons=[],active=mapPage?0:2,onSelect=null,pending=false;
+ function valid(i){return Number.isInteger(i)&&i>=0&&i<5;}
+ function route(i){return i===0?'./campaign.html':i===2?'./':'./?tab='+tabs[i];}
+ function currentTab(){const t=new URLSearchParams(location.search).get('tab');const i=tabs.indexOf(t);return i===1||i===3||i===4?i:2;}
+ function setActive(i){
+  if(!valid(i))return;
+  active=i;
+  if(!nav)return;
+  if(nav.dataset.active!==String(i)){nav.dataset.active=String(i);plate.style.transform='translateX('+(i*100)+'%)';}
+  buttons.forEach((b,n)=>{if(n===i)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+ }
+ function go(i){
+  if(!valid(i)||pending)return;
+  pending=true;setActive(i);
+  const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(()=>location.assign(route(i)),reduced?0:190);
+ }
+ function create(){
+  nav=document.createElement('nav');nav.id='makar-shared-dock';nav.setAttribute('aria-label','Основные разделы игры');
+  const inner=document.createElement('div');inner.className='makar-dock-inner';nav.append(inner);
+  plate=document.createElement('div');plate.className='makar-dock-selection';plate.setAttribute('aria-hidden','true');inner.append(plate);
+  for(let i=0;i<5;i++){
+   const b=document.createElement('button');b.type='button';b.className='makar-dock-tab';b.setAttribute('aria-label',labels[i]);b.dataset.tab=tabs[i];
+   const icon=document.createElement('span');icon.className='makar-dock-icon';icon.setAttribute('aria-hidden','true');
+   const [x,y,w,h]=rects[i];icon.style.aspectRatio=w+'/'+h;icon.style.backgroundSize=(941/w*100)+'% '+(204/h*100)+'%';icon.style.backgroundPosition=(x/(941-w)*100)+'% '+(y/(204-h)*100)+'%';
+   const label=document.createElement('span');label.className='makar-dock-label';label.textContent=labels[i];b.append(icon,label);
+   b.onclick=()=>{if(pending||active===i)return;if(onSelect)onSelect(i);else go(i);};buttons.push(b);inner.append(b);
+  }
+  document.body.append(nav);
+ }
+ function mount(i,fn){if(!nav)create();onSelect=typeof fn==='function'?fn:null;nav.hidden=false;setActive(i);}
+ function hide(){if(nav)nav.hidden=true;}
+ window.makarDock={mount,hide,setActive,go,currentTab};
+ if(mapPage)mount(0);
+ // A back/forward-cache restore must not retain the outgoing animation lock.
+ window.addEventListener('pageshow',()=>{pending=false;if(mapPage)setActive(0);});
+})();
