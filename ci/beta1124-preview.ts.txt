@@ -1,0 +1,78 @@
+/** Unified read-only preview of the existing and candidate campaigns.
+ * No change to the active campaign size, save keys, unlocking, or reward authority.
+ */
+import { campaignLevel, campaignSize, type LevelSpec } from './Campaign';
+import { expansionCandidate, expansionEnd, expansionStart } from './CampaignExpansion';
+import { CampaignProgress } from './CampaignProgress';
+
+export const previewCampaignSize = expansionEnd;
+export const previewChapterSize = 30;
+export const previewChapters = Object.freeze([30,30,30,30,30,30]);
+export type PreviewDifficulty = 'easy' | 'medium' | 'hard';
+export interface PreviewLevel {
+    readonly id: number;
+    readonly chapter: number;
+    readonly withinChapter: number;
+    readonly difficulty: PreviewDifficulty;
+    readonly candidate: boolean;
+    readonly spec: LevelSpec;
+}
+export function previewLevel(id: number): PreviewLevel | undefined {
+    if (!Number.isInteger(id) || id < 1 || id > previewCampaignSize) return undefined;
+    const source = id < expansionStart ? campaignLevel(id) : expansionCandidate(id);
+    if (!source || source.id !== id) throw new Error('Unexpected campaign preview level');
+    const spec = JSON.parse(JSON.stringify(source)) as LevelSpec;
+    return {
+        id, chapter: Math.floor((id-1)/previewChapterSize)+1, withinChapter:(id-1)%previewChapterSize+1,
+        difficulty:spec.hard?'hard':spec.obstacles.length?'medium':'easy',
+        candidate:id>campaignSize, spec,
+    };
+}
+export function previewCatalog(): PreviewLevel[] {
+    return Array.from({length:previewCampaignSize},(_,i)=>previewLevel(i+1)!);
+}
+
+export interface PreviewSave {
+    readonly completed: number;
+    readonly nextLevel: number | null;
+    readonly stars: number;
+    readonly bestStars: Readonly<Record<number,number>>;
+    readonly invalidEntries: number;
+    readonly noncontiguousEntries: number;
+    readonly activeCampaignSize: number;
+    readonly previewOnly: true;
+}
+
+/** Interpret the existing wallet format without writing or trusting it for rewards. */
+export function previewProgress(wallet: unknown): PreviewSave {
+    const raw = wallet && typeof wallet==='object' && !Array.isArray(wallet)
+        ? (wallet as {bestStars?:unknown}).bestStars : undefined;
+    const bestStars:Record<number,number> = Object.create(null);
+    let invalidEntries=0;
+    if (raw && typeof raw==='object' && !Array.isArray(raw)) {
+        for(const [key,value] of Object.entries(raw)){
+            const id=Number(key);
+            if (!Number.isInteger(id)||id<1||id>previewCampaignSize||String(id)!==key||
+                typeof value!=='number'||!Number.isInteger(value)||value<1||value>3) {
+                invalidEntries++;
+                continue;
+            }
+            bestStars[id]=value;
+        }
+    } else if(raw!==undefined) invalidEntries++;
+    let completed=0;
+    while(completed<previewCampaignSize && Object.hasOwn(bestStars,completed+1))completed++;
+    // Use the established sequential progress model for the contiguous legacy trace.
+    const progress=new CampaignProgress([...previewChapters],1,Array.from({length:completed},(_,i)=>i+1));
+    if(completed<previewCampaignSize && progress.unlocked!==completed+1)throw new Error('Progress model mismatch');
+    const noncontiguousEntries=Object.keys(bestStars).length-completed;
+    return {completed,nextLevel:completed===previewCampaignSize?null:completed+1,
+        stars:Object.values(bestStars).reduce((a,b)=>a+b,0),bestStars,
+        invalidEntries,noncontiguousEntries,activeCampaignSize:campaignSize,previewOnly:true};
+}
+export function previewFromStorage(storage: Pick<Storage,'getItem'>): PreviewSave | undefined {
+    try {
+        const raw=storage.getItem('makar.economy.v1');
+        return previewProgress(raw===null?{}:JSON.parse(raw));
+    } catch { return undefined; }
+}
