@@ -1,0 +1,103 @@
+"""Private campaign shadow attempts: no public route, rank, wallet, or campaign credit."""
+import json,re,secrets,time
+from social import SocialError
+from premium_rankings import account
+from campaign_shadow import replay_internal
+
+TTL=1800
+DAY_LIMIT=12
+
+def initialize_shadow_attempts(service):
+    with service.db() as c:
+        c.executescript("""CREATE TABLE IF NOT EXISTS campaign_shadow_attempts_v1(
+            id TEXT PRIMARY KEY, player TEXT NOT NULL REFERENCES credentials(player),
+            level INTEGER NOT NULL, seed TEXT NOT NULL, revision TEXT NOT NULL,
+            created INTEGER NOT NULL, expires INTEGER NOT NULL,
+            seq INTEGER NOT NULL DEFAULT 0, status TEXT NOT NULL CHECK(status IN ('playing','win','loss','expired','abandoned')),
+            state TEXT NOT NULL);
+        CREATE UNIQUE INDEX IF NOT EXISTS campaign_shadow_active ON campaign_shadow_attempts_v1(player) WHERE status='playing';
+        CREATE INDEX IF NOT EXISTS campaign_shadow_owner ON campaign_shadow_attempts_v1(player,created);
+        CREATE TABLE IF NOT EXISTS campaign_shadow_actions_v1(
+            attempt TEXT NOT NULL REFERENCES campaign_shadow_attempts_v1(id) ON DELETE CASCADE,
+            seq INTEGER NOT NULL, action TEXT NOT NULL, result TEXT NOT NULL, PRIMARY KEY(attempt,seq));""")
+
+def encode(data):
+    return json.dumps(data,sort_keys=True,separators=(',',':'),allow_nan=False)
+
+def expire(c,player,now):
+    c.execute("UPDATE campaign_shadow_attempts_v1 SET status='expired' WHERE player=? AND status='playing' AND expires<=?",(player,now))
+
+def view(row):
+    state=json.loads(row['state'])
+    return {'id':row['id'],'level':row['level'],'revision':row['revision'],'seq':row['seq'],
+            'status':row['status'],'expires':row['expires'],'board':state['grid'],'moves':state['moves'],
+            'goals':state['goals'],'mode':'internal-campaign-shadow','campaign_credit':False}
+
+def validate_result(result,level,seq,revision=None):
+    if (result.get('campaign_credit') is not False or result.get('level')!=level or result.get('seq')!=seq
+        or result.get('outcome') not in ('playing','win','loss')
+        or not isinstance(result.get('revision'),str) or not re.fullmatch('[a-f0-9]{64}',result['revision'])
+        or (revision is not None and result['revision']!=revision)):
+        raise SocialError(409,'shadow rules or result changed')
+
+def create(service,token,data):
+    if not isinstance(data,dict) or set(data)!={'level'} or type(data['level']) is not int or not 1<=data['level']<=100000:
+        raise SocialError(400,'invalid level request')
+    now=int(time.time());level=data['level']
+    with service.db() as c:
+        c.execute('BEGIN IMMEDIATE');player=account(service,c,token);expire(c,player,now)
+        current=c.execute("SELECT * FROM campaign_shadow_attempts_v1 WHERE player=? AND status='playing'",(player,)).fetchone()
+        if current:
+            if current['level']!=level:raise SocialError(409,'another shadow attempt active')
+            return view(current)
+        if c.execute('SELECT count(*) FROM campaign_shadow_attempts_v1 WHERE player=? AND created>=?',(player,now-86400)).fetchone()[0]>=DAY_LIMIT:
+            raise SocialError(429,'shadow attempt limit')
+        seed=secrets.token_hex(32);ident=secrets.token_hex(16)
+        state=replay_internal(level,seed,[]);validate_result(state,level,0)
+        if state['outcome']!='playing':raise SocialError(422,'invalid initial state')
+        c.execute('INSERT INTO campaign_shadow_attempts_v1 VALUES(?,?,?,?,?,?,?,0,?,?)',
+                  (ident,player,level,seed,state['revision'],now,now+TTL,state['outcome'],encode(state)))
+        return view(c.execute('SELECT * FROM campaign_shadow_attempts_v1 WHERE id=?',(ident,)).fetchone())
+
+def coordinate(v):
+    return isinstance(v,list) and len(v)==2 and all(type(x) is int for x in v) and 0<=v[0]<9 and 0<=v[1]<7
+
+def move(service,token,data):
+    if not isinstance(data,dict) or set(data)!={'id','seq','from','to'}:
+        raise SocialError(400,'invalid shadow move fields')
+    ident,seq,a,b=(data[k] for k in ('id','seq','from','to'))
+    if (not isinstance(ident,str) or not re.fullmatch('[a-f0-9]{32}',ident) or type(seq) is not int or not 0<=seq<1000
+        or not coordinate(a) or not coordinate(b) or abs(a[0]-b[0])+abs(a[1]-b[1])!=1):
+        raise SocialError(400,'invalid shadow move')
+    action={'from':a,'to':b};canonical=encode(action);now=int(time.time())
+    with service.db() as c:
+        # Private prototype only: holds the SQLite write transaction during bounded replay.
+        # Public scale needs a versioned CAS design and independent capacity testing.
+        c.execute('BEGIN IMMEDIATE');player=account(service,c,token);expire(c,player,now)
+        row=c.execute('SELECT * FROM campaign_shadow_attempts_v1 WHERE id=? AND player=?',(ident,player)).fetchone()
+        if not row:raise SocialError(404,'shadow attempt unavailable')
+        old=c.execute('SELECT action,result FROM campaign_shadow_actions_v1 WHERE attempt=? AND seq=?',(ident,seq)).fetchone()
+        if old:
+            if old['action']!=canonical:raise SocialError(409,'shadow move conflict')
+            return json.loads(old['result'])
+        if row['status']!='playing' or row['seq']!=seq or row['expires']<=now:
+            raise SocialError(409,'shadow attempt changed or closed')
+        stored=c.execute('SELECT seq,action FROM campaign_shadow_actions_v1 WHERE attempt=? ORDER BY seq',(ident,)).fetchall()
+        if [x['seq'] for x in stored]!=list(range(seq)):raise SocialError(409,'shadow history incomplete')
+        actions=[json.loads(x['action']) for x in stored]
+        state=replay_internal(row['level'],row['seed'],actions+[action])
+        validate_result(state,row['level'],seq+1,row['revision'])
+        if row['expires']<=int(time.time()):raise SocialError(409,'shadow attempt expired')
+        c.execute('UPDATE campaign_shadow_attempts_v1 SET seq=?,status=?,state=? WHERE id=?',(seq+1,state['outcome'],encode(state),ident))
+        result=view(c.execute('SELECT * FROM campaign_shadow_attempts_v1 WHERE id=?',(ident,)).fetchone())
+        c.execute('INSERT INTO campaign_shadow_actions_v1 VALUES(?,?,?,?)',(ident,seq,canonical,encode(result)))
+        return result
+
+def abandon(service,token,ident):
+    if not isinstance(ident,str) or not re.fullmatch('[a-f0-9]{32}',ident):raise SocialError(400,'invalid shadow attempt')
+    with service.db() as c:
+        c.execute('BEGIN IMMEDIATE');player=account(service,c,token);expire(c,player,int(time.time()))
+        row=c.execute('SELECT * FROM campaign_shadow_attempts_v1 WHERE id=? AND player=?',(ident,player)).fetchone()
+        if not row:raise SocialError(404,'shadow attempt unavailable')
+        if row['status']=='playing':c.execute("UPDATE campaign_shadow_attempts_v1 SET status='abandoned' WHERE id=?",(ident,))
+        return view(c.execute('SELECT * FROM campaign_shadow_attempts_v1 WHERE id=?',(ident,)).fetchone())

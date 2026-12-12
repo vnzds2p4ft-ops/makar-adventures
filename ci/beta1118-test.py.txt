@@ -1,0 +1,67 @@
+import concurrent.futures,sqlite3,tempfile,unittest
+from pathlib import Path
+from unittest.mock import patch
+from social import Social,SocialError
+from premium_rankings import initialize,standings
+from cloud_wallet import initialize_wallet,snapshot
+from campaign_shadow import replay_internal
+from campaign_shadow_attempts import initialize_shadow_attempts,create,move,abandon
+from verified_attempts import matches,swap
+
+class TestShadowAttempts(unittest.TestCase):
+    def test_private_attempt_sequence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s=Social(Path(tmp)/'test.db');initialize(s);initialize_wallet(s)
+            initialize_shadow_attempts(s);initialize_shadow_attempts(s)
+            a=s.register('shadowtesterone','test-password-123')['token'];b=s.register('shadowtestertwo','test-password-123')['token']
+            original=snapshot(s,a);seed='ab'*32
+            with patch('campaign_shadow_attempts.secrets.token_hex',side_effect=[seed,'1'*32]):
+                p=create(s,a,{'level':1})
+            self.assertEqual(create(s,a,{'level':1}),p)
+            self.assertFalse(p['campaign_credit']);self.assertNotIn('seed',p)
+            with self.assertRaises(SocialError):create(s,a,{'level':1,'seed':seed})
+            with self.assertRaises(SocialError):create(s,a,{'level':2})
+            # Identify a legal ordinary swap using the actual internal replay,
+            # rather than trusting a client claim or pilot rule equivalence.
+            chosen=None
+            for r in range(9):
+                if chosen:break
+                for col in range(7):
+                    if chosen:break
+                    for x,y in ((r+1,col),(r,col+1)):
+                        if x>=9 or y>=7 or p['board'][r][col]==p['board'][x][y]:continue
+                        board=[row[:] for row in p['board']];swap(board,(r,col),(x,y))
+                        if not matches(board):continue
+                        candidate={'from':[r,col],'to':[x,y]}
+                        try:expected=replay_internal(1,seed,[candidate])
+                        except SocialError:continue
+                        chosen=candidate;break
+            self.assertIsNotNone(chosen)
+            action={'id':p['id'],'seq':0,**chosen}
+            with self.assertRaises(SocialError):move(s,b,action)
+            with self.assertRaises(SocialError):move(s,a,{**action,'score':999})
+            with self.assertRaises(SocialError):move(s,a,{**action,'won':True})
+            with self.assertRaises(SocialError):move(s,a,{**action,'seq':1})
+            with self.assertRaises(SocialError):move(s,a,{**action,'to':[8,6]})
+            # Receipt failure rolls back the attempted transition.
+            with s.db() as c:c.execute("CREATE TRIGGER shadow_fail BEFORE INSERT ON campaign_shadow_actions_v1 BEGIN SELECT RAISE(ABORT,'test failure'); END")
+            with self.assertRaises(sqlite3.Error):move(s,a,action)
+            self.assertEqual(create(s,a,{'level':1}),p)
+            with s.db() as c:c.execute('DROP TRIGGER shadow_fail')
+            with concurrent.futures.ThreadPoolExecutor(2) as pool:
+                results=list(pool.map(lambda _:move(s,a,action),range(2)))
+            result=results[0];self.assertEqual(results[1],result)
+            self.assertEqual(result['board'],expected['grid']);self.assertEqual(result['moves'],expected['moves'])
+            self.assertEqual(result['seq'],1);self.assertFalse(result['campaign_credit'])
+            self.assertEqual(move(s,a,action),result)
+            with self.assertRaises(SocialError):move(s,a,{**action,'from':chosen['to'],'to':chosen['from']})
+            # Exact revision pin blocks a rules upgrade, including on an otherwise valid request.
+            with s.db() as c:c.execute('UPDATE campaign_shadow_attempts_v1 SET revision=? WHERE id=?',('f'*64,p['id']))
+            with patch('campaign_shadow_attempts.replay_internal',return_value={**expected,'seq':2}):
+                with self.assertRaises(SocialError):move(s,a,{**action,'seq':1})
+            self.assertEqual(abandon(s,a,p['id'])['status'],'abandoned')
+            with self.assertRaises(SocialError):move(s,a,{**action,'seq':1})
+            with self.assertRaises(SocialError):create(s,b,{'level':6})
+            self.assertEqual(snapshot(s,a)['coins'],original['coins'])
+            self.assertEqual(snapshot(s,a)['inventory'],original['inventory'])
+            self.assertEqual(standings(s,a,'global')['rows'],[])
