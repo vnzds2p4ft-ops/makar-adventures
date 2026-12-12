@@ -1,0 +1,52 @@
+import tempfile,unittest
+from pathlib import Path
+from unittest.mock import patch
+from social import Social
+from premium_rankings import initialize,participation,standings
+from global_rankings import global_rows
+
+class GlobalRankingsTests(unittest.TestCase):
+    def test_world_top100_ties_and_own_position(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s=Social(Path(tmp)/'world.db');initialize(s)
+            now=1797048000
+            tokens=[s.register('worldtester'+str(i),'private-test-password')['token'] for i in range(103)]
+            ids=[s.me(t)['id'] for t in tokens]
+            # Explicit isolated fixtures, not production or client-supplied scores.
+            for i,t in enumerate(tokens):
+                participation(s,t,{'enabled':True,'alias':f'Explorer{i:03d}','country':'UA' if i%2 else 'PL'})
+            with s.db() as c:
+                c.execute('BEGIN IMMEDIATE')
+                for i,player in enumerate(ids):
+                    if i==102:continue
+                    for level in range(1,4 if i<2 else 2 if i==101 else 3):
+                        c.execute('INSERT INTO rank_verified_clears VALUES(?,?,?)',(player,level,now))
+                c.execute('INSERT INTO rank_verified_clears VALUES(?,?,?)',(ids[102],1,now+1))
+            with patch('premium_rankings.time.time',return_value=now):
+                out=standings(s,tokens[101],'global')
+                self.assertEqual(len(out['rows']),100)
+                self.assertEqual(out['participant_count'],102)
+                self.assertEqual((out['own_rank'],out['own_position'],out['own_score']),(102,102,1))
+                self.assertEqual([r['rank'] for r in out['rows'][:4]],[1,1,3,3])
+                self.assertEqual([r['position'] for r in out['rows']],list(range(1,101)))
+                self.assertFalse(any(r['own'] for r in out['rows']))
+                self.assertTrue(all(set(r)=={'rank','position','alias','country','score','own'} for r in out['rows']))
+                top=standings(s,tokens[0],'global')
+                self.assertEqual((top['own_rank'],top['own_position'],top['own_score']),(1,1,3))
+                self.assertTrue(top['rows'][0]['own'])
+                empty=standings(s,tokens[102],'global')
+                self.assertIsNone(empty['own_rank']);self.assertIsNone(empty['own_score'])
+                participation(s,tokens[0],{'enabled':False})
+                hidden=standings(s,tokens[0],'global')
+                self.assertEqual(hidden['participant_count'],101)
+                self.assertIsNone(hidden['own_rank'])
+                self.assertFalse(any(r['alias']=='Explorer000' for r in hidden['rows']))
+                self.assertEqual(hidden['rows'][0]['alias'],'Explorer001')
+    def test_empty_board(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s=Social(Path(tmp)/'empty.db');initialize(s)
+            t=s.register('emptyworld','private-test-password')['token']
+            result=standings(s,t,'global')
+            self.assertEqual(result['rows'],[])
+            self.assertEqual(result['participant_count'],0)
+            self.assertIsNone(result['own_rank']);self.assertIsNone(result['own_position'])
