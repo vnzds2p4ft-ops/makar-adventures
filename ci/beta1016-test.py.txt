@@ -1,0 +1,49 @@
+import tempfile,unittest,sqlite3
+from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
+from unittest.mock import patch
+from social import Social,SocialError
+from premium_rankings import initialize,record_verified_clear
+from premium_teams import initialize_teams,action as team
+from cloud_wallet import initialize_wallet,snapshot
+from life_exchange import initialize_life_exchange,action,state,history
+
+class TestLifeExchange(unittest.TestCase):
+    def test_transfer_isolation_and_atomicity(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s=Social(Path(tmp)/'test.db');initialize(s);initialize_teams(s);initialize_wallet(s);initialize_life_exchange(s);initialize_life_exchange(s)
+            tokens=[s.register(n,'test-password-123')['token'] for n in ('giver','receiver','othergiver','outsider')]
+            a,b,c,d=tokens
+            ids=[s.me(t)['id'] for t in tokens]
+            for p in ids:
+                for n in range(1,20):record_verified_clear(s,p,n)
+            team(s,a,{'action':'create','name':'Team'})
+            for t in (b,c):team(s,t,{'action':'redeem','code':team(s,a,{'action':'invite'})['code']})
+            now=1797048000
+            with patch('life_exchange.time.time',return_value=now):
+                for t in tokens:snapshot(s,t)
+                with s.db() as db:db.execute('UPDATE cloud_wallet_v1 SET lives=2,next_life=? WHERE player=?',(now+1800,ids[1]))
+                q=action(s,b,{'action':'request'})['id']
+                self.assertEqual(action(s,b,{'action':'request'})['id'],q)
+                self.assertEqual(state(s,a)['requests'][0]['target'],3)
+                with self.assertRaises(SocialError):action(s,b,{'action':'donate','id':q})
+                with self.assertRaises(SocialError):action(s,d,{'action':'donate','id':q})
+                with self.assertRaises(SocialError):action(s,a,{'action':'donate','id':q,'amount':100})
+                with ThreadPoolExecutor(4) as pool:
+                    rs=list(pool.map(lambda _:action(s,a,{'action':'donate','id':q}),range(4)))
+                self.assertEqual(sum(not r['replayed'] for r in rs),1)
+                self.assertEqual(snapshot(s,a)['lives'],4)
+                self.assertEqual(snapshot(s,b)['lives'],3)
+                self.assertEqual(history(s,a)['transfers'][0]['delta'],-1)
+                self.assertEqual(history(s,b)['transfers'][0]['delta'],1)
+                with s.db() as db:db.execute("CREATE TRIGGER life_fail BEFORE INSERT ON cloud_life_transfers_v1 BEGIN SELECT RAISE(ABORT,'test failure'); END")
+                with self.assertRaises(sqlite3.Error):action(s,c,{'action':'donate','id':q})
+                self.assertEqual(snapshot(s,c)['lives'],5);self.assertEqual(snapshot(s,b)['lives'],3)
+                with s.db() as db:db.execute('DROP TRIGGER life_fail')
+                action(s,c,{'action':'donate','id':q})
+                self.assertEqual(snapshot(s,c)['lives'],4);self.assertEqual(snapshot(s,b)['lives'],4)
+                action(s,b,{'action':'cancel','id':q})
+                self.assertEqual(state(s,a)['requests'],[])
+                with self.assertRaises(SocialError):action(s,b,{'action':'request'})
+                self.assertTrue(action(s,a,{'action':'donate','id':q})['replayed'])
+                self.assertEqual(history(s,d)['transfers'],[])

@@ -24,7 +24,7 @@ function openPilotChallenge(){
     };
     const start=()=>void run(()=>request<PilotAttempt>('/attempts/pilot/start',{}));
     const refresh=()=>void run(()=>state?request<PilotAttempt>('/attempts/pilot/'+state.id):request<PilotAttempt>('/attempts/pilot/start',{}));
-    const send=()=>{if(pending)void run(()=>request<PilotAttempt>('/attempts/pilot/move',pending));};
+    const send=()=>{const action=pending;if(action)void run(()=>request<PilotAttempt>('/attempts/pilot/move',action));};
     function render(updateStatus=true){
         grid.replaceChildren();actions.replaceChildren();
         if(state){

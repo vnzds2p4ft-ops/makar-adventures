@@ -1,0 +1,97 @@
+"""Real cloud-wallet transfers between eligible members of the same team."""
+import secrets,time,re
+from social import SocialError
+from premium_teams import verified,membership
+from cloud_wallet import read,public,MAX_LIVES,INTERVAL
+
+TTL=86400
+COOLDOWN=4*3600
+DONOR_LIMIT=5
+
+def initialize_life_exchange(service):
+    with service.db() as c:
+        c.executescript("""CREATE TABLE IF NOT EXISTS cloud_life_requests_v1(
+          id TEXT PRIMARY KEY, player TEXT NOT NULL REFERENCES credentials(player),
+          team TEXT NOT NULL, created INTEGER NOT NULL, expires INTEGER NOT NULL,
+          target INTEGER NOT NULL CHECK(target BETWEEN 1 AND 5), closed INTEGER NOT NULL DEFAULT 0);
+        CREATE INDEX IF NOT EXISTS cloud_life_requests_owner ON cloud_life_requests_v1(player,created);
+        CREATE TABLE IF NOT EXISTS cloud_life_transfers_v1(
+          request TEXT NOT NULL REFERENCES cloud_life_requests_v1(id), donor TEXT NOT NULL REFERENCES credentials(player),
+          recipient TEXT NOT NULL REFERENCES credentials(player), created INTEGER NOT NULL,
+          PRIMARY KEY(request,donor), CHECK(donor<>recipient));
+        CREATE INDEX IF NOT EXISTS cloud_life_transfers_donor ON cloud_life_transfers_v1(donor,created);""")
+
+def close_stale(c,now):
+    c.execute("""UPDATE cloud_life_requests_v1 SET closed=1 WHERE closed=0 AND
+      (expires<=? OR NOT EXISTS(SELECT 1 FROM members m WHERE m.player=cloud_life_requests_v1.player AND m.team=cloud_life_requests_v1.team))""",(now,))
+
+def state(service,token):
+    now=int(time.time())
+    with service.db() as c:
+        c.execute('BEGIN IMMEDIATE');player=verified(service,c,token);t=membership(c,player)
+        close_stale(c,now)
+        w=read(c,player,now)
+        rows=c.execute("""SELECT q.id,q.player,q.target,q.created,q.expires,
+          COALESCE(p.alias,'Игрок '||substr(q.player,1,6)) AS name,
+          (SELECT count(*) FROM cloud_life_transfers_v1 x WHERE x.request=q.id) AS received,
+          EXISTS(SELECT 1 FROM cloud_life_transfers_v1 x WHERE x.request=q.id AND x.donor=?) AS sent
+          FROM cloud_life_requests_v1 q LEFT JOIN rank_public p ON p.player=q.player
+          WHERE q.team=? AND q.closed=0 ORDER BY q.created DESC LIMIT 50""",(player,t['id'])).fetchall()
+        items=[{k:r[k] for k in ('id','target','received','expires','name')}|{'own':r['player']==player,'sent':bool(r['sent'])} for r in rows]
+        sent=c.execute('SELECT count(*) FROM cloud_life_transfers_v1 WHERE donor=? AND created>?',(player,now-TTL)).fetchone()[0]
+        last=c.execute('SELECT max(created) FROM cloud_life_requests_v1 WHERE player=?',(player,)).fetchone()[0]
+        return {'mode':'cloud-wallet-life-transfer-v1','wallet':public(c,player,w,now),'requests':items,'donations_left':max(0,DONOR_LIMIT-sent),'request_ready':not any(x['own'] for x in items) and w['lives']<MAX_LIVES and (last is None or now>=last+COOLDOWN),'campaign_connected':False}
+
+def action(service,token,data):
+    if not isinstance(data,dict):raise SocialError(400,'invalid exchange')
+    cmd=data.get('action')
+    if cmd=='request' and set(data)=={'action'}:pass
+    elif cmd in ('donate','cancel') and set(data)=={'action','id'} and isinstance(data['id'],str) and re.fullmatch('[a-f0-9]{32}',data['id']):pass
+    else:raise SocialError(400,'invalid exchange action')
+    now=int(time.time())
+    with service.db() as c:
+        c.execute('BEGIN IMMEDIATE');player=verified(service,c,token);t=membership(c,player)
+        close_stale(c,now)
+        if cmd=='request':
+            prior=c.execute('SELECT id FROM cloud_life_requests_v1 WHERE player=? AND team=? AND closed=0',(player,t['id'])).fetchone()
+            if prior:return {'ok':True,'id':prior['id'],'replayed':True}
+            last=c.execute('SELECT max(created) FROM cloud_life_requests_v1 WHERE player=?',(player,)).fetchone()[0]
+            if last is not None and now<last+COOLDOWN:raise SocialError(429,'request cooldown')
+            w=read(c,player,now)
+            if w['lives']==MAX_LIVES:raise SocialError(409,'lives full')
+            ident=secrets.token_hex(16)
+            c.execute('INSERT INTO cloud_life_requests_v1 VALUES(?,?,?,?,?,?,0)',(ident,player,t['id'],now,now+TTL,MAX_LIVES-w['lives']))
+            return {'ok':True,'id':ident,'replayed':False}
+        ident=data['id']
+        q=c.execute('SELECT * FROM cloud_life_requests_v1 WHERE id=? AND team=?',(ident,t['id'])).fetchone()
+        if not q:raise SocialError(404,'request unavailable')
+        if cmd=='cancel':
+            if q['player']!=player:raise SocialError(403,'owner required')
+            c.execute('UPDATE cloud_life_requests_v1 SET closed=1 WHERE id=?',(ident,))
+            return {'ok':True}
+        recipient=q['player']
+        if recipient==player:raise SocialError(400,'cannot donate to self')
+        prior=c.execute('SELECT 1 FROM cloud_life_transfers_v1 WHERE request=? AND donor=?',(ident,player)).fetchone()
+        if prior:return {'ok':True,'replayed':True}
+        if q['closed'] or q['expires']<=now:raise SocialError(409,'request closed')
+        if not c.execute('SELECT 1 FROM members WHERE player=? AND team=?',(recipient,t['id'])).fetchone():raise SocialError(409,'recipient left team')
+        received=c.execute('SELECT count(*) FROM cloud_life_transfers_v1 WHERE request=?',(ident,)).fetchone()[0]
+        if received>=q['target']:raise SocialError(409,'request fulfilled')
+        sent=c.execute('SELECT count(*) FROM cloud_life_transfers_v1 WHERE donor=? AND created>?',(player,now-TTL)).fetchone()[0]
+        if sent>=DONOR_LIMIT:raise SocialError(429,'donation limit')
+        donor,receiver=read(c,player,now),read(c,recipient,now)
+        if donor['lives']<1:raise SocialError(409,'no lives to transfer')
+        if receiver['lives']>=MAX_LIVES:raise SocialError(409,'recipient lives full')
+        # Even unlimited-life users transfer a real stored life.
+        d=donor['lives']-1;r=receiver['lives']+1
+        c.execute('UPDATE cloud_wallet_v1 SET lives=?,next_life=? WHERE player=?',(d,donor['next_life'] or now+INTERVAL,player))
+        c.execute('UPDATE cloud_wallet_v1 SET lives=?,next_life=? WHERE player=?',(r,0 if r==MAX_LIVES else receiver['next_life'],recipient))
+        c.execute('INSERT INTO cloud_life_transfers_v1 VALUES(?,?,?,?)',(ident,player,recipient,now))
+        if r==MAX_LIVES or received+1>=q['target']:c.execute('UPDATE cloud_life_requests_v1 SET closed=1 WHERE id=?',(ident,))
+        return {'ok':True,'replayed':False}
+
+def history(service,token):
+    with service.db() as c:
+        player=verified(service,c,token)
+        rows=c.execute('SELECT request,donor,recipient,created FROM cloud_life_transfers_v1 WHERE donor=? OR recipient=? ORDER BY created DESC,rowid DESC LIMIT 100',(player,player)).fetchall()
+        return {'transfers':[{'request':r['request'],'created':r['created'],'delta':-1 if r['donor']==player else 1} for r in rows]}

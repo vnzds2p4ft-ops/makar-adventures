@@ -54,7 +54,28 @@ export function openPremiumTeams(completed:number,giftWallet?:TestGiftWallet) {
             const messages=document.createElement('section');body.append(messages);
             try{const page=await request<{messages:{id:number;name:string;body:string;can_delete:boolean}[]}>('/teams/v1/chat');if(!d.open||seq!==id)return;for(const m of page.messages){line(messages,m.name+': '+m.body);if(m.can_delete)button(messages,'Удалить',()=>void act({action:'delete',id:m.id}));}if(!page.messages.length)line(messages,'Сообщений пока нет.');}
             catch{if(seq===id&&d.open)line(messages,'Чат недоступен.');}
-            line(body,'Обмен жизнями и командные награды пока не подключены к подтверждённому кошельку.');
+            line(body,'Обмен жизнями · облачная бета','h3');
+            const lifePanel=document.createElement('section');body.append(lifePanel);
+            try{
+                const l=await request<{mode:string;wallet:{lives:number};requests:{id:string;name:string;target:number;received:number;own:boolean;sent:boolean}[];donations_left:number;request_ready:boolean}>('/teams/lives/v1');
+                if(!d.open||seq!==id)return;
+                if(l.mode!=='cloud-wallet-life-transfer-v1')throw Error('invalid exchange');
+                line(lifePanel,'Серверные жизни: '+l.wallet.lives+'/5 · Можно подарить: '+l.donations_left);
+                line(lifePanel,'Одна передача списывает одну серверную жизнь. Основная игра пока использует отдельный кошелёк.');
+                const transfer=async(data:object)=>{
+                    if(busy)return;busy=true;
+                    try{await request('/teams/lives/v1/action',data);notice='Операция выполнена.';}
+                    catch(e){notice=e instanceof Error?e.message:'Обмен недоступен.';}
+                    finally{busy=false;if(d.open)void refresh();}
+                };
+                if(l.request_ready)button(lifePanel,'Попросить жизни',()=>void transfer({action:'request'}));
+                for(const q of l.requests){
+                    line(lifePanel,q.name+' · '+q.received+'/'+q.target+(q.own?' · Ты':''));
+                    if(q.own)button(lifePanel,'Закрыть запрос',()=>void transfer({action:'cancel',id:q.id}));
+                    else if(!q.sent&&l.wallet.lives>0&&l.donations_left>0)button(lifePanel,'Подарить 1 жизнь',()=>{if(confirm('Передать одну серверную жизнь?'))void transfer({action:'donate',id:q.id});});
+                }
+            }catch{if(d.open&&seq===id)line(lifePanel,'Обмен жизнями недоступен.');}
+            line(body,'Командные награды пока не подключены.');
         }catch{if(d.open&&seq===id){status.textContent=token?'Команды недоступны.':'Сессия завершена.';if(!token)button(body,'Войти',account);}}
     }
     button(d,'Обновить',()=>{if(!busy)void refresh();});button(d,'Закрыть',close);
