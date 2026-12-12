@@ -34,7 +34,7 @@ export function openPremiumTeams(completed:number,giftWallet?:TestGiftWallet) {
                 const name=field(body,'Название новой команды',30);button(body,'Создать',()=>void act({action:'create',name:name.value}));
                 const code=field(body,'Код приглашения',128);button(body,'Вступить по коду',()=>void act({action:'redeem',code:code.value.trim()}));
                 line(body,'Открытые команды','h3');const search=field(body,'Поиск по названию',30),list=document.createElement('div');body.append(list);
-                function renderList(){list.replaceChildren();const q=search.value.trim().toLocaleLowerCase();const rows=s.directory.filter(x=>x.name.toLocaleLowerCase().includes(q));if(!rows.length)line(list,'Нет подходящих команд.');for(const t of rows){line(list,t.name+' · '+t.members+'/50');button(list,'Вступить',()=>void act({action:'join',team:t.id}));}}
+                const renderList=()=>{list.replaceChildren();const q=search.value.trim().toLocaleLowerCase();const rows=s.directory.filter(x=>x.name.toLocaleLowerCase().includes(q));if(!rows.length)line(list,'Нет подходящих команд.');for(const t of rows){line(list,t.name+' · '+t.members+'/50');button(list,'Вступить',()=>void act({action:'join',team:t.id}));}};
                 search.oninput=renderList;renderList();return;
             }
             const t=s.team;line(body,t.name+' · '+t.members.length+'/50','h3');line(body,roles[t.role]);

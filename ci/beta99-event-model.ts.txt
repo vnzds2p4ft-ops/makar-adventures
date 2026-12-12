@@ -1,0 +1,13 @@
+import { EVENTS, eventIds, weekEnd, weekOf, type EventProgress, type EventId } from './Events';
+export function eventView(e:EventProgress,now:number,id:EventId){
+    const rule=EVENTS[id],active=e.week===weekOf(now),value=active?Math.min(rule.target,e.counts[id]):0;
+    const claimed=active&&e.claimed.includes(id);
+    return {id,value,target:rule.target,claimed,ready:active&&!claimed&&value>=rule.target,ratio:value/rule.target};
+}
+export function eventCountdown(week:number,now:number){
+    const seconds=Math.max(0,Math.ceil((weekEnd(week)-now)/1000)),days=Math.floor(seconds/86400),hours=Math.floor(seconds%86400/3600),minutes=Math.floor(seconds%3600/60),rest=seconds%60;
+    return days+'д '+[hours,minutes,rest].map(n=>String(n).padStart(2,'0')).join(':');
+}
+export function eventTotals(e:EventProgress,now:number){
+    return eventIds.map(id=>eventView(e,now,id)).reduce((a,r)=>({ready:a.ready+Number(r.ready),claimed:a.claimed+Number(r.claimed)}),{ready:0,claimed:0});
+}
