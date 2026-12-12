@@ -1,0 +1,57 @@
+// BETA 11.1.1 — verify the present support boundary; no full engine parity claim.
+const assert=require('node:assert/strict');
+const {replay,catalog,capabilities,revision}=require('../server/campaign_shadow.cjs');
+const U=require('../src/match3/Match3Utility.ts');
+const {match3GetBlocks}=require('../src/match3/Match3Config.ts');
+let checks=0;const eq=(a,b)=>{assert.deepEqual(a,b);checks++;};
+function typesFor(spec){return match3GetBlocks(spec.hard?'hard':'normal').flatMap((n,i)=>n.startsWith('piece-')?[i+1]:[]);}
+function options(grid,types){
+ const legal=[],illegal=[];
+ for(let r=0;r<9;r++)for(let c=0;c<7;c++)for(const [x,y] of [[r+1,c],[r,c+1]]){
+  if(x>=9||y>=7||!types.includes(grid[r][c])||!types.includes(grid[x][y])||grid[r][c]===grid[x][y])continue;
+  const copy=grid.map(row=>row.slice()),a={row:r,column:c},b={row:x,column:y};U.match3SwapPieces(copy,a,b);
+  const found=U.match3GetGroups(copy,types,[b,a]).some(g=>g.cells.some(p=>U.match3ComparePositions(p,a)||U.match3ComparePositions(p,b)));
+  (found?legal:illegal).push({from:[r,c],to:[x,y]});
+ }
+ return {legal,illegal};
+}
+(async()=>{
+ const specs=catalog(),report=capabilities();
+ eq(report.revision,revision);eq(report.campaign_credit,false);eq(report.levels.length,specs.length);
+ const supported=[];
+ for(const [i,spec] of specs.entries()){
+  const c=report.levels[i];eq(c.level,spec.id);eq(c.campaign_credit,false);
+  eq(c.ordinary_swap_candidate,!spec.obstacles.length&&!spec.mask);
+  eq(c.blockers,[...(spec.obstacles.length?['obstacles']:[]),...(spec.mask?['masked-board']:[])]);
+  if(c.ordinary_swap_candidate)supported.push(spec);
+ }
+ eq(report.ordinary_swap_candidates,supported.length);assert.ok(supported.length>0);
+ const seeds=['00'.repeat(32),'ab'.repeat(32),'ff'.repeat(32)];
+ let attempts=0,transitions=0,unsupported=0;
+ for(const spec of supported)for(const seed of seeds){
+  const req={level:spec.id,seed,actions:[]};
+  let p=await replay(req);attempts++;eq(p,await replay(req));eq(p.campaign_credit,false);
+  eq(p.moves,spec.moves);eq(p.seq,0);eq(p.grid.length,9);
+  assert.ok(p.grid.every(row=>row.length===7));
+  const types=typesFor(spec);
+  for(let n=0;n<4&&p.outcome==='playing';n++){
+   const {legal,illegal}=options(p.grid,types);
+   if(illegal.length)await assert.rejects(replay({...req,actions:[...req.actions,illegal[0]]}),/swap must create match/);
+   if(!legal.length)break;
+   req.actions.push(legal[0]);let next;
+   try{next=await replay(req);}catch(e){
+    // The old sequential worker deliberately rejects a cascade touching an existing special.
+    assert.match(String(e.message),/unsupported special activation/);
+    unsupported++;break;
+   }
+   eq(next,await replay(req));eq(next.moves,p.moves-1);eq(next.seq,req.actions.length);eq(next.campaign_credit,false);eq(next.revision,revision);
+   assert.ok(next.goals.every((g,j)=>g.remaining<=p.goals[j].remaining&&g.remaining>=0));
+   p=next;transitions++;
+  }
+ }
+ assert.ok(transitions>0);
+ for(const spec of specs.filter(x=>x.obstacles.length||x.mask))await assert.rejects(replay({level:spec.id,seed:seeds[0],actions:[]}),/unsupported obstacle or mask/);
+ const req={level:supported[0].id,seed:seeds[0],actions:[]};
+ for(const bad of [{...req,score:9999},{...req,won:true},{...req,seed:'bad'},{...req,level:0},{...req,actions:[{tool:'hammer'}]},{...req,actions:[{from:[0,0],to:[0,0]}]},{...req,actions:[{from:[0,0],to:[9,0]}]},{...req,actions:[{from:[0,0],to:[0,1],bonus:true}]}])await assert.rejects(replay(bad));
+ console.log('BETA 11.1.1 shadow coverage:',JSON.stringify({catalog:specs.length,ordinary_swap_candidates:supported.length,blocked_levels:specs.length-supported.length,seeded_attempts:attempts,validated_transitions:transitions,unsupported_special_cascades:unsupported,checks,campaign_credit:false}));
+})().catch(e=>{console.error(e);process.exitCode=1;});
