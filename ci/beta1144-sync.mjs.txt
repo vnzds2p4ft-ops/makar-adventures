@@ -1,0 +1,82 @@
+// Private multi-device reconciliation. Never writes local game data or merges balances.
+import {normalizeBackupPayload} from './private-cloud-save.mjs';
+const HASH=/^[a-f0-9]{64}$/;
+const validRev=n=>Number.isSafeInteger(n)&&n>=0;
+const validHash=h=>h===null||(typeof h==='string'&&HASH.test(h));
+async function digest(value){
+ if(value===null)return null;
+ const bytes=new TextEncoder().encode(JSON.stringify(normalizeBackupPayload(value)));
+ const hash=await globalThis.crypto.subtle.digest('SHA-256',bytes);
+ return Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('');
+}
+export function createMultiDeviceSync({save,storage,readLocal}){
+ if(!save||typeof save.account!=='string'||!save.account||!storage||
+    typeof readLocal!=='function'||!globalThis.crypto?.subtle)
+  throw new Error('invalid sync configuration');
+ const key='makar.cloud.sync.v1:'+encodeURIComponent(save.account);
+ let busy=false;
+ async function exclusive(fn){
+  if(busy)throw new Error('sync already running');
+  busy=true;try{return await fn();}finally{busy=false;}
+ }
+ function baseline(){
+  const raw=storage.getItem(key);
+  if(raw===null)return null;
+  const b=JSON.parse(raw);
+  if(!b||b.account!==save.account||!validRev(b.revision)||!validHash(b.hash)||
+     (b.revision===0)!==(b.hash===null)||Object.keys(b).length!==3)
+   throw new Error('invalid sync checkpoint');
+  return b;
+ }
+ async function inspect(){
+  if(save.state().needsReview)throw new Error('review previous save first');
+  const b=baseline(),cloud=await save.refresh();
+  const localRaw=await readLocal();
+  const local=localRaw===null?null:normalizeBackupPayload(localRaw);
+  const localHash=await digest(local),cloudHash=await digest(cloud.payload);
+  let status;
+  if(b&&(cloud.revision<b.revision||(cloud.revision===b.revision&&cloudHash!==b.hash)))status='cloud-regressed';
+  else if(localHash===cloudHash)status='equal';
+  else if(!b)status=cloudHash===null?'local-only':localHash===null?'cloud-only':'unlinked-conflict';
+  else if(cloudHash===b.hash)status='local-ahead';
+  else if(localHash===b.hash)status='cloud-ahead';
+  else status='conflict';
+  return {plan:Object.freeze({account:save.account,status,revision:cloud.revision,localHash,cloudHash,
+   baseRevision:b?.revision??null,baseHash:b?.hash??null}),local,cloud};
+ }
+ async function recheck(plan){
+  const current=await inspect();
+  if(!plan||Object.keys(current.plan).some(k=>current.plan[k]!==plan[k]))
+   throw new Error('sync changed; inspect again');
+  return current;
+ }
+ function checkpoint(plan){
+  if(plan.status!=='equal')throw new Error('local and cloud must match');
+  const b={account:save.account,revision:plan.revision,hash:plan.cloudHash};
+  const encoded=JSON.stringify(b);
+  storage.setItem(key,encoded);
+  if(storage.getItem(key)!==encoded)throw new Error('checkpoint not persisted');
+  return b;
+ }
+ return Object.freeze({
+  inspect:()=>exclusive(async()=>(await inspect()).plan),
+  confirmEqual:plan=>exclusive(async()=>checkpoint((await recheck(plan)).plan)),
+  uploadLocal:plan=>exclusive(async()=>{
+   const current=await recheck(plan);
+   if(!['local-only','local-ahead','conflict','unlinked-conflict'].includes(current.plan.status)||current.local===null)
+    throw new Error('local upload not available');
+   const uploaded=await save.upload(current.local,current.plan.revision);
+   // The caller explicitly chose the inspected local copy; do not mark synced
+   // if the device changed during upload. No automatic second upload.
+   const result=await inspect();
+   if(result.plan.status==='equal')checkpoint(result.plan);
+   return {uploaded,plan:result.plan};
+  }),
+  previewCloud:plan=>exclusive(async()=>{
+   const current=await recheck(plan);
+   if(current.plan.status==='cloud-regressed'||current.cloud.payload===null)
+    throw new Error('cloud preview unavailable');
+   return current.cloud;
+  })
+ });
+}
