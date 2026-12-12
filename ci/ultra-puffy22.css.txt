@@ -1,0 +1,19 @@
+/* Ultra Puffy 2.2 — role-specific depth; not a geometry or artwork redesign. */
+:root{--makar-display-font:"Makar Adventure Ultra Puffy","Makar Sapphire Soft","M PLUS Rounded 1c",system-ui,sans-serif;}
+:is(.premium-map-page,.premium-rating,.premium-team,.premium-shop,#makar-social-account,#makar-online-events) :is(h1,h2){
+ color:#ffdc45;
+ -webkit-text-stroke:1px #622b0e;
+ paint-order:stroke fill;
+ text-shadow:0 1px #d87809,0 2px #a94c08,0 3px #54220b,0 4px 3px #1b100c88;
+}
+@supports(-webkit-background-clip:text){
+ .makar-gold-display{
+  background:linear-gradient(180deg,#fff8a5 2%,#fff14b 25%,#ffcd19 57%,#ff9b08 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-stroke:1px #66320b;paint-order:stroke fill;
+  filter:drop-shadow(0 2px 0 #bc610d) drop-shadow(0 2px 0 #54220b);
+ }
+}
+:is(.premium-map-page,.premium-rating,.premium-team,.premium-shop,#makar-social-account,#makar-online-events) :is(button,.rating-button,.team-button,.shop-button,.continue){
+ text-shadow:0 1px 0 #15301b,0 2px 1px #101d28b0;
+}
