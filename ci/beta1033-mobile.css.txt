@@ -1,0 +1,62 @@
+/* BETA 10.3.3 — shared phone geometry; keep the approved Pixi Home positions. */
+:root{
+ --makar-dock-height:clamp(58px,16.1vw,86px);
+ --makar-safe-bottom:env(safe-area-inset-bottom,0px);
+ --makar-safe-top:env(safe-area-inset-top,0px);
+ --makar-dock-total:calc(var(--makar-dock-height) + var(--makar-safe-bottom));
+ --makar-content-width:540px;
+ --makar-gutter:clamp(10px,2.7vw,16px);
+ --makar-dock-clearance:24px;
+}
+#makar-shared-dock{--dock-base:var(--makar-dock-height);--dock-safe:var(--makar-safe-bottom);height:var(--makar-dock-total);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+#makar-shared-dock .makar-dock-inner{width:min(100%,var(--makar-content-width));flex-shrink:1;min-width:0}
+#makar-shared-dock .makar-dock-tab{min-width:0;gap:2px}
+#makar-shared-dock .makar-dock-label{font-size:clamp(10px,2.85vw,15px);max-width:100%}
+#makar-premium-rankings.makar-category.premium-rating,
+#makar-premium-teams.makar-category.premium-team,
+#makar-premium-shop.makar-category{
+ inset:0 0 var(--makar-dock-total)!important;
+ width:100%!important;max-width:100%!important;
+ height:auto!important;max-height:none!important;
+ padding:var(--makar-safe-top) max(var(--makar-gutter),env(safe-area-inset-right,0px)) var(--makar-dock-clearance) max(var(--makar-gutter),env(safe-area-inset-left,0px))!important;
+ scroll-padding-bottom:var(--makar-dock-clearance);overflow-x:hidden;overflow-y:auto;
+ overscroll-behavior-y:contain;
+}
+#makar-premium-map.makar-category{inset:var(--makar-safe-top) 0 var(--makar-dock-total)!important;overflow:hidden}
+#makar-premium-map iframe{min-width:0;min-height:0;width:100%;height:100%}
+.premium-rating>* ,.premium-team>* ,.premium-shop>*{max-width:var(--makar-content-width);margin-inline:auto}
+.premium-rating .rating-tabs,.premium-rating .rating-filters,.premium-rating .rating-modes,.premium-rating .rating-controls,
+.premium-team .team-tabs,.premium-shop .shop-tabs,.premium-shop .shop-wallet{width:100%;min-width:0}
+.premium-rating .rating-tab,.premium-team .team-tab,.premium-shop .shop-tab{min-height:44px;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.15}
+.premium-rating .rating-button,.premium-team .team-button,.premium-shop .shop-button{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.premium-rating .rating-row{grid-template-columns:clamp(25px,8vw,34px) clamp(32px,11vw,44px) minmax(0,1fr) auto;gap:5px;min-width:0}
+.premium-rating .rating-score{min-width:0;overflow-wrap:anywhere}
+.premium-team .team-info{min-width:0;flex-wrap:wrap}
+.premium-team .team-name{flex:1 1 110px;min-width:0}
+.premium-team .team-header,.premium-shop .shop-header{margin-inline:auto}
+.premium-shop .shop-card,.premium-shop .shop-featured{grid-template-columns:minmax(0,32%) minmax(0,1fr);min-width:0}
+.premium-shop .shop-resource{min-width:0;white-space:normal;overflow-wrap:anywhere;font-size:clamp(11px,3.2vw,17px)}
+.premium-shop .shop-resource-icon{flex:none;width:clamp(16px,5.5vw,28px)}
+.premium-shop .shop-art{min-width:0;max-width:100%;height:auto}
+.premium-map-page{box-sizing:border-box;overflow-x:hidden;padding-inline:max(var(--makar-gutter),env(safe-area-inset-left,0px)) max(var(--makar-gutter),env(safe-area-inset-right,0px))!important}
+body.premium-map-page main{width:100%;max-width:var(--makar-content-width);padding-bottom:calc(var(--makar-dock-total) + var(--makar-dock-clearance))!important;box-sizing:border-box}
+body.premium-map-page.makar-map-embedded{padding-top:10px!important;padding-bottom:0!important}
+body.premium-map-page.makar-map-embedded main{padding-bottom:var(--makar-dock-clearance)!important}
+.premium-map-page .map-actions,.premium-map-page .world-jumps,.premium-map-page .reward-list,.premium-map-page .map-wallet{min-width:0}
+.premium-map-page .map-actions a,.premium-map-page .world-jump{min-width:0;min-height:44px;overflow-wrap:anywhere}
+.premium-map-page .map-reward{min-width:0;min-height:44px}
+.premium-map-page .hero,.premium-map-page .map-rewards,.premium-map-page .route{box-sizing:border-box;max-width:100%}
+@media(max-width:350px){
+ .premium-rating .rating-tab,.premium-team .team-tab{font-size:11px;padding-inline:2px}
+ .premium-shop .shop-tab{font-size:9px}
+ .premium-shop .shop-resource{font-size:11px;padding-inline:1px;gap:1px}
+ .premium-shop .shop-card,.premium-shop .shop-featured{grid-template-columns:minmax(0,29%) minmax(0,1fr)}
+ .premium-team .team-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .premium-map-page .hero,.premium-map-page .map-rewards{padding-inline:10px}
+ .premium-map-page .reward-list{gap:4px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ :root{--makar-dock-height:58px}
+ #makar-shared-dock .makar-dock-icon{max-height:35px;width:43px}
+ #makar-shared-dock .makar-dock-selection{height:calc(100% + 9px)}
+}
