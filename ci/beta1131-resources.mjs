@@ -1,0 +1,20 @@
+// BETA 11.3.1: reuse shared resource projection in the real map; authority remains local.
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+const root='puzzling-potions/';
+const frozen=['src/match3/Economy.ts','src/match3/Campaign.ts','src/screens/GameScreen.ts','src/screens/HomeScreen.ts','src/popups/RewardsPopup.ts','server/cloud_wallet.py','server/cloud_beta.py','public/campaign.html'];
+const hash=p=>createHash('sha256').update(fs.readFileSync(root+p)).digest('hex'),before=frozen.map(hash);
+fs.copyFileSync(new URL('./beta1131-resources.mjs.txt',import.meta.url),root+'public/resource-view.mjs');
+const file=root+'public/campaign-regions.mjs';let s=fs.readFileSync(file,'utf8');
+const a=s.indexOf('export function mapResourceSummary(storage,now=Date.now()){'),b=s.indexOf('export function mapTimer(',a);
+assert.ok(a>=0&&b>a);
+const prior=s.slice(a,b).trimEnd();
+const expected=fs.readFileSync(new URL('./beta1131-original-map.txt',import.meta.url),'utf8').trimEnd();
+assert.equal(prior,expected,'Map resource projection changed; inspect before replacing');
+s="import {localResourceSummary} from './resource-view.mjs';\n"+s.slice(0,a)+"export function mapResourceSummary(storage,now=Date.now()){\n    return localResourceSummary(storage,source=>mapWallet(source).bestStars,now);\n}\n"+s.slice(b);
+fs.writeFileSync(file,s);
+fs.copyFileSync(new URL('./beta1131-regression.cjs.txt',import.meta.url),root+'scripts/economy1131-resources-regression.cjs');
+fs.copyFileSync(new URL('./beta1131-test.py.txt',import.meta.url),root+'server/test_resource_contract.py');
+for(let i=0;i<frozen.length;i++)assert.equal(hash(frozen[i]),before[i]);
+console.log('BETA 11.3.1 shared resource view installed in actual map, separated local/cloud authority; economy mutations unchanged.');

@@ -1,0 +1,60 @@
+// Shared resource presentation contract. Never merge two authorities or authorize a spend.
+export const RESOURCE_CAP=1000000000;
+export const MAX_LIVES=5;
+export const LIFE_INTERVAL_MS=1800000;
+export const TOOL_IDS=Object.freeze(['hammer','crossbow','cannon','glove','hourglass','compass','trap','superglove']);
+const integer=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
+const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+export function localResourceView(storage,readBestStars,now=Date.now()){
+ const s=localResourceSummary(storage,readBestStars,now);
+ return {...s,authority:'local-campaign',campaignConnected:true,inventory:null,inventoryAvailable:false,serverTimeMs:null,realMoney:false};
+}
+// Server values use seconds, local values use milliseconds. Unknown server stars remain null.
+export function cloudResourceView(raw){
+ if(!object(raw)||raw.mode!=='isolated-cloud-beta'||raw.campaign_connected!==false||raw.real_money!==false||
+    !integer(raw.server_time,0,Math.floor(Number.MAX_SAFE_INTEGER/1000))||
+    !integer(raw.coins,0,RESOURCE_CAP)||!integer(raw.crystals,0,RESOURCE_CAP)||
+    !integer(raw.lives,0,MAX_LIVES)||!integer(raw.next_life,0,Math.floor(Number.MAX_SAFE_INTEGER/1000))||
+    !integer(raw.unlimited,0,Math.floor(Number.MAX_SAFE_INTEGER/1000))||
+    !integer(raw.streak,0,7)||!integer(raw.last_daily,-1,Number.MAX_SAFE_INTEGER)||
+    typeof raw.daily_ready!=='boolean'||!object(raw.inventory)||
+    Object.keys(raw.inventory).length!==TOOL_IDS.length||
+    TOOL_IDS.some(k=>!Object.hasOwn(raw.inventory,k)||!integer(raw.inventory[k],0,RESOURCE_CAP)))return null;
+ if((raw.lives===MAX_LIVES&&raw.next_life!==0)||(raw.lives<MAX_LIVES&&raw.next_life<=raw.server_time)||
+    (raw.unlimited!==0&&raw.unlimited<=raw.server_time))return null;
+ return {authority:'isolated-cloud-beta',campaignConnected:false,coins:raw.coins,crystals:raw.crystals,lives:raw.lives,
+    nextLifeAt:raw.next_life*1000,unlimitedUntil:raw.unlimited*1000,stars:null,
+    inventory:Object.fromEntries(TOOL_IDS.map(k=>[k,raw.inventory[k]])),inventoryAvailable:true,
+    serverTimeMs:raw.server_time*1000,dailyReady:raw.daily_ready,questReady:null,wins:null,unavailable:false,realMoney:false};
+}
+// A caller must choose the authority deliberately. No fallback or aggregation.
+export function resourceView(authority,{storage,readBestStars,now,cloud}={}){
+ if(authority==='local-campaign'&&storage&&typeof readBestStars==='function')return localResourceView(storage,readBestStars,now);
+ if(authority==='isolated-cloud-beta')return cloudResourceView(cloud);
+ return null;
+}
+
+export function localResourceSummary(storage,readBestStars,now=Date.now()){
+    const valid=(n,fallback,max=1000000000)=>Number.isSafeInteger(n)&&n>=0&&n<=max?n:fallback;
+    let raw,unavailable=false;
+    try{raw=JSON.parse(storage.getItem('makar.economy.v1')||'null');}catch{unavailable=true;}
+    if(!raw||typeof raw!=='object')raw={};
+    const coins=valid(raw.coins,0),crystals=valid(raw.crystals,0);
+    let lives=valid(raw.lives,5,5),next=valid(raw.nextLifeAt,0,Number.MAX_SAFE_INTEGER);
+    const unlimited=valid(raw.unlimitedUntil,0,Number.MAX_SAFE_INTEGER);
+    const interval=1800000;
+    if(lives<5){
+        if(!next)next=now+interval;
+        if(now>=next){const gained=1+Math.floor((now-next)/interval);lives=Math.min(5,lives+gained);next+=gained*interval;}
+    }
+    if(lives===5)next=0;
+    const day=Math.floor(now/86400000),r=raw.rewards&&typeof raw.rewards==='object'?raw.rewards:{};
+    const storedDay=valid(r.day,day,Number.MAX_SAFE_INTEGER);
+    const lastDaily=Number.isSafeInteger(r.lastDaily)&&r.lastDaily>=-1?r.lastDaily:-1;
+    const wins=day>storedDay?0:valid(r.wins,0,3);
+    const questClaimed=day>storedDay?false:r.questClaimed===true;
+    const dailyReady=!unavailable&&day>=storedDay&&day>lastDaily;
+    const questReady=!unavailable&&day===storedDay&&wins>=3&&!questClaimed;
+    const stars=Object.values(readBestStars(storage)).reduce((a,b)=>a+b,0);
+    return {coins,crystals,stars,lives,nextLifeAt:next,unlimitedUntil:unlimited>now?unlimited:0,dailyReady,questReady,wins,unavailable};
+}

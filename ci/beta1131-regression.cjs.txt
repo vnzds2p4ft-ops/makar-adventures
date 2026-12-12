@@ -1,0 +1,30 @@
+const assert=require('node:assert/strict');
+require('../server/campaign_shadow.cjs');
+const {Economy,ECONOMY_KEY,LIFE_INTERVAL}=require('../src/match3/Economy.ts');
+(async()=>{
+ const m=await import('../public/resource-view.mjs'),map=await import('../public/campaign-regions.mjs');
+ let checks=0;const eq=(a,b,msg)=>{assert.deepEqual(a,b,msg);checks++;};
+ eq(m.LIFE_INTERVAL_MS,LIFE_INTERVAL);eq(m.TOOL_IDS.length,8);
+ const now=20000*86400000+12000,day=Math.floor(now/86400000);
+ for(let lives=0;lives<=5;lives++)for(const offset of [-4,-1,0,1,4])for(const unlimitedUntil of [0,now-1,now+900000]){
+  let value=JSON.stringify({coins:123,crystals:45,lives,nextLifeAt:now+offset*LIFE_INTERVAL,unlimitedUntil,bestStars:{1:3,2:2},rewards:{day,lastDaily:day-1,wins:3}});
+  let writes=0;const storage={getItem:k=>k===ECONOMY_KEY?value:null,setItem:(k,v)=>{writes++;value=v;}};
+  const e=new Economy(storage,()=>now),s=e.snapshot(),prior=value,count=writes;
+  const v=m.resourceView('local-campaign',{storage,readBestStars:x=>map.mapWallet(x).bestStars,now});
+  const actual=map.mapResourceSummary(storage,now);
+  for(const k of ['coins','crystals','lives','nextLifeAt','unlimitedUntil']){eq(v[k],s[k]);eq(actual[k],s[k]);}
+  eq(v.stars,5);eq(v.authority,'local-campaign');eq(v.inventory,null);eq(v.campaignConnected,true);
+  eq(value,prior);eq(writes,count);
+ }
+ const cloud={mode:'isolated-cloud-beta',server_time:1797048000,coins:700,crystals:20,lives:3,next_life:1797049800,unlimited:1797048900,last_daily:20799,streak:3,daily_ready:true,inventory:Object.fromEntries(m.TOOL_IDS.map((k,i)=>[k,i])),campaign_connected:false,real_money:false};
+ const v=m.resourceView('isolated-cloud-beta',{cloud});
+ eq(v.coins,700);eq(v.crystals,20);eq(v.nextLifeAt,1797049800000);eq(v.unlimitedUntil,1797048900000);eq(v.stars,null);eq(v.inventory.superglove,7);eq(v.campaignConnected,false);
+ eq(m.resourceView('both',{cloud}),null);eq(m.resourceView('local-campaign',{cloud}),null);
+ for(const patch of [{coins:-1},{crystals:1.5},{lives:6},{next_life:0},{unlimited:1},{server_time:'1797048000'},{campaign_connected:true},{real_money:true},{inventory:{}},{inventory:{...cloud.inventory,hammer:-1}},{inventory:{...cloud.inventory,extra:1}},{daily_ready:1}]){
+  eq(m.cloudResourceView({...cloud,...patch}),null);
+ }
+ const broken={getItem(){throw Error('storage');}};
+ eq(m.resourceView('local-campaign',{storage:broken,readBestStars:()=>({}),now}).unavailable,true);
+ eq(m.cloudResourceView(null),null);
+ console.log('BETA 11.3.1 '+checks+' shared resource view assertions against real local Economy, timer units, isolated server format and explicit authority selection.');
+})().catch(e=>{console.error(e);process.exitCode=1;});

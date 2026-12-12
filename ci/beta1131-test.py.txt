@@ -1,0 +1,36 @@
+import tempfile,unittest
+from pathlib import Path
+from unittest.mock import patch
+from social import Social
+from premium_rankings import initialize
+from cloud_wallet import initialize_wallet,snapshot,operate,TOOLS,CAP,MAX_LIVES,INTERVAL
+
+class ResourceContractTests(unittest.TestCase):
+    def test_real_wallet_snapshot_contract(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            service=Social(Path(tmp)/'resource.db')
+            initialize(service);initialize_wallet(service)
+            token=service.register('resourceuser','test-password-123')['token']
+            player=service.me(token)['id'];now=1797048000
+            self.assertEqual((CAP,MAX_LIVES,INTERVAL),(1000000000,5,1800))
+            self.assertEqual(TOOLS,('hammer','crossbow','cannon','glove','hourglass','compass','trap','superglove'))
+            with patch('cloud_wallet.time.time',return_value=now):
+                initial=snapshot(service,token)
+                self.assertEqual(initial['mode'],'isolated-cloud-beta')
+                self.assertFalse(initial['campaign_connected']);self.assertFalse(initial['real_money'])
+                self.assertNotIn('stars',initial)
+                self.assertEqual(initial['server_time'],now)
+                self.assertEqual(initial['next_life'],0)
+                self.assertEqual(initial['inventory'],dict.fromkeys(TOOLS,0))
+                with service.db() as c:
+                    c.execute('UPDATE cloud_wallet_v1 SET lives=3,next_life=?,unlimited=?,coins=700,crystals=20 WHERE player=?',(now+1800,now+900,player))
+                    for i,k in enumerate(TOOLS):c.execute('INSERT INTO cloud_inventory_v1 VALUES(?,?,?)',(player,k,i))
+                actual=snapshot(service,token)
+                self.assertEqual((actual['coins'],actual['crystals'],actual['lives']),(700,20,3))
+                self.assertEqual(actual['next_life'],now+1800)
+                self.assertEqual(actual['unlimited'],now+900)
+                self.assertEqual(actual['inventory'],dict((k,i) for i,k in enumerate(TOOLS)))
+                reward=operate(service,token,{'action':'daily','operation':'1'*32})['wallet']
+                self.assertEqual(reward['coins'],750)
+                self.assertFalse(reward['daily_ready'])
+                self.assertFalse(reward['campaign_connected'])
