@@ -1,0 +1,45 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createCloudEconomySync} from '../public/cloud-economy-sync.mjs';
+import {TOOL_IDS} from '../public/resource-view.mjs';
+const store=()=>{const m=new Map();return {get length(){return m.size;},key:i=>[...m.keys()][i]??null,getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};};
+const wallet=(id,coins=0)=>({account_id:id,mode:'isolated-cloud-beta',campaign_connected:false,real_money:false,server_time:100,coins,crystals:0,lives:5,next_life:0,unlimited:0,streak:0,last_daily:-1,daily_ready:true,inventory:Object.fromEntries(TOOL_IDS.map(k=>[k,0]))});
+const id='1'.repeat(32);
+test('lost response, reload and replay same receipt; another device reads authoritative wallet',async()=>{
+ const s=store(),seen=new Map();let coins=0,drop=true;
+ const transport={snapshot:async()=>wallet('A',coins),operate:async r=>{
+  const prior=seen.get(r.operation);if(!prior){coins+=50;seen.set(r.operation,{...r});}
+  if(drop){drop=false;throw new Error('network lost after commit');}
+  return {wallet:wallet('A',coins),receipt:seen.get(r.operation),replayed:!!prior};
+ }};
+ const first=createCloudEconomySync({account:'A',storage:s,transport,newOperation:()=>id});
+ await assert.rejects(first.start('daily'),/network lost/);
+ assert.equal(first.pending()[0].operation,id);
+ await assert.rejects(first.start('daily'),/recover pending/);
+ const second=createCloudEconomySync({account:'A',storage:s,transport});
+ const otherDevice=createCloudEconomySync({account:'A',storage:store(),transport});
+ assert.equal((await otherDevice.refresh()).coins,50);
+ const result=await second.retry(id);
+ assert.equal(result.view.coins,50);assert.equal(result.replayed,true);
+ assert.equal(seen.size,1);assert.equal(second.pending().length,0);
+});
+test('account isolation, malformed receipts, no local balance writes',async()=>{
+ const s=store();s.setItem('makar.economy.v1','local original');
+ const a=createCloudEconomySync({account:'A',storage:s,newOperation:()=>id,transport:{snapshot:async()=>wallet('B'),operate:async r=>({wallet:wallet('A'),receipt:{...r,operation:'2'.repeat(32)},replayed:false})}});
+ await assert.rejects(a.refresh(),/account mismatch/);
+ await assert.rejects(a.start('buy','refill'),/invalid wallet receipt/);
+ assert.equal(a.pending().length,1);
+ const b=createCloudEconomySync({account:'B',storage:s,transport:{snapshot:async()=>wallet('B'),operate:async()=>{throw new Error('unexpected');}}});
+ assert.equal(b.pending().length,0);await assert.rejects(b.retry(id),/not found/);
+ assert.equal(s.getItem('makar.economy.v1'),'local original');
+});
+test('blocked persistence and invalid action never reach transport; concurrent refresh blocked',async()=>{
+ const s=store();let calls=0,release;
+ const transport={snapshot:()=>new Promise(r=>{release=r;}),operate:async()=>{calls++;}};
+ const a=createCloudEconomySync({account:'A',storage:s,transport,newOperation:()=>id});
+ await assert.rejects(a.start('credit'),/invalid wallet action/);
+ const p=a.refresh();await assert.rejects(a.start('daily'),/already running/);
+ release(wallet('A'));await p;
+ s.setItem=()=>{throw new Error('quota');};
+ await assert.rejects(a.start('daily'),/quota/);assert.equal(calls,0);
+});

@@ -1,0 +1,27 @@
+import tempfile, unittest
+from pathlib import Path
+from social import Social
+from premium_rankings import initialize
+from cloud_wallet import initialize_wallet, snapshot, operate
+
+class CloudEconomySyncTests(unittest.TestCase):
+    def test_two_clients_share_wallet_and_exact_receipt(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'sync.db'
+            one=Social(path)
+            initialize(one)
+            initialize_wallet(one)
+            token=one.register('syncone','test-password-123')['token']
+            other=one.register('synctwo','test-password-123')['token']
+            account=one.me(token)['id']
+            two=Social(path)
+            self.assertEqual(snapshot(two,token)['account_id'],account)
+            request={'action':'daily','operation':'a'*32}
+            first=operate(one,token,request)
+            recovered=operate(two,token,request)
+            self.assertTrue(recovered['replayed'])
+            self.assertEqual(first['receipt'],recovered['receipt'])
+            self.assertEqual(snapshot(two,token)['coins'],50)
+            separate=snapshot(two,other)
+            self.assertNotEqual(separate['account_id'],account)
+            self.assertEqual(separate['coins'],0)

@@ -1,0 +1,70 @@
+// Closed-beta wallet synchronization. No local campaign balance writes.
+import {cloudResourceView} from './resource-view.mjs';
+const OP=/^[a-f0-9]{32}$/;
+const offers=new Set(['refill','unlimited15','unlimited30','unlimited60']);
+const validRequest=r=>r&&typeof r==='object'&&!Array.isArray(r)&&typeof r.operation==='string'&&OP.test(r.operation)&&(
+ (r.action==='daily'&&Object.keys(r).length===2)||
+ (r.action==='buy'&&Object.keys(r).length===3&&offers.has(r.item)));
+function requireView(raw,account){
+ if(raw?.account_id!==account)throw new Error('wallet account mismatch');
+ const view=cloudResourceView(raw);
+ if(!view)throw new Error('invalid cloud wallet snapshot');
+ return view;
+}
+export function createCloudEconomySync({account,storage,transport,newOperation=()=>crypto.randomUUID().replaceAll('-','')}){
+ if(typeof account!=='string'||!account||account.length>256||!storage||!transport||
+    typeof transport.snapshot!=='function'||typeof transport.operate!=='function')throw new Error('invalid session');
+ // The caller supplies a transport bound to this authenticated session. Never persist credentials.
+ const prefix='makar.cloud.pending.v1:'+encodeURIComponent(account)+':';
+ let busy=false;
+ const exclusive=async fn=>{
+  if(busy)throw new Error('wallet operation already running');
+  busy=true;
+  try{return await fn();}finally{busy=false;}
+ };
+ function pending(){
+  const result=[];
+  for(let i=0;i<storage.length;i++){
+   const k=storage.key(i);
+   if(typeof k!=='string'||!k.startsWith(prefix))continue;
+   const raw=storage.getItem(k);
+   if(raw===null)continue;
+   const r=JSON.parse(raw);
+   if(!validRequest(r)||k!==prefix+r.operation)throw new Error('invalid pending wallet operation');
+   result.push(r);
+  }
+  return result.sort((a,b)=>a.operation.localeCompare(b.operation));
+ }
+ async function send(request){
+  const response=await transport.operate({...request});
+  const view=requireView(response?.wallet,account);
+  const receipt=response?.receipt;
+  if(!receipt||receipt.operation!==request.operation||receipt.action!==request.action||
+     (request.action==='buy'&&receipt.item!==request.item)||typeof response.replayed!=='boolean')
+   throw new Error('invalid wallet receipt');
+  // A failure to remove keeps the exact request recoverable. Server replay is idempotent.
+  storage.removeItem(prefix+request.operation);
+  return {view,receipt,replayed:response.replayed};
+ }
+ return Object.freeze({
+  pending,
+  refresh:()=>exclusive(async()=>requireView(await transport.snapshot(),account)),
+  start:(action,item)=>exclusive(async()=>{
+   if(pending().length)throw new Error('recover pending wallet operation first');
+   const operation=newOperation(),request=action==='daily'&&item===undefined?{action,operation}:{action,operation,item};
+   if(!validRequest(request))throw new Error('invalid wallet action');
+   const key=prefix+operation;
+   if(storage.getItem(key)!==null)throw new Error('operation id collision');
+   // Verify durable storage before network transmission; no optimistic grant or debit.
+   const encoded=JSON.stringify(request);
+   storage.setItem(key,encoded);
+   if(storage.getItem(key)!==encoded)throw new Error('wallet journal not persisted');
+   return send(request);
+  }),
+  retry:operation=>exclusive(async()=>{
+   const request=pending().find(r=>r.operation===operation);
+   if(!request)throw new Error('pending wallet operation not found');
+   return send(request);
+  })
+ });
+}
