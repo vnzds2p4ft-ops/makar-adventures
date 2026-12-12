@@ -1,0 +1,30 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),Module=require('node:module'),ts=require('typescript');
+Module._extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,f);
+class Point{constructor(){this.set(0);}set(x,y=x){this.x=x;this.y=y;}}
+class Container{constructor(){this.children=[];this.position=new Point();this.scale=new Point();this.scale.set(1);this.events={};}addChild(...a){this.children.push(...a);return a[0];}on(k,fn){this.events[k]=fn;return this;}}
+class Graphics extends Container{};for(const k of ['clear','circle','roundRect','fill','stroke'])Graphics.prototype[k]=function(){return this;};
+class Sprite extends Container{constructor(t){super();this.texture=t;}}
+class Label extends Container{constructor(t,style){super();this.text=t;this.style=style;}get width(){return String(this.text).length*this.style.fontSize*.56*this.scale.x;}}
+class Rectangle{constructor(x,y,width,height){Object.assign(this,{x,y,width,height});}}
+const {weekOf,freshEvents,EVENTS}=require('../src/match3/Events.ts');
+const wallet={coins:123,crystals:47,lives:5,nextLifeAt:0,unlimitedUntil:0,bestStars:{1:3,2:2},events:freshEvents(weekOf(Date.now()))};
+let count=17;
+const assets={async load(url){const name=new URL(url).pathname.split('/').pop();const p=fs.readFileSync('public/premium-home/reference/'+name);return {width:p.readUInt32BE(16),height:p.readUInt32BE(20)};}};
+global.document={baseURI:'https://example.com/'};
+const orig=Module._load;Module._load=function(r,p,m){const mocks={'pixi.js':{Container,Graphics,Sprite,Rectangle,Assets:assets},'./Label':{Label},'./GameTypography':{gameTypography:fontSize=>({fontSize})},'../utils/gameFeedback':{feedback(){}},'../utils/economy':{economy:{snapshot:()=>wallet},timerText:()=> '0:30'},'../match3/Campaign':{completedCount:()=>count}};return r in mocks?mocks[r]:orig.call(this,r,p,m);};
+const {ReferenceHome}=require('../src/ui/ReferenceHome.ts');
+(async()=>{
+const calls=[],actions=Object.fromEntries(['profile','shop','settings','events','gallery','play'].map(k=>[k,()=>calls.push(k)]));actions.nav=i=>calls.push('nav'+i);
+const home=await ReferenceHome.load(actions);home.resize(390,844,{top:44,bottom:34,left:0,right:0});home.refresh(18,'Атлантида');
+const label=k=>home.labels.get(k).text;
+assert.equal(label('coins'),'123');assert.equal(label('crystals'),'47');assert.equal(label('stars'),'5');assert.equal(label('lives'),'5');assert.equal(label('lifeTime'),'Полные');assert.equal(label('play'),'Уровень 18');assert.equal(label('progress'),'Картина 1 · 17/30');
+assert.equal(label('eventCount'),'Недельные задания');
+wallet.events.counts.race=EVENTS.race.target;home.refresh(18,'Атлантида');assert.equal(label('eventCount'),'Награды: 1');
+wallet.events.claimed.push('race');home.refresh(18,'Атлантида');assert.equal(label('eventCount'),'Недельные задания');
+wallet.unlimitedUntil=Date.now()+60000;home.refresh(18,'Атлантида');assert.equal(label('lives'),'∞');
+count=18;home.refresh(19,'Атлантида');assert.equal(label('progress'),'Картина 1 · 18/30');assert.equal(label('play'),'Уровень 19');
+const hits=home.children.filter(c=>c.hitArea);for(const h of hits)h.events.pointertap();
+for(const k of ['profile','shop','settings','events','gallery','play','nav0','nav1','nav2','nav3','nav4'])assert.ok(calls.includes(k),'missing action '+k);
+assert.equal(hits.length,20);
+console.log('Reference overlay live wallet, progression, reward and all navigation action checks passed (Pixi doubles)');
+})().catch(e=>{console.error(e);process.exitCode=1;});

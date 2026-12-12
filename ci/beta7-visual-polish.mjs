@@ -91,6 +91,7 @@ if (fs.existsSync('makar-beta-8-sapphire.zip')) {
             execFileSync('unzip',['-tq',referenceHomeArchive],{stdio:'inherit'});
             execFileSync('unzip',['-oq',referenceHomeArchive],{stdio:'inherit'});
             await import('./beta1022-reference-install.mjs');
+            await import('./beta10221-reference-tests.mjs');
         }else console.log('BETA 10.2.2 approved Home archive not uploaded; keep previous working Home.');
     }
 } else {
