@@ -127,6 +127,7 @@ if (fs.existsSync('makar-beta-8-sapphire.zip')) {
                                 await import('./beta1033-mobile.mjs');
                                 await import('./beta1034-smooth.mjs');
                                 await import('./beta1035-windows.mjs');
+                                await import('./beta1036-type.mjs');
                             }else console.log('BETA 10.3.1 asset cleanup archive pending; approved previous assets retained.');
                         }else console.log('BETA 10.2.6 shop archive pending; existing shop retained.');
                     }else console.log('BETA 10.2.5 team archive pending; existing team retained.');

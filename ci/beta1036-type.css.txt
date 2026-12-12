@@ -1,0 +1,28 @@
+/* BETA 10.3.6 — typography roles for main menu and account/event windows. */
+:root{
+ --makar-display-font:"Makar Sapphire Soft","M PLUS Rounded 1c",system-ui,sans-serif;
+ --makar-reading-font:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ --makar-title-size:clamp(20px,5.6vw,28px);
+ --makar-heading-size:clamp(15px,4.2vw,21px);
+ --makar-action-size:clamp(12px,3.5vw,16px);
+ --makar-body-size:clamp(13px,3.65vw,16px);
+ --makar-caption-size:clamp(11px,3.1vw,14px);
+}
+:is(.premium-map-page,.premium-rating,.premium-team,.premium-shop,#makar-social-account,#makar-online-events){font-family:var(--makar-display-font)!important;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+:is(.premium-map-page,.premium-rating,.premium-team,.premium-shop,#makar-social-account,#makar-online-events) :is(h1,h2,h3,button,summary){font-family:var(--makar-display-font)!important;font-weight:900}
+:is(.premium-rating,.premium-team,.premium-shop,#makar-social-account,#makar-online-events) :is(p,label){font-family:var(--makar-reading-font);font-size:var(--makar-body-size);line-height:1.4;overflow-wrap:anywhere}
+:is(.premium-rating,.premium-team,.premium-shop,#makar-social-account,#makar-online-events) :is(input,textarea,select){font-family:var(--makar-reading-font)!important;font-size:16px!important;line-height:1.3;letter-spacing:normal}
+:is(.premium-rating,.premium-team,.premium-shop,#makar-social-account,#makar-online-events) :is(h1,h2){font-size:var(--makar-title-size);line-height:1.16;overflow-wrap:anywhere}
+:is(.premium-rating,.premium-team,.premium-shop,#makar-social-account,#makar-online-events) h3{font-size:var(--makar-heading-size);line-height:1.25;overflow-wrap:anywhere}
+:is(.premium-rating,.premium-team,.premium-shop) :is(.rating-button,.team-button,.shop-button){font-family:var(--makar-display-font)!important;font-weight:900;font-size:var(--makar-action-size);line-height:1.2;text-shadow:0 1px 2px #102452b3}
+:is(.premium-rating,.premium-team,.premium-shop) :is(.rating-tab,.team-tab,.shop-tab){font-family:var(--makar-display-font)!important;font-weight:900;line-height:1.18}
+:is(.premium-rating,.premium-team,.premium-shop) :is(.rating-muted,.team-muted,.shop-muted){font-family:var(--makar-reading-font);font-size:var(--makar-caption-size);line-height:1.4}
+.premium-map-page :is(.continue,.map-actions a,.world-jump){font-family:var(--makar-display-font);font-weight:900;font-size:var(--makar-action-size);line-height:1.2;text-shadow:0 1px 2px #102452aa}
+.premium-map-page #summary{font-family:var(--makar-reading-font);font-size:var(--makar-caption-size);line-height:1.35}
+:is(.premium-map-page,.premium-rating,.premium-team,.premium-shop) :is(.rating-score,.map-wallet-item,.shop-resource,.preview-node,.level){font-variant-numeric:tabular-nums;letter-spacing:0}
+#makar-shared-dock .makar-dock-label{font-family:var(--makar-display-font);font-weight:900;letter-spacing:0;line-height:1.08;text-shadow:0 1px 2px #1c1245,0 2px 0 #25144f}
+#makar-shared-dock .makar-dock-tab{min-width:0}
+@media(max-width:350px){
+ :root{--makar-action-size:12px;--makar-body-size:13px}
+ #makar-shared-dock .makar-dock-label{font-size:10px}
+}
