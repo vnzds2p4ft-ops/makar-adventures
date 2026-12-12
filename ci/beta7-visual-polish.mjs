@@ -85,6 +85,13 @@ if (fs.existsSync('makar-beta-8-sapphire.zip')) {
         await import('./beta1016-life-exchange.mjs');
         await import('./beta1017-online-events.mjs');
         await import('./beta1018-security.mjs');
+        // BETA 10.2.2: use the user-approved raster archive, not regenerated assets.
+        const referenceHomeArchive='makar-beta-10.2.2-home-reference.zip';
+        if(fs.existsSync(referenceHomeArchive)){
+            execFileSync('unzip',['-tq',referenceHomeArchive],{stdio:'inherit'});
+            execFileSync('unzip',['-oq',referenceHomeArchive],{stdio:'inherit'});
+            await import('./beta1022-reference-install.mjs');
+        }else console.log('BETA 10.2.2 approved Home archive not uploaded; keep previous working Home.');
     }
 } else {
     console.log('Sapphire archive not yet uploaded; retaining BETA 7.2 artwork.');
