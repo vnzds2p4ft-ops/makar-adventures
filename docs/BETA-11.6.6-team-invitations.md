@@ -1,0 +1,2 @@
+# BETA 11.6.6 — Premium Team Invitations
+11.6.4 passed both CI workflows. Preserve existing single-use 24-hour invitations and role-change invalidation. Add maximum 10 active invitations per team, reject creation for full teams, purge expired entries when creating, return expiry metadata, expose count and next expiry to moderators without listing codes, leader-only revoke-all operation. Tests cover limit, redemption, role changes, expiry, revocation and independent teams. No friend invitation changes, new UI, delivery, or deployment. CI pending; next 11.6.7 achievements.

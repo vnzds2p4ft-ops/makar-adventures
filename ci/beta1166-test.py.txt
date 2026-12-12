@@ -1,0 +1,44 @@
+import tempfile,unittest,time
+from pathlib import Path
+from social import Social,SocialError
+from premium_rankings import initialize
+from premium_teams import initialize_teams,action,state
+
+class TeamInvitationManagementTests(unittest.TestCase):
+    def test_limit_expiry_revoke_and_team_scope(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s=Social(Path(tmp)/'invites.db');initialize(s);initialize_teams(s)
+            a,b,c,d=[s.register('teaminvite'+str(i),'fixture-password-for-tests')['token'] for i in range(4)]
+            ids=[s.me(t)['id'] for t in (a,b,c,d)]
+            with s.db() as db:
+                for p in ids:
+                    for n in range(1,20):
+                        db.execute('INSERT INTO rank_verified_clears VALUES(?,?,?)',(p,n,1))
+            action(s,a,{'action':'create','name':'Explorers'})
+            action(s,d,{'action':'create','name':'Rangers'})
+            other=action(s,d,{'action':'invite'})
+            invitations=[action(s,a,{'action':'invite'}) for _ in range(10)]
+            self.assertTrue(all(q['expires']>int(time.time()) for q in invitations))
+            self.assertEqual(state(s,a)['invitations']['active'],10)
+            self.assertNotIn('invitations',state(s,b))
+            with self.assertRaises(SocialError):action(s,a,{'action':'invite'})
+            action(s,b,{'action':'redeem','code':invitations[0]['code']})
+            self.assertEqual(state(s,a)['invitations']['active'],9)
+            self.assertNotIn('invitations',state(s,b))
+            with self.assertRaises(SocialError):action(s,c,{'action':'redeem','code':invitations[0]['code']})
+            with self.assertRaises(SocialError):action(s,b,{'action':'invites_revoke_all'})
+            action(s,a,{'action':'deputy','player':ids[1],'enabled':True})
+            self.assertEqual(state(s,b)['invitations']['active'],0)
+            inv=action(s,b,{'action':'invite'})
+            with self.assertRaises(SocialError):action(s,b,{'action':'invites_revoke_all'})
+            self.assertEqual(action(s,a,{'action':'invites_revoke_all'})['revoked'],1)
+            with self.assertRaises(SocialError):action(s,c,{'action':'redeem','code':inv['code']})
+            self.assertEqual(state(s,d)['invitations']['active'],1)
+            action(s,c,{'action':'redeem','code':other['code']})
+            self.assertEqual(state(s,d)['invitations']['active'],0)
+            expired=action(s,a,{'action':'invite'})
+            with s.db() as db:
+                db.execute('UPDATE invites SET expires=? WHERE team=?',(int(time.time())-1,state(s,a)['team']['id']))
+            self.assertEqual(state(s,a)['invitations']['active'],0)
+            action(s,a,{'action':'invite'})
+            self.assertEqual(state(s,a)['invitations']['active'],1)
