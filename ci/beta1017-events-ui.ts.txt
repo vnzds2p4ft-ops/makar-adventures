@@ -1,0 +1,42 @@
+interface PilotEventEntry{week:number;ends_at:number;claim_until:number;joined:boolean;wins:number;target:number;reward_coins:number;claimed:{coins:number;claimed:number}|null;claimable:boolean;}
+function openOnlineEvents(){
+    if(document.getElementById('makar-online-events'))return;
+    const d=document.createElement('dialog');d.id='makar-online-events';d.setAttribute('aria-label','Онлайн-события');
+    Object.assign(d.style,{width:'min(350px,86vw)',maxHeight:'85dvh',overflow:'auto',padding:'14px',border:'3px solid #e9bf67',borderRadius:'20px',background:'#fff3d7',color:'#102452',fontFamily:'Makar Sapphire Soft, system-ui'});
+    const line=(p:HTMLElement,s:string,tag='p')=>{const el=document.createElement(tag);el.textContent=s;p.append(el);return el;};
+    line(d,'Недельный турнир','h2');line(d,'Тестовая лига: только серверные победы после вступления. Награды относятся к отдельному облачному кошельку.');
+    const status=line(d,'');status.setAttribute('role','status');
+    const body=document.createElement('section');d.append(body);
+    const session=token;let busy=false,seq=0,notice='';
+    const active=()=>d.open&&session===token;
+    const button=(p:HTMLElement,s:string,fn:()=>void)=>{const b=document.createElement('button');b.type='button';b.textContent=s;Object.assign(b.style,{minHeight:'44px',padding:'8px 12px',margin:'4px',font:'inherit',borderRadius:'12px',background:'#153c78',color:'#fff',border:'2px solid #d9af58'});b.onclick=fn;p.append(b);return b;};
+    async function act(action:string,week:number){
+        if(busy||!active())return;busy=true;
+        try{await request('/events/pilot/v1/action',{action,week});notice=action==='join'?'Ты участвуешь!':'Награда получена.';}
+        catch{notice='Не удалось выполнить действие. Обнови данные.';}
+        finally{busy=false;if(active())void refresh();}
+    }
+    async function refresh(){
+        if(busy||!active())return;
+        const id=++seq;body.replaceChildren();status.textContent='Загрузка…';
+        try{
+            const s=await request<{mode:string;current:PilotEventEntry;previous:PilotEventEntry;rows:{rank:number;alias:string;country:string;wins:number;own:boolean}[];own_rank:number|null}>('/events/pilot/v1');
+            if(!active()||seq!==id)return;
+            if(s.mode!=='pilot-weekly-event-v1'||!Array.isArray(s.rows))throw Error('invalid event');
+            status.textContent=notice||'До '+new Date(s.current.ends_at*1000).toLocaleString();notice='';
+            line(body,'Личное испытание','h3');
+            line(body,s.current.wins+'/'+s.current.target+' побед · '+s.current.reward_coins+' тестовых монет');
+            const bar=document.createElement('progress');bar.max=s.current.target;bar.value=Math.min(s.current.wins,s.current.target);bar.setAttribute('aria-label','Прогресс испытания');body.append(bar);
+            if(!s.current.joined)button(body,'Участвовать',()=>void act('join',s.current.week));
+            else button(body,'Играть',()=>openPilotChallenge());
+            if(s.current.claimed)line(body,'Награда получена: '+s.current.claimed.coins);
+            else if(s.current.claimable)button(body,'Забрать награду',()=>void act('claim',s.current.week));
+            if(s.previous.claimable)button(body,'Награда прошлой недели',()=>void act('claim',s.previous.week));
+            line(body,'Таблица турнира','h3');line(body,s.own_rank===null?'Место не присвоено':'Твоё место: '+s.own_rank);
+            if(!s.rows.length)line(body,'Пока нет результатов участников.');
+            for(const r of s.rows){const p=line(body,r.rank+'. '+r.alias+' · '+r.country+' · '+r.wins+(r.own?' · Ты':''));if(r.own)p.style.fontWeight='bold';}
+            line(body,'Публичность зависит от согласия на участие в рейтинге. Командная битва и награды за места пока закрыты.');
+        }catch{if(active()&&id===seq)status.textContent='События недоступны. Попробуй обновить.';}
+    }
+    button(d,'Обновить',()=>void refresh());button(d,'Закрыть',()=>d.close());d.addEventListener('close',()=>{seq++;d.remove();},{once:true});document.body.append(d);d.showModal();void refresh();
+}

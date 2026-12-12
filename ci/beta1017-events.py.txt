@@ -1,0 +1,84 @@
+"""Weekly opt-in challenge and tournament, credited only by server pilot wins."""
+import time
+from social import SocialError
+from premium_rankings import account
+from verified_attempts import VERSION
+from cloud_wallet import read,public,CAP
+WEEK=604800
+TARGET=3
+REWARD=100
+def week(now):return (now//86400-(now//86400+3)%7)*86400
+
+def initialize_events(service):
+    with service.db() as c:
+        c.executescript("""CREATE TABLE IF NOT EXISTS pilot_event_entries_v1(
+          player TEXT NOT NULL REFERENCES credentials(player), week INTEGER NOT NULL,
+          joined INTEGER NOT NULL, wins INTEGER NOT NULL DEFAULT 0,
+          PRIMARY KEY(player,week));
+        CREATE TABLE IF NOT EXISTS pilot_event_points_v1(
+          attempt TEXT PRIMARY KEY, player TEXT NOT NULL, week INTEGER NOT NULL,
+          FOREIGN KEY(player,week) REFERENCES pilot_event_entries_v1(player,week));
+        CREATE TABLE IF NOT EXISTS pilot_event_claims_v1(
+          player TEXT NOT NULL, week INTEGER NOT NULL, coins INTEGER NOT NULL,
+          claimed INTEGER NOT NULL, PRIMARY KEY(player,week),
+          FOREIGN KEY(player,week) REFERENCES pilot_event_entries_v1(player,week));
+        CREATE TRIGGER IF NOT EXISTS pilot_event_win_v1 AFTER INSERT ON pilot_wins_v1
+          WHEN NEW.version='match3-core-pilot-v1'
+          BEGIN
+            INSERT OR IGNORE INTO pilot_event_points_v1(attempt,player,week)
+            SELECT NEW.attempt,e.player,e.week FROM pilot_event_entries_v1 e
+              WHERE e.player=NEW.player AND NEW.won_at>=e.joined
+                AND NEW.won_at>=e.week AND NEW.won_at<e.week+604800;
+            UPDATE pilot_event_entries_v1 SET wins=wins+changes()
+              WHERE player=NEW.player AND NEW.won_at>=joined
+                AND NEW.won_at>=week AND NEW.won_at<week+604800;
+          END;""")
+
+def entry(c,player,w,now):
+    e=c.execute('SELECT wins FROM pilot_event_entries_v1 WHERE player=? AND week=?',(player,w)).fetchone()
+    claim=c.execute('SELECT coins,claimed FROM pilot_event_claims_v1 WHERE player=? AND week=?',(player,w)).fetchone()
+    return {'week':w,'ends_at':w+WEEK,'claim_until':w+2*WEEK,'joined':e is not None,
+            'wins':e['wins'] if e else 0,'target':TARGET,'reward_coins':REWARD,
+            'claimed':dict(claim) if claim else None,
+            'claimable':bool(e and e['wins']>=TARGET and not claim and w<=now<w+2*WEEK)}
+
+def state(service,token):
+    now=int(time.time());w=week(now)
+    with service.db() as c:
+        c.execute('BEGIN');player=account(service,c,token)
+        rows=c.execute("""WITH scores AS (
+          SELECT e.player,e.wins,p.alias,p.country FROM pilot_event_entries_v1 e
+          JOIN rank_public p ON p.player=e.player WHERE e.week=? AND e.wins>0),
+          ranked AS (SELECT *,rank() OVER(ORDER BY wins DESC) AS rank,
+            row_number() OVER(ORDER BY wins DESC,alias COLLATE NOCASE,player) AS position FROM scores)
+          SELECT * FROM ranked WHERE position<=100 OR player=? ORDER BY position""",(w,player)).fetchall()
+        return {'mode':'pilot-weekly-event-v1','server_time':now,'current':entry(c,player,w,now),
+            'previous':entry(c,player,w-WEEK,now),
+            'rows':[{k:r[k] for k in ('rank','alias','country','wins')}|{'own':r['player']==player} for r in rows if r['position']<=100],
+            'own_rank':next((r['rank'] for r in rows if r['player']==player),None),
+            'campaign_credit':False,'team_battle_available':False}
+
+def action(service,token,data):
+    if not isinstance(data,dict):raise SocialError(400,'invalid event action')
+    cmd=data.get('action');w=data.get('week');now=int(time.time());current=week(now)
+    if set(data)!={'action','week'} or cmd not in ('join','claim') or type(w) is not int or w not in (current,current-WEEK):
+        raise SocialError(400,'invalid event week or action')
+    with service.db() as c:
+        c.execute('BEGIN IMMEDIATE');player=account(service,c,token)
+        if cmd=='join':
+            if w!=current:raise SocialError(409,'event closed')
+            c.execute('INSERT OR IGNORE INTO pilot_event_entries_v1(player,week,joined) VALUES(?,?,?)',(player,w,now))
+            return {'ok':True,'entry':entry(c,player,w,now)}
+        previous=c.execute('SELECT coins,claimed FROM pilot_event_claims_v1 WHERE player=? AND week=?',(player,w)).fetchone()
+        if previous:return {'ok':True,'replayed':True,'entry':entry(c,player,w,now)}
+        if not entry(c,player,w,now)['claimable']:raise SocialError(409,'reward unavailable')
+        wallet=read(c,player,now);coins=min(REWARD,CAP-wallet['coins'])
+        c.execute('UPDATE cloud_wallet_v1 SET coins=coins+? WHERE player=?',(coins,player))
+        c.execute('INSERT INTO pilot_event_claims_v1 VALUES(?,?,?,?)',(player,w,coins,now))
+        wallet['coins']+=coins
+        return {'ok':True,'replayed':False,'entry':entry(c,player,w,now),'wallet':public(c,player,wallet,now)}
+
+def history(service,token):
+    with service.db() as c:
+        player=account(service,c,token)
+        return {'claims':[dict(r) for r in c.execute('SELECT week,coins,claimed FROM pilot_event_claims_v1 WHERE player=? ORDER BY week DESC LIMIT 52',(player,))]}

@@ -1,0 +1,54 @@
+import tempfile,unittest,sqlite3,json
+from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
+from unittest.mock import patch
+from social import Social,SocialError
+from premium_rankings import initialize,participation,standings
+from verified_attempts import initialize_attempts,create_attempt,move,GOAL,ROWS,COLS
+from cloud_wallet import initialize_wallet,snapshot
+from online_events import initialize_events,state,action,history,week,WEEK
+
+class TestOnlineEvents(unittest.TestCase):
+    def test_weekly_verified_event(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s=Social(Path(tmp)/'test.db');initialize(s);initialize_attempts(s);initialize_wallet(s);initialize_events(s);initialize_events(s)
+            a=s.register('eventone','test-password-123')['token'];b=s.register('eventtwo','test-password-123')['token']
+            participation(s,a,{'enabled':True,'alias':'Makar','country':'UA'})
+            participation(s,b,{'enabled':True,'alias':'Explorer','country':'PL'})
+            now=1797048000;w=week(now)
+            def win(token):
+                p=create_attempt(s,token,{})
+                board=[[1,1,2,3,4,2,3],[2,3,1,4,2,3,4]]+[[2+(r+c)%3 for c in range(COLS)] for r in range(2,ROWS)]
+                # Internal test fixture sets an almost-completed board; production has no such route.
+                with s.db() as c:c.execute('UPDATE verified_pilot_attempts SET board=?,collected=? WHERE id=?',(json.dumps(board),GOAL-3,p['id']))
+                q={'id':p['id'],'seq':0,'from':[0,2],'to':[1,2]}
+                result=move(s,token,q);self.assertEqual(result['status'],'won')
+                self.assertEqual(move(s,token,q),result)
+            with patch('online_events.time.time',return_value=now):
+                win(a);self.assertEqual(state(s,a)['current']['wins'],0)
+                action(s,a,{'action':'join','week':w});action(s,a,{'action':'join','week':w})
+                with self.assertRaises(SocialError):action(s,a,{'action':'claim','week':w})
+                with self.assertRaises(SocialError):action(s,a,{'action':'join','week':w,'wins':100})
+                s.personal_progress(a,100)
+                self.assertEqual(state(s,a)['current']['wins'],0)
+                for _ in range(3):win(a)
+                self.assertEqual(state(s,a)['current']['wins'],3);self.assertEqual(state(s,a)['own_rank'],1)
+                self.assertTrue(state(s,a)['current']['claimable'])
+                self.assertEqual(state(s,b)['current']['wins'],0)
+                self.assertEqual(snapshot(s,a)['coins'],0)
+                with s.db() as c:c.execute("CREATE TRIGGER event_fail BEFORE INSERT ON pilot_event_claims_v1 BEGIN SELECT RAISE(ABORT,'test'); END")
+                with self.assertRaises(sqlite3.Error):action(s,a,{'action':'claim','week':w})
+                self.assertEqual(snapshot(s,a)['coins'],0)
+                with s.db() as c:c.execute('DROP TRIGGER event_fail')
+                with ThreadPoolExecutor(3) as pool:results=list(pool.map(lambda _:action(s,a,{'action':'claim','week':w}),range(3)))
+                self.assertEqual(sum(not r['replayed'] for r in results),1)
+                self.assertEqual(snapshot(s,a)['coins'],100);self.assertEqual(snapshot(s,b)['coins'],0)
+                self.assertEqual(len(history(s,a)['claims']),1);self.assertEqual(history(s,b)['claims'],[])
+                self.assertEqual(standings(s,a,'global')['rows'],[])
+                participation(s,a,{'enabled':False});self.assertEqual(state(s,b)['rows'],[])
+                _,ft=s.provision_test_player('fixture',100)
+                with self.assertRaises(SocialError):state(s,ft)
+            with patch('online_events.time.time',return_value=w+WEEK):
+                self.assertFalse(state(s,a)['current']['joined']);self.assertEqual(state(s,a)['previous']['wins'],3)
+                self.assertIsNotNone(state(s,a)['previous']['claimed'])
+                with self.assertRaises(SocialError):action(s,a,{'action':'join','week':w})
