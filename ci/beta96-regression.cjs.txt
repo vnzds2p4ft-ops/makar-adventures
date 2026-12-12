@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),ts=require(process.env.TYPESCRIPT_PATH||'typescript');
+require.extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,f);
+const {Economy}=require('../src/match3/Economy.ts');
+const {PROFILE_NAME_KEY,normalizePlayerName,playerName,savePlayerName,profileSummary}=require('../src/match3/PremiumProfile.ts');
+let value=null,fail=false,n=0;
+const eq=(a,b)=>{assert.deepEqual(a,b);n++;};
+const storage={getItem:k=>{eq(k,PROFILE_NAME_KEY);return value;},setItem:(k,v)=>{eq(k,PROFILE_NAME_KEY);if(fail)throw Error('disk');value=v;}};
+eq(playerName(storage),'Искатель');eq(savePlayerName(storage,'  Макар  '),true);eq(playerName(storage),'Макар');
+for(const bad of ['', 'a','<script>','a\nb','a\u202eb','a'.repeat(21),null,12])eq(normalizePlayerName(bad),null);
+eq(normalizePlayerName('Ілля  25'),'Ілля 25');eq(normalizePlayerName('Makar_01'),'Makar_01');
+fail=true;eq(savePlayerName(storage,'Explorer'),false);eq(playerName(storage),'Макар');
+eq(playerName({getItem(){throw Error('disk');}}),'Искатель');
+const now=1700000000000;
+const state=new Economy({getItem:()=>JSON.stringify({profile:{wins:8,losses:1,abandoned:1,streak:3,bestStreak:4},bestStars:{1:3,2:2,3:3,4:3,5:3,6:1},rewards:{claimed:['chest15']}}),setItem(){}},()=>now).snapshot();
+const p=profileSummary(state,30);eq(p.played,10);eq(p.winRate,80);eq(p.stars,15);eq(p.threeStars,4);eq(p.paintings,1);eq(p.fragments,0);eq(p.achievements.find(a=>a.id==='chest15').claimed,true);eq(p.achievements.find(a=>a.id==='chest45').ready,false);eq(p.achievements.find(a=>a.id==='first10').ready,true);
+const empty=new Economy({getItem:()=>null,setItem(){}},()=>now).snapshot();eq(profileSummary(empty,0).winRate,null);
+for(let i=0;i<=100;i++){const q=profileSummary(empty,i);eq(q.paintings,Math.min(3,Math.floor(i/30)));eq(q.fragments,i<90?i%30:null);}
+console.log(n+' local profile name, statistics and achievements assertions passed (no GPU rendering).');

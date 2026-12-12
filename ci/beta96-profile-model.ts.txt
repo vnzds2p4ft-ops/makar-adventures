@@ -1,0 +1,33 @@
+import type { EconomyState } from './Economy';
+import { MILESTONES } from './Economy';
+import { paintingState } from './PaintingAdventure';
+
+export const PROFILE_NAME_KEY='makar.profile.name.v1';
+type NameStorage=Pick<Storage,'getItem'|'setItem'>;
+export function normalizePlayerName(raw:unknown):string|null {
+    if(typeof raw!=='string')return null;
+    const value=raw.normalize('NFC').trim().replace(/ +/g,' ');
+    const length=Array.from(value).length;
+    if(length<2||length>20||!/^\p{L}[\p{L}\p{M}\p{N} _.-]*$/u.test(value))return null;
+    return value;
+}
+export function playerName(storage:NameStorage):string {
+    try{return normalizePlayerName(storage.getItem(PROFILE_NAME_KEY))??'Искатель';}
+    catch{return 'Искатель';}
+}
+export function savePlayerName(storage:NameStorage,raw:unknown):boolean {
+    const value=normalizePlayerName(raw);if(!value)return false;
+    try{storage.setItem(PROFILE_NAME_KEY,value);return true;}catch{return false;}
+}
+export function profileSummary(s:EconomyState,completed:number) {
+    const {wins,losses,abandoned,streak,bestStreak}=s.profile;
+    const played=wins+losses+abandoned;
+    const stars=Object.values(s.bestStars).reduce((a,b)=>a+b,0);
+    const threeStars=Object.values(s.bestStars).filter(v=>v===3).length;
+    const painting=paintingState(completed);
+    const achievements=Object.entries(MILESTONES).map(([id,m])=>{
+        const value=m.kind==='stars'?stars:completed;
+        return {id,target:m.target,value:Math.min(value,m.target),ready:value>=m.target,claimed:s.rewards.claimed.includes(id)};
+    });
+    return {wins,losses,abandoned,streak,bestStreak,played,winRate:played?Math.round(wins/played*100):null,stars,threeStars,completed,paintings:painting.finished,fragments:painting.available?painting.revealed:null,achievements};
+}
