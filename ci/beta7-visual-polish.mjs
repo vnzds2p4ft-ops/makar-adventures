@@ -93,6 +93,13 @@ if (fs.existsSync('makar-beta-8-sapphire.zip')) {
             await import('./beta1022-reference-install.mjs');
             await import('./beta10221-reference-tests.mjs');
             await import('./beta10222-full-bleed.mjs');
+            // BETA 10.2.3 approved map reference overlay, installed only after archive upload.
+            const referenceMapArchive='makar-beta-10.2.3-map-reference.zip';
+            if(fs.existsSync(referenceMapArchive)){
+                execFileSync('unzip',['-tq',referenceMapArchive],{stdio:'inherit'});
+                execFileSync('unzip',['-oq',referenceMapArchive],{stdio:'inherit'});
+                await import('./beta1023-map-reference-install.mjs');
+            }else console.log('BETA 10.2.3 map archive not yet uploaded; retaining existing map.');
         }else console.log('BETA 10.2.2 approved Home archive not uploaded; keep previous working Home.');
     }
 } else {
