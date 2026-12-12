@@ -1,0 +1,15 @@
+/* Separate training card; no changes to the active board. */
+#makar-tutorial{margin:12px 0;padding:12px;border:2px solid #d9aa59;border-radius:16px;background:linear-gradient(150deg,#285da5,#172a58);color:#fff}
+#makar-tutorial summary{cursor:pointer;min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;color:#ffe1a0}
+#makar-tutorial p{font-size:14px;line-height:1.45;margin:8px 0}
+#tutorial-lessons{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#makar-tutorial button{font:inherit;min-height:44px;border:1px solid #e6c77d;border-radius:10px;padding:6px 10px;background:#254a80;color:white;cursor:pointer}
+#makar-tutorial button[aria-pressed=true]{background:#3a741f;border-color:#ffe19c}
+#makar-tutorial button:disabled{opacity:.55;cursor:default}
+#tutorial-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:min(100%,220px);margin:12px auto}
+#tutorial-grid[hidden]{display:none}
+#makar-tutorial .training-cell{aspect-ratio:1;font-size:27px;line-height:1;background:#102c59}
+#makar-tutorial .color-1{color:#ff6878}#makar-tutorial .color-2{color:#79e277}#makar-tutorial .color-3{color:#78cfff}
+#makar-tutorial .training-cell.target{border:2px solid #ffe277}#makar-tutorial .training-cell.selected{background:#61539c;box-shadow:inset 0 0 0 2px #fff}
+#makar-tutorial .tutorial-actions{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+#makar-tutorial #tutorial-done{background:#347723}#tutorial-feedback{min-height:1.4em;color:#ffe2a1}

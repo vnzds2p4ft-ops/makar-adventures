@@ -1,0 +1,43 @@
+import {lessons,practiceGrid,practiceTargets,isPracticeSwap,loadTutorial,saveTutorial,tutorialKey} from './tutorial-model.mjs';
+const root=document.getElementById('makar-tutorial');
+if(root){
+ let progress=loadTutorial(localStorage),current=lessons[0],selected=-1,solved=false;
+ const by=id=>document.getElementById(id);
+ const list=by('tutorial-lessons'),title=by('tutorial-title'),text=by('tutorial-text'),grid=by('tutorial-grid'),feedback=by('tutorial-feedback'),done=by('tutorial-done');
+ function renderList(){
+  list.replaceChildren();
+  for(const lesson of lessons){
+   const b=document.createElement('button');b.type='button';b.textContent=lesson.title+(progress[lesson.id]==='done'?' ✓':progress[lesson.id]==='skipped'?' · пропущен':'');
+   b.setAttribute('aria-pressed',String(lesson.id===current.id));b.addEventListener('click',()=>{current=lesson;selected=-1;solved=false;render();});list.append(b);
+  }
+  by('tutorial-count').textContent=Object.values(progress).filter(v=>v==='done').length+'/'+lessons.length+' уроков';
+ }
+ function renderGrid(){
+  grid.replaceChildren();grid.hidden=!current.practice;
+  if(!current.practice)return;
+  const cells=practiceGrid.flat();if(solved)[cells[1],cells[4]]=[cells[4],cells[1]];
+  const icons=['','◆','●','▲'],names=['','Красная','Зелёная','Синяя'];
+  cells.forEach((v,i)=>{
+   const b=document.createElement('button');b.type='button';b.className='training-cell color-'+v+(practiceTargets.includes(i)?' target':'')+(selected===i?' selected':'');
+   b.textContent=icons[v];b.setAttribute('aria-label',names[v]+' фишка, клетка '+(i+1));b.disabled=solved;
+   b.addEventListener('click',()=>{
+    if(selected===-1){selected=i;renderGrid();return;}
+    const a=selected;selected=-1;
+    if(isPracticeSwap(a,i)){solved=true;feedback.textContent='Отлично! Три одинаковые фишки собраны.';done.disabled=false;}
+    else feedback.textContent='Попробуй обменять две подсвеченные фишки.';
+    renderGrid();
+   });grid.append(b);
+  });
+ }
+ function render(){renderList();title.textContent=current.title;text.textContent=current.text;feedback.textContent='';done.disabled=Boolean(current.practice&&!solved);done.textContent=current.practice?'Завершить урок':'Понятно';renderGrid();}
+ function finish(status){
+  const next=saveTutorial(localStorage,progress,current.id,status);
+  if(!next){feedback.textContent='Не удалось сохранить урок. Попробуй снова.';return;}
+  progress=next;const i=lessons.indexOf(current);current=lessons.slice(i+1).find(l=>!progress[l.id])||lessons.find(l=>!progress[l.id])||current;selected=-1;solved=false;render();
+  if(Object.keys(progress).length===lessons.length)feedback.textContent='Все уроки просмотрены или пропущены.';
+ }
+ done.addEventListener('click',()=>{if(!current.practice||solved)finish('done');});
+ by('tutorial-skip').addEventListener('click',()=>finish('skipped'));
+ by('tutorial-reset').addEventListener('click',()=>{try{localStorage.removeItem(tutorialKey);progress=loadTutorial(localStorage);current=lessons[0];selected=-1;solved=false;render();}catch{feedback.textContent='Не удалось сбросить уроки.';}});
+ render();
+}

@@ -1,0 +1,36 @@
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const {catalog}=require('../server/campaign_shadow.cjs');
+const U=require('../src/match3/Match3Utility.ts');
+(async()=>{
+ const t=await import('../public/tutorial-model.mjs');
+ assert.equal(t.lessons.length,12);assert.equal(new Set(t.lessons.map(l=>l.id)).size,12);
+ const g=t.practiceGrid.map(r=>r.slice());
+ assert.equal(U.match3GetMatches(g,undefined,3,[1,2,3]).length,0);
+ for(let a=0;a<9;a++)for(let b=0;b<9;b++){
+  const x={row:Math.floor(a/3),column:a%3},y={row:Math.floor(b/3),column:b%3},copy=g.map(r=>r.slice());
+  const adjacent=Math.abs(x.row-y.row)+Math.abs(x.column-y.column)===1;
+  if(adjacent)U.match3SwapPieces(copy,x,y);
+  assert.equal(t.isPracticeSwap(a,b),adjacent&&U.match3GetMatches(copy,undefined,3,[1,2,3]).length>0);
+ }
+ assert.equal(t.isPracticeSwap(1,4),true);
+ assert.equal(t.isPracticeSwap(-1,1),false);
+ for(const id of ['ice','vine','crate','stone','chest','lock']){
+  const first=catalog().find(s=>s.obstacles.some(o=>o.kind===id));
+  assert.equal(t.lessons.find(l=>l.id===id).level,first.id);
+ }
+ let value=null,writes=0;
+ const storage={getItem:k=>{assert.equal(k,t.tutorialKey);return value;},setItem:(k,v)=>{assert.equal(k,t.tutorialKey);value=v;writes++;}};
+ let progress=t.loadTutorial(storage);assert.equal(t.nextLesson(progress,1).id,'match');
+ progress=t.saveTutorial(storage,progress,'match','done');assert.equal(progress.match,'done');
+ progress=t.saveTutorial(storage,progress,'rocket','skipped');assert.equal(t.loadTutorial(storage).rocket,'skipped');
+ assert.equal(t.nextLesson(progress,1).id,'bomb');
+ assert.equal(t.saveTutorial(storage,progress,'fake','done'),false);assert.equal(writes,2);
+ assert.equal(t.saveTutorial({setItem(){throw Error('storage');}},progress,'bomb','done'),false);
+ assert.equal(progress.bomb,undefined);
+ assert.equal(Object.keys(t.loadTutorial({getItem:()=>'{'})).length,0);
+ assert.equal(Object.keys(t.normalizeProgress({match:'done',bad:'done',rocket:3})).length,1);
+ const html=fs.readFileSync('public/campaign.html','utf8');
+ assert.ok(html.includes('<details id="makar-tutorial">')&&html.includes('src="./tutorial-ui.mjs"'));
+ assert.ok(html.includes('id="tutorial-skip"')&&html.includes('id="tutorial-reset"'));
+ console.log('BETA 11.2.6 tutorial fixture agrees with shared match rules; first obstacle introductions, storage and optional map markup verified. No live board overlay or device rendering claim.');
+})().catch(e=>{console.error(e);process.exitCode=1;});

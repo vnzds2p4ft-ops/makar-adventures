@@ -1,0 +1,43 @@
+// Training progress is local and separate from campaign and rewards.
+export const tutorialKey='makar.tutorial.v1';
+export const lessons=Object.freeze([
+ {id:'match',level:1,title:'Первая комбинация',text:'Поменяй соседние фишки местами, чтобы собрать три одинаковые в ряд. Выбери две подсвеченные клетки.',practice:true},
+ {id:'rocket',level:1,title:'Ракеты',text:'Ракета очищает ряд или столбец в зависимости от направления.'},
+ {id:'bomb',level:1,title:'Бомба',text:'Бомба поражает область вокруг себя. Соседние бонусы могут запустить цепную реакцию.'},
+ {id:'snitch',level:1,title:'Снитчи',text:'Снитчи летят к выбранным движком целям. Золотой снитч может поражать дополнительные цели.'},
+ {id:'sphere',level:1,title:'Радужная сфера',text:'Сфера действует на фишки выбранного цвета. Комбинация с другим бонусом меняет её эффект.'},
+ {id:'ice',level:6,title:'Лёд',text:'Лёд мешает свободному движению фишек. Повреждай его совпадениями рядом или прямым попаданием бонуса.'},
+ {id:'vine',level:8,title:'Лозы',text:'У лоз есть прочность. Следи за оставшимися слоями и используй совпадения или бонусы.'},
+ {id:'crate',level:10,title:'Ящики',text:'Уничтожай ящики рядом с комбинациями или прямыми попаданиями бонусов.'},
+ {id:'stone',level:12,title:'Камни',text:'Камни блокируют клетки. Используй бонусы, чтобы разрушать их.'},
+ {id:'chest',level:35,title:'Сундуки на поле',text:'Собирай комбинации рядом с сундуком или направляй бонус прямо в него.'},
+ {id:'lock',level:37,title:'Ключи и замки',text:'Собирай подходящие ключи, чтобы освобождать заблокированные клетки.'},
+ {id:'tools',level:1,title:'Игровые инструменты',text:'На нижней панели находятся доступные инструменты. Смотри на их количество и подсказку перед применением.'},
+]);
+export const practiceGrid=Object.freeze([Object.freeze([1,2,1]),Object.freeze([3,1,2]),Object.freeze([2,3,3])]);
+export const practiceTargets=Object.freeze([1,4]);
+export function isPracticeSwap(a,b){
+ if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<0||a>8||b>8)return false;
+ if(Math.abs(Math.floor(a/3)-Math.floor(b/3))+Math.abs(a%3-b%3)!==1)return false;
+ const cells=practiceGrid.flat();
+ [cells[a],cells[b]]=[cells[b],cells[a]];
+ return [0,1,2].some(i=>cells[i*3]===cells[i*3+1]&&cells[i*3+1]===cells[i*3+2]||cells[i]===cells[i+3]&&cells[i+3]===cells[i+6]);
+}
+export function normalizeProgress(raw){
+ const progress=Object.create(null);
+ if(raw&&typeof raw==='object'&&!Array.isArray(raw))for(const l of lessons){
+  if(raw[l.id]==='done'||raw[l.id]==='skipped')progress[l.id]=raw[l.id];
+ }
+ return progress;
+}
+export function loadTutorial(storage){
+ try{return normalizeProgress(JSON.parse(storage.getItem(tutorialKey)||'{}'));}catch{return normalizeProgress(null);}
+}
+export function saveTutorial(storage,progress,id,status){
+ if(!lessons.some(l=>l.id===id)||!['done','skipped'].includes(status))return false;
+ const next=normalizeProgress(progress);next[id]=status;
+ try{storage.setItem(tutorialKey,JSON.stringify(next));return next;}catch{return false;}
+}
+export function nextLesson(progress,level){
+ return lessons.find(l=>l.level<=level&&!progress[l.id])||null;
+}
