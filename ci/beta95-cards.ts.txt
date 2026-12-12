@@ -1,0 +1,48 @@
+    private shopCards() {
+        const labels: Record<ShopItem, string> = { refill: 'Пополнить жизни', unlimited15: 'Безлимит 15 мин', unlimited30: 'Безлимит 30 мин', unlimited60: 'Безлимит 60 мин' };
+        const tokens: Record<ShopItem, string> = { refill: '5/5', unlimited15: '15 мин', unlimited30: '30 мин', unlimited60: '60 мин' };
+        const reasons: Record<ShopStatus, string> = { available: '', invalid: 'Недоступно', busy: 'Идёт игра', unavailable: 'Нет сохранения', full: 'Жизни полные', funds: 'Мало средств', limit: 'Лимит 24 ч' };
+        const ids = Object.keys(SHOP) as ShopItem[];
+        const statuses = ids.map(id => economy.purchaseStatus(id));
+        this.lastShopKey = statuses.join('|');
+        const epoch = this.shopEpoch;
+        ids.forEach((id, i) => {
+            const x = i % 2 ? 75 : -75, y = -108 + Math.floor(i / 2) * 121;
+            const item = SHOP[id], status = statuses[i];
+            const selected = this.confirmation.selected(id) && status === 'available';
+            const plate = new Graphics().roundRect(x-71,y,142,115,12).fill(selected ? 0xffe7a5 : 0xfff3d7).stroke({color:selected ? 0x277ac8 : 0xc79942,width:selected ? 2.5 : 1.3});
+            plate.eventMode = 'none';
+            const art = windowArt('resource_lives_unlimited', 92, 33);
+            art.position.set(x,y+19);
+            const amount = new Label(tokens[id], windowText(12,true));
+            amount.position.set(x+12,y+19); fitWindowText(amount,54,16);
+            const name = new Label(labels[id],windowText(13));
+            name.position.set(x,y+46);fitWindowText(name,132,19);
+            const price = new Label(item.price+' '+(item.currency==='coins'?'монет':'кристаллов'),windowText(13));
+            price.position.set(x,y+65);fitWindowText(price,132,18);
+            const button = makarButton(status!=='available'?reasons[status]:selected?'Подтвердить':'Купить',()=>{
+                if(this.tab!=='shop'||epoch!==this.shopEpoch||economy.purchaseStatus(id)!=='available')return;
+                const now=performance.now();
+                if(!this.confirmation.selected(id)){
+                    this.confirmation.select(id,now);
+                    this.notice.text='Подтверди покупку';
+                    this.refresh();
+                    return;
+                }
+                if(!this.confirmation.consume(id,now))return;
+                const ok=economy.buy(id);
+                this.notice.text=ok?'Покупка получена!':'Покупка не выполнена';
+                this.refresh();
+                if(ok)feedback('ui');
+            });
+            button.setSize(128,32);button.setTone(selected?'gold':'green');button.position.set(x,y+94);button.setEnabled(status==='available');
+            this.body.addChild(plate,art,amount,name,price,button);
+        });
+        if(ids.some(id=>this.confirmation.selected(id))){
+            const cancel=makarButton('Отменить покупку',()=>{
+                if(epoch!==this.shopEpoch)return;
+                this.confirmation.clear();this.notice.text='';this.refresh();
+            },true);
+            cancel.setSize(170,26);cancel.position.set(0,146);this.body.addChild(cancel);
+        }
+    }

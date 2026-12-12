@@ -1,0 +1,22 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),ts=require(process.env.TYPESCRIPT_PATH||'typescript');
+require.extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,f);
+const {ShopConfirmation}=require('../src/match3/ShopConfirmation.ts');
+const {Economy,SHOP,ECONOMY_KEY}=require('../src/match3/Economy.ts');
+const c=new ShopConfirmation();let n=0;const eq=(a,b)=>{assert.deepEqual(a,b);n++;};
+for(const id of Object.keys(SHOP)){
+ eq(c.consume(id,1000),false);c.select(id,1000);eq(c.selected(id),true);
+ eq(c.consume(id,1001),false);eq(c.consume(id,1449),false);eq(c.consume(id,1450),true);
+ eq(c.consume(id,2000),false);eq(c.selected(id),false);
+ c.select(id,3000);c.clear();eq(c.consume(id,4000),false);
+}
+c.select('refill',5000);eq(c.consume('unlimited15',6000),false);eq(c.consume('refill',6000),true);
+let value=JSON.stringify({coins:1000,crystals:100,lives:3}),fail=false;
+const store={getItem:()=>value,setItem:(k,v)=>{eq(k,ECONOMY_KEY);if(fail)throw Error('disk');value=v;}};
+const e=new Economy(store,()=>1700000000000);
+function buy(id,t){return c.consume(id,t)&&e.buy(id);}
+c.select('unlimited15',0);eq(buy('unlimited15',50),false);eq(e.snapshot().coins,1000);
+eq(buy('unlimited15',450),true);eq(buy('unlimited15',451),false);eq(e.snapshot().coins,750);
+c.select('unlimited30',500);fail=true;eq(buy('unlimited30',950),false);eq(e.snapshot().crystals,100);eq(buy('unlimited30',1000),false);
+fail=false;c.select('unlimited30',1100);eq(buy('unlimited30',1550),true);eq(e.snapshot().crystals,90);
+eq(new Economy(store,()=>1700000000000).snapshot().coins,750);
+console.log(n+' Sapphire shop confirmation and actual wallet assertions passed (no GPU).');

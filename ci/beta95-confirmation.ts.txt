@@ -1,0 +1,15 @@
+import type { ShopItem } from './Economy';
+
+/** In-memory confirmation only; Economy remains the sole wallet writer. */
+export class ShopConfirmation {
+    private pending?: { id: ShopItem; started: number };
+    select(id: ShopItem, now: number) { this.pending = { id, started: now }; }
+    selected(id: ShopItem) { return this.pending?.id === id; }
+    clear() { this.pending = undefined; }
+    consume(id: ShopItem, now: number) {
+        const p = this.pending;
+        if (!p || p.id !== id || !Number.isFinite(now) || now - p.started < 450) return false;
+        this.clear();
+        return true;
+    }
+}
