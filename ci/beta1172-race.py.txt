@@ -27,7 +27,7 @@ def credit_win(c,player,attempt,level,difficulty,stars,now):
     won,period,end=evidence
     entry=c.execute("SELECT joined FROM premium_event_entries_v1 WHERE player=? AND event='royal_race' AND period=?",(player,period)).fetchone()
     # Strict timestamp excludes ambiguous same-second pre-enrollment finishes.
-    if not entry or won<=entry['joined'] or won>=end:return False
+    if not entry or won<=entry['joined'] or won>=end or now>=end:return False
     if c.execute('SELECT 1 FROM royal_race_closed_v1 WHERE period=?',(period,)).fetchone():return False
     return bool(c.execute('INSERT OR IGNORE INTO royal_race_points_v1 VALUES(?,?,?,?,?)',
                           (player,period,level,attempt,won)).rowcount)

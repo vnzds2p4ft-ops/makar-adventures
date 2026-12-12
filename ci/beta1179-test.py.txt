@@ -1,0 +1,114 @@
+"""Isolated HTTP + real private settlement integration, not live campaign proof."""
+import tempfile,unittest,threading,http.client,json,time
+from pathlib import Path
+from http.server import ThreadingHTTPServer
+from contextlib import ExitStack
+from unittest.mock import patch
+from social import Social,SocialError
+from cloud_beta import cloud_handler
+from cloud_wallet import snapshot
+from campaign_rewards import initialize_campaign_rewards,settle_reward
+from campaign_life import reserve_life
+from premium_rankings import participation
+from premium_teams import action,state
+from ranking_ledger import credit_first_clear
+from premium_event_system import RULES
+from event_rewards import claim_event_reward,DAY
+from event_integration import credit_all_events,close_competitions
+from weekly_rankings import week_bounds
+
+class EventIntegrationTests(unittest.TestCase):
+    def test_all_modes_http_and_rewards(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);dist=root/'dist';dist.mkdir()
+            (dist/'index.html').write_text('game')
+            s=Social(root/'events.sqlite');origin='https://test.example'
+            server=ThreadingHTTPServer(('127.0.0.1',0),cloud_handler(s,dist,'private-closed-beta-invite-123456',origin))
+            worker=threading.Thread(target=server.serve_forever,daemon=True);worker.start()
+            def call(path,token=None,data=None,expected=200,src=origin):
+                conn=http.client.HTTPConnection('127.0.0.1',server.server_port,timeout=8)
+                headers={'Origin':src}
+                if token:headers['Authorization']='Bearer '+token
+                if data is not None:headers['Content-Type']='application/json'
+                try:
+                    conn.request('GET' if data is None else 'POST','/social-api'+path,
+                        body=None if data is None else json.dumps(data).encode(),headers=headers)
+                    r=conn.getresponse()
+                    self.assertEqual(r.getheader('Cache-Control'),'no-store')
+                    payload=json.loads(r.read())
+                    self.assertEqual(r.status,expected,(path,payload))
+                    return payload
+                finally:conn.close()
+            try:
+                initialize_campaign_rewards(s)
+                a,b=[s.register('eventflow'+str(i),'fixture-password-for-tests')['token'] for i in range(2)]
+                player=s.me(a)['id']
+                period,end=week_bounds(int(time.time()));joined=period+100
+                with s.db() as db:
+                    for n in range(1,20):
+                        db.execute('INSERT INTO rank_verified_clears VALUES(?,?,?)',(player,n,1))
+                        db.execute('INSERT INTO campaign_reward_stars_v1 VALUES(?,?,?)',(player,n,3))
+                    db.execute('INSERT OR IGNORE INTO cloud_wallet_v1(player) VALUES(?)',(player,))
+                    db.execute('UPDATE cloud_wallet_v1 SET unlimited=? WHERE player=?',(end,player))
+                participation(s,a,{'enabled':True,'alias':'Explorer','country':'UA'})
+                action(s,a,{'action':'create','name':'Explorers'})
+                action(s,a,{'action':'open','open':True})
+                with patch('premium_event_system.time') as clock:
+                    clock.time.return_value=joined
+                    for key in RULES:
+                        self.assertTrue(call('/events/premium/v1/join',a,{'event':key,'period':period})['joined'])
+                    call('/events/premium/v1/join',b,{'event':'royal_race','period':period},403)
+                with s.db() as db:
+                    db.execute('BEGIN IMMEDIATE')
+                    for n in range(20,40):
+                        attempt=format(n,'032x');stamp=joined+n
+                        reserve_life(db,player,attempt,stamp)
+                        settle_reward(db,player,attempt,n,'hard','win',3,stamp)
+                        credit_first_clear(db,player,attempt,n,'hard',3,stamp)
+                        if n==20:
+                            with patch('event_integration.credit_daily',side_effect=RuntimeError('fixture failure')):
+                                with self.assertRaises(RuntimeError):credit_all_events(db,player,attempt,n,'hard',3,stamp)
+                            self.assertEqual(db.execute('SELECT count(*) FROM royal_race_points_v1').fetchone()[0],0)
+                            self.assertEqual(db.execute('SELECT count(*) FROM secret_adventure_steps_v1').fetchone()[0],0)
+                        self.assertTrue(all(credit_all_events(db,player,attempt,n,'hard',3,stamp).values()))
+                        self.assertFalse(any(credit_all_events(db,player,attempt,n,'hard',3,stamp).values()))
+                now=joined+50
+                modules=('premium_event_system','royal_race','treasure_hunt','magic_tournament',
+                         'makars_ascent','team_battle','secret_adventure','event_rewards')
+                with ExitStack() as stack:
+                    for mod in modules:stack.enter_context(patch(mod+'.time')).time.return_value=now
+                    base='/events/premium/v1'
+                    self.assertEqual(len(call(base,a)['events']),6)
+                    self.assertEqual(call(base+'/royal-race',a)['own_score'],20)
+                    self.assertEqual(call(base+'/treasure-hunt',a)['current']['total'],20)
+                    self.assertEqual(call(base+'/magic-tournament',a)['own_score'],180)
+                    self.assertTrue(call(base+'/makars-ascent',a)['current']['complete'])
+                    self.assertEqual(call(base+'/team-battle',a)['own_contribution'],20)
+                    self.assertTrue(call(base+'/secret-adventure',a)['current']['final_chest_unlocked'])
+                    self.assertTrue(all(q['completed'] for q in call(base+'/daily',a)['quests']))
+                    self.assertEqual(call(base+'/treasure-hunt',b)['current']['total'],0)
+                    for suffix in ('','/royal-race','/treasure-hunt','/magic-tournament','/makars-ascent','/team-battle','/secret-adventure','/daily'):
+                        call(base+suffix,expected=401)
+                        call(base+suffix,a,expected=403,src='https://evil.example')
+                before=snapshot(s,a)
+                personal=(('treasure_hunt',4),('makars_ascent',5),('secret_adventure',1),('daily_wins',1))
+                for family,tier in personal:
+                    self.assertFalse(claim_event_reward(s,a,family,period,tier,now)['replayed'])
+                    self.assertTrue(claim_event_reward(s,a,family,period,tier,now)['replayed'])
+                with self.assertRaises(SocialError):claim_event_reward(s,b,'secret_adventure',period,1,now)
+                with self.assertRaises(SocialError):claim_event_reward(s,a,'royal_race',period,1,now)
+                with s.db() as db:
+                    db.execute('BEGIN IMMEDIATE')
+                    with self.assertRaises(SocialError):close_competitions(db,period,end-1)
+                    self.assertTrue(all(close_competitions(db,period,end).values()))
+                    self.assertFalse(any(close_competitions(db,period,end).values()))
+                for family in ('royal_race','magic_tournament','team_battle'):
+                    r=claim_event_reward(s,a,family,period,1,end)
+                    self.assertEqual(r['receipt']['delta'],{'coins':500,'crystals':5})
+                    self.assertTrue(claim_event_reward(s,a,family,period,1,end)['replayed'])
+                after=snapshot(s,a)
+                self.assertEqual((after['coins']-before['coins'],after['crystals']-before['crystals']),(3000,29))
+                s.logout(a)
+                call('/events/premium/v1',a,expected=401)
+            finally:
+                server.shutdown();server.server_close();worker.join()

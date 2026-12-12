@@ -1,0 +1,43 @@
+"""Private event orchestration for future authoritative campaign verifier.
+The caller must validate the terminal attempt and persist its settlement
+and first-clear record in the same outer write transaction. Never expose
+these functions to unverified client, shadow, or pilot results.
+"""
+from royal_race import credit_win,finish_race
+from treasure_hunt import credit_find
+from magic_tournament import credit_magic,finish_magic
+from makars_ascent import credit_ascent
+from team_battle import credit_battle,finish_battle
+from secret_adventure import credit_adventure
+from event_rewards import credit_daily
+
+def credit_all_events(c,player,attempt,level,difficulty,stars,now):
+    if not c.in_transaction:raise RuntimeError('trusted write transaction required')
+    c.execute('SAVEPOINT premium_events_credit')
+    try:
+        args=(c,player,attempt,level,difficulty,stars,now)
+        result={name:fn(*args) for name,fn in (
+            ('royal_race',credit_win),('treasure_hunt',credit_find),
+            ('magic_tournament',credit_magic),('makars_ascent',credit_ascent),
+            ('team_battle',credit_battle),('secret_adventure',credit_adventure),
+            ('daily',credit_daily))}
+        c.execute('RELEASE premium_events_credit')
+        return result
+    except Exception:
+        c.execute('ROLLBACK TO premium_events_credit')
+        c.execute('RELEASE premium_events_credit')
+        raise
+
+def close_competitions(c,period,now):
+    if not c.in_transaction:raise RuntimeError('trusted write transaction required')
+    c.execute('SAVEPOINT premium_events_close')
+    try:
+        result={'royal_race':finish_race(c,period,now),
+                'magic_tournament':finish_magic(c,period,now),
+                'team_battle':finish_battle(c,period,now)}
+        c.execute('RELEASE premium_events_close')
+        return result
+    except Exception:
+        c.execute('ROLLBACK TO premium_events_close')
+        c.execute('RELEASE premium_events_close')
+        raise
