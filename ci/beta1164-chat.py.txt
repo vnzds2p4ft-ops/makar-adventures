@@ -1,0 +1,64 @@
+"""Private team chat history and monotonic read markers."""
+import time
+from social import SocialError
+from premium_teams import verified,membership,role
+
+def initialize_chat(service):
+    with service.db() as c:
+        c.executescript("""CREATE TABLE IF NOT EXISTS team_chat_read_v1(
+            player TEXT PRIMARY KEY REFERENCES members(player) ON DELETE CASCADE,
+            team TEXT NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+            last_read INTEGER NOT NULL CHECK(last_read>=0));
+        CREATE TABLE IF NOT EXISTS team_chat_rate_v1(
+            player TEXT PRIMARY KEY REFERENCES credentials(player),
+            window INTEGER NOT NULL, sent INTEGER NOT NULL CHECK(sent>=0));""")
+
+def reset_read(c,player,team):
+    last=c.execute('SELECT COALESCE(max(id),0) FROM messages WHERE team=?',(team,)).fetchone()[0]
+    c.execute('INSERT INTO team_chat_read_v1 VALUES(?,?,?) ON CONFLICT(player) DO UPDATE SET team=excluded.team,last_read=excluded.last_read',(player,team,last))
+
+def rate_guard(c,player,now):
+    if not c.in_transaction:raise RuntimeError('write transaction required')
+    row=c.execute('SELECT window,sent FROM team_chat_rate_v1 WHERE player=?',(player,)).fetchone()
+    window=now//60
+    sent=row['sent'] if row and row['window']>=window else 0
+    if sent>=10:raise SocialError(429,'chat rate limit')
+    c.execute('INSERT INTO team_chat_rate_v1 VALUES(?,?,?) ON CONFLICT(player) DO UPDATE SET window=excluded.window,sent=excluded.sent',(player,max(window,row['window']) if row else window,sent+1))
+
+def page(service,token,data):
+    if not isinstance(data,dict) or set(data)!={'before'}:raise SocialError(400,'invalid chat page')
+    before=data['before']
+    if before is not None and (type(before) is not int or not 1<=before<=9223372036854775807):
+        raise SocialError(400,'invalid chat cursor')
+    with service.db() as c:
+        c.execute('BEGIN');player=verified(service,c,token);team=membership(c,player)
+        ident=team['id'];moderator=role(c,player,team) in ('leader','deputy')
+        marker=c.execute('SELECT last_read FROM team_chat_read_v1 WHERE player=? AND team=?',(player,ident)).fetchone()
+        last=marker['last_read'] if marker else 0
+        unread=c.execute("""SELECT count(*) FROM messages m JOIN credentials a ON a.player=m.sender
+            WHERE m.team=? AND m.id>? AND m.sender<>?""",(ident,last,player)).fetchone()[0]
+        rows=c.execute("""SELECT m.id,COALESCE(r.alias,'Игрок '||substr(m.sender,1,6)) AS name,
+            m.body,m.created,m.sender FROM messages m JOIN credentials a ON a.player=m.sender
+            LEFT JOIN rank_public r ON r.player=m.sender
+            WHERE m.team=? AND (? IS NULL OR m.id<?) ORDER BY m.id DESC LIMIT 51""",(ident,before,before)).fetchall()
+        visible=rows[:50]
+        return {'mode':'verified-team-chat-v1','unread':unread,'last_read':last,
+                'next_before':visible[-1]['id'] if len(rows)>50 else None,
+                'messages':[{'id':r['id'],'name':r['name'],'body':r['body'],'created':r['created'],
+                'own':r['sender']==player,'unread':r['id']>last and r['sender']!=player,
+                'can_delete':r['sender']==player or moderator} for r in reversed(visible)]}
+
+def mark_read(service,token,data):
+    if not isinstance(data,dict) or set(data)!={'through'}:raise SocialError(400,'invalid read marker')
+    through=data['through']
+    if type(through) is not int or not 1<=through<=9223372036854775807:raise SocialError(400,'invalid read marker')
+    with service.db() as c:
+        c.execute('BEGIN IMMEDIATE');player=verified(service,c,token);team=membership(c,player)
+        ident=team['id']
+        if not c.execute('SELECT 1 FROM messages m JOIN credentials a ON a.player=m.sender WHERE m.id=? AND m.team=?',(through,ident)).fetchone():
+            raise SocialError(404,'message unavailable')
+        c.execute("""INSERT INTO team_chat_read_v1 VALUES(?,?,?) ON CONFLICT(player) DO UPDATE SET
+            last_read=CASE WHEN team=excluded.team THEN max(last_read,excluded.last_read) ELSE excluded.last_read END,
+            team=excluded.team""",(player,ident,through))
+        last=c.execute('SELECT last_read FROM team_chat_read_v1 WHERE player=?',(player,)).fetchone()[0]
+        return {'last_read':last}

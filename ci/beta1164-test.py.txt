@@ -1,0 +1,62 @@
+import tempfile,unittest,time
+from pathlib import Path
+from social import Social,SocialError
+from premium_rankings import initialize,participation
+from premium_teams import initialize_teams,action,state
+from team_chat_history import page,mark_read
+
+class TeamChatHistoryTests(unittest.TestCase):
+    def test_read_markers_history_and_moderation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s=Social(Path(tmp)/'chat.db');initialize(s);initialize_teams(s)
+            a,b,d=[s.register('chatfixture'+str(i),'fixture-password-for-tests')['token'] for i in range(3)]
+            ids=[s.me(t)['id'] for t in (a,b,d)]
+            with s.db() as c:
+                for p in ids:
+                    for level in range(1,20):
+                        c.execute('INSERT INTO rank_verified_clears VALUES(?,?,?)',(p,level,1))
+            for t,n in ((a,'Alpha'),(b,'Bravo'),(d,'Delta')):
+                participation(s,t,{'enabled':True,'alias':n,'country':'UA'})
+            action(s,a,{'action':'create','name':'Explorers'})
+            action(s,a,{'action':'open','open':True})
+            team=state(s,a)['team']['id']
+            action(s,a,{'action':'chat','body':'Welcome'})
+            action(s,b,{'action':'join','team':team})
+            self.assertEqual(page(s,b,{'before':None})['unread'],0)
+            action(s,b,{'action':'chat','body':'Hello'})
+            self.assertEqual(page(s,a,{'before':None})['unread'],1)
+            r=page(s,a,{'before':None})
+            self.assertEqual(page(s,a,{'before':None})['unread'],1)
+            mid=r['messages'][-1]['id']
+            self.assertEqual(mark_read(s,a,{'through':mid})['last_read'],mid)
+            self.assertEqual(mark_read(s,a,{'through':r['messages'][0]['id']})['last_read'],mid)
+            self.assertEqual(page(s,a,{'before':None})['unread'],0)
+            with self.assertRaises(SocialError):page(s,d,{'before':None})
+            with self.assertRaises(SocialError):action(s,b,{'action':'delete','id':r['messages'][0]['id']})
+            action(s,a,{'action':'delete','id':mid})
+            with self.assertRaises(SocialError):mark_read(s,b,{'through':mid})
+            with s.db() as c:
+                for i in range(55):
+                    c.execute('INSERT INTO messages(team,sender,body,created) VALUES(?,?,?,?)',(team,ids[0],str(i),1))
+            first=page(s,b,{'before':None})
+            second=page(s,b,{'before':first['next_before']})
+            self.assertEqual(len(first['messages']),50)
+            self.assertEqual(len(second['messages']),6)
+            self.assertFalse(set(m['id'] for m in first['messages']) & set(m['id'] for m in second['messages']))
+            self.assertEqual(first['unread'],55)
+            action(s,a,{'action':'kick','player':ids[1]})
+            with self.assertRaises(SocialError):page(s,b,{'before':None})
+            action(s,b,{'action':'join','team':team})
+            self.assertEqual(page(s,b,{'before':None})['unread'],0)
+    def test_rate_limit_even_after_deletion(self):
+        from team_chat_history import rate_guard
+        with tempfile.TemporaryDirectory() as tmp:
+            s=Social(Path(tmp)/'rate.db');initialize(s);initialize_teams(s)
+            token=s.register('ratefixture','fixture-password-for-tests')['token']
+            player=s.me(token)['id']
+            with s.db() as c:
+                c.execute('BEGIN IMMEDIATE')
+                for i in range(10):rate_guard(c,player,60)
+                with self.assertRaises(SocialError):rate_guard(c,player,60)
+                rate_guard(c,player,120)
+                self.assertEqual(c.execute('SELECT sent FROM team_chat_rate_v1 WHERE player=?',(player,)).fetchone()[0],1)
