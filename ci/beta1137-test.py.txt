@@ -1,0 +1,89 @@
+import concurrent.futures,json,tempfile,unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+from social import Social,SocialError
+from premium_rankings import initialize
+from cloud_wallet import initialize_wallet,snapshot,operate,history
+from campaign_life import reserve_life
+from campaign_rewards import initialize_campaign_rewards,settle_reward
+from campaign_inventory import grant_inventory,use_admitted_tool
+from campaign_shop import buy_tool_offer
+from campaign_daily import claim_quest
+
+class EconomyProtectionTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
+        self.s=Social(Path(self.tmp.name)/'protection.db')
+        initialize(self.s);initialize_wallet(self.s);initialize_campaign_rewards(self.s)
+        self.token=self.s.register('protecttester','test-password-123')['token'];self.player=self.s.me(self.token)['id']
+        self.other=self.s.register('protectother','test-password-123')['token']
+        self.now=20800*86400+120
+        self.snap()
+        with self.s.db() as c:c.execute('UPDATE cloud_wallet_v1 SET coins=250 WHERE player=?',(self.player,))
+    def clock(self):
+        return patch('cloud_wallet.time',SimpleNamespace(time=lambda:self.now))
+    def snap(self,token=None):
+        with self.clock():return snapshot(self.s,token or self.token)
+    def tx(self,fn,*args):
+        with self.s.db() as c:
+            c.execute('BEGIN IMMEDIATE')
+            return fn(c,self.player,*args,self.now)
+    def test_lost_response_and_competing_purchase(self):
+        q={'action':'buy','item':'unlimited15','operation':'1'*32}
+        with self.clock():
+            operate(self.s,self.token,q)
+            result=operate(self.s,self.token,q)
+            self.assertTrue(result['replayed'])
+            self.assertEqual(result['wallet']['coins'],0)
+            self.assertEqual(result['wallet']['unlimited'],self.now+900)
+            with self.assertRaises(SocialError):operate(self.s,self.token,{**q,'item':'refill'})
+            with self.assertRaises(SocialError):operate(self.s,self.token,{'action':'daily','operation':q['operation']})
+        self.assertEqual(len(history(self.s,self.token)['receipts']),1)
+        self.assertEqual(self.snap(self.other)['coins'],0)
+        with self.s.db() as c:c.execute('UPDATE cloud_wallet_v1 SET coins=250 WHERE player=?',(self.player,))
+        def compete(n):
+            try:return operate(self.s,self.token,{**q,'operation':f'{n:032x}'})
+            except SocialError:return None
+        with self.clock():
+            with concurrent.futures.ThreadPoolExecutor(2) as pool:results=list(pool.map(compete,[2,3]))
+        self.assertEqual(sum(r is not None for r in results),1)
+        self.assertEqual(self.snap()['coins'],0)
+        self.assertEqual(self.snap()['unlimited'],self.now+1800)
+    def test_corrupt_receipt_fails_closed(self):
+        q={'action':'daily','operation':'2'*32}
+        with self.clock():
+            r=operate(self.s,self.token,q)
+            original=json.dumps(r['receipt'])
+            for damaged in ('{',json.dumps({**r['receipt'],'operation':'3'*32}),json.dumps({**r['receipt'],'action':'buy'}),json.dumps({**r['receipt'],'delta':{'coins':True}})):
+                with self.s.db() as c:c.execute('UPDATE cloud_wallet_receipts_v1 SET receipt=? WHERE player=? AND operation=?',(damaged,self.player,q['operation']))
+                with self.assertRaises(SocialError):operate(self.s,self.token,q)
+                self.assertEqual(self.snap()['coins'],300)
+            with self.s.db() as c:c.execute('UPDATE cloud_wallet_receipts_v1 SET receipt=? WHERE player=? AND operation=?',(original,self.player,q['operation']))
+            self.assertTrue(operate(self.s,self.token,q)['replayed'])
+    def test_integrated_receipt_recovery(self):
+        a='a'*32
+        with patch('campaign_shop.TOOL_OFFERS',{'fixture':('coins',100,{'hammer':1})}):
+            p=self.tx(buy_tool_offer,'b'*32,'fixture')
+            self.assertTrue(self.tx(buy_tool_offer,'b'*32,'fixture')['replayed'])
+            self.assertEqual(p['wallet']['coins'],150)
+        self.assertTrue(self.tx(buy_tool_offer,'b'*32,'fixture')['replayed'])
+        g=self.tx(grant_inventory,'reward','c'*32,{'compass':1})
+        self.assertEqual(self.tx(grant_inventory,'reward','c'*32,{'compass':1})['receipt'],g['receipt'])
+        l=self.tx(reserve_life,a)
+        self.assertEqual(self.tx(reserve_life,a)['receipt'],l['receipt'])
+        u=self.tx(use_admitted_tool,a,0,'hammer')
+        self.assertEqual(self.tx(use_admitted_tool,a,0,'hammer')['receipt'],u['receipt'])
+        f=self.tx(settle_reward,a,1,'easy','win',3)
+        self.assertEqual(self.tx(settle_reward,a,1,'easy','win',3)['receipt'],f['receipt'])
+        for n in ('d'*32,'e'*32):
+            self.tx(reserve_life,n);self.tx(settle_reward,n,1,'easy','win',3)
+        q=self.tx(claim_quest,self.now//86400)
+        self.assertEqual(self.tx(claim_quest,self.now//86400)['receipt'],q['receipt'])
+        final=self.snap()
+        self.assertEqual((final['coins'],final['lives'],final['inventory']['hammer'],final['inventory']['compass']),(350,2,0,1))
+        self.assertEqual(len(history(self.s,self.token)['receipts']),11)
+        self.assertEqual(self.snap(self.other)['coins'],0)
+        with self.s.db() as c:c.execute('UPDATE cloud_wallet_receipts_v1 SET receipt=? WHERE player=? AND operation=?',('{}',self.player,g['receipt']['operation']))
+        with self.assertRaises(SocialError):self.tx(grant_inventory,'reward','c'*32,{'compass':1})
+        self.assertEqual(self.snap(),final)

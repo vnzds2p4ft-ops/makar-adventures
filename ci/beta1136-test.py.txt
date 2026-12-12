@@ -1,5 +1,6 @@
 import concurrent.futures,sqlite3,tempfile,unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 from social import Social,SocialError
 from premium_rankings import initialize
@@ -18,9 +19,9 @@ class CampaignDailyTests(unittest.TestCase):
         self.now=20800*DAY+120
         self.snap()
     def snap(self,now=None):
-        with patch('cloud_wallet.time.time',return_value=self.now if now is None else now):return snapshot(self.s,self.token)
+        with patch('cloud_wallet.time',SimpleNamespace(time=lambda:self.now if now is None else now)):return snapshot(self.s,self.token)
     def daily(self,n,now):
-        with patch('cloud_wallet.time.time',return_value=now):return operate(self.s,self.token,{'operation':f'{n:032x}','action':'daily'})
+        with patch('cloud_wallet.time',SimpleNamespace(time=lambda:now)):return operate(self.s,self.token,{'operation':f'{n:032x}','action':'daily'})
     def quest(self,now=None,player=None):
         with self.s.db() as c:return quest_status(c,player or self.player,self.now if now is None else now)
     def claim(self,day=None,now=None):

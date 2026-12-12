@@ -1,0 +1,28 @@
+"""Shared recovery of exact, account-scoped receipts; no new mutation route."""
+import json
+from social import SocialError
+
+def find_receipt(c,player,operation,request,conflict='operation conflict'):
+    if not c.in_transaction:raise RuntimeError('caller must open transaction')
+    row=c.execute('SELECT request,created,receipt FROM cloud_wallet_receipts_v1 WHERE player=? AND operation=?',(player,operation)).fetchone()
+    if not row:return None
+    if row['request']!=request:raise SocialError(409,conflict)
+    try:
+        payload=json.loads(row['request'])
+        receipt=json.loads(row['receipt'])
+        if (not isinstance(payload,dict) or not isinstance(receipt,dict)
+            or receipt.get('operation')!=operation or receipt.get('action')!=payload.get('action')
+            or type(receipt.get('created')) is not int or receipt['created']!=row['created']
+            or not isinstance(receipt.get('delta'),dict)
+            or any(not isinstance(k,str) or type(v) is not int for k,v in receipt['delta'].items())):
+            raise ValueError('receipt contract')
+        for field in ('item','attempt','sequence','source','source_id','level','outcome','day'):
+            if field in payload and receipt.get(field)!=payload[field]:raise ValueError('receipt identity')
+        if 'operation' in payload and payload['operation']!=operation:raise ValueError('request operation')
+        if payload.get('action')=='internal_inventory_grant' and receipt['delta']!=payload.get('items'):
+            raise ValueError('inventory receipt mismatch')
+        if payload.get('action')=='internal_campaign_tool' and receipt['delta']!={payload.get('tool'):-1}:
+            raise ValueError('tool receipt mismatch')
+    except (ValueError,TypeError,KeyError):
+        raise SocialError(409,'stored receipt unavailable')
+    return receipt
