@@ -1,0 +1,127 @@
+"""Integration of actual private economy modules; trusted fixture outcomes are NOT verified gameplay."""
+import tempfile, unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+from social import Social, SocialError
+from premium_rankings import initialize
+from cloud_wallet import initialize_wallet, snapshot, operate, history
+from campaign_life import reserve_life
+from campaign_rewards import initialize_campaign_rewards, settle_reward
+from campaign_inventory import grant_inventory, use_admitted_tool
+from campaign_daily import quest_status, claim_quest
+
+class EconomyLifecycleTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.path=Path(self.tmp.name)/'lifecycle.db'
+        self.service=Social(self.path)
+        initialize(self.service)
+        initialize_wallet(self.service)
+        initialize_campaign_rewards(self.service)
+        self.token=self.service.register('lifecycleone','test-password-123')['token']
+        self.other=self.service.register('lifecycletwo','test-password-123')['token']
+        self.player=self.service.me(self.token)['id']
+        self.now=20800*86400+120
+
+    def clock(self):
+        return patch('cloud_wallet.time',SimpleNamespace(time=lambda:self.now))
+
+    def snap(self,token=None):
+        with self.clock():
+            return snapshot(self.service,token or self.token)
+
+    def tx(self,fn,*args):
+        with self.service.db() as c:
+            c.execute('BEGIN IMMEDIATE')
+            return fn(c,self.player,*args,self.now)
+
+    def action(self,action,number,**fields):
+        with self.clock():
+            return operate(self.service,self.token,dict(action=action,operation=f'{number:032x}',**fields))
+
+    def quest(self):
+        with self.service.db() as c:
+            return quest_status(c,self.player,self.now)
+
+    def test_full_lifecycle_across_restarts(self):
+        initial=self.snap()
+        self.assertEqual((initial['coins'],initial['lives'],initial['account_id']),(0,5,self.player))
+        self.assertEqual(self.action('daily',1)['wallet']['coins'],50)
+        self.assertTrue(self.action('daily',1)['replayed'])
+        with self.assertRaises(SocialError):
+            self.action('credit',2,coins=1000000)
+        grant=self.tx(grant_inventory,'reward','a'*32,{'hammer':2})
+        self.assertEqual(self.tx(grant_inventory,'reward','a'*32,{'hammer':2})['receipt'],grant['receipt'])
+        self.assertEqual(self.snap()['inventory']['hammer'],2)
+        attempts=[f'{n:032x}' for n in (11,12,13)]
+        expected_coins=(130,250,460)
+        for index,(attempt,difficulty,stars) in enumerate(zip(attempts,('easy','medium','hard'),(3,2,1))):
+            admission=self.tx(reserve_life,attempt)
+            self.assertEqual(admission['receipt']['delta']['lives'],-1)
+            self.assertTrue(self.tx(reserve_life,attempt)['replayed'])
+            if index==0:
+                used=self.tx(use_admitted_tool,attempt,0,'hammer')
+                self.assertEqual(self.tx(use_admitted_tool,attempt,0,'hammer')['receipt'],used['receipt'])
+            settled=self.tx(settle_reward,attempt,index+1,difficulty,'win',stars)
+            self.assertTrue(self.tx(settle_reward,attempt,index+1,difficulty,'win',stars)['replayed'])
+            current=self.snap()
+            self.assertEqual((current['coins'],current['lives']),(expected_coins[index],4-index))
+            self.assertEqual(current['next_life'],self.now+1800)
+            self.assertEqual(self.quest()['wins'],index+1)
+            if index==0:
+                self.assertTrue(self.tx(use_admitted_tool,attempt,0,'hammer')['replayed'])
+                with self.assertRaises(SocialError):
+                    self.tx(use_admitted_tool,attempt,1,'hammer')
+        self.assertTrue(self.quest()['ready'])
+        quest=self.tx(claim_quest,self.now//86400)
+        self.assertEqual(self.tx(claim_quest,self.now//86400)['receipt'],quest['receipt'])
+        self.assertEqual(self.snap()['coins'],560)
+        self.assertTrue(self.quest()['claimed'])
+        self.assertEqual(self.action('buy',3,item='refill')['wallet']['coins'],260)
+        self.assertEqual(self.snap()['lives'],5)
+        unlimited=self.action('buy',4,item='unlimited15')
+        self.assertEqual(unlimited['wallet']['coins'],10)
+        self.assertTrue(self.action('buy',4,item='unlimited15')['replayed'])
+        attempt='b'*32
+        self.assertEqual(self.tx(reserve_life,attempt)['receipt']['delta']['lives'],0)
+        self.assertEqual(self.tx(settle_reward,attempt,4,'easy','loss',0)['receipt']['delta']['coins'],0)
+        before=self.snap()
+        self.assertEqual((before['coins'],before['lives'],before['inventory']['hammer']),(10,5,1))
+        receipts=history(self.service,self.token)
+        self.service=Social(self.path)
+        self.assertEqual(self.snap(),before)
+        self.assertEqual(history(self.service,self.token),receipts)
+        other=self.snap(self.other)
+        self.assertEqual((other['coins'],other['lives'],other['inventory']['hammer']),(0,5,0))
+        self.assertNotEqual(other['account_id'],before['account_id'])
+        self.now+=86400
+        self.assertEqual(self.snap()['unlimited'],0)
+        self.assertEqual(self.quest()['wins'],0)
+        self.assertEqual(self.action('daily',5)['wallet']['coins'],85)
+        self.assertEqual(self.snap()['streak'],2)
+        self.assertEqual(self.tx(claim_quest,self.now//86400-1)['receipt'],quest['receipt'])
+        self.assertEqual(self.snap()['coins'],85)
+
+    def test_outer_transaction_rollback_and_recovery(self):
+        initial=self.snap()
+        attempt='c'*32
+        with self.assertRaisesRegex(RuntimeError,'fixture interruption'):
+            with self.service.db() as c:
+                c.execute('BEGIN IMMEDIATE')
+                reserve_life(c,self.player,attempt,self.now)
+                settle_reward(c,self.player,attempt,1,'easy','win',3,self.now)
+                raise RuntimeError('fixture interruption')
+        self.service=Social(self.path)
+        self.assertEqual(self.snap(),initial)
+        self.assertEqual(history(self.service,self.token)['receipts'],[])
+        with self.service.db() as c:
+            self.assertEqual(c.execute('SELECT count(*) FROM campaign_reward_stars_v1 WHERE player=?',(self.player,)).fetchone()[0],0)
+        with self.service.db() as c:
+            c.execute('BEGIN IMMEDIATE')
+            self.assertFalse(reserve_life(c,self.player,attempt,self.now)['replayed'])
+            self.assertFalse(settle_reward(c,self.player,attempt,1,'easy','win',3,self.now)['replayed'])
+        self.assertEqual((self.snap()['coins'],self.snap()['lives']),(80,4))
+        self.assertTrue(self.tx(settle_reward,attempt,1,'easy','win',3)['replayed'])
+        self.assertEqual(len(history(self.service,self.token)['receipts']),2)

@@ -1,0 +1,5 @@
+# BETA 11.3.9 — Premium Economy Integration
+
+Adds integration regressions using actual private economy modules and a temporary persistent SQLite database, not a mocked wallet. Covers daily reward, first-clear settlement on three sequential levels, life admission, tool grant/use, exact replay, quest reward, refill, unlimited lives, loss, account isolation, persistent restart, next-day reset and rollback of an entire life-plus-settlement transaction. The prior cloud client retry tests run separately. No economy formula, artwork, gameplay or public API change.
+
+Important: trusted outcomes and inventory grants here are test fixtures, not verified browser gameplay. These tests do not prove campaign parity, public end-to-end authentication, live cloud migration, production wallet integration or cross-device UI. Keep existing local campaign and isolated wallet separate; no deploy. BETA 11.3.8 CI was in progress when this commit was prepared; both this commit and prior CI require confirmation. Next roadmap stage BETA 11.4 Account/cloud, with production gates retained.
