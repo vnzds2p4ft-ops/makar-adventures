@@ -1,0 +1,82 @@
+"""Royal Race private scoring and immutable finish prototype.
+Only the future authoritative verifier may call credit_win in its transaction.
+No score mutation HTTP route, pilot wins, automatic rewards or live activation.
+"""
+import hashlib,json,re,time
+from social import SocialError
+from premium_rankings import account
+from economy_receipts import find_receipt
+from weekly_rankings import week_bounds,WEEK
+
+def initialize_race(service):
+    with service.db() as c:
+        c.executescript("""CREATE TABLE IF NOT EXISTS royal_race_points_v1(
+          player TEXT NOT NULL REFERENCES credentials(player),period INTEGER NOT NULL,
+          level INTEGER NOT NULL CHECK(level BETWEEN 1 AND 100),attempt TEXT NOT NULL,
+          won INTEGER NOT NULL,PRIMARY KEY(player,period,level),UNIQUE(player,attempt));
+        CREATE TABLE IF NOT EXISTS royal_race_closed_v1(period INTEGER PRIMARY KEY,closed INTEGER NOT NULL);
+        CREATE TABLE IF NOT EXISTS royal_race_results_v1(
+          period INTEGER NOT NULL REFERENCES royal_race_closed_v1(period),
+          player TEXT NOT NULL REFERENCES credentials(player),rank INTEGER NOT NULL,
+          score INTEGER NOT NULL,PRIMARY KEY(period,player));""")
+
+def credit_win(c,player,attempt,level,difficulty,stars,now):
+    if not c.in_transaction:raise RuntimeError('trusted write transaction required')
+    if (not isinstance(attempt,str) or not re.fullmatch('[a-f0-9]{32}',attempt)
+        or type(level) is not int or not 1<=level<=100 or difficulty not in ('easy','medium','hard')
+        or type(stars) is not int or not 1<=stars<=3 or type(now) is not int or not 0<=now<2**53):
+        raise SocialError(400,'invalid race settlement')
+    op=hashlib.sha256(('campaign-reward-v1:'+attempt).encode()).hexdigest()[:32]
+    req=json.dumps({'action':'internal_campaign_settlement','attempt':attempt,'level':level,
+                    'difficulty':difficulty,'outcome':'win','stars':stars},sort_keys=True,separators=(',',':'))
+    receipt=find_receipt(c,player,op,req)
+    if not receipt or receipt['created']>now:raise SocialError(409,'campaign settlement required')
+    if receipt.get('first') is not True:return False
+    won=receipt['created'];period,end=week_bounds(won)
+    if (receipt.get('best_stars')!=stars or receipt['delta'].get('stars')!=stars or not c.execute(
+        'SELECT 1 FROM rank_verified_clears WHERE player=? AND level=? AND verified_at=?',(player,level,won)).fetchone()):
+        raise SocialError(409,'first clear evidence required')
+    entry=c.execute("SELECT joined FROM premium_event_entries_v1 WHERE player=? AND event='royal_race' AND period=?",(player,period)).fetchone()
+    # Strict timestamp excludes ambiguous same-second pre-enrollment finishes.
+    if not entry or won<=entry['joined'] or won>=end:return False
+    if c.execute('SELECT 1 FROM royal_race_closed_v1 WHERE period=?',(period,)).fetchone():return False
+    return bool(c.execute('INSERT OR IGNORE INTO royal_race_points_v1 VALUES(?,?,?,?,?)',
+                          (player,period,level,attempt,won)).rowcount)
+
+def race_rows(c,period,now):
+    return c.execute("""WITH scores AS (
+      SELECT v.player,count(*) AS score,p.alias,p.country FROM royal_race_points_v1 v
+      JOIN rank_public p ON p.player=v.player JOIN credentials a ON a.player=v.player
+      JOIN premium_event_entries_v1 e ON e.player=v.player AND e.period=v.period AND e.event='royal_race'
+      WHERE v.period=? AND v.won>e.joined AND v.won<? AND v.won<=?
+      GROUP BY v.player,p.alias,p.country),
+      ranked AS (SELECT *,rank() OVER(ORDER BY score DESC) AS rank,
+          row_number() OVER(ORDER BY score DESC,alias COLLATE NOCASE,player) AS position FROM scores)
+      SELECT * FROM ranked ORDER BY position""",(period,period+WEEK,now)).fetchall()
+
+def race_state(service,token):
+    now=int(time.time());period,end=week_bounds(now)
+    with service.db() as c:
+        c.execute('BEGIN');player=account(service,c,token)
+        rows=race_rows(c,period,now)
+        own=next((r for r in rows if r['player']==player),None)
+        old=c.execute('SELECT rank,score FROM royal_race_results_v1 WHERE period=? AND player=?',(period-WEEK,player)).fetchone()
+        return {'mode':'royal-race-private-v1','starts_at':period,'ends_at':end,
+                'rows':[{k:r[k] for k in ('rank','position','alias','country','score')}|{'own':r['player']==player} for r in rows[:100]],
+                'own_rank':own['rank'] if own else None,'own_score':own['score'] if own else 0,
+                'previous_result':dict(old) if old else None,'rewards_enabled':False,'campaign_connected':False}
+
+def finish_race(c,period,now):
+    if not c.in_transaction:raise RuntimeError('trusted write transaction required')
+    if type(period) is not int or type(now) is not int or period<0 or week_bounds(period)[0]!=period or now<period+WEEK:
+        raise SocialError(409,'race not finished')
+    if c.execute('SELECT 1 FROM royal_race_closed_v1 WHERE period=?',(period,)).fetchone():return False
+    c.execute('SAVEPOINT race_finish')
+    try:
+        c.execute('INSERT INTO royal_race_closed_v1 VALUES(?,?)',(period,now))
+        for row in race_rows(c,period,now):
+            c.execute('INSERT INTO royal_race_results_v1 VALUES(?,?,?,?)',(period,row['player'],row['rank'],row['score']))
+        c.execute('RELEASE race_finish')
+        return True
+    except Exception:
+        c.execute('ROLLBACK TO race_finish');c.execute('RELEASE race_finish');raise

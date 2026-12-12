@@ -1,0 +1,70 @@
+import tempfile,unittest,time
+from pathlib import Path
+from unittest.mock import patch
+from social import Social,SocialError
+from premium_rankings import initialize,participation
+from premium_teams import initialize_teams
+from cloud_wallet import initialize_wallet
+from campaign_rewards import initialize_campaign_rewards,settle_reward
+from campaign_life import reserve_life
+from ranking_ledger import credit_first_clear
+from premium_event_system import initialize_event_system,join_event
+from royal_race import initialize_race,credit_win,race_state,finish_race
+from weekly_rankings import week_bounds,WEEK
+
+class RoyalRaceTests(unittest.TestCase):
+    def test_scoring_entry_boundary_ties_and_closure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s=Social(Path(tmp)/'race.db')
+            initialize(s);initialize_teams(s);initialize_wallet(s);initialize_campaign_rewards(s);initialize_event_system(s);initialize_race(s)
+            tokens=[s.register('racefixture'+str(i),'fixture-password-for-tests')['token'] for i in range(3)]
+            ids=[s.me(t)['id'] for t in tokens]
+            period,end=week_bounds(int(time.time()))
+            joined=period+100
+            for i,t in enumerate(tokens):
+                participation(s,t,{'enabled':True,'alias':'Explorer'+str(i),'country':'UA'})
+            # Earlier levels are fixture prerequisites, not new race points.
+            with s.db() as db:
+                for p in ids:
+                    for n in range(1,10):
+                        db.execute('INSERT INTO rank_verified_clears VALUES(?,?,?)',(p,n,1))
+                        db.execute('INSERT INTO campaign_reward_stars_v1 VALUES(?,?,?)',(p,n,3))
+                    db.execute('INSERT OR IGNORE INTO cloud_wallet_v1(player) VALUES(?)',(p,))
+                    db.execute('UPDATE cloud_wallet_v1 SET unlimited=? WHERE player=?',(end,p))
+            with patch('premium_event_system.time') as clock:
+                clock.time.return_value=joined
+                for t in tokens[:2]:join_event(s,t,{'event':'royal_race','period':period})
+            def win(db,i,n,stamp):
+                p=ids[i];attempt=format((i+1)*100+n,'032x')
+                reserve_life(db,p,attempt,stamp)
+                settle_reward(db,p,attempt,n,'easy','win',3,stamp)
+                credit_first_clear(db,p,attempt,n,'easy',3,stamp)
+                return credit_win(db,p,attempt,n,'easy',3,stamp)
+            with s.db() as db:
+                db.execute('BEGIN IMMEDIATE')
+                self.assertFalse(win(db,0,10,joined))
+                self.assertFalse(win(db,2,10,joined+1))
+                self.assertTrue(win(db,0,11,joined+1))
+                self.assertFalse(win(db,0,11,joined+1))
+                self.assertTrue(win(db,1,10,joined+2))
+                with self.assertRaises(SocialError):credit_win(db,ids[0],'f'*32,12,'easy',3,joined+2)
+                with self.assertRaises(SocialError):finish_race(db,period,end-1)
+            with patch('royal_race.time') as clock:
+                clock.time.return_value=joined+3
+                result=race_state(s,tokens[0])
+                self.assertEqual([r['rank'] for r in result['rows']],[1,1])
+                self.assertEqual(result['own_score'],1)
+                self.assertTrue(all('player' not in r for r in result['rows']))
+                self.assertEqual(race_state(s,tokens[2])['own_score'],0)
+            with s.db() as db:
+                db.execute('BEGIN IMMEDIATE')
+                self.assertTrue(finish_race(db,period,end))
+                self.assertFalse(finish_race(db,period,end))
+                self.assertFalse(win(db,0,12,joined+4))
+            participation(s,tokens[0],{'enabled':False})
+            with patch('royal_race.time') as clock:
+                clock.time.return_value=end
+                self.assertEqual(race_state(s,tokens[0])['previous_result'],{'rank':1,'score':1})
+                self.assertEqual(race_state(s,tokens[0])['rows'],[])
+            s.logout(tokens[0])
+            with self.assertRaises(SocialError):race_state(s,tokens[0])
