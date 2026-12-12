@@ -1,0 +1,65 @@
+// BETA 11.1.3 — real obstacle and level models; isolated impact fixtures.
+const assert=require('node:assert/strict');
+const {catalog,replay}=require('../server/campaign_shadow.cjs');
+const {ObstacleState,isSolidObstacle,stagedObstacleHp}=require('../src/match3/ObstacleState.ts');
+const {MakarLevel}=require('../src/match3/MakarLevel.ts');
+const U=require('../src/match3/Match3Utility.ts');
+const {areaTargets}=require('../server/combo_contract.cjs');
+let checks=0;const eq=(a,b,m)=>{assert.deepEqual(a,b,m);checks++;};
+const p={row:4,column:3},adj={row:4,column:4},key=x=>x.row+':'+x.column;
+const base=catalog().find(x=>!x.mask&&!x.obstacles.length);
+assert.ok(base);
+function state(cells){const s=new ObstacleState();s.reset(cells.map(o=>({...o})));return s;}
+function goalFixture(kind,count){const level=new MakarLevel();const name='fixture-obstacle-'+kind;level.reset({...base,goals:[{name,count}]});return {level,name};}
+// A single explicitly targeted special impact can remove at most one HP
+// from a solid destructible cell. Credit is projected from destroyed events,
+// not from attempted hits. The browser event adapter is outside this fixture.
+for(const [kind,hp] of [['ice',2],['vine',3],['crate',3],['flower',3],['vegetation',3],['stone',1]]){
+ const s=state([{...p,kind,hp}]),{level,name}=goalFixture(kind,1);
+ eq(isSolidObstacle(kind),true,kind);eq(s.isFrozen(p),true,kind);
+ for(let i=0;i<hp;i++){
+  const miss=s.hit(adj,true);eq(miss.damaged.length,0,kind+' no second splash');
+  const hit=s.hit(p,true);
+  eq(hit.damaged.length,1,kind+' one impact');
+  eq(hit.destroyed.length,i===hp-1?1:0,kind+' last hit');
+  for(const _ of hit.destroyed)level.collect(name);
+  eq(level.remaining[0],i===hp-1?0:1,kind+' only destruction contributes');
+  eq(s.isFrozen(p),i<hp-1,kind+' blocker lifecycle');
+  if(i<hp-1)eq(s.cells.find(o=>key(o)===key(p)).hp,hp-i-1);
+ }
+ eq(s.hit(p,true).destroyed.length,0);eq(s.hit(p,true).damaged.length,0);
+ eq(level.collect(name),-1);eq(level.remaining[0],0);
+}
+eq(stagedObstacleHp('ice'),2);for(const k of ['vine','crate','flower','vegetation'])eq(stagedObstacleHp(k),3);
+// A locked solid cell prevents matching and gravity; correct key releases it.
+for(const kind of ['lock','colorLock']){
+ const at={row:1,column:1},s=state([{...at,kind,hp:1,color:'red'},{row:0,column:0,kind:'key',hp:1,color:'red'}]);
+ eq(s.isFrozen(at),true);const frozen=q=>s.isFrozen(q);
+ eq(U.match3GetGroups([[2,3,2],[1,1,1],[3,2,3]],[1,2,3],[],3,frozen).length,0);
+ const g=[[1,2,1],[2,3,2],[0,0,0]];U.match3ApplyGravity(g,undefined,frozen);eq(g[1][1],3);eq(g[0][1],2);
+ s.hit({row:0,column:0},false);eq(s.isFrozen(at),false);
+}
+const generator=state([{...p,kind:'generator',hp:1}]);
+for(let i=0;i<5;i++){eq(generator.hit(p,true).destroyed.length,0);eq(generator.isFrozen(p),true);}
+const chest=state([{...p,kind:'chest',hp:1}]);eq(chest.hit(adj,true).damaged.length,0);eq(chest.hit(p,false).damaged.length,0);eq(chest.hit(p,true).destroyed.length,1);
+const ordinaryChest=state([{...p,kind:'chest',hp:1}]);eq(ordinaryChest.hit(adj,false).destroyed.length,1);
+// Apply the previous step's explicit area contract to the real obstacle model.
+// Compare each cell's remaining HP and exactly one goal credit per destroyed cell.
+const grid=Array.from({length:9},()=>Array(7).fill(1));grid[p.row][p.column]=0;
+const positions=grid.flatMap((row,r)=>row.flatMap((v,c)=>v?[{row:r,column:c}]:[]));
+for(const [a,b] of [['special-row','special-column'],['special-row','special-blast'],['special-blast','special-tnt'],['special-colour','special-super-colour']]){
+ const s=state(positions.map(x=>({...x,kind:'crate',hp:1}))),targets=areaTargets(a,b,grid,p),expected=new Set(targets.map(key));
+ const {level,name}=goalFixture('crate',positions.length);
+ let removed=0;
+ for(const q of targets){const hit=s.hit(q,true);eq(hit.destroyed.length,1);removed+=hit.destroyed.length;for(const _ of hit.destroyed)level.collect(name);}
+ eq(removed,expected.size);eq(level.remaining[0],positions.length-expected.size);
+ eq(s.cells.map(key).sort(),positions.filter(x=>!expected.has(key(x))).map(key).sort());
+ for(const q of targets)eq(s.hit(q,true).destroyed.length,0);
+}
+(async()=>{
+ const blocked=catalog().filter(x=>x.obstacles.length);
+ assert.ok(blocked.length>0);
+ const kinds=[...new Set(blocked.flatMap(s=>s.obstacles.map(o=>o.kind)))].sort();
+ for(const spec of blocked)await assert.rejects(replay({level:spec.id,seed:'ab'.repeat(32),actions:[]}),/unsupported obstacle or mask/);
+ console.log('BETA 11.1.3: '+checks+' obstacle/model/goal fixtures; '+blocked.length+' obstacle levels safely rejected by current shadow worker; catalog kinds: '+kinds.join(', ')+'. Browser event adapter and full server parity not established.');
+})().catch(e=>{console.error(e);process.exitCode=1;});
