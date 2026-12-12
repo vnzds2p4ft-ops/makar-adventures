@@ -1,0 +1,125 @@
+/** Conservative regional action reservations. Pure model; no Pixi or timers. */
+export interface RegionCell { row: number; column: number }
+export interface RegionPlan {
+    /** Include every cell read or written by the proposed action, matches and effects. */
+    cells: readonly RegionCell[];
+    /** Columns that can fall/refill. Reserve the entire column until the effect settles. */
+    gravityColumns: readonly number[];
+    global?: boolean;
+}
+export interface RegionTicket { readonly epoch: number; readonly id: number }
+interface Reservation {
+    ticket: RegionTicket;
+    cells: Set<number>;
+    committed: boolean;
+}
+
+export class RegionalActions {
+    private epoch = 0;
+    private nextId = 0;
+    private moves = 0;
+    private closing = false;
+    private paused = false;
+    private readonly reservations = new Map<number, Reservation>();
+    private readonly owners = new Map<number, number>();
+
+    constructor(private readonly rows: number, private readonly columns: number) {
+        if (!Number.isSafeInteger(rows) || !Number.isSafeInteger(columns) || rows < 1 || columns < 1 || rows * columns > 4096) {
+            throw new RangeError('Invalid regional board dimensions');
+        }
+    }
+
+    public reset(moves: number) {
+        if (!Number.isSafeInteger(moves) || moves < 0) throw new RangeError('Invalid move budget');
+        this.epoch++;
+        this.nextId = 0;
+        this.moves = moves;
+        this.closing = false;
+        this.paused = false;
+        this.reservations.clear();
+        this.owners.clear();
+    }
+
+    private index(cell: RegionCell) {
+        if (!Number.isInteger(cell.row) || !Number.isInteger(cell.column) || cell.row < 0 || cell.row >= this.rows || cell.column < 0 || cell.column >= this.columns) {
+            throw new RangeError('Invalid region cell');
+        }
+        return cell.row * this.columns + cell.column;
+    }
+
+    private footprint(plan: RegionPlan) {
+        const cells = new Set(plan.cells.map(cell => this.index(cell)));
+        for (const column of plan.gravityColumns) {
+            if (!Number.isInteger(column) || column < 0 || column >= this.columns) throw new RangeError('Invalid gravity column');
+            for (let row = 0; row < this.rows; row++) cells.add(row * this.columns + column);
+        }
+        if (plan.global) for (let index = 0; index < this.rows * this.columns; index++) cells.add(index);
+        if (!cells.size) throw new RangeError('Empty region');
+        return cells;
+    }
+
+    public get remainingMoves() { return this.moves; }
+    public get activeCount() { return this.reservations.size; }
+    public get availableMoves() {
+        let held = 0;
+        for (const entry of this.reservations.values()) if (!entry.committed) held++;
+        return this.moves - held;
+    }
+    public get settled() { return this.reservations.size === 0; }
+    public get acceptsActions() { return !this.closing && !this.paused && this.availableMoves > 0; }
+    public setPaused(value: boolean) { this.paused = value; }
+    public close() { this.closing = true; }
+
+    public isReserved(cell: RegionCell) { return this.owners.has(this.index(cell)); }
+
+    /** Reserve synchronously, before any await or visual mutation. */
+    public reserve(plan: RegionPlan): RegionTicket | undefined {
+        if (!this.acceptsActions) return undefined;
+        const cells = this.footprint(plan);
+        for (const cell of cells) if (this.owners.has(cell)) return undefined;
+        const ticket = Object.freeze({ epoch: this.epoch, id: ++this.nextId });
+        for (const cell of cells) this.owners.set(cell, ticket.id);
+        this.reservations.set(ticket.id, { ticket, cells, committed: false });
+        return ticket;
+    }
+
+    private find(ticket: RegionTicket) {
+        if (ticket.epoch !== this.epoch) return undefined;
+        const entry = this.reservations.get(ticket.id);
+        return entry?.ticket === ticket ? entry : undefined;
+    }
+
+    /** Expand before mutating a newly discovered effect. Never partially acquire. */
+    public extend(ticket: RegionTicket, plan: RegionPlan) {
+        const entry = this.find(ticket);
+        if (!entry) return false;
+        const cells = this.footprint(plan);
+        for (const cell of cells) {
+            const owner = this.owners.get(cell);
+            if (owner !== undefined && owner !== ticket.id) return false;
+        }
+        for (const cell of cells) {
+            this.owners.set(cell, ticket.id);
+            entry.cells.add(cell);
+        }
+        return true;
+    }
+
+    /** A validated, accepted action spends exactly one reserved move. */
+    public commit(ticket: RegionTicket) {
+        const entry = this.find(ticket);
+        if (!entry || entry.committed || this.closing || this.paused || this.moves < 1) return false;
+        entry.committed = true;
+        this.moves--;
+        return true;
+    }
+
+    /** Release after effects settle, or cancel an uncommitted action without spending. */
+    public release(ticket: RegionTicket) {
+        const entry = this.find(ticket);
+        if (!entry) return false;
+        for (const cell of entry.cells) if (this.owners.get(cell) === ticket.id) this.owners.delete(cell);
+        this.reservations.delete(ticket.id);
+        return true;
+    }
+}

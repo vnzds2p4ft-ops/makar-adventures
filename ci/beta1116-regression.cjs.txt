@@ -1,0 +1,37 @@
+// BETA 11.1.6 — pure regional admission model; not live browser concurrency.
+const assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript');
+require.extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,f);
+const {RegionalActions}=require('../src/match3/RegionalActions.ts');
+let checks=0;const eq=(a,b,m)=>{assert.deepEqual(a,b,m);checks++;};
+const at=(r,c)=>({row:r,column:c}),plan=(r,c,gravityColumns=[])=>({cells:[at(r,c)],gravityColumns});
+const global={cells:[],gravityColumns:[],global:true};
+const s=new RegionalActions(9,7);
+s.reset(3);
+const a=s.reserve(plan(0,0,[0])),b=s.reserve(plan(8,6,[6]));
+assert.ok(a&&b);eq(s.activeCount,2);eq(s.availableMoves,1);eq(s.remainingMoves,3);
+eq(s.reserve(plan(8,0)),undefined,'falling column reserved');eq(s.reserve(global),undefined,'global effect conflicts');
+eq(s.extend(a,{cells:[at(0,2),at(0,6)],gravityColumns:[]}),false,'failed expansion is atomic');
+eq(s.isReserved(at(0,2)),false);
+eq(s.extend(a,plan(0,2,[2])),true);eq(s.isReserved(at(8,2)),true);
+eq(s.commit(a),true);eq(s.commit(a),false);eq(s.remainingMoves,2);
+eq(s.release(b),true);eq(s.remainingMoves,2,'cancelled reservation free');
+eq(s.release(a),true);eq(s.release(a),false);eq(s.settled,true);
+const g=s.reserve(global);assert.ok(g);eq(s.reserve(plan(0,0)),undefined);eq(s.commit(g),true);eq(s.release(g),true);
+const last=s.reserve(plan(0,1));assert.ok(last);eq(s.reserve(plan(8,5)),undefined,'last move already reserved');
+eq(s.commit(last),true);eq(s.remainingMoves,0);eq(s.acceptsActions,false);eq(s.settled,false);eq(s.release(last),true);eq(s.settled,true);
+s.reset(2);const old=s.reserve(plan(0,0));assert.ok(old);s.reset(2);const fresh=s.reserve(plan(0,0));assert.ok(fresh);
+eq(s.release(old),false);eq(s.commit(old),false);eq(s.release({...fresh}),false);eq(s.isReserved(at(0,0)),true);
+s.setPaused(true);eq(s.reserve(plan(1,1)),undefined);eq(s.commit(fresh),false);s.setPaused(false);eq(s.commit(fresh),true);
+s.close();eq(s.reserve(plan(1,1)),undefined);eq(s.extend(fresh,plan(0,1)),true,'already committed effect can settle');eq(s.release(fresh),true);
+s.reset(2);const pending=s.reserve(plan(0,0));assert.ok(pending);s.close();eq(s.commit(pending),false);eq(s.release(pending),true);eq(s.remainingMoves,2);
+assert.throws(()=>new RegionalActions(0,7));assert.throws(()=>s.reset(-1));
+s.reset(3);assert.throws(()=>s.reserve(plan(-1,0)));assert.throws(()=>s.reserve(plan(0,0,[7])));eq(s.activeCount,0);
+// All disjoint column pairs, both reservation orders, overlap and stale ticket behavior.
+for(let c=0;c<7;c++)for(let d=0;d<7;d++){
+ s.reset(2);const x=s.reserve(plan(0,c,[c])),y=s.reserve(plan(8,d,[d]));assert.ok(x);
+ eq(Boolean(y),c!==d);
+ if(y){eq(s.commit(y),true);eq(s.release(y),true);}
+ eq(s.commit(x),true);eq(s.release(x),true);eq(s.settled,true);eq(s.remainingMoves,c===d?1:0);
+ for(let r=0;r<9;r++)for(let k=0;k<7;k++)eq(s.isReserved(at(r,k)),false);
+}
+console.log('BETA 11.1.6 '+checks+' regional lock, move budget, global effect, pause/close and epoch assertions (isolated model; live input not enabled).');
