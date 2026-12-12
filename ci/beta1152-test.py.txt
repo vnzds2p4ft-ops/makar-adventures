@@ -10,7 +10,12 @@ class GlobalRankingsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             s=Social(Path(tmp)/'world.db');initialize(s)
             now=1797048000
-            tokens=[s.register('worldtester'+str(i),'private-test-password')['token'] for i in range(103)]
+            # Separate fixture service instances respect each instance's registration rate limit.
+            tokens=[]
+            for start in range(0,103,20):
+                fixture=Social(Path(tmp)/'world.db')
+                for i in range(start,min(start+20,103)):
+                    tokens.append(fixture.register('worldtester'+str(i),'private-test-password')['token'])
             ids=[s.me(t)['id'] for t in tokens]
             # Explicit isolated fixtures, not production or client-supplied scores.
             for i,t in enumerate(tokens):

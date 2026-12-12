@@ -1,14 +1,14 @@
 """World leaderboard over the existing private verified-first-clear ledger."""
 from social import SocialError
 
-def global_rows(c,player,now):
+def global_rows(c,player,now,country=None):
     # Shared rank for equal scores, deterministic display position for pagination.
     # Only registered and opted-in players with positive verified scores appear.
     rows=c.execute("""WITH scores AS (
         SELECT r.player,r.alias,r.country,count(*) AS score
         FROM rank_public r JOIN credentials a ON a.player=r.player
         JOIN rank_verified_clears v ON v.player=r.player
-        WHERE v.verified_at>=0 AND v.verified_at<=?
+        WHERE v.verified_at>=0 AND v.verified_at<=? AND (? IS NULL OR r.country=?)
         GROUP BY r.player,r.alias,r.country),
       ranked AS (
         SELECT *,rank() OVER(ORDER BY score DESC) AS rank,
@@ -16,7 +16,7 @@ def global_rows(c,player,now):
           count(*) OVER() AS total
         FROM scores)
       SELECT rank,position,alias,country,score,player,total
-      FROM ranked WHERE position<=100 OR player=? ORDER BY position""",(now,player)).fetchall()
+      FROM ranked WHERE position<=100 OR player=? ORDER BY position""",(now,country,country,player)).fetchall()
     own=next((r for r in rows if r['player']==player),None)
     return {'rows':[{k:r[k] for k in ('rank','position','alias','country','score')}|{'own':r['player']==player}
                     for r in rows if r['position']<=100],
