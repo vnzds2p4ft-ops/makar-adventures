@@ -21,6 +21,11 @@ def initialize_life_exchange(service):
           PRIMARY KEY(request,donor), CHECK(donor<>recipient));
         CREATE INDEX IF NOT EXISTS cloud_life_transfers_donor ON cloud_life_transfers_v1(donor,created);""")
 
+def close_member_requests(c,player,team):
+    # Team-only unit tests and old databases may not initialize the wallet module.
+    if c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='cloud_life_requests_v1'").fetchone():
+        c.execute('UPDATE cloud_life_requests_v1 SET closed=1 WHERE player=? AND team=? AND closed=0',(player,team))
+
 def close_stale(c,now):
     c.execute("""UPDATE cloud_life_requests_v1 SET closed=1 WHERE closed=0 AND
       (expires<=? OR NOT EXISTS(SELECT 1 FROM members m WHERE m.player=cloud_life_requests_v1.player AND m.team=cloud_life_requests_v1.team))""",(now,))
@@ -40,7 +45,16 @@ def state(service,token):
         items=[{k:r[k] for k in ('id','target','received','expires','name')}|{'own':r['player']==player,'sent':bool(r['sent'])} for r in rows]
         sent=c.execute('SELECT count(*) FROM cloud_life_transfers_v1 WHERE donor=? AND created>?',(player,now-TTL)).fetchone()[0]
         last=c.execute('SELECT max(created) FROM cloud_life_requests_v1 WHERE player=?',(player,)).fetchone()[0]
-        return {'mode':'cloud-wallet-life-transfer-v1','wallet':public(c,player,w,now),'requests':items,'donations_left':max(0,DONOR_LIMIT-sent),'request_ready':not any(x['own'] for x in items) and w['lives']<MAX_LIVES and (last is None or now>=last+COOLDOWN),'campaign_connected':False}
+        active=c.execute('SELECT 1 FROM cloud_life_requests_v1 WHERE player=? AND team=? AND closed=0',(player,t['id'])).fetchone()
+        next_request=max(now,last+COOLDOWN) if last is not None else now
+        next_donation=None
+        if sent>=DONOR_LIMIT:
+            first=c.execute('SELECT min(created) FROM cloud_life_transfers_v1 WHERE donor=? AND created>?',(player,now-TTL)).fetchone()[0]
+            next_donation=first+TTL
+        return {'mode':'cloud-wallet-life-transfer-v1','wallet':public(c,player,w,now),'requests':items,
+                'donations_left':max(0,DONOR_LIMIT-sent),'request_ready':not active and w['lives']<MAX_LIVES and now>=next_request,
+                'server_time':now,'request_ready_at':next_request,'donation_ready_at':next_donation,
+                'request_cooldown':COOLDOWN,'request_ttl':TTL,'donor_limit':DONOR_LIMIT,'campaign_connected':False}
 
 def action(service,token,data):
     if not isinstance(data,dict):raise SocialError(400,'invalid exchange')
@@ -75,6 +89,8 @@ def action(service,token,data):
         if prior:return {'ok':True,'replayed':True}
         if q['closed'] or q['expires']<=now:raise SocialError(409,'request closed')
         if not c.execute('SELECT 1 FROM members WHERE player=? AND team=?',(recipient,t['id'])).fetchone():raise SocialError(409,'recipient left team')
+        from premium_teams import level
+        if level(c,recipient)<20:raise SocialError(409,'recipient not eligible')
         received=c.execute('SELECT count(*) FROM cloud_life_transfers_v1 WHERE request=?',(ident,)).fetchone()[0]
         if received>=q['target']:raise SocialError(409,'request fulfilled')
         sent=c.execute('SELECT count(*) FROM cloud_life_transfers_v1 WHERE donor=? AND created>?',(player,now-TTL)).fetchone()[0]
@@ -94,4 +110,7 @@ def history(service,token):
     with service.db() as c:
         player=verified(service,c,token)
         rows=c.execute('SELECT request,donor,recipient,created FROM cloud_life_transfers_v1 WHERE donor=? OR recipient=? ORDER BY created DESC,rowid DESC LIMIT 100',(player,player)).fetchall()
-        return {'transfers':[{'request':r['request'],'created':r['created'],'delta':-1 if r['donor']==player else 1} for r in rows]}
+        given=c.execute('SELECT count(*) FROM cloud_life_transfers_v1 WHERE donor=?',(player,)).fetchone()[0]
+        received=c.execute('SELECT count(*) FROM cloud_life_transfers_v1 WHERE recipient=?',(player,)).fetchone()[0]
+        return {'transfers':[{'request':r['request'],'created':r['created'],'delta':-1 if r['donor']==player else 1} for r in rows],
+                'total_given':given,'total_received':received,'history_limit':100}

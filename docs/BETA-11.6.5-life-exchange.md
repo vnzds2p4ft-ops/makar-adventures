@@ -1,0 +1,2 @@
+# BETA 11.6.5 — Premium Life Exchange
+Preserve existing atomic one-life transfers, one gift per donor per request, five per rolling 24 hours, four-hour request cooldown and 24-hour expiry. Immediately close requests in the same transaction as leave/kick; do not reopen on rejoin. Validate recipient eligibility, expose cooldown and donation reset metadata and aggregate sent/received history counts. Test rejoin, kick, replay, wallet isolation and new request cooldown. No new UI, push alerts or live campaign wallet connection. CI pending; no deployment.

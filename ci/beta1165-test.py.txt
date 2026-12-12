@@ -1,0 +1,54 @@
+import tempfile,unittest,time
+from pathlib import Path
+from unittest.mock import patch
+from social import Social,SocialError
+from premium_rankings import initialize
+from premium_teams import initialize_teams,action as team,state as team_state
+from cloud_wallet import initialize_wallet,snapshot
+from life_exchange import initialize_life_exchange,action,state,history,COOLDOWN
+
+class TeamLifeLifecycleTests(unittest.TestCase):
+    def test_leave_rejoin_and_history(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s=Social(Path(tmp)/'life.db');initialize(s);initialize_teams(s);initialize_wallet(s);initialize_life_exchange(s)
+            a,b,c=[s.register('lifefixture'+str(i),'fixture-password-for-tests')['token'] for i in range(3)]
+            ids=[s.me(t)['id'] for t in (a,b,c)]
+            now=int(time.time())
+            with s.db() as db:
+                for p in ids:
+                    for n in range(1,20):
+                        db.execute('INSERT INTO rank_verified_clears VALUES(?,?,?)',(p,n,1))
+            team(s,a,{'action':'create','name':'Explorers'})
+            team(s,a,{'action':'open','open':True})
+            ident=team_state(s,a)['team']['id']
+            for t in (b,c):team(s,t,{'action':'join','team':ident})
+            snapshot(s,b)
+            with s.db() as db:
+                db.execute('UPDATE cloud_wallet_v1 SET lives=2,next_life=? WHERE player=?',(now+1800,ids[1]))
+            with patch('life_exchange.time') as clock:
+                clock.time.return_value=now
+                q=action(s,b,{'action':'request'})['id']
+                self.assertEqual(state(s,b)['request_ready_at'],now+COOLDOWN)
+                self.assertFalse(state(s,b)['request_ready'])
+                action(s,a,{'action':'donate','id':q})
+                self.assertEqual(history(s,a)['total_given'],1)
+                self.assertEqual(history(s,b)['total_received'],1)
+                team(s,b,{'action':'leave'})
+                team(s,b,{'action':'join','team':ident})
+                self.assertEqual(state(s,a)['requests'],[])
+                before=snapshot(s,c)['lives']
+                with self.assertRaises(SocialError):action(s,c,{'action':'donate','id':q})
+                self.assertEqual(snapshot(s,c)['lives'],before)
+                self.assertTrue(action(s,a,{'action':'donate','id':q})['replayed'])
+                self.assertEqual(history(s,a)['total_given'],1)
+                clock.time.return_value=now+COOLDOWN
+                # Natural recovery is complete by then; simulate a new spent life.
+                with s.db() as db:
+                    db.execute('UPDATE cloud_wallet_v1 SET lives=3,next_life=? WHERE player=?',(now+COOLDOWN+1800,ids[1]))
+                self.assertTrue(state(s,b)['request_ready'])
+                q2=action(s,b,{'action':'request'})['id']
+                self.assertNotEqual(q,q2)
+                team(s,a,{'action':'kick','player':ids[1]})
+                team(s,b,{'action':'join','team':ident})
+                self.assertEqual(state(s,a)['requests'],[])
+                with self.assertRaises(SocialError):action(s,c,{'action':'donate','id':q2})
