@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createLocalPrivacy} from '../public/local-privacy.mjs';
+const k='makar.cloud.sync.v1:A';
+function fixture(){
+ const m=new Map([[k,'checkpoint'],['makar.economy.v1','original'],['makar.cloud.sync.v1:B','other']]);
+ const storage={get length(){return m.size;},key:i=>[...m.keys()][i]??null,getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};
+ let account='A',locked=true;
+ const p=createLocalPrivacy({account:'A',storage,activeAccount:()=>account,assertExclusive:()=>locked});
+ return {p,storage,switchAccount:a=>account=a,lock:v=>locked=v};
+}
+test('explicit cleanup removes only own checkpoint',()=>{
+ const {p,storage}=fixture();const plan=p.previewCleanup();
+ assert.throws(()=>p.clearCheckpoint({...plan}),/preview/);
+ assert.deepEqual(p.clearCheckpoint(plan),{cleared:true,gameProgressChanged:false});
+ assert.equal(storage.getItem(k),null);
+ assert.equal(storage.getItem('makar.economy.v1'),'original');
+ assert.equal(storage.getItem('makar.cloud.sync.v1:B'),'other');
+});
+test('unfinished wallet, offline or restore operations block cleanup',()=>{
+ for(const key of ['makar.cloud.offline.v1:A','makar.cloud.pending.v1:A:abc','makar.cloud.restore-journal.v1']){
+  const {p,storage}=fixture();storage.setItem(key,'pending');
+  assert.throws(()=>p.previewCleanup(),/outstanding/);
+  assert.equal(storage.getItem(key),'pending');
+ }
+});
+test('changed state, account or missing lock blocks deletion',()=>{
+ const f=fixture(),p=f.p;let plan=p.previewCleanup();
+ f.lock(false);assert.throws(()=>p.clearCheckpoint(plan),/exclusive/);f.lock(true);
+ f.switchAccount('B');assert.throws(()=>p.clearCheckpoint(plan),/session changed/);
+ f.switchAccount('A');f.storage.setItem(k,'changed');
+ assert.throws(()=>p.clearCheckpoint(plan),/inspect again/);assert.equal(f.storage.getItem(k),'changed');
+});

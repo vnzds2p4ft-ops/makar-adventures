@@ -1,0 +1,16 @@
+"""Explicit private export of account profile and device backups, not a full data export."""
+import json
+from premium_rankings import account
+from account_profile import _read
+
+def export_private_data(service,token):
+    with service.db() as c:
+        c.execute('BEGIN')
+        player=account(service,c,token)
+        rows=c.execute("""SELECT revision,payload,updated FROM private_backups WHERE player=?
+            UNION ALL SELECT revision,payload,updated FROM private_backup_history_v1 WHERE player=?
+            ORDER BY revision DESC LIMIT 10""",(player,player)).fetchall()
+        return {'schema':1,'scope':'private-profile-and-device-backups',
+                'account_id':player,'profile':_read(c,player),
+                'backups':[{'revision':r['revision'],'updated':r['updated'],
+                            'payload':json.loads(r['payload']),'verified':False} for r in rows]}

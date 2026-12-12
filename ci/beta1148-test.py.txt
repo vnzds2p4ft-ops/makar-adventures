@@ -1,0 +1,61 @@
+import tempfile,unittest,json,http.client,threading
+from pathlib import Path
+from http.server import ThreadingHTTPServer
+from social import Social,SocialError
+from premium_rankings import initialize
+from cloud_wallet import initialize_wallet,snapshot
+from account_profile import initialize_account_profile,update_profile
+from save_history import initialize_save_history
+from private_data import export_private_data
+from cloud_beta import cloud_handler
+
+class PrivateDataTests(unittest.TestCase):
+    def test_export_ownership_and_scope(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s=Social(Path(tmp)/'privacy.db')
+            initialize(s);initialize_wallet(s);initialize_account_profile(s);initialize_save_history(s)
+            a=s.register('privacyone','private-test-password')['token']
+            b=s.register('privacytwo','private-test-password')['token']
+            update_profile(s,a,{'display_name':'Makar','expected':0})
+            def payload(n):
+                return {'schema':1,'entries':{'makar.campaign.completed.v2':json.dumps(list(range(1,n+1)))}}
+            for n in range(1,12):s.private_backup(a,payload(n),n-1)
+            s.private_backup(b,payload(1),0)
+            before=snapshot(s,a)
+            x=export_private_data(s,a);y=export_private_data(s,b)
+            self.assertEqual(x['account_id'],s.me(a)['id'])
+            self.assertEqual(x['profile']['display_name'],'Makar')
+            self.assertEqual([v['revision'] for v in x['backups']],list(range(11,1,-1)))
+            self.assertEqual(x['backups'][0]['payload'],payload(11))
+            self.assertEqual(len(y['backups']),1)
+            self.assertIsNone(y['profile']['display_name'])
+            self.assertNotEqual(x['account_id'],y['account_id'])
+            self.assertEqual(set(x),{'schema','scope','account_id','profile','backups'})
+            self.assertTrue(all(v['verified'] is False for v in x['backups']))
+            self.assertNotIn(a,json.dumps(x));self.assertNotIn('private-test-password',json.dumps(x))
+            self.assertEqual(snapshot(s,a)['coins'],before['coins'])
+            _,guest=s.provision_test_player('fixture',100)
+            for token in ('',guest):
+                with self.assertRaises(SocialError):export_private_data(s,token)
+            dist=Path(tmp)/'dist';dist.mkdir();(dist/'index.html').write_text('game')
+            origin='https://test.example'
+            server=ThreadingHTTPServer(('127.0.0.1',0),cloud_handler(s,dist,'private-closed-beta-invite-123456',origin))
+            worker=threading.Thread(target=server.serve_forever,daemon=True);worker.start()
+            def call(token='',src=origin):
+                conn=http.client.HTTPConnection('127.0.0.1',server.server_port,timeout=8)
+                headers={'Origin':src}
+                if token:headers['Authorization']='Bearer '+token
+                try:
+                    conn.request('GET','/social-api/account/v1/export',headers=headers)
+                    r=conn.getresponse()
+                    self.assertEqual(r.getheader('Cache-Control'),'no-store')
+                    return r.status,json.loads(r.read())
+                finally:conn.close()
+            try:
+                self.assertEqual(call()[0],401)
+                self.assertEqual(call(a,'https://evil.example')[0],403)
+                self.assertEqual(call(a),(200,x))
+                self.assertEqual(call(b),(200,y))
+                s.logout(a);self.assertEqual(call(a)[0],401)
+            finally:
+                server.shutdown();server.server_close();worker.join()

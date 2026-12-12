@@ -1,0 +1,37 @@
+// Local metadata inspection and explicit checkpoint cleanup. No game save deletion.
+export function createLocalPrivacy({account,storage,activeAccount,assertExclusive}){
+ if(typeof account!=='string'||!account||!storage||typeof activeAccount!=='function'||typeof assertExclusive!=='function')
+  throw new Error('invalid privacy configuration');
+ const id=encodeURIComponent(account),checkpoint='makar.cloud.sync.v1:'+id,
+  dirty='makar.cloud.offline.v1:'+id,pending='makar.cloud.pending.v1:'+id+':',
+  journal='makar.cloud.restore-journal.v1';
+ let selection=null;
+ function identity(){if(activeAccount()!==account)throw new Error('session changed');}
+ function scan(){
+  identity();let count=0;
+  for(let i=0;i<storage.length;i++){
+   const k=storage.key(i);if(typeof k==='string'&&k.startsWith(pending))count++;
+  }
+  return {checkpoint:storage.getItem(checkpoint),dirty:storage.getItem(dirty)!==null,
+   pendingCount:count,restorePending:storage.getItem(journal)!==null};
+ }
+ return Object.freeze({
+  inspect:()=>{const s=scan();return {hasCheckpoint:s.checkpoint!==null,dirty:s.dirty,pendingCount:s.pendingCount,restorePending:s.restorePending};},
+  previewCleanup:()=>{
+   selection=null;const s=scan();
+   if(s.dirty||s.pendingCount||s.restorePending)throw new Error('resolve outstanding operations first');
+   const plan=Object.freeze({account,hasCheckpoint:s.checkpoint!==null});
+   selection={plan,s};return plan;
+  },
+  clearCheckpoint:plan=>{
+   identity();if(assertExclusive()!==true)throw new Error('exclusive game access required');
+   if(!selection||selection.plan!==plan)throw new Error('preview cleanup first');
+   const before=selection.s;selection=null;const now=scan();
+   if(now.dirty||now.pendingCount||now.restorePending||now.checkpoint!==before.checkpoint)
+    throw new Error('privacy state changed; inspect again');
+   storage.removeItem(checkpoint);
+   if(storage.getItem(checkpoint)!==null)throw new Error('checkpoint not removed');
+   return {cleared:true,gameProgressChanged:false};
+  }
+ });
+}
