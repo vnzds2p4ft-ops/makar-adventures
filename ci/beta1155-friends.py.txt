@@ -1,0 +1,36 @@
+"""Private friends ranking projection. No public friendship mutation."""
+import time
+from premium_rankings import account
+
+def initialize_friends(service):
+    with service.db() as c:
+        c.executescript("""CREATE TABLE IF NOT EXISTS rank_friends_v1(
+            low TEXT NOT NULL REFERENCES credentials(player),
+            high TEXT NOT NULL REFERENCES credentials(player),
+            PRIMARY KEY(low,high), CHECK(low<high));
+            CREATE INDEX IF NOT EXISTS rank_friends_high ON rank_friends_v1(high);""")
+
+def friend_standings(service,token):
+    now=int(time.time())
+    with service.db() as c:
+        c.execute('BEGIN');player=account(service,c,token)
+        rows=c.execute("""WITH peers AS (
+              SELECT CASE WHEN low=? THEN high ELSE low END AS player
+              FROM rank_friends_v1 WHERE low=? OR high=?
+              UNION SELECT ?),
+            scores AS (SELECT r.player,r.alias,r.country,count(*) AS score
+              FROM peers p JOIN rank_public r ON r.player=p.player JOIN credentials a ON a.player=r.player
+              JOIN rank_verified_clears v ON v.player=r.player WHERE v.verified_at>=0 AND v.verified_at<=?
+              GROUP BY r.player,r.alias,r.country),
+            ranked AS (SELECT *,rank() OVER(ORDER BY score DESC) AS rank,
+              row_number() OVER(ORDER BY score DESC,alias COLLATE NOCASE,player) AS position,
+              count(*) OVER() AS total FROM scores)
+            SELECT * FROM ranked WHERE position<=100 OR player=? ORDER BY position""",
+            (player,player,player,player,now,player)).fetchall()
+        own=next((r for r in rows if r['player']==player),None)
+        return {'mode':'verified-first-clears','scope':'friends',
+                'rows':[{k:r[k] for k in ('rank','position','alias','country','score')}|{'own':r['player']==player}
+                        for r in rows if r['position']<=100],
+                'own_rank':own['rank'] if own else None,'own_score':own['score'] if own else None,
+                'own_position':own['position'] if own else None,
+                'participant_count':rows[0]['total'] if rows else 0}

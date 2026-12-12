@@ -1,0 +1,30 @@
+import tempfile,unittest
+from pathlib import Path
+from social import Social,SocialError
+from premium_rankings import initialize,participation
+from friend_rankings import initialize_friends,friend_standings
+
+class FriendRankingTests(unittest.TestCase):
+    def test_private_board_mutual_visibility_and_opt_out(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s=Social(Path(tmp)/'friends.db');initialize(s);initialize_friends(s)
+            a,b,c=[s.register('friendtest'+str(i),'fixture-password-for-tests')['token'] for i in range(3)]
+            ids=[s.me(t)['id'] for t in (a,b,c)]
+            for t,n in [(a,'Alpha'),(b,'Bravo'),(c,'Charlie')]:
+                participation(s,t,{'enabled':True,'alias':n,'country':'UA'})
+            with s.db() as db:
+                for p in ids:
+                    db.execute('INSERT INTO rank_verified_clears VALUES(?,?,?)',(p,1,1))
+                # Isolated pre-approved relationship fixture, never live data.
+                db.execute('INSERT INTO rank_friends_v1 VALUES(?,?)',tuple(sorted(ids[:2])))
+            r=friend_standings(s,a)
+            self.assertEqual([v['alias'] for v in r['rows']],['Alpha','Bravo'])
+            self.assertEqual([v['rank'] for v in r['rows']],[1,1])
+            self.assertEqual(friend_standings(s,b)['participant_count'],2)
+            self.assertEqual(friend_standings(s,c)['participant_count'],1)
+            self.assertTrue(all('player' not in v for v in r['rows']))
+            participation(s,b,{'enabled':False})
+            self.assertEqual(friend_standings(s,a)['participant_count'],1)
+            self.assertIsNone(friend_standings(s,b)['own_rank'])
+            s.logout(a)
+            with self.assertRaises(SocialError):friend_standings(s,a)
