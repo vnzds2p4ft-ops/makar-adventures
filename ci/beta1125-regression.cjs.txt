@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict'),fs=require('node:fs');
+require('../server/campaign_shadow.cjs');
+const {previewCatalog}=require('../src/match3/CampaignPreview.ts');
+const {campaignSize}=require('../src/match3/Campaign.ts');
+const html=fs.readFileSync('public/campaign.html','utf8'),css=fs.readFileSync('public/premium-map/reference/map-reference.css','utf8');
+const m=html.match(/<section id="campaign-expansion-preview"[\s\S]*?<\/section>/);assert.ok(m);
+const panel=m[0],nodes=[...panel.matchAll(/<span class="future-level difficulty-(easy|medium|hard)" data-candidate-level="(\d+)" aria-disabled="true"/g)];
+const expected=previewCatalog().filter(x=>x.candidate);
+assert.equal(campaignSize,100);assert.equal(nodes.length,80);
+for(const [i,node] of nodes.entries()){assert.equal(Number(node[2]),expected[i].id);assert.equal(node[1],expected[i].difficulty);}
+assert.equal((panel.match(/<details class="future-route">/g)||[]).length,3);
+assert.equal((panel.match(/<details[^>]*\bopen\b/g)||[]).length,0);
+assert.ok(panel.includes('180 уровней в плане · 100 доступны сейчас'));
+assert.ok(!/<(?:a|button|form|script)\b|\bhref\s*=|\bonclick\s*=/i.test(panel),'future panel has no game/reward actions');
+assert.ok(html.includes('<section id="routes" aria-label="Участки карты"></section>'));
+assert.ok(html.includes('id="map-rewards"'));
+assert.ok(css.includes('repeat(5,minmax(0,1fr))')&&css.includes('repeat(4,minmax(0,1fr))'));
+console.log('BETA 11.2.5 actual map markup: 80 candidate difficulties matched to unified preview, three collapsed locked route groups, existing reward and route anchors retained; device rendering unverified.');

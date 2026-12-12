@@ -1,0 +1,22 @@
+/* BETA 11.2.5: isolated future-route cards, approved Sapphire palette, no new assets. */
+.premium-map-page #campaign-expansion-preview{margin:14px 0 24px;padding:12px;border:2px solid #e8b85a;border-radius:18px;background:linear-gradient(150deg,#215fac,#132e65 68%,#14214c);box-shadow:0 3px 6px #0007;color:#fff;min-width:0}
+.premium-map-page #campaign-expansion-preview h2{font-family:inherit;font-size:clamp(17px,4.3vw,24px);margin:0 0 6px;line-height:1.2;color:#ffda77;text-shadow:0 2px 0 #17204c}
+.premium-map-page #campaign-expansion-preview p{margin:4px 0;font-size:clamp(12px,3.2vw,15px);line-height:1.35}
+.premium-map-page #campaign-expansion-preview .future-note{color:#d1e4fb;font-weight:600}
+.premium-map-page .future-legend{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.premium-map-page .future-legend span{padding:4px 8px;border-radius:8px;border:1px solid #ffffff55;font-size:11px}
+.premium-map-page #campaign-expansion-preview .difficulty-easy{background:linear-gradient(#439c24,#1a5c13);color:#fff}
+.premium-map-page #campaign-expansion-preview .difficulty-medium{background:linear-gradient(#ffd34d,#af7604);color:#fff;text-shadow:0 1px 2px #533700}
+.premium-map-page #campaign-expansion-preview .difficulty-hard{background:linear-gradient(#424851,#10131a);color:#fff}
+.premium-map-page .future-route{margin:8px 0;border:1px solid #789bc7;border-radius:12px;overflow:hidden;background:#0d2958}
+.premium-map-page .future-route summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding:8px 10px;cursor:pointer;list-style:none;line-height:1.2;background:linear-gradient(#245ca4,#17376a);font-size:14px}
+.premium-map-page .future-route summary::-webkit-details-marker{display:none}
+.premium-map-page .future-route summary:after{content:'›';font-size:24px;line-height:1;flex:none}
+.premium-map-page .future-route[open] summary:after{transform:rotate(90deg)}
+.premium-map-page .future-route summary>span:first-child{flex:1;min-width:0}
+.premium-map-page .future-route summary small{display:block;font-weight:600;font-size:11px;color:#d3e7fc;margin-top:3px}
+.premium-map-page .future-state{font-size:11px;color:#ffe1a0}
+.premium-map-page .future-levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:9px}
+.premium-map-page .future-level{min-height:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #ffffff70;border-radius:12px;font-size:15px;line-height:1.15;opacity:.86;cursor:default}
+.premium-map-page .future-level small{font-size:10px;line-height:1.1;margin-top:2px}
+@media(max-width:350px){.premium-map-page .future-levels{grid-template-columns:repeat(4,minmax(0,1fr))}}
