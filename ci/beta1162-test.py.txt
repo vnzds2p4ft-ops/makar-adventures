@@ -1,0 +1,43 @@
+import tempfile,unittest,time
+from pathlib import Path
+from social import Social,SocialError
+from premium_rankings import initialize,participation
+from premium_teams import initialize_teams,action
+from team_discovery_search import discover
+
+class TeamDiscoveryTests(unittest.TestCase):
+    def test_unicode_search_capacity_and_privacy(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s=Social(Path(tmp)/'discover.db');initialize(s);initialize_teams(s)
+            a,b,c,d,e=[s.register('discover'+str(i),'fixture-password-for-tests')['token'] for i in range(5)]
+            ids=[s.me(t)['id'] for t in (a,b,c,d,e)]
+            with s.db() as db:
+                for p,count in zip(ids,[20,30,19,19,18]):
+                    for n in range(1,count+1):
+                        db.execute('INSERT INTO rank_verified_clears VALUES(?,?,?)',(p,n,1))
+            for i,t in enumerate((a,b,c,d)):
+                participation(s,t,{'enabled':True,'alias':'Explorer'+str(i),'country':'UA'})
+            action(s,a,{'action':'create','name':'Лісова команда'})
+            action(s,a,{'action':'open','open':True})
+            action(s,b,{'action':'create','name':'Лісові мандрівники'})
+            action(s,b,{'action':'open','open':True})
+            action(s,c,{'action':'create','name':'Лісовий секрет'})
+            def search(q='',free=1,sort='recommended',offset=0,token=d):
+                return discover(s,token,{'query':q,'min_free':free,'sort':sort,'offset':offset})
+            out=search('ЛІСОВ')
+            self.assertEqual(out['total'],2)
+            self.assertEqual([r['verified_score'] for r in out['rows']],[30,20])
+            self.assertTrue(all(r['free']==49 for r in out['rows']))
+            self.assertEqual(search(free=50)['rows'],[])
+            self.assertEqual(search('секрет')['rows'],[])
+            self.assertEqual(search(offset=2)['rows'],[])
+            self.assertTrue(all(set(r)=={'id','name','members','free','verified_score'} for r in out['rows']))
+            participation(s,b,{'enabled':False})
+            self.assertEqual(search()['rows'][0]['verified_score'],20)
+            with self.assertRaises(SocialError):search(token=e)
+            with self.assertRaises(SocialError):search(token=a)
+            for args in ({'free':True},{'sort':'unknown'},{'offset':-1},{'q':'x'*31}):
+                with self.assertRaises(SocialError):search(**args)
+            with s.db() as db:
+                db.execute('UPDATE rank_verified_clears SET verified_at=? WHERE player=? AND level=19',(int(time.time())+86400,ids[0]))
+            self.assertEqual(search()['total'],1)

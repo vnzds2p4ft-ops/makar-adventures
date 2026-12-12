@@ -1,0 +1,47 @@
+"""Authenticated discovery of open, eligible teams; no private member data."""
+import time,unicodedata
+from premium_teams import verified
+from social import SocialError
+
+def discover(service,token,data):
+    if not isinstance(data,dict) or set(data)!={'query','min_free','sort','offset'}:
+        raise SocialError(400,'invalid team search')
+    query,free,sort,offset=(data[k] for k in ('query','min_free','sort','offset'))
+    if (not isinstance(query,str) or len(query)>30 or any(unicodedata.category(ch).startswith('C') for ch in query)
+        or type(free) is not int or not 1<=free<=50 or sort not in ('name','free','recommended')
+        or type(offset) is not int or not 0<=offset<=10000):
+        raise SocialError(400,'invalid team search')
+    query=unicodedata.normalize('NFC',query.strip()).casefold()
+    now=int(time.time())
+    with service.db() as c:
+        c.execute('BEGIN');player=verified(service,c,token)
+        if c.execute('SELECT 1 FROM members WHERE player=?',(player,)).fetchone():
+            raise SocialError(409,'already in team')
+        rows=c.execute("""WITH eligible AS (
+            SELECT v.player,count(*) AS score,
+                sum(CASE WHEN v.level<=19 THEN 1 ELSE 0 END) AS prefix
+            FROM rank_verified_clears v JOIN credentials a ON a.player=v.player
+            WHERE v.verified_at>=0 AND v.verified_at<=? GROUP BY v.player),
+          candidates AS (
+            SELECT t.id,t.name,count(m.player) AS members,
+              sum(CASE WHEN v.prefix=19 AND p.player IS NOT NULL THEN v.score ELSE 0 END) AS verified_score
+            FROM teams t JOIN team_discovery d ON d.team=t.id AND d.open=1
+            JOIN eligible o ON o.player=t.owner AND o.prefix=19
+            JOIN members leader ON leader.team=t.id AND leader.player=t.owner
+            JOIN members m ON m.team=t.id
+            LEFT JOIN eligible v ON v.player=m.player
+            LEFT JOIN rank_public p ON p.player=m.player
+            GROUP BY t.id,t.name HAVING count(m.player)<=50-?)
+          SELECT * FROM candidates""",(now,free)).fetchall()
+        results=[]
+        for r in rows:
+            name=unicodedata.normalize('NFC',r['name']).casefold()
+            if query not in name:continue
+            results.append({'id':r['id'],'name':r['name'],'members':r['members'],
+                            'free':50-r['members'],'verified_score':r['verified_score']})
+        def name_key(r):return (unicodedata.normalize('NFC',r['name']).casefold(),r['id'])
+        if sort=='name':results.sort(key=name_key)
+        elif sort=='free':results.sort(key=lambda r:(-r['free'],*name_key(r)))
+        else:results.sort(key=lambda r:(-r['verified_score'],-r['free'],*name_key(r)))
+        return {'mode':'verified-team-discovery','rows':results[offset:offset+25],
+                'total':len(results),'next_offset':offset+25 if offset+25<len(results) and offset+25<=10000 else None}
