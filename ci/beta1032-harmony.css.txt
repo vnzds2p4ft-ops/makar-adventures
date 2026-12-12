@@ -1,0 +1,67 @@
+/* BETA 10.3.2 — first-pass UI harmony. Only the five main menu surfaces. */
+:root{
+ --makar-gold:#edc66c;
+ --makar-gold-light:#fff1b1;
+ --makar-card-shadow:inset 0 1px 0 #e9f3ff4d,inset 0 -1px 0 #0b164f80,0 3px 0 #916024,0 5px 9px #070e304d;
+ --makar-blue:linear-gradient(180deg,#65b7fa 0%,#338bdc 10%,#205eae 48%,#12376e 53%,#194b98 100%);
+ --makar-purple:linear-gradient(180deg,#a88af0 0%,#7954d3 12%,#5434a8 47%,#3b2183 52%,#4527a0 100%);
+ --makar-green:linear-gradient(180deg,#b5ff65 0%,#67ed24 12%,#29ca0b 45%,#168e08 52%,#16aa0d 100%);
+ --makar-amber:linear-gradient(180deg,#fff390 0%,#ffc63b 12%,#f6a510 46%,#c97707 52%,#e3980d 100%);
+ --makar-muted:linear-gradient(180deg,#a1a6c3,#696d96 49%,#51577f 51%,#62688f);
+ --makar-button-shadow:inset 0 1px 0 #fff8,inset 0 -2px 0 #071a5140,0 2px 0 #0a1b49,0 4px 5px #0003;
+}
+.premium-map-page .hero,.premium-map-page .map-rewards,.premium-map-page .reference-preview,
+.premium-rating .rating-empty,.premium-rating .rating-form,
+.premium-team .team-info,.premium-team .team-card,
+.premium-shop .shop-card,.premium-shop .shop-featured{
+ border:2px solid var(--makar-gold);
+ border-top-color:var(--makar-gold-light);
+ border-bottom-color:#bc862e;
+ box-shadow:var(--makar-card-shadow);
+}
+/* The raster frame slices contained parts of buttons and straight decorative lines.
+   Replace only frame rendering, not the artwork inside or the approved source PNG. */
+.premium-map-page .hero:after,.premium-map-page .map-rewards:after,.premium-map-page .reference-preview:after{
+ content:none;display:none;border:0;border-image:none;
+}
+.premium-map-page .reference-preview:before{inset:3px;border-radius:14px}
+.premium-map-page .reference-preview .preview-path{inset:3px}
+.premium-map-page .hero .continue{margin:9px 0 2px}
+.premium-map-page header a,.premium-map-page .map-actions a,.premium-map-page .continue{
+ background:var(--makar-blue);border:2px solid #8dc8ff;border-top-color:#dbedff;border-radius:16px;box-shadow:var(--makar-button-shadow);
+}
+.premium-map-page header a:before,.premium-map-page .map-actions a:before,.premium-map-page .continue:before{content:none;display:none;border-image:none}
+.premium-map-page .map-actions a{background:var(--makar-purple);border-color:#bba1ff;border-top-color:#e1d4ff}
+.premium-map-page .continue{background:var(--makar-green);border-color:#ffda70;border-top-color:#fff6ae}
+.premium-rating .rating-button,.premium-team .team-button,.premium-shop .shop-button{
+ background:var(--makar-blue);border-color:#82bfff;border-top-color:#b9e8ff;box-shadow:var(--makar-button-shadow);
+}
+.premium-rating .rating-tab,.premium-team .team-tab,.premium-shop .shop-tab{
+ background:var(--makar-purple);border-color:#b597f4;border-top-color:#d9c6ff;box-shadow:var(--makar-button-shadow);
+}
+.premium-rating .rating-tab[aria-pressed=true],.premium-team .team-tab[aria-pressed=true],.premium-shop .shop-tab[aria-pressed=true]{
+ background:var(--makar-purple);border-color:#ffe28a;
+ box-shadow:inset 0 0 0 1px #fff2bc,inset 0 2px 0 #fff6,0 2px 0 #825120,0 0 7px #f7c04c80;
+}
+.premium-rating .rating-button[aria-pressed=true],.premium-team .team-button.gold{
+ background:var(--makar-amber);border-color:#ffe792;box-shadow:inset 0 1px 0 #fff8,0 3px 0 #98601c,0 4px 6px #0004;
+}
+.premium-team .team-button.green,.premium-shop .shop-buy{
+ background:var(--makar-green);border-color:#f5cf68;border-top-color:#fff4ad;box-shadow:inset 0 2px 0 #edffad,0 3px 0 #966421,0 5px 6px #0004;
+}
+.premium-team .team-button.danger{background:linear-gradient(#ff8b82,#db3e45 48%,#9f1833 52%,#bd2941);border-color:#ffb5a6}
+.premium-rating .rating-button:disabled,.premium-team .team-button:disabled,.premium-shop .shop-button:disabled{
+ background:var(--makar-muted);color:#f1f3ff;border-color:#b6bbda;opacity:1;box-shadow:inset 0 1px 0 #fff5,0 2px 0 #383d64;cursor:default;
+}
+.premium-rating .rating-tab:disabled,.premium-team .team-tab:disabled,.premium-shop .shop-tab:disabled{opacity:.7;cursor:default}
+.premium-shop .shop-card{padding:9px;gap:8px}
+.premium-shop .shop-card-info{gap:4px}
+.premium-shop .shop-card .shop-button{min-height:44px;padding:6px 8px}
+.premium-shop .shop-card .shop-muted{line-height:1.35}
+.premium-rating .rating-empty{padding:12px 12px}
+.premium-rating .rating-empty-icon{width:70px;height:56px;margin-bottom:6px}
+.premium-team .team-empty{min-height:156px;padding:12px}
+.premium-team .team-empty-art{width:56px;height:63px;margin-bottom:4px}
+#makar-shared-dock .makar-dock-inner{box-shadow:inset 0 1px 0 #f0d3ff77,0 -2px 0 #743db7,0 -4px 12px #180e434d}
+#makar-shared-dock .makar-dock-selection{border-top-color:#fff2b9;box-shadow:inset 0 1px 0 #fff8,inset 0 0 0 2px #c5a5ff,inset 0 -3px 5px #ffd98a88,0 0 7px #ffcc72,0 3px 3px #10083a}
+@media(max-width:350px){.premium-shop .shop-card{padding:8px;gap:6px}.premium-map-page .hero,.premium-map-page .map-rewards{padding-left:14px;padding-right:14px}}
