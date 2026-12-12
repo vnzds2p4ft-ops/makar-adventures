@@ -1,0 +1,79 @@
+"""Private reward settlement for a future authoritative campaign service.
+
+No public API or live campaign use. The trusted caller must validate the
+attempt, its owner, level specification and settled terminal result, derive
+difficulty/stars from the verified rules (never a client's claims), and
+persist the terminal attempt in the SAME write transaction.
+Shadow/pilot results must never be passed here.
+"""
+import hashlib,json,re
+from cloud_wallet import CAP,read
+from social import SocialError
+
+BASE={'easy':50,'medium':100,'hard':200}
+ACTIVE_LEVELS=100
+CHAPTER_SIZE=30
+
+def initialize_campaign_rewards(service):
+    with service.db() as c:
+        c.execute("""CREATE TABLE IF NOT EXISTS campaign_reward_stars_v1(
+            player TEXT NOT NULL REFERENCES credentials(player),
+            level INTEGER NOT NULL CHECK(level BETWEEN 1 AND 100),
+            stars INTEGER NOT NULL CHECK(stars BETWEEN 1 AND 3),
+            PRIMARY KEY(player,level))""")
+
+def quote_reward(difficulty,previous,stars,chapter_bonus=False):
+    if (not isinstance(difficulty,str) or difficulty not in BASE or type(previous) is not int
+        or not 0<=previous<=3 or type(stars) is not int or not 1<=stars<=3
+        or type(chapter_bonus) is not bool or (chapter_bonus and previous!=0)):
+        raise SocialError(400,'invalid reward calculation')
+    new_stars=max(0,stars-previous)
+    return {'coins':(BASE[difficulty] if previous==0 else 10)+10*new_stars+(500 if chapter_bonus else 0),
+            'stars':max(previous,stars),'new_stars':new_stars,'first':previous==0}
+
+def settle_reward(c,player,attempt,level,difficulty,outcome,stars,now):
+    if not c.in_transaction:raise RuntimeError('caller must open authoritative write transaction')
+    if (not isinstance(attempt,str) or not re.fullmatch('[a-f0-9]{32}',attempt)
+        or type(level) is not int or not 1<=level<=ACTIVE_LEVELS
+        or not isinstance(difficulty,str) or difficulty not in BASE
+        or outcome not in ('win','loss') or type(stars) is not int
+        or (outcome=='win' and not 1<=stars<=3) or (outcome=='loss' and stars!=0)
+        or type(now) is not int or now<0):
+        raise SocialError(400,'invalid internal settlement')
+    admission=hashlib.sha256(('campaign-life-start-v1:'+attempt).encode()).hexdigest()[:32]
+    operation=hashlib.sha256(('campaign-reward-v1:'+attempt).encode()).hexdigest()[:32]
+    canonical=json.dumps({'action':'internal_campaign_settlement','attempt':attempt,'level':level,
+                          'difficulty':difficulty,'outcome':outcome,'stars':stars},sort_keys=True,separators=(',',':'))
+    c.execute('SAVEPOINT campaign_reward')
+    try:
+        old=c.execute('SELECT request,receipt FROM cloud_wallet_receipts_v1 WHERE player=? AND operation=?',(player,operation)).fetchone()
+        if old:
+            if old['request']!=canonical:raise SocialError(409,'settlement conflict')
+            result={'receipt':json.loads(old['receipt']),'replayed':True}
+        else:
+            paid=c.execute('SELECT request,receipt FROM cloud_wallet_receipts_v1 WHERE player=? AND operation=?',(player,admission)).fetchone()
+            expected=json.dumps({'action':'internal_campaign_life_start','attempt':attempt},sort_keys=True,separators=(',',':'))
+            if not paid or paid['request']!=expected:raise SocialError(409,'attempt not admitted')
+            if json.loads(paid['receipt'])['created']>now:raise SocialError(409,'invalid settlement time')
+            row=c.execute('SELECT stars FROM campaign_reward_stars_v1 WHERE player=? AND level=?',(player,level)).fetchone()
+            previous=row['stars'] if row else 0
+            # First clears must remain sequential. No client/local star import.
+            if level>1 and c.execute('SELECT count(*) FROM campaign_reward_stars_v1 WHERE player=? AND level<?',(player,level)).fetchone()[0]!=level-1:
+                raise SocialError(409,'level not unlocked')
+            wallet=read(c,player,now)
+            quote=quote_reward(difficulty,previous,stars,previous==0 and level%CHAPTER_SIZE==0) if outcome=='win' else {'coins':0,'stars':previous,'new_stars':0,'first':False}
+            grant=min(CAP-wallet['coins'],quote['coins'])
+            if outcome=='win':
+                c.execute('INSERT INTO campaign_reward_stars_v1 VALUES(?,?,?) ON CONFLICT(player,level) DO UPDATE SET stars=max(stars,excluded.stars)',(player,level,quote['stars']))
+                c.execute('UPDATE cloud_wallet_v1 SET coins=coins+? WHERE player=?',(grant,player))
+            receipt={'operation':operation,'action':'internal_campaign_settlement','attempt':attempt,
+                     'level':level,'outcome':outcome,'created':now,'best_stars':quote['stars'],
+                     'first':quote['first'],'delta':{'coins':grant,'stars':quote['new_stars']}}
+            c.execute('INSERT INTO cloud_wallet_receipts_v1 VALUES(?,?,?,?,?)',(player,operation,canonical,now,json.dumps(receipt)))
+            result={'receipt':receipt,'replayed':False}
+        c.execute('RELEASE campaign_reward')
+        return result
+    except Exception:
+        c.execute('ROLLBACK TO campaign_reward')
+        c.execute('RELEASE campaign_reward')
+        raise

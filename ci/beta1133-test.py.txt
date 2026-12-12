@@ -1,0 +1,73 @@
+import concurrent.futures,sqlite3,tempfile,unittest
+from pathlib import Path
+from unittest.mock import patch
+from social import Social,SocialError
+from premium_rankings import initialize
+from cloud_wallet import initialize_wallet,snapshot,operate,CAP
+from campaign_life import reserve_life
+from campaign_rewards import initialize_campaign_rewards,quote_reward,settle_reward
+
+class CampaignRewardTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
+        self.s=Social(Path(self.tmp.name)/'rewards.db')
+        initialize(self.s);initialize_wallet(self.s);initialize_campaign_rewards(self.s);initialize_campaign_rewards(self.s)
+        self.token=self.s.register('rewardtester','test-password-123')['token'];self.player=self.s.me(self.token)['id']
+        self.other=self.s.register('rewardother','test-password-123')['token'];self.other_id=self.s.me(self.other)['id']
+        self.now=1797048000
+        self.snap()
+        with self.s.db() as c:c.execute('UPDATE cloud_wallet_v1 SET unlimited=? WHERE player=?',(self.now+3600,self.player))
+    def snap(self,token=None):
+        with patch('cloud_wallet.time.time',return_value=self.now):return snapshot(self.s,token or self.token)
+    def start(self,n):
+        with self.s.db() as c:
+            c.execute('BEGIN IMMEDIATE');return reserve_life(c,self.player,f'{n:032x}',self.now)
+    def finish(self,n,level=1,difficulty='easy',outcome='win',stars=3,player=None):
+        with self.s.db() as c:
+            c.execute('BEGIN IMMEDIATE')
+            return settle_reward(c,player or self.player,f'{n:032x}',level,difficulty,outcome,stars,self.now)
+    def test_formula(self):
+        for difficulty,base in (('easy',50),('medium',100),('hard',200)):
+            for old in range(4):
+                for new in range(1,4):
+                    q=quote_reward(difficulty,old,new)
+                    self.assertEqual(q['coins'],(base if old==0 else 10)+10*max(0,new-old))
+                    self.assertEqual(q['stars'],max(old,new))
+            self.assertEqual(quote_reward(difficulty,0,3,True)['coins'],base+530)
+        with self.assertRaises(SocialError):quote_reward('easy',1,3,True)
+    def test_terminal_rewards_and_account(self):
+        with self.assertRaises(SocialError):self.finish(1)
+        self.start(1);self.assertEqual(self.finish(1,stars=1)['receipt']['delta'],{'coins':60,'stars':1})
+        self.assertTrue(self.finish(1,stars=1)['replayed'])
+        with self.assertRaises(SocialError):self.finish(1,stars=2)
+        with self.assertRaises(SocialError):self.finish(1,stars=1,player=self.other_id)
+        self.start(2);self.assertEqual(self.finish(2,stars=3)['receipt']['delta'],{'coins':30,'stars':2})
+        self.start(3);self.assertEqual(self.finish(3,stars=1)['receipt']['delta'],{'coins':10,'stars':0})
+        self.start(4);self.assertEqual(self.finish(4,level=2,outcome='loss',stars=0)['receipt']['delta'],{'coins':0,'stars':0})
+        with self.assertRaises(SocialError):self.finish(4,level=2)
+        self.start(5)
+        with self.assertRaises(SocialError):self.finish(5,level=3)
+        with self.assertRaises(SocialError):self.finish(5,level=101)
+        self.assertEqual(self.snap()['coins'],100);self.assertEqual(self.snap(self.other)['coins'],0)
+    def test_chapter_and_atomicity(self):
+        # Trusted test fixture for already completed campaign levels.
+        with self.s.db() as c:
+            for n in range(1,30):c.execute('INSERT INTO campaign_reward_stars_v1 VALUES(?,?,?)',(self.player,n,3))
+        self.start(1)
+        with concurrent.futures.ThreadPoolExecutor(4) as pool:
+            results=list(pool.map(lambda _:self.finish(1,30,'hard'),range(4)))
+        self.assertEqual(sum(not r['replayed'] for r in results),1)
+        self.assertEqual(results[0]['receipt']['delta'],{'coins':730,'stars':3})
+        self.assertEqual(self.snap()['coins'],730)
+        self.start(2);self.assertEqual(self.finish(2,30,'hard')['receipt']['delta']['coins'],10)
+        self.start(3)
+        with self.s.db() as c:c.execute("CREATE TRIGGER reward_fail BEFORE INSERT ON cloud_wallet_receipts_v1 BEGIN SELECT RAISE(ABORT,'test failure'); END")
+        with self.assertRaises(sqlite3.Error):self.finish(3,31)
+        self.assertEqual(self.snap()['coins'],740)
+        with self.s.db() as c:
+            self.assertIsNone(c.execute('SELECT stars FROM campaign_reward_stars_v1 WHERE player=? AND level=31',(self.player,)).fetchone())
+            c.execute('DROP TRIGGER reward_fail')
+            c.execute('UPDATE cloud_wallet_v1 SET coins=? WHERE player=?',(CAP-5,self.player))
+        self.assertEqual(self.finish(3,31)['receipt']['delta']['coins'],5)
+        self.assertEqual(self.snap()['coins'],CAP)
+        with self.assertRaises(SocialError):operate(self.s,self.token,{'action':'internal_campaign_settlement','operation':'a'*32,'level':1})
