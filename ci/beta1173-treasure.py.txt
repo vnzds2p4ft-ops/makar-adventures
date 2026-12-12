@@ -1,0 +1,50 @@
+"""Private Treasure Hunt collection. No reward or client score mutation."""
+import time
+from social import SocialError
+from premium_rankings import account
+from event_clear_evidence import first_clear_evidence
+from weekly_rankings import week_bounds,WEEK
+
+RELICS=('ruby','gold_idol','emerald','ancient_coin','sapphire')
+TARGETS=(3,6,10,15,25)
+
+def initialize_treasure(service):
+    with service.db() as c:
+        c.executescript("""CREATE TABLE IF NOT EXISTS treasure_findings_v1(
+          player TEXT NOT NULL REFERENCES credentials(player),period INTEGER NOT NULL,
+          level INTEGER NOT NULL CHECK(level BETWEEN 1 AND 100),attempt TEXT NOT NULL,
+          relic TEXT NOT NULL,found INTEGER NOT NULL,
+          PRIMARY KEY(player,period,level),UNIQUE(player,attempt));""")
+
+def credit_find(c,player,attempt,level,difficulty,stars,now):
+    # Caller must be the authoritative campaign verifier in the settlement transaction.
+    evidence=first_clear_evidence(c,player,attempt,level,difficulty,stars,now)
+    if evidence is None:return False
+    won,period,end=evidence
+    entry=c.execute("SELECT joined FROM premium_event_entries_v1 WHERE player=? AND event='treasure_hunt' AND period=?",(player,period)).fetchone()
+    if not entry or won<=entry['joined'] or won>=end or now>=end:return False
+    relic=RELICS[(level-1)%len(RELICS)]
+    return bool(c.execute('INSERT OR IGNORE INTO treasure_findings_v1 VALUES(?,?,?,?,?,?)',
+                          (player,period,level,attempt,relic,won)).rowcount)
+
+def collection(c,player,period,now):
+    rows=c.execute("""SELECT f.relic,count(*) AS n FROM treasure_findings_v1 f
+       JOIN premium_event_entries_v1 e ON e.player=f.player AND e.period=f.period AND e.event='treasure_hunt'
+       WHERE f.player=? AND f.period=? AND f.found>e.joined AND f.found<? AND f.found<=?
+       GROUP BY f.relic""",(player,period,period+WEEK,now)).fetchall()
+    counts={r['relic']:r['n'] for r in rows}
+    total=sum(counts.get(relic,0) for relic in RELICS)
+    stages=[{'tier':i,'target':target,'unlocked':total>=target} for i,target in enumerate(TARGETS,1)]
+    next_target=next((target for target in TARGETS if target>total),None)
+    return {'period':period,'total':total,'collection':[{'id':r,'count':counts.get(r,0)} for r in RELICS],
+            'stages':stages,'next_target':next_target,
+            'remaining':max(0,next_target-total) if next_target is not None else 0,
+            'complete':next_target is None}
+
+def treasure_state(service,token):
+    now=int(time.time());period,end=week_bounds(now)
+    with service.db() as c:
+        c.execute('BEGIN');player=account(service,c,token)
+        return {'mode':'treasure-hunt-private-v1','server_time':now,'ends_at':end,
+                'current':collection(c,player,period,now),'previous':collection(c,player,period-WEEK,now),
+                'campaign_connected':False,'rewards_enabled':False}
