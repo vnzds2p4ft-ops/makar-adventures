@@ -1,0 +1,55 @@
+"""Private Makar's Ascent event, with persistent weekly route checkpoints.
+
+Credit only via future authoritative campaign settlement. No client
+mutation, payout, live campaign hook or automatic reward.
+"""
+import time
+from premium_rankings import account
+from event_clear_evidence import first_clear_evidence
+from weekly_rankings import week_bounds,WEEK
+
+STEP_METRES=100
+CHECKPOINTS=(200,500,1000,1500,2000)
+
+def initialize_ascent(service):
+    with service.db() as c:
+        c.executescript("""CREATE TABLE IF NOT EXISTS makars_ascent_steps_v1(
+          player TEXT NOT NULL REFERENCES credentials(player),period INTEGER NOT NULL,
+          level INTEGER NOT NULL CHECK(level BETWEEN 1 AND 100),attempt TEXT NOT NULL,
+          won INTEGER NOT NULL,PRIMARY KEY(player,period,level),UNIQUE(player,attempt));""")
+
+def credit_ascent(c,player,attempt,level,difficulty,stars,now):
+    evidence=first_clear_evidence(c,player,attempt,level,difficulty,stars,now)
+    if evidence is None:return False
+    won,period,end=evidence
+    entry=c.execute("SELECT joined FROM premium_event_entries_v1 WHERE player=? AND event='makars_ascent' AND period=?",(player,period)).fetchone()
+    if not entry or won<=entry['joined'] or won>=end or now>=end:return False
+    return bool(c.execute('INSERT OR IGNORE INTO makars_ascent_steps_v1 VALUES(?,?,?,?,?)',
+                          (player,period,level,attempt,won)).rowcount)
+
+def route(c,player,period,now):
+    entry=c.execute("SELECT joined FROM premium_event_entries_v1 WHERE player=? AND event='makars_ascent' AND period=?",(player,period)).fetchone()
+    rows=c.execute("""SELECT v.won FROM makars_ascent_steps_v1 v
+       JOIN premium_event_entries_v1 e ON e.player=v.player AND e.period=v.period AND e.event='makars_ascent'
+       WHERE v.player=? AND v.period=? AND v.won>e.joined AND v.won<? AND v.won<=?
+       ORDER BY v.won,v.level""",(player,period,period+WEEK,now)).fetchall()
+    height=min(len(rows)*STEP_METRES,CHECKPOINTS[-1])
+    checkpoints=[]
+    for index,target in enumerate(CHECKPOINTS,1):
+        count=target//STEP_METRES
+        checkpoints.append({'id':index,'height':target,'reached':height>=target,
+          'reached_at':rows[count-1]['won'] if len(rows)>=count else None})
+    target=next((h for h in CHECKPOINTS if h>height),None)
+    return {'period':period,'joined':entry is not None,'height':height,
+            'clears':len(rows),'summit':CHECKPOINTS[-1],'checkpoints':checkpoints,
+            'next_checkpoint':target,'remaining_metres':target-height if target is not None else 0,
+            'complete':target is None}
+
+def ascent_state(service,token):
+    now=int(time.time());period,end=week_bounds(now)
+    with service.db() as c:
+        c.execute('BEGIN');player=account(service,c,token)
+        return {'mode':'makars-ascent-private-v1','server_time':now,'ends_at':end,
+                'step_metres':STEP_METRES,'current':route(c,player,period,now),
+                'previous':route(c,player,period-WEEK,now),
+                'campaign_connected':False,'rewards_enabled':False}
