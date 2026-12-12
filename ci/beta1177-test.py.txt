@@ -1,0 +1,76 @@
+import tempfile,unittest,time
+from pathlib import Path
+from unittest.mock import patch
+from social import Social,SocialError
+from premium_rankings import initialize
+from premium_teams import initialize_teams
+from cloud_wallet import initialize_wallet
+from campaign_rewards import initialize_campaign_rewards,settle_reward
+from campaign_life import reserve_life
+from ranking_ledger import credit_first_clear
+from premium_event_system import initialize_event_system,join_event
+from secret_adventure import initialize_adventure,credit_adventure,adventure_state
+from weekly_rankings import week_bounds
+
+class SecretAdventureTests(unittest.TestCase):
+    def test_sequential_locations_and_final_key(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s=Social(Path(tmp)/'secret.db')
+            initialize(s);initialize_teams(s);initialize_wallet(s);initialize_campaign_rewards(s)
+            initialize_event_system(s);initialize_adventure(s)
+            a,b=[s.register('secretfixture'+str(i),'fixture-password-for-tests')['token'] for i in range(2)]
+            ids=[s.me(t)['id'] for t in (a,b)]
+            period,end=week_bounds(int(time.time()));joined=period+100
+            with s.db() as db:
+                for p in ids:
+                    for n in range(1,5):
+                        db.execute('INSERT INTO rank_verified_clears VALUES(?,?,?)',(p,n,1))
+                        db.execute('INSERT INTO campaign_reward_stars_v1 VALUES(?,?,?)',(p,n,3))
+                    db.execute('INSERT OR IGNORE INTO cloud_wallet_v1(player) VALUES(?)',(p,))
+                    db.execute('UPDATE cloud_wallet_v1 SET unlimited=? WHERE player=?',(end,p))
+            with patch('premium_event_system.time') as clock:
+                clock.time.return_value=joined
+                join_event(s,a,{'event':'secret_adventure','period':period})
+            def win(db,i,n,stamp):
+                p=ids[i];attempt=format((i+1)*100+n,'032x')
+                reserve_life(db,p,attempt,stamp)
+                settle_reward(db,p,attempt,n,'easy','win',3,stamp)
+                credit_first_clear(db,p,attempt,n,'easy',3,stamp)
+                return credit_adventure(db,p,attempt,n,'easy',3,stamp)
+            with s.db() as db:
+                db.execute('BEGIN IMMEDIATE')
+                self.assertFalse(win(db,0,5,joined))
+                self.assertFalse(win(db,1,5,joined+1))
+                for n in range(6,11):self.assertTrue(win(db,0,n,joined+n))
+                self.assertFalse(win(db,0,10,joined+10))
+                with self.assertRaises(SocialError):credit_adventure(db,ids[0],'f'*32,11,'easy',3,joined+11)
+            with patch('secret_adventure.time') as clock:
+                clock.time.return_value=joined+11
+                r=adventure_state(s,a)['current']
+                self.assertEqual(r['key_fragments'],2)
+                self.assertEqual(r['active_stage'],3)
+                self.assertEqual(r['locations'][2]['id'],'ancient_ruins')
+                self.assertIsNone(r['locations'][3]['id'])
+                self.assertEqual(r['locations'][1]['completed_at'],joined+10)
+                self.assertFalse(r['final_chest_unlocked'])
+                self.assertEqual(adventure_state(s,b)['current']['key_fragments'],0)
+            with s.db() as db:
+                db.execute('BEGIN IMMEDIATE')
+                for n in range(11,27):self.assertTrue(win(db,0,n,joined+n))
+                self.assertFalse(credit_adventure(db,ids[0],format(126,'032x'),26,'easy',3,end))
+            with patch('secret_adventure.time') as clock:
+                clock.time.return_value=joined+27
+                r=adventure_state(s,a)['current']
+                self.assertEqual(r['progress'],20)
+                self.assertEqual(r['clears'],21)
+                self.assertEqual(r['key_fragments'],5)
+                self.assertIsNone(r['active_stage'])
+                self.assertTrue(r['final_chest_unlocked'])
+                self.assertEqual(r['completed_at'],joined+25)
+                clock.time.return_value=end
+                result=adventure_state(s,a)
+                self.assertEqual(result['current']['key_fragments'],0)
+                self.assertTrue(result['previous']['final_chest_unlocked'])
+                self.assertFalse(result['rewards_enabled'])
+            s.logout(a)
+            with self.assertRaises(SocialError):adventure_state(s,a)
