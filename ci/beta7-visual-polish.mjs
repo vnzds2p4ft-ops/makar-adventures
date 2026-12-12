@@ -117,6 +117,12 @@ if (fs.existsSync('makar-beta-8-sapphire.zip')) {
                             execFileSync('unzip',['-tq',shopArchive],{stdio:'inherit'});
                             execFileSync('unzip',['-oq',shopArchive],{stdio:'inherit'});
                             await import('./beta1026-shop-install.mjs');
+                            const cleanArchive='makar-beta-10.3.1-asset-cleanup.zip';
+                            if(fs.existsSync(cleanArchive)){
+                                execFileSync('unzip',['-tq',cleanArchive],{stdio:'inherit'});
+                                execFileSync('unzip',['-oq',cleanArchive],{stdio:'inherit'});
+                                await import('./beta1031-asset-cleanup.mjs');
+                            }else console.log('BETA 10.3.1 asset cleanup archive pending; approved previous assets retained.');
                         }else console.log('BETA 10.2.6 shop archive pending; existing shop retained.');
                     }else console.log('BETA 10.2.5 team archive pending; existing team retained.');
                 }else console.log('BETA 10.2.4 rating archive pending; existing rating retained.');
