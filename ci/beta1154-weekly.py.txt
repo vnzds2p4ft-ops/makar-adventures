@@ -1,0 +1,15 @@
+"""Weekly verified first-clear leaderboard; Monday 00:00 UTC boundaries."""
+from global_rankings import global_rows
+WEEK=604800
+DAY=86400
+
+def week_bounds(now):
+    if type(now) is not int or now<0:raise ValueError('invalid server time')
+    start=(now//DAY-(now//DAY+3)%7)*DAY
+    return start,start+WEEK
+
+def weekly_rows(c,player,now):
+    start,end=week_bounds(now)
+    return {'starts_at':start,'ends_at':end,'server_time':now,
+            'seconds_remaining':end-now,'timezone':'UTC',
+            **global_rows(c,player,now,start=max(0,start))}
