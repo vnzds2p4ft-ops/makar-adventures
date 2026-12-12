@@ -1,0 +1,58 @@
+import tempfile,unittest,time
+from pathlib import Path
+from social import Social,SocialError
+from premium_rankings import initialize,participation
+from premium_teams import initialize_teams,action as team,state
+from cloud_wallet import initialize_wallet,snapshot
+from life_exchange import initialize_life_exchange,action as life
+from team_achievements import achievements,describe
+
+class TeamAchievementTests(unittest.TestCase):
+    def test_tiers(self):
+        self.assertEqual(describe('clears',99)['tier'],0)
+        self.assertEqual(describe('clears',100)['tier'],1)
+        self.assertEqual(describe('clears',100)['remaining'],150)
+        self.assertTrue(describe('members',50)['complete'])
+        self.assertIsNone(describe('members',50)['next_target'])
+    def test_team_progress_membership_optout_and_help(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s=Social(Path(tmp)/'achievements.db');initialize(s);initialize_teams(s);initialize_wallet(s);initialize_life_exchange(s)
+            a,b,d=[s.register('achievementfixture'+str(i),'fixture-password-for-tests')['token'] for i in range(3)]
+            ids=[s.me(t)['id'] for t in (a,b,d)]
+            now=int(time.time())
+            with s.db() as c:
+                for p,count in zip(ids,[60,40,100]):
+                    for n in range(1,count+1):
+                        c.execute('INSERT INTO rank_verified_clears VALUES(?,?,?)',(p,n,1))
+            for t,n in ((a,'Alpha'),(b,'Bravo'),(d,'Delta')):
+                participation(s,t,{'enabled':True,'alias':n,'country':'UA'})
+            team(s,a,{'action':'create','name':'Explorers'})
+            team(s,a,{'action':'open','open':True})
+            ident=state(s,a)['team']['id']
+            team(s,b,{'action':'join','team':ident})
+            team(s,d,{'action':'create','name':'Rangers'})
+            def progress(t):
+                result=achievements(s,t)
+                self.assertFalse(result['rewards_enabled'])
+                return {r['id']:r for r in result['achievements']}
+            self.assertEqual(progress(a)['clears']['value'],100)
+            self.assertEqual(progress(b)['clears']['tier'],1)
+            self.assertEqual(progress(a)['members']['value'],2)
+            self.assertEqual(progress(d)['members']['value'],1)
+            participation(s,b,{'enabled':False})
+            self.assertEqual(progress(a)['clears']['value'],60)
+            self.assertEqual(progress(a)['members']['value'],2)
+            snapshot(s,b)
+            with s.db() as c:
+                c.execute('UPDATE cloud_wallet_v1 SET lives=2,next_life=? WHERE player=?',(now+1800,ids[1]))
+            q=life(s,b,{'action':'request'})['id']
+            life(s,a,{'action':'donate','id':q})
+            self.assertTrue(life(s,a,{'action':'donate','id':q})['replayed'])
+            self.assertEqual(progress(a)['help']['value'],1)
+            self.assertEqual(progress(d)['help']['value'],0)
+            team(s,b,{'action':'leave'})
+            self.assertEqual(progress(a)['members']['value'],1)
+            self.assertEqual(progress(a)['help']['value'],1)
+            with self.assertRaises(SocialError):progress(b)
+            s.logout(a)
+            with self.assertRaises(SocialError):progress(a)
