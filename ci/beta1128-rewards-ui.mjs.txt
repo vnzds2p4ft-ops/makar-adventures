@@ -1,0 +1,27 @@
+import {chapterRewards,readChapterRewards} from './chapter-rewards-model.mjs';
+import {worlds,activeLimit} from './painting-collection-data.mjs';
+const root=document.getElementById('chapter-rewards-preview');
+if(root){
+ const list=document.getElementById('chapter-rewards-list'),summary=document.getElementById('chapter-rewards-summary');
+ function render(){
+  let result;
+  try{result=readChapterRewards(window.localStorage,worlds,activeLimit);}
+  catch{result={unavailable:true,rows:chapterRewards({},worlds,activeLimit)};}
+  list.replaceChildren();
+  if(result.unavailable){summary.textContent='Прогресс недоступен';return;}
+  const ready=result.rows.filter(r=>r.status==='ready').length;
+  summary.textContent=ready?'Доступно: '+ready:'6 миров';
+  for(const r of result.rows){
+   const card=document.createElement('div');card.className='chapter-reward-card';
+   const heading=document.createElement('strong');heading.textContent='Сундук картины · '+r.name;
+   const info=document.createElement('p');info.textContent=r.revealed+'/30 областей · '+r.coins+' монет'+(r.enabled?'':' (план)');
+   const state=document.createElement('span');state.className='chapter-reward-state '+r.status;
+   state.textContent={claimed:'Получено',ready:'Можно получить в коллекции на главной',locked:'Не завершена',planned:'Готовится'}[r.status];
+   card.append(heading,info,state);list.append(card);
+  }
+ }
+ root.addEventListener('toggle',()=>{if(root.open)render();});
+ window.addEventListener('pageshow',()=>{if(root.open)render();});
+ window.addEventListener('storage',e=>{if(root.open&&(e.key===null||e.key==='makar.economy.v1'))render();});
+ render();
+}

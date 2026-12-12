@@ -1,0 +1,19 @@
+// Read-only chapter reward projection. Actual claims stay in Economy.
+import {collectionProgress} from './painting-collection-model.mjs';
+export const PAINTING_REWARD_COINS=300;
+export function chapterRewards(wallet,worlds,activeLimit=100){
+ const collection=collectionProgress(wallet,worlds,activeLimit);
+ const claimed=Array.isArray(wallet?.rewards?.claimed)?new Set(wallet.rewards.claimed):new Set();
+ return collection.paintings.map(p=>{
+  const id='painting'+p.chapter;
+  const enabled=p.chapter<=3&&p.playable===30;
+  const status=claimed.has(id)&&p.chapter<=3?'claimed':!enabled?'planned':p.revealed===30?'ready':'locked';
+  return {chapter:p.chapter,id,name:p.name,coins:PAINTING_REWARD_COINS,revealed:p.revealed,required:30,status,enabled};
+ });
+}
+export function readChapterRewards(storage,worlds,activeLimit=100){
+ try{
+  const raw=storage.getItem('makar.economy.v1');
+  return {unavailable:false,rows:chapterRewards(raw===null?{}:JSON.parse(raw),worlds,activeLimit)};
+ }catch{return {unavailable:true,rows:chapterRewards({},worlds,activeLimit)};}
+}

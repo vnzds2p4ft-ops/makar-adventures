@@ -1,0 +1,43 @@
+const assert=require('node:assert/strict'),fs=require('node:fs');
+require('../server/campaign_shadow.cjs');
+const {Economy,ECONOMY_KEY}=require('../src/match3/Economy.ts');
+(async()=>{
+ const {chapterRewards,readChapterRewards,PAINTING_REWARD_COINS}=await import('../public/chapter-rewards-model.mjs');
+ const {worlds,activeLimit}=await import('../public/painting-collection-data.mjs');
+ let checks=0;const eq=(a,b,m)=>{assert.deepEqual(a,b,m);checks++;};
+ eq(PAINTING_REWARD_COINS,300);
+ const stars=n=>Object.fromEntries(Array.from({length:n},(_,i)=>[i+1,1]));
+ for(let count=0;count<=180;count++){
+  const w={bestStars:stars(count),rewards:{claimed:[]}},prior=JSON.stringify(w);
+  const rows=chapterRewards(w,worlds,activeLimit);
+  eq(rows.length,6);eq(rows.filter(r=>r.status==='ready').length,Math.min(3,Math.floor(count/30)));
+  for(const r of rows){eq(r.id,'painting'+r.chapter);eq(r.coins,300);if(r.chapter>3)eq(r.status,'planned');}
+  eq(JSON.stringify(w),prior);
+ }
+ const now=20000*86400000+12000;
+ let value=JSON.stringify({coins:100,crystals:5,lives:5,bestStars:stars(100),rewards:{claimed:[]}});
+ const storage={getItem:k=>k===ECONOMY_KEY?value:null,setItem:(k,v)=>{eq(k,ECONOMY_KEY);value=v;}};
+ let e=new Economy(storage,()=>now);
+ for(let chapter=1;chapter<=3;chapter++){
+  const before=e.snapshot().coins;
+  eq(readChapterRewards(storage,worlds).rows[chapter-1].status,'ready');
+  eq(e.claimPainting(chapter),true);
+  eq(e.snapshot().coins,before+300);
+  eq(e.claimPainting(chapter),false);
+  e=new Economy(storage,()=>now);
+  eq(e.claimPainting(chapter),false);
+  eq(readChapterRewards(storage,worlds).rows[chapter-1].status,'claimed');
+ }
+ eq(e.snapshot().coins,1000);
+ for(let chapter=4;chapter<=6;chapter++)eq(e.claimPainting(chapter),false);
+ const sparse={bestStars:{1:3,30:3},rewards:{claimed:[]}};
+ eq(chapterRewards(sparse,worlds)[0].status,'locked');
+ eq(chapterRewards({bestStars:stars(180),rewards:{claimed:['painting4']}},worlds,180)[3].status,'planned');
+ const broken={getItem:()=>JSON.stringify({coins:100,bestStars:stars(30)}),setItem(){throw Error('disk');}};
+ e=new Economy(broken,()=>now);eq(e.claimPainting(1),false);eq(e.snapshot().coins,100);
+ eq(readChapterRewards({getItem:()=>'{bad'},worlds).unavailable,true);
+ const html=fs.readFileSync('public/campaign.html','utf8');
+ const panel=html.match(/<details id="chapter-rewards-preview">[\s\S]*?<\/details>/);
+ assert.ok(panel);assert.ok(!/<(?:button|a|form)\b/.test(panel[0]));assert.ok(html.includes('src="./chapter-rewards-ui.mjs"'));
+ console.log('BETA 11.2.8 '+checks+' chapter reward projection and real local claim assertions; chapters 4–6 remain disabled, no new server credit.');
+})().catch(e=>{console.error(e);process.exitCode=1;});

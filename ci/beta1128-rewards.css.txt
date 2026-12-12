@@ -1,0 +1,9 @@
+/* Chapter rewards are a read-only view; the existing gallery remains the claim authority. */
+#chapter-rewards-preview{margin:12px 0;padding:12px;border:2px solid #d9aa59;border-radius:16px;background:linear-gradient(150deg,#285da5,#172a58);color:#fff;min-width:0}
+#chapter-rewards-preview summary{cursor:pointer;min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;color:#ffe1a0}
+#chapter-rewards-preview summary small{font-size:11px;text-align:right}
+#chapter-rewards-preview p{margin:5px 0;font-size:12px;line-height:1.4}
+.chapter-reward-card{border:1px solid #789bc7;border-radius:12px;padding:10px;margin:8px 0;background:#102b59}
+.chapter-reward-card strong{font-size:14px;line-height:1.3}
+.chapter-reward-state{font-size:12px;color:#bed5ef}
+.chapter-reward-state.ready{color:#b8f48f}.chapter-reward-state.claimed{color:#d6e5f7}.chapter-reward-state.planned{color:#ffe2a1}
