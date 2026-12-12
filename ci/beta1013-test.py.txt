@@ -1,0 +1,58 @@
+import tempfile,unittest,sqlite3,concurrent.futures
+from pathlib import Path
+from unittest.mock import patch
+from social import Social,SocialError
+from premium_rankings import initialize
+from cloud_wallet import initialize_wallet,snapshot,operate,history,TOOLS
+
+class TestCloudWallet(unittest.TestCase):
+    def test_isolated_wallet(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'test.db';s=Social(path);initialize(s);initialize_wallet(s);initialize_wallet(s)
+            a=s.register('walletone','test-password-123')['token'];b=s.register('wallettwo','test-password-123')['token']
+            p=s.me(a)['id'];now=1797048000
+            def req(action,i,**extra):return dict(action=action,operation=f'{i:032x}',**extra)
+            with patch('cloud_wallet.time.time',return_value=now):
+                self.assertEqual(snapshot(s,a)['lives'],5)
+                self.assertEqual(snapshot(s,a)['inventory'],dict.fromkeys(TOOLS,0))
+                self.assertEqual(snapshot(s,b)['coins'],0)
+                s.personal_progress(a,100)
+                self.assertEqual(snapshot(s,a)['coins'],0)
+                with self.assertRaises(SocialError):operate(s,a,req('credit',1,coins=1000))
+                with self.assertRaises(SocialError):operate(s,a,req('buy',2,item='unlimited15'))
+                daily=operate(s,a,req('daily',3));self.assertEqual(daily['wallet']['coins'],50)
+                retry=operate(s,a,req('daily',3));self.assertTrue(retry['replayed']);self.assertEqual(retry['receipt'],daily['receipt'])
+                with self.assertRaises(SocialError):operate(s,a,req('daily',4))
+                with self.assertRaises(SocialError):operate(s,a,req('buy',3,item='refill'))
+                self.assertEqual(len(history(s,a)['receipts']),1);self.assertEqual(history(s,b)['receipts'],[])
+                # Trusted test fixture only: no credit route.
+                with s.db() as c:c.execute('UPDATE cloud_wallet_v1 SET coins=1000,crystals=30,lives=3,next_life=? WHERE player=?',(now+1800,p))
+                receipt=operate(s,a,req('buy',5,item='refill'))
+                self.assertEqual(receipt['wallet']['coins'],700);self.assertEqual(receipt['wallet']['lives'],5)
+                with self.assertRaises(SocialError):operate(s,a,req('buy',6,item='refill'))
+                r=operate(s,a,req('buy',7,item='unlimited15'))
+                self.assertEqual(r['wallet']['coins'],450);self.assertEqual(r['wallet']['unlimited'],now+900)
+                r=operate(s,a,req('buy',8,item='unlimited30'))
+                self.assertEqual(r['wallet']['crystals'],20);self.assertEqual(r['wallet']['unlimited'],now+2700)
+                self.assertEqual(snapshot(Social(path),a)['coins'],450)
+                with s.db() as c:c.execute('UPDATE cloud_wallet_v1 SET lives=1,next_life=?,unlimited=? WHERE player=?',(now-1800,now+86400,p))
+                self.assertEqual(snapshot(s,a)['lives'],3)
+                with self.assertRaises(SocialError):operate(s,a,req('buy',9,item='unlimited15'))
+                # Concurrent identical requests commit only once.
+                with s.db() as c:c.execute('UPDATE cloud_wallet_v1 SET unlimited=0 WHERE player=?',(p,))
+                q=req('buy',10,item='unlimited15')
+                with concurrent.futures.ThreadPoolExecutor(4) as pool:
+                    results=list(pool.map(lambda _:operate(s,a,q),range(4)))
+                self.assertEqual(sum(not x['replayed'] for x in results),1)
+                self.assertEqual(snapshot(s,a)['coins'],200)
+                self.assertEqual(snapshot(s,b)['coins'],0)
+                # Failed receipt write must roll back balance too.
+                with s.db() as c:
+                    c.execute("CREATE TRIGGER wallet_fail BEFORE INSERT ON cloud_wallet_receipts_v1 BEGIN SELECT RAISE(ABORT,'test failure'); END")
+                with self.assertRaises(sqlite3.Error):operate(s,a,req('buy',11,item='unlimited30'))
+                self.assertEqual(snapshot(s,a)['crystals'],20)
+                with s.db() as c:c.execute('DROP TRIGGER wallet_fail')
+            with patch('cloud_wallet.time.time',return_value=now+86400):
+                self.assertEqual(operate(s,a,req('daily',12))['wallet']['coins'],275)
+                self.assertEqual(snapshot(s,a)['lives'],5)
+                self.assertEqual(snapshot(s,a)['unlimited'],0)

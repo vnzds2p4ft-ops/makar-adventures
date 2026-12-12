@@ -1,0 +1,87 @@
+"""Isolated closed-beta wallet. Server owns balances and prices; no campaign credit yet."""
+import json,re,time
+from social import SocialError
+from premium_rankings import account
+
+CAP=1_000_000_000
+INTERVAL=1800
+MAX_LIVES=5
+MAX_UNLIMITED=86400
+DAILY=(50,75,100,125,150,200,250)
+SHOP={'refill':('coins',300,0),'unlimited15':('coins',250,900),'unlimited30':('crystals',10,1800),'unlimited60':('crystals',18,3600)}
+TOOLS=('hammer','crossbow','cannon','glove','hourglass','compass','trap','superglove')
+
+def initialize_wallet(service):
+    with service.db() as c:
+        c.executescript("""CREATE TABLE IF NOT EXISTS cloud_wallet_v1(player TEXT PRIMARY KEY REFERENCES credentials(player),coins INTEGER NOT NULL DEFAULT 0 CHECK(coins BETWEEN 0 AND 1000000000),crystals INTEGER NOT NULL DEFAULT 0 CHECK(crystals BETWEEN 0 AND 1000000000),lives INTEGER NOT NULL DEFAULT 5 CHECK(lives BETWEEN 0 AND 5),next_life INTEGER NOT NULL DEFAULT 0,unlimited INTEGER NOT NULL DEFAULT 0,last_daily INTEGER NOT NULL DEFAULT -1,streak INTEGER NOT NULL DEFAULT 0 CHECK(streak BETWEEN 0 AND 7));
+        CREATE TABLE IF NOT EXISTS cloud_inventory_v1(player TEXT NOT NULL REFERENCES credentials(player),tool TEXT NOT NULL,quantity INTEGER NOT NULL CHECK(quantity BETWEEN 0 AND 1000000000),PRIMARY KEY(player,tool));
+        CREATE TABLE IF NOT EXISTS cloud_wallet_receipts_v1(player TEXT NOT NULL REFERENCES credentials(player),operation TEXT NOT NULL,request TEXT NOT NULL,created INTEGER NOT NULL,receipt TEXT NOT NULL,PRIMARY KEY(player,operation));
+        CREATE INDEX IF NOT EXISTS cloud_wallet_receipts_time ON cloud_wallet_receipts_v1(player,created);""")
+
+def read(c,player,now):
+    c.execute('INSERT OR IGNORE INTO cloud_wallet_v1(player) VALUES(?)',(player,))
+    row=dict(c.execute('SELECT * FROM cloud_wallet_v1 WHERE player=?',(player,)).fetchone())
+    row.pop('player')
+    lives,next_life=row['lives'],row['next_life']
+    if lives>=MAX_LIVES:next_life=0
+    else:
+        if not next_life:next_life=now+INTERVAL
+        if now>=next_life:
+            gained=1+(now-next_life)//INTERVAL
+            lives=min(MAX_LIVES,lives+gained)
+            next_life=0 if lives==MAX_LIVES else next_life+gained*INTERVAL
+    row.update(lives=lives,next_life=next_life,unlimited=row['unlimited'] if row['unlimited']>now else 0)
+    c.execute('UPDATE cloud_wallet_v1 SET lives=?,next_life=?,unlimited=? WHERE player=?',(lives,next_life,row['unlimited'],player))
+    return row
+
+def public(c,player,s,now):
+    inv=dict((r['tool'],r['quantity']) for r in c.execute('SELECT tool,quantity FROM cloud_inventory_v1 WHERE player=?',(player,)))
+    return {'mode':'isolated-cloud-beta','server_time':now,**s,'daily_ready':now//86400>s['last_daily'],'inventory':{k:inv.get(k,0) for k in TOOLS},'campaign_connected':False,'real_money':False}
+
+def snapshot(service,token):
+    now=int(time.time())
+    with service.db() as c:
+        c.execute('BEGIN IMMEDIATE');player=account(service,c,token)
+        return public(c,player,read(c,player,now),now)
+
+def operate(service,token,data):
+    if not isinstance(data,dict):raise SocialError(400,'invalid operation')
+    action=data.get('action');op=data.get('operation')
+    if not isinstance(op,str) or not re.fullmatch('[a-f0-9]{32}',op):raise SocialError(400,'invalid operation id')
+    if action=='daily' and set(data)=={'action','operation'}:pass
+    elif action=='buy' and set(data)=={'action','operation','item'} and isinstance(data['item'],str) and data['item'] in SHOP:pass
+    else:raise SocialError(400,'invalid wallet action')
+    canonical=json.dumps(data,sort_keys=True,separators=(',',':'))
+    now=int(time.time())
+    with service.db() as c:
+        c.execute('BEGIN IMMEDIATE');player=account(service,c,token)
+        old=c.execute('SELECT request,receipt FROM cloud_wallet_receipts_v1 WHERE player=? AND operation=?',(player,op)).fetchone()
+        if old:
+            if old['request']!=canonical:raise SocialError(409,'operation conflict')
+            return {'receipt':json.loads(old['receipt']),'wallet':public(c,player,read(c,player,now),now),'replayed':True}
+        if c.execute('SELECT count(*) FROM cloud_wallet_receipts_v1 WHERE player=? AND created>=?',(player,now-86400)).fetchone()[0]>=120:raise SocialError(429,'wallet rate limit')
+        s=read(c,player,now);before=dict(s)
+        if action=='daily':
+            day=now//86400
+            if day<=s['last_daily']:raise SocialError(409,'daily reward already claimed')
+            s['streak']=s['streak']%7+1 if s['last_daily']==day-1 else 1
+            s['last_daily']=day;s['coins']=min(CAP,s['coins']+DAILY[s['streak']-1])
+            if s['streak']==7:s['crystals']=min(CAP,s['crystals']+3)
+        else:
+            item=data['item'];currency,price,seconds=SHOP[item]
+            if item=='refill' and s['lives']==MAX_LIVES:raise SocialError(409,'lives full')
+            if s[currency]<price:raise SocialError(409,'insufficient funds')
+            if seconds and max(now,s['unlimited'])+seconds>now+MAX_UNLIMITED:raise SocialError(409,'unlimited limit')
+            s[currency]-=price
+            if item=='refill':s['lives']=MAX_LIVES;s['next_life']=0
+            else:s['unlimited']=max(now,s['unlimited'])+seconds
+        c.execute('UPDATE cloud_wallet_v1 SET coins=?,crystals=?,lives=?,next_life=?,unlimited=?,last_daily=?,streak=? WHERE player=?',(*(s[k] for k in ('coins','crystals','lives','next_life','unlimited','last_daily','streak')),player))
+        receipt={'operation':op,'action':action,'item':data.get('item'),'created':now,'delta':{k:s[k]-before[k] for k in ('coins','crystals','lives','unlimited')}}
+        c.execute('INSERT INTO cloud_wallet_receipts_v1 VALUES(?,?,?,?,?)',(player,op,canonical,now,json.dumps(receipt)))
+        return {'receipt':receipt,'wallet':public(c,player,s,now),'replayed':False}
+
+def history(service,token):
+    with service.db() as c:
+        player=account(service,c,token)
+        rows=c.execute('SELECT receipt FROM cloud_wallet_receipts_v1 WHERE player=? ORDER BY created DESC,rowid DESC LIMIT 100',(player,)).fetchall()
+        return {'receipts':[json.loads(r['receipt']) for r in rows]}
