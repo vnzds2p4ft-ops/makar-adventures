@@ -1,0 +1,21 @@
+import tempfile,unittest,threading,subprocess
+from pathlib import Path
+from http.server import ThreadingHTTPServer
+from social import Social
+from cloud_beta import cloud_handler
+
+class AccountCloudLifecycleTests(unittest.TestCase):
+    def test_real_client_adapters_over_private_http(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);dist=root/'dist';dist.mkdir()
+            (dist/'index.html').write_text('game')
+            service=Social(root/'db.sqlite')
+            origin='https://test.example';invite='private-closed-beta-invite-123456'
+            server=ThreadingHTTPServer(('127.0.0.1',0),cloud_handler(service,dist,invite,origin))
+            worker=threading.Thread(target=server.serve_forever,daemon=True);worker.start()
+            try:
+                script=Path(__file__).resolve().parent.parent/'scripts'/'account-cloud-lifecycle.mjs'
+                result=subprocess.run(['node',str(script),'http://127.0.0.1:'+str(server.server_port),origin,invite],capture_output=True,text=True,timeout=90)
+                self.assertEqual(result.returncode,0,result.stdout+'\n'+result.stderr)
+            finally:
+                server.shutdown();server.server_close();worker.join()
