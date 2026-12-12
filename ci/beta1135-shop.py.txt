@@ -1,0 +1,65 @@
+"""Private future tool shop, with no released tool offers or public endpoint.
+The server catalog is the only source of price and item quantity. The caller
+must authenticate and validate the player's shop access. No real-money billing.
+"""
+import json
+from cloud_wallet import read,public,SHOP,MAX_LIVES,MAX_UNLIMITED
+from campaign_inventory import grant_inventory,valid_id,canonical
+from social import SocialError
+from types import MappingProxyType
+
+# Empty until the user approves actual tool prices and bundles.
+TOOL_OFFERS=MappingProxyType({})
+
+def life_purchase_status(wallet,item,now):
+    if not isinstance(item,str) or item not in SHOP:return 'invalid'
+    currency,price,seconds=SHOP[item]
+    if item=='refill' and wallet['lives']==MAX_LIVES:return 'full'
+    if wallet[currency]<price:return 'funds'
+    if seconds and max(now,wallet['unlimited'])+seconds>now+MAX_UNLIMITED:return 'limit'
+    return 'available'
+
+def apply_life_purchase(wallet,item,now):
+    status=life_purchase_status(wallet,item,now)
+    if status!='available':
+        raise SocialError(409,{'full':'lives full','funds':'insufficient funds','limit':'unlimited limit','invalid':'invalid item'}[status])
+    currency,price,seconds=SHOP[item]
+    wallet[currency]-=price
+    if item=='refill':
+        wallet['lives']=MAX_LIVES;wallet['next_life']=0
+    else:wallet['unlimited']=max(now,wallet['unlimited'])+seconds
+
+def buy_tool_offer(c,player,operation,item,now):
+    if not c.in_transaction:raise RuntimeError('caller must open authoritative write transaction')
+    if not valid_id(operation) or not isinstance(item,str) or type(now) is not int or now<0:
+        raise SocialError(400,'invalid private shop request')
+    request=canonical({'action':'internal_tool_purchase','operation':operation,'item':item})
+    c.execute('SAVEPOINT private_tool_purchase')
+    try:
+        old=c.execute('SELECT request,receipt FROM cloud_wallet_receipts_v1 WHERE player=? AND operation=?',(player,operation)).fetchone()
+        if old:
+            if old['request']!=request:raise SocialError(409,'operation conflict')
+            result={'receipt':json.loads(old['receipt']),'replayed':True}
+        else:
+            offer=TOOL_OFFERS.get(item)
+            if offer is None:raise SocialError(409,'tool offer unavailable')
+            currency,price,items=offer
+            if currency not in ('coins','crystals') or type(price) is not int or price<=0:
+                raise RuntimeError('invalid trusted shop offer')
+            wallet=read(c,player,now)
+            if wallet[currency]<price:raise SocialError(409,'insufficient funds')
+            changed=c.execute('UPDATE cloud_wallet_v1 SET '+currency+'='+currency+'-? WHERE player=? AND '+currency+'>=?',(price,player,price))
+            if changed.rowcount!=1:raise SocialError(409,'insufficient funds')
+            grant=grant_inventory(c,player,'shop',operation,dict(items),now)
+            if grant['replayed']:raise SocialError(409,'inconsistent existing inventory grant')
+            receipt={'operation':operation,'action':'internal_tool_purchase','item':item,'created':now,
+                     'delta':{currency:-price},'inventory_delta':grant['receipt']['delta']}
+            c.execute('INSERT INTO cloud_wallet_receipts_v1 VALUES(?,?,?,?,?)',(player,operation,request,now,canonical(receipt)))
+            result={'receipt':receipt,'replayed':False}
+        result['wallet']=public(c,player,read(c,player,now),now)
+        c.execute('RELEASE private_tool_purchase')
+        return result
+    except Exception:
+        c.execute('ROLLBACK TO private_tool_purchase')
+        c.execute('RELEASE private_tool_purchase')
+        raise

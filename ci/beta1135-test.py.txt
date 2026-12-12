@@ -1,0 +1,67 @@
+import concurrent.futures,sqlite3,tempfile,unittest
+from pathlib import Path
+from unittest.mock import patch
+from social import Social,SocialError
+from premium_rankings import initialize
+from cloud_wallet import initialize_wallet,snapshot,operate,history,SHOP,CAP
+from campaign_shop import TOOL_OFFERS,life_purchase_status,buy_tool_offer
+
+class CampaignShopTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
+        self.s=Social(Path(self.tmp.name)/'shop.db')
+        initialize(self.s);initialize_wallet(self.s)
+        self.token=self.s.register('shoptester','test-password-123')['token'];self.player=self.s.me(self.token)['id']
+        self.other=self.s.register('shopother','test-password-123')['token']
+        self.now=1797048000
+        self.snap()
+        with self.s.db() as c:c.execute('UPDATE cloud_wallet_v1 SET coins=1000,crystals=30,lives=3,next_life=? WHERE player=?',(self.now+1800,self.player))
+    def snap(self,token=None):
+        with patch('cloud_wallet.time.time',return_value=self.now):return snapshot(self.s,token or self.token)
+    def buy(self,n,item='fixture_bundle'):
+        with self.s.db() as c:
+            c.execute('BEGIN IMMEDIATE');return buy_tool_offer(c,self.player,f'{n:032x}',item,self.now)
+    def test_existing_life_shop(self):
+        self.assertEqual(SHOP,{'refill':('coins',300,0),'unlimited15':('coins',250,900),'unlimited30':('crystals',10,1800),'unlimited60':('crystals',18,3600)})
+        with patch('cloud_wallet.time.time',return_value=self.now):
+            for i,item in enumerate(SHOP):
+                q={'operation':f'{i+1:032x}','action':'buy','item':item}
+                self.assertEqual(life_purchase_status(snapshot(self.s,self.token),item,self.now),'available')
+                r=operate(self.s,self.token,q)
+                self.assertEqual(operate(self.s,self.token,q)['receipt'],r['receipt'])
+            self.assertEqual(life_purchase_status(snapshot(self.s,self.token),'refill',self.now),'full')
+            self.assertEqual(life_purchase_status(snapshot(self.s,self.token),'unlimited60',self.now),'funds')
+        s=self.snap()
+        self.assertEqual((s['coins'],s['crystals'],s['lives'],s['unlimited']),(450,2,5,self.now+6300))
+        self.assertEqual(len(history(self.s,self.token)['receipts']),4)
+    def test_closed_tool_catalog_and_atomic_purchase(self):
+        self.assertEqual(len(TOOL_OFFERS),0)
+        with self.assertRaises(SocialError):self.buy(10)
+        with self.assertRaises(SocialError):operate(self.s,self.token,{'action':'buy','operation':'a'*32,'item':'fixture_bundle'})
+        # Test-only trusted catalog, NOT prices proposed for the real shop.
+        with patch('campaign_shop.TOOL_OFFERS',{'fixture_bundle':('coins',125,{'hammer':2,'compass':1})}):
+            with concurrent.futures.ThreadPoolExecutor(4) as pool:
+                results=list(pool.map(lambda _:self.buy(10),range(4)))
+            self.assertEqual(sum(not x['replayed'] for x in results),1)
+            self.assertEqual(self.snap()['coins'],875)
+            self.assertEqual(self.snap()['inventory']['hammer'],2)
+            self.assertEqual(self.snap()['inventory']['compass'],1)
+            self.assertEqual(results[0]['receipt']['inventory_delta'],{'hammer':2,'compass':1})
+            with self.assertRaises(SocialError):self.buy(10,'changed')
+            with self.s.db() as c:c.execute("CREATE TRIGGER purchase_fail BEFORE INSERT ON cloud_wallet_receipts_v1 WHEN json_extract(NEW.receipt,'$.action')='internal_tool_purchase' BEGIN SELECT RAISE(ABORT,'test failure'); END")
+            with self.assertRaises(sqlite3.Error):self.buy(11)
+            self.assertEqual(self.snap()['coins'],875)
+            self.assertEqual(self.snap()['inventory']['hammer'],2)
+            with self.s.db() as c:
+                c.execute('DROP TRIGGER purchase_fail')
+                c.execute('UPDATE cloud_inventory_v1 SET quantity=? WHERE player=? AND tool=?',(CAP,self.player,'hammer'))
+            with self.assertRaises(SocialError):self.buy(12)
+            self.assertEqual(self.snap()['coins'],875)
+            self.assertEqual(self.snap()['inventory']['compass'],1)
+            with self.s.db() as c:c.execute('UPDATE cloud_wallet_v1 SET coins=0 WHERE player=?',(self.player,))
+            with self.assertRaises(SocialError):self.buy(13)
+        self.assertTrue(self.buy(10)['replayed'],'old receipt retry after offer removal')
+        receipts=history(self.s,self.token)['receipts']
+        self.assertEqual(len(receipts),2)
+        self.assertEqual(sum(r['action']=='internal_tool_purchase' for r in receipts),1)
+        self.assertEqual(self.snap(self.other)['inventory']['hammer'],0)
