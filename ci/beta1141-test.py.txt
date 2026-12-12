@@ -1,0 +1,91 @@
+import concurrent.futures, http.client, json, tempfile, threading, unittest
+from pathlib import Path
+from http.server import ThreadingHTTPServer
+from social import Social, SocialError
+from premium_rankings import initialize, standings
+from cloud_wallet import initialize_wallet, snapshot
+from account_profile import initialize_account_profile, profile, update_profile
+from cloud_beta import cloud_handler
+
+class AccountProfileTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.path=Path(self.tmp.name)/'accounts.db'
+        self.service=Social(self.path)
+        initialize(self.service)
+        initialize_wallet(self.service)
+        initialize_account_profile(self.service)
+        initialize_account_profile(self.service)
+        self.a=self.service.register('profileone','private-test-password')['token']
+        self.b=self.service.register('profiletwo','private-test-password')['token']
+
+    def test_private_persistent_profile_and_conflicts(self):
+        a=profile(self.service,self.a)
+        self.assertEqual(a['account_id'],self.service.me(self.a)['id'])
+        self.assertEqual((a['display_name'],a['revision']),(None,0))
+        self.assertNotEqual(profile(self.service,self.b)['account_id'],a['account_id'])
+        before=snapshot(self.service,self.a)
+        changed=update_profile(self.service,self.a,{'display_name':'  Макар  ','expected':0})
+        self.assertEqual((changed['display_name'],changed['revision']),('Макар',1))
+        self.assertEqual(profile(Social(self.path),self.a),changed)
+        self.assertEqual(update_profile(self.service,self.a,{'display_name':'Макар','expected':1}),changed)
+        self.assertIsNone(profile(self.service,self.b)['display_name'])
+        for name in ['x','<script>','A\u202eB','A\x00B','X'*25,123]:
+            with self.assertRaises(SocialError):
+                update_profile(self.service,self.a,{'display_name':name,'expected':1})
+        for bad in [{'display_name':'Other','expected':True},{'display_name':'Other','expected':1,'account_id':profile(self.service,self.b)['account_id']},{'display_name':'Other','expected':0}]:
+            with self.assertRaises(SocialError):
+                update_profile(self.service,self.a,bad)
+        def edit(name):
+            try:return update_profile(self.service,self.a,{'display_name':name,'expected':1})['revision']
+            except SocialError as e:return e.code
+        with concurrent.futures.ThreadPoolExecutor(2) as pool:
+            self.assertEqual(sorted(pool.map(edit,['Explorer','Adventurer'])),[2,409])
+        after=snapshot(self.service,self.a)
+        self.assertEqual({k:before[k] for k in ('coins','lives','crystals','inventory')},{k:after[k] for k in ('coins','lives','crystals','inventory')})
+        self.assertEqual(standings(self.service,self.a,'global')['rows'],[])
+        _,guest=self.service.provision_test_player('fixture',100)
+        for token in ('',guest):
+            with self.assertRaises(SocialError):profile(self.service,token)
+            with self.assertRaises(SocialError):update_profile(self.service,token,{'display_name':'Guest','expected':0})
+        self.service.logout(self.a)
+        with self.assertRaises(SocialError):profile(self.service,self.a)
+        self.assertEqual(profile(self.service,self.b)['revision'],0)
+
+    def test_http_account_profile(self):
+        dist=Path(self.tmp.name)/'dist'
+        dist.mkdir()
+        (dist/'index.html').write_text('game')
+        origin='https://test.example'
+        server=ThreadingHTTPServer(('127.0.0.1',0),cloud_handler(self.service,dist,'private-closed-beta-invite-123456',origin))
+        worker=threading.Thread(target=server.serve_forever,daemon=True)
+        worker.start()
+        def call(path,token='',data=None,src=origin):
+            conn=http.client.HTTPConnection('127.0.0.1',server.server_port,timeout=8)
+            headers={'Origin':src}
+            if token:headers['Authorization']='Bearer '+token
+            if data is not None:headers['Content-Type']='application/json'
+            try:
+                conn.request('POST' if data is not None else 'GET','/social-api'+path,
+                    body=json.dumps(data).encode() if data is not None else None,headers=headers)
+                r=conn.getresponse()
+                self.assertEqual(r.getheader('Cache-Control'),'no-store')
+                return r.status,json.loads(r.read())
+            finally:conn.close()
+        try:
+            self.assertEqual(call('/account/v1')[0],401)
+            self.assertEqual(call('/account/v1',self.a,src='https://evil.example')[0],403)
+            self.assertEqual(call('/account/v1',self.a)[1]['revision'],0)
+            self.assertEqual(call('/account/v1/profile',self.a,{'display_name':'Makar','expected':0})[0],200)
+            self.assertEqual(call('/account/v1/profile',self.a,{'display_name':'New','expected':0})[0],409)
+            self.assertEqual(call('/account/v1',self.a)[1]['display_name'],'Makar')
+            self.assertIsNone(call('/account/v1',self.b)[1]['display_name'])
+            self.assertEqual(call('/wallet/v1',self.a)[1]['account_id'],call('/account/v1',self.a)[1]['account_id'])
+            self.assertEqual(call('/session/logout',self.a,{})[0],200)
+            self.assertEqual(call('/account/v1',self.a)[0],401)
+            self.assertEqual(call('/account/v1/profile',self.a,{'display_name':'Blocked','expected':1})[0],401)
+        finally:
+            server.shutdown()
+            server.server_close()
+            worker.join()

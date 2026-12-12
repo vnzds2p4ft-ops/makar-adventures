@@ -1,0 +1,55 @@
+"""Registered account profile for the closed cloud beta; no gameplay authority."""
+import unicodedata
+from premium_rankings import account
+from social import SocialError
+
+MAX_REVISION=2**53-1
+
+def initialize_account_profile(service):
+    with service.db() as c:
+        c.execute("""CREATE TABLE IF NOT EXISTS private_account_profile_v1(
+            player TEXT PRIMARY KEY REFERENCES credentials(player),
+            display_name TEXT NOT NULL,
+            revision INTEGER NOT NULL CHECK(revision BETWEEN 1 AND 9007199254740991)
+        )""")
+
+def _read(c,player):
+    row=c.execute('SELECT display_name,revision FROM private_account_profile_v1 WHERE player=?',(player,)).fetchone()
+    return {'account_id':player,'mode':'registered-cloud-beta',
+            'display_name':row['display_name'] if row else None,
+            'revision':row['revision'] if row else 0,
+            'campaign_connected':False,'real_money':False}
+
+def profile(service,token):
+    with service.db() as c:
+        c.execute('BEGIN')
+        return _read(c,account(service,c,token))
+
+def _name(raw):
+    if not isinstance(raw,str) or len(raw)>100:
+        raise SocialError(400,'invalid display name')
+    value=unicodedata.normalize('NFC',raw).strip()
+    # No markup, directional controls, invisible separators or arbitrary symbols.
+    if not 2<=len(value)<=24 or not value[0].isalnum() or not all(
+        ch.isalnum() or ch in ' _.-' or unicodedata.category(ch).startswith('M')
+        for ch in value):
+        raise SocialError(400,'invalid display name')
+    return value
+
+def update_profile(service,token,data):
+    if (not isinstance(data,dict) or set(data)!={'display_name','expected'}
+        or type(data['expected']) is not int or not 0<=data['expected']<MAX_REVISION):
+        raise SocialError(400,'invalid profile update')
+    name=_name(data['display_name'])
+    with service.db() as c:
+        c.execute('BEGIN IMMEDIATE')
+        player=account(service,c,token)
+        current=_read(c,player)
+        if current['revision']!=data['expected']:
+            raise SocialError(409,'profile revision conflict')
+        if current['display_name']==name:
+            return current
+        c.execute("""INSERT INTO private_account_profile_v1 VALUES(?,?,?)
+          ON CONFLICT(player) DO UPDATE SET display_name=excluded.display_name,revision=excluded.revision""",
+          (player,name,current['revision']+1))
+        return _read(c,player)
