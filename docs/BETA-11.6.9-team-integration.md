@@ -1,0 +1,5 @@
+# BETA 11.6.9 — Premium Teams Integration
+Adds a temporary HTTP/SQLite lifecycle regression for discovery, creation, one-time invitation, join, deputy permissions, team chat/read markers, moderation, wallet life transfer replay and history, achievement progress, private chest snapshot/claim, kick cleanup, revoked session, origin and outsider isolation.
+Uses registered isolated fixtures and seeded eligible level records; does not establish real campaign verification. Private chest calls stay internal. Previous 11.6.7 Build Games passed; Visual Polish and 11.6.8 were still running when checked.
+Remaining before live release: actual authoritative gameplay, membership timing/reward policy, production backend, frontend wiring, real-device testing, realtime notifications and moderation/reporting controls. No deployment or UI changes. CI pending.
+Next: 11.7 events. Proposed stages 11.7.1 event foundation, 11.7.2 Royal Race, 11.7.3 Treasure Hunt, 11.7.4 Magic Tournament, 11.7.5 Makar's Ascent, 11.7.6 Team Battle, 11.7.7 Secret Adventure, 11.7.8 quests and rewards, 11.7.9 integration. Preserve isolated test scope.
