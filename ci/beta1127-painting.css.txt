@@ -1,0 +1,11 @@
+/* Read-only collection progress. No raster placeholders or changes to existing art. */
+#painting-collection-preview{margin:12px 0;padding:12px;border:2px solid #d9aa59;border-radius:16px;background:linear-gradient(150deg,#285da5,#172a58);color:#fff;min-width:0}
+#painting-collection-preview summary{cursor:pointer;min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;color:#ffe1a0}
+#painting-collection-preview summary small{font-size:11px;text-align:right}
+#painting-collection-preview p{margin:5px 0;font-size:12px;line-height:1.4}
+.painting-progress-card{border:1px solid #789bc7;border-radius:12px;padding:10px;margin:8px 0;background:#102b59}
+.painting-progress-card h3{font-size:15px;line-height:1.3;margin:0;color:#fff}
+.painting-progress-mosaic{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;margin:8px 0}
+.painting-progress-mosaic span{height:12px;border-radius:3px;border:1px solid #ffffff26;background:#536079}
+.painting-progress-mosaic .revealed{background:linear-gradient(#f8d56b,#b58023);border-color:#ffe29c}
+#painting-collection-preview .painting-preview-note{color:#bed5ef;font-size:11px}

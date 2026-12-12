@@ -1,0 +1,27 @@
+import {readCollection} from './painting-collection-model.mjs';
+import {worlds,activeLimit} from './painting-collection-data.mjs';
+const root=document.getElementById('painting-collection-preview');
+if(root){
+ const list=document.getElementById('painting-collection-list'),summary=document.getElementById('painting-collection-summary');
+ const render=()=>{
+  let result;
+  try{result=readCollection(window.localStorage,worlds,activeLimit);}
+  catch{result=readCollection({getItem(){throw Error('unavailable');}},worlds,activeLimit);}
+  summary.textContent=result.unavailable?'Прогресс недоступен. Попробуй открыть коллекцию снова.':result.finished+' из 6 картин · '+result.completed+'/180 фрагментов';
+  list.replaceChildren();
+  for(const p of result.paintings){
+   const card=document.createElement('div');card.className='painting-progress-card';
+   const heading=document.createElement('h3');heading.textContent=p.name;
+   const status=document.createElement('p');status.textContent=p.revealed+'/30 фрагментов · '+(p.status==='completed'?'Завершена':p.status==='planned'?'Готовится':p.status==='in-progress'?'В процессе':'Не начата')+(p.playable<30&&p.playable>0?' · доступно '+p.playable+'/30 уровней':'');
+   const mosaic=document.createElement('div');mosaic.className='painting-progress-mosaic';mosaic.setAttribute('aria-label',p.revealed+' из 30 областей открыто');mosaic.setAttribute('role','img');
+   const open=new Set(p.regions);
+   for(let i=0;i<30;i++){const tile=document.createElement('span');tile.className=open.has(i)?'revealed':'unrevealed';tile.setAttribute('aria-hidden','true');mosaic.append(tile);}
+   const hint=document.createElement('p');hint.className='painting-preview-note';hint.textContent='Схема прогресса · не финальная картина';
+   card.append(heading,status,mosaic,hint);list.append(card);
+  }
+ };
+ root.addEventListener('toggle',()=>{if(root.open)render();});
+ window.addEventListener('pageshow',()=>{if(root.open)render();});
+ window.addEventListener('storage',e=>{if(root.open&&(e.key===null||e.key==='makar.economy.v1'))render();});
+ render();
+}

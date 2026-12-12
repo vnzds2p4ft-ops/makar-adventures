@@ -1,0 +1,21 @@
+// BETA 11.2.7: functional six-world collection progress, without final painting images.
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+const root='puzzling-potions/';
+const frozen=['src/match3/PaintingAdventure.ts','src/popups/PaintingGalleryPopup.ts','src/screens/HomeScreen.ts','src/screens/GameScreen.ts','src/match3/Campaign.ts','src/match3/CampaignPreview.ts','src/match3/Economy.ts','server/cloud_beta.py'];
+const hash=p=>createHash('sha256').update(fs.readFileSync(root+p)).digest('hex'),before=frozen.map(hash);
+const worlds=JSON.parse(fs.readFileSync(new URL('./beta11251-worlds.json',import.meta.url),'utf8'));
+fs.writeFileSync(root+'public/painting-collection-data.mjs','export const worlds='+JSON.stringify(worlds)+';\nexport const activeLimit=100;\n');
+for(const [a,b] of [['beta1127-painting-model.mjs.txt','public/painting-collection-model.mjs'],['beta1127-painting-ui.mjs.txt','public/painting-collection-ui.mjs'],['beta1127-regression.cjs.txt','scripts/campaign1127-painting-regression.cjs']])fs.copyFileSync(new URL('./'+a,import.meta.url),root+b);
+const p=root+'public/campaign.html';let html=fs.readFileSync(p,'utf8');
+const anchor='<section id="campaign-expansion-preview"';
+assert.equal(html.split(anchor).length,2);
+const panel='<details id="painting-collection-preview"><summary>Коллекция картин <small id="painting-collection-summary">0 из 6 картин</small></summary><p>Каждый впервые пройденный уровень открывает одну область. Изображения новых миров появятся позже.</p><div id="painting-collection-list"></div></details>';
+html=html.replace(anchor,panel+anchor);
+assert.equal(html.split('</body>').length,2);
+html=html.replace('</body>','<script type="module" src="./painting-collection-ui.mjs"></script></body>');
+fs.writeFileSync(p,html);
+fs.appendFileSync(root+'public/premium-map/reference/map-reference.css','\n'+fs.readFileSync(new URL('./beta1127-painting.css.txt',import.meta.url),'utf8'));
+for(let i=0;i<frozen.length;i++)assert.equal(hash(frozen[i]),before[i]);
+console.log('BETA 11.2.7 six-world collection progress panel installed; current home/gallery art and reward rules preserved.');

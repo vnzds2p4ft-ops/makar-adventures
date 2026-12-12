@@ -1,0 +1,35 @@
+// Six-world collection projection. No image assets, write operations or reward authority.
+export const PAINTING_SIZE=30;
+export const COLLECTION_SIZE=180;
+export function regionOrder(chapter){
+ if(!Number.isInteger(chapter)||chapter<1||chapter>6)throw new RangeError('Invalid painting chapter');
+ // Preserve the exact original PaintingAdventure.paintingOrder algorithm.
+ let state=(Math.imul(chapter,0x9e3779b1)^0x73c8d901)>>>0;
+ const order=Array.from({length:PAINTING_SIZE},(_,i)=>i);
+ for(let i=order.length-1;i>0;i--){
+  state=(Math.imul(state,1664525)+1013904223)>>>0;
+  const j=Math.floor(state/4294967296*(i+1));[order[i],order[j]]=[order[j],order[i]];
+ }
+ return order;
+}
+export function collectionProgress(wallet,worlds,activeLimit=100){
+ if(!Array.isArray(worlds)||worlds.length!==6||worlds.some((w,i)=>w.chapter!==i+1||w.first!==i*30+1||w.last!==(i+1)*30))throw new RangeError('Invalid world catalog');
+ if(!Number.isInteger(activeLimit)||activeLimit<0||activeLimit>COLLECTION_SIZE)throw new RangeError('Invalid active campaign size');
+ const stars=wallet&&typeof wallet==='object'&&!Array.isArray(wallet)?wallet.bestStars:null;
+ let completed=0;
+ if(stars&&typeof stars==='object'&&!Array.isArray(stars)){
+  while(completed<activeLimit&&Object.hasOwn(stars,String(completed+1))&&Number.isInteger(stars[completed+1])&&stars[completed+1]>=1&&stars[completed+1]<=3)completed++;
+ }
+ const paintings=worlds.map(w=>{
+  const revealed=Math.max(0,Math.min(PAINTING_SIZE,completed-w.first+1));
+  const playable=Math.max(0,Math.min(PAINTING_SIZE,activeLimit-w.first+1));
+  return {...w,revealed,playable,regions:regionOrder(w.chapter).slice(0,revealed),status:revealed===30?'completed':revealed>0?'in-progress':playable?'available':'planned'};
+ });
+ return {completed,finished:paintings.filter(p=>p.status==='completed').length,current:completed===COLLECTION_SIZE?null:Math.floor(completed/30)+1,paintings};
+}
+export function readCollection(storage,worlds,activeLimit=100){
+ try{
+  const raw=storage.getItem('makar.economy.v1');
+  return {...collectionProgress(raw===null?{}:JSON.parse(raw),worlds,activeLimit),unavailable:false};
+ }catch{return {...collectionProgress({},worlds,activeLimit),unavailable:true};}
+}
