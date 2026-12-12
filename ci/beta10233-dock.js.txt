@@ -34,7 +34,7 @@
   }
   document.body.append(nav);
  }
- function mount(i,fn){if(!nav)create();onSelect=typeof fn==='function'?fn:null;nav.hidden=false;setActive(i);}
+ function mount(i,fn){if(!nav)create();onSelect=typeof fn==='function'?fn:null;nav.hidden=false;if(!pending)setActive(i);}
  function hide(){if(nav)nav.hidden=true;}
  window.makarDock={mount,hide,setActive,go,currentTab};
  if(mapPage)mount(0);
