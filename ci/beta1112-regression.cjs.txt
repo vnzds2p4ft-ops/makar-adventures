@@ -1,0 +1,30 @@
+// BETA 11.1.2 — internal contract fixtures; not actual runtime equivalence.
+const assert=require('node:assert/strict');
+const {names,classify,areaTargets,matrix}=require('../server/combo_contract.cjs');
+const {replay,catalog}=require('../server/campaign_shadow.cjs');
+const {Match3Special}=require('../src/match3/Match3Special.ts');
+let n=0;const eq=(a,b)=>{assert.deepEqual(a,b);n++;};
+const registry=new Match3Special({});
+for(const name of names)eq(registry.isSpecialAvailable(name),true);
+eq(matrix().length,36);
+eq(new Set(matrix().map(x=>[x.a,x.b].join('|'))).size,36);
+for(const a of names)for(const b of names){eq(classify(a,b),classify(b,a));eq(classify(a,b).campaign_credit,false);}
+const R='special-row',C='special-column',B='special-blast',T='special-tnt',G='special-snitch-green',Y='special-snitch-gold',S='special-colour',SS='special-super-colour';
+const full=Array.from({length:9},()=>Array(7).fill(1)),center={row:4,column:3};
+for(const [a,b,count] of [[R,C,15],[R,B,39],[R,T,55],[B,B,25],[B,T,49],[T,T,63],[S,SS,63]])eq(areaTargets(a,b,full,center).length,count);
+for(const [a,b,count] of [[G,G,2],[G,Y,3],[Y,Y,5],[G,B,1],[Y,T,2]])eq(classify(a,b).count,count);
+eq(classify(S,B).targetBonus,B);eq(classify(S,B).colors,1);eq(classify(SS,T).colors,2);eq(classify(SS,T).targetBonus,T);
+const holes=full.map(r=>r.slice());holes[4][3]=0;holes[0][3]=-1;
+eq(areaTargets(R,C,holes,center).length,13);
+eq(areaTargets(B,B,full,{row:0,column:0}).length,9);
+for(const {a,b,kind} of matrix()){
+ if(kind==='target-flight'||kind==='transform-then-trigger'){assert.throws(()=>areaTargets(a,b,full,center),/dynamic targets/);continue;}
+ const out=areaTargets(a,b,holes,center);eq(out.length,new Set(out.map(p=>p.row+':'+p.column)).size);assert.ok(out.every(p=>holes[p.row][p.column]>0));
+}
+assert.throws(()=>classify('ordinary',B));assert.throws(()=>areaTargets(R,C,full,{row:-1,column:0}));
+(async()=>{
+ const level=catalog().find(x=>!x.mask&&!x.obstacles.length).id,seed='ab'.repeat(32);
+ for(const action of [{bonus:B,at:[4,3]},{from:[0,0],to:[0,1],combo:[S,B]},{tool:'hammer',at:[4,3]}])await assert.rejects(replay({level,seed,actions:[action]}),/unsupported action/);
+ eq((await replay({level,seed,actions:[]})).campaign_credit,false);
+ console.log('BETA 11.1.2: 36 unordered bonus pairs, '+n+' contract/registry assertions; full browser and server combo equivalence NOT established.');
+})().catch(e=>{console.error(e);process.exitCode=1;});

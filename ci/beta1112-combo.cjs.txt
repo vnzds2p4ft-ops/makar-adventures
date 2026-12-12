@@ -1,0 +1,30 @@
+// Internal combo contract for parity testing. Never a client score or payout API.
+// Mirrors the checked-in Match3Combo dispatch families; actual post-overlay
+// browser behavior must still be differential-tested before authoritative use.
+const names=Object.freeze(['special-row','special-column','special-blast','special-tnt','special-snitch-green','special-snitch-gold','special-colour','special-super-colour']);
+const family=n=>n==='special-row'||n==='special-column'?'rocket':n==='special-blast'||n==='special-tnt'?'area':n==='special-snitch-green'||n==='special-snitch-gold'?'snitch':'sphere';
+function classify(a,b){
+ if(!names.includes(a)||!names.includes(b))throw Error('unknown bonus');
+ const f=[family(a),family(b)],pair=[a,b],gold=pair.filter(n=>n==='special-snitch-gold').length,tnt=pair.filter(n=>n==='special-tnt').length;
+ if(f.every(x=>x==='sphere'))return {kind:'all-occupied',campaign_credit:false};
+ if(f.includes('sphere'))return {kind:'transform-then-trigger',colors:pair.includes('special-super-colour')?2:1,targetBonus:f[0]==='sphere'?b:a,campaign_credit:false};
+ if(f.includes('snitch'))return {kind:'target-flight',count:f.every(x=>x==='snitch')?(gold===2?5:gold===1?3:2):gold?2:1,targetBonus:f.every(x=>x==='snitch')?null:f[0]==='snitch'?b:a,campaign_credit:false};
+ if(f.every(x=>x==='rocket'))return {kind:'cross',radius:0,campaign_credit:false};
+ if(f.includes('rocket'))return {kind:'cross',radius:tnt?2:1,campaign_credit:false};
+ return {kind:'square',radius:2+tnt,campaign_credit:false};
+}
+function areaTargets(a,b,grid,origin){
+ const rule=classify(a,b);
+ if(!['all-occupied','cross','square'].includes(rule.kind))throw Error('dynamic targets require engine state');
+ if(!Array.isArray(grid)||!grid.length||!Array.isArray(grid[0])||!grid[0].length||!grid.every(row=>Array.isArray(row)&&row.length===grid[0].length))throw Error('invalid grid');
+ if(!origin||!Number.isInteger(origin.row)||!Number.isInteger(origin.column)||origin.row<0||origin.row>=grid.length||origin.column<0||origin.column>=grid[0].length)throw Error('invalid origin');
+ const out=[];
+ for(let r=0;r<grid.length;r++)for(let c=0;c<grid[r].length;c++){
+  if(!Number.isInteger(grid[r][c])||grid[r][c]<=0)continue;
+  const dr=Math.abs(r-origin.row),dc=Math.abs(c-origin.column);
+  if(rule.kind==='all-occupied'||(rule.kind==='cross'?dr<=rule.radius||dc<=rule.radius:dr<=rule.radius&&dc<=rule.radius))out.push({row:r,column:c});
+ }
+ return out;
+}
+function matrix(){return names.flatMap((a,i)=>names.slice(i).map(b=>({a,b,...classify(a,b)})));}
+module.exports={names,classify,areaTargets,matrix};
