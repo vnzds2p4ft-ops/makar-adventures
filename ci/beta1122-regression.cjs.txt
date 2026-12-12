@@ -1,0 +1,38 @@
+const assert=require('node:assert/strict');
+const {catalog}=require('../server/campaign_shadow.cjs');
+const {validateLevel,campaignSize}=require('../src/match3/Campaign.ts');
+const {CampaignProgress}=require('../src/match3/CampaignProgress.ts');
+const {isSolidObstacle}=require('../src/match3/ObstacleState.ts');
+const {expansionCandidate,expansionCandidates}=require('../src/match3/CampaignExpansion.ts');
+let checks=0;const eq=(a,b,m)=>{assert.deepEqual(a,b,m);checks++;};
+const specs=expansionCandidates(),old=catalog();
+eq(specs.length,80);eq(campaignSize,100);eq(old.length,100);
+for(const n of [100,181,101.5,NaN])eq(expansionCandidate(n),undefined);
+const signature=s=>JSON.stringify([s.moves,s.hard,s.goals.map(g=>[g.name,g.count]).sort(),s.mask??null,s.obstacles.map(o=>[o.row,o.column,o.kind,o.hp,o.color??null]).sort()]);
+const signatures=new Set(old.map(signature));
+const summary={easy:0,medium:0,hard:0,masked:0,chapters:{}};
+for(const [i,s] of specs.entries()){
+ eq(s.id,101+i);eq(s,expansionCandidate(s.id));validateLevel(s);
+ assert.ok(!signatures.has(signature(s)),'duplicate configuration '+s.id);signatures.add(signature(s));
+ eq(s.goals.length,2);assert.ok(s.moves>=20&&s.moves<=60);
+ const d=s.hard?'hard':s.obstacles.length?'medium':'easy';summary[d]++;
+ if(s.mask)summary.masked++;
+ const chapter=Math.floor((s.id-1)/30)+1;summary.chapters[chapter]=(summary.chapters[chapter]||0)+1;
+ const blocked=new Set(s.obstacles.filter(o=>isSolidObstacle(o.kind)).map(o=>o.row*7+o.column));
+ const free=cell=>(!s.mask||s.mask[Math.floor(cell/7)]?.[cell%7]==='1')&&!blocked.has(cell);
+ let runs=0;
+ for(let r=0;r<9;r++)for(let c=0;c<7;c++)for(const [dr,dc] of [[1,0],[0,1]]){
+  if(Array.from({length:4},(_,k)=>[r+dr*k,c+dc*k]).every(([x,y])=>x<9&&y<7&&free(x*7+y)))runs++;
+ }
+ assert.ok(runs>=1,'no initial four-cell corridor '+s.id);
+ for(const goal of s.goals.filter(g=>g.name.startsWith('obstacle-')))eq(s.obstacles.filter(o=>'obstacle-'+o.kind===goal.name).length,goal.count);
+ const modified=expansionCandidate(s.id);modified.goals[0].count=999;eq(expansionCandidate(s.id),s,'caller mutation cannot change candidate');
+}
+eq(summary.chapters,{4:20,5:30,6:30});
+const legacy=Array.from({length:100},(_,i)=>i+1);
+// Migration model only, not actual save schema activation.
+const p=new CampaignProgress([30,30,30,30,30,30],1,legacy);
+eq(p.count,100);eq(p.unlocked,101);eq(p.complete(102),false);eq(p.complete(101),true);eq(p.unlocked,102);
+eq(new CampaignProgress([30,30,30,30,30,30],1,[1,2,101]).unlocked,3);
+console.log('BETA 11.2.2 expansion candidates:',JSON.stringify({count:specs.length,...summary,checks,liveCampaignSize:campaignSize,solvabilityVerified:false}));
+for(const s of specs)console.log('EXPANSION_CANDIDATE',JSON.stringify(s));

@@ -1,0 +1,83 @@
+/** BETA 11.2.2: deterministic candidate configurations, not unlocked campaign content.
+ * Uses existing four tiles, 9x7 geometry and two-goal contract. No new art.
+ */
+import type { LevelSpec, ObstacleKind, ObstacleSpec } from './Campaign';
+import { validateLevel } from './Campaign';
+import { boardShapes } from './BoardShape';
+import { campaignTileNames } from './Match3Config';
+
+export const expansionStart = 101;
+export const expansionEnd = 180;
+export const expansionChapterSize = 30;
+type Pattern = readonly number[];
+// Explicit authored obstacle formations on a 9x7 field.
+const patterns: readonly Pattern[] = [
+    [15,19,24,38,43,47],
+    [9,11,13,31,49,51,53],
+    [16,18,23,25,37,39,44,46],
+    [8,12,17,29,33,45,50,54],
+    [10,14,22,26,36,40,48,52],
+    [15,17,19,29,31,33,43,45,47],
+    [9,10,11,23,24,25,37,38,39,51],
+    [8,13,16,20,28,34,42,46,49,54],
+];
+const families: readonly (readonly [ObstacleKind, ObstacleKind])[] = [
+    ['ice','flower'], ['crate','vine'], ['flower','chain'], ['vine','hidden'],
+    ['chest','ice'], ['shell','crate'], ['stone','vegetation'], ['layered','flower'],
+];
+const shapes: readonly (readonly string[] | undefined)[] = [undefined,boardShapes.corners,boardShapes.stairs,boardShapes.ring,boardShapes.cross];
+
+function makeCandidate(id: number): LevelSpec {
+    const index = id - expansionStart;
+    const chapter = Math.floor((id - 1) / expansionChapterSize) + 1;
+    const within = (id - 1) % expansionChapterSize + 1;
+    const tier = chapter - 4;
+    const easy = within % 10 === 1 || within % 10 === 2;
+    const hard = !easy && (within % 5 === 0 || (tier === 2 && within % 5 === 4));
+    const mask = easy ? undefined : shapes[(index % 4 === 3 || hard) ? 1 + (Math.floor(index / 4) % 4) : 0];
+    const [primary, secondary] = families[(index + Math.floor(index / 10)) % families.length];
+    const formation = patterns[(index + Math.floor(index / 8)) % patterns.length];
+    const allowed = (cell: number) => cell >= 0 && cell < 63 && (!mask || mask[Math.floor(cell / 7)][cell % 7] === '1');
+    // Reflection and translation vary formations while retaining their authored spacing.
+    const project = (cell: number) => {
+        let r = Math.floor(cell / 7), c = cell % 7;
+        if (index % 2) c = 6 - c;
+        if (Math.floor(index / 2) % 2) r = 8 - r;
+        return Math.max(0,Math.min(8,r + (Math.floor(index / 4) % 3) - 1)) * 7 + c;
+    };
+    const reserved = new Set<number>();
+    const obstacles: ObstacleSpec[] = [];
+    const positions = [...formation.map(project), ...Array.from({length:63},(_,i)=>(i*11+id*13)%63)];
+    const place = (kind: ObstacleKind, count: number, hp: number) => {
+        for (const cell of positions) {
+            if (count === 0) break;
+            if (!allowed(cell) || reserved.has(cell)) continue;
+            // Chests must have an orthogonal playable neighbor.
+            if (kind === 'chest' && mask && ![[-1,0],[1,0],[0,-1],[0,1]].some(([dr,dc])=>mask[Math.floor(cell/7)+dr]?.[cell%7+dc]==='1')) continue;
+            reserved.add(cell);
+            obstacles.push({row:Math.floor(cell/7),column:cell%7,kind,hp});
+            count--;
+        }
+        if (count) throw new Error('Insufficient candidate cells');
+    };
+    const first = campaignTileNames[index % campaignTileNames.length];
+    const other = campaignTileNames[(index + 1 + Math.floor(index/4)%3) % campaignTileNames.length];
+    const goalCount = 18 + 2*tier + within%7;
+    if (easy) {
+        return {id,moves:30+within%6-tier,goals:[{name:first,count:goalCount},{name:other,count:18+tier+within%9}],obstacles,hard:false};
+    }
+    const primaryCount = 4 + tier + within%4;
+    const impactOnly = primary==='stone'||primary==='shell';
+    const hp = impactOnly ? 1 : hard ? Math.min(3,2+tier) : 1+(within%3===0?1:0);
+    place(primary,primaryCount,hp);
+    if (within%3!==1 || hard) place(secondary,2+tier+(hard?1:0),secondary==='ice'?2:1);
+    const moves = 30 + tier*2 + within%5 + (hard?5:0) + (impactOnly?6:0);
+    return {id,moves,goals:[{name:first,count:goalCount},{name:'obstacle-'+primary,count:primaryCount}],obstacles,hard,...(mask?{mask:[...mask]}:{})};
+}
+export function expansionCandidate(id: number): LevelSpec | undefined {
+    if (!Number.isInteger(id) || id < expansionStart || id > expansionEnd) return undefined;
+    return {...validateLevel(makeCandidate(id)),id};
+}
+export function expansionCandidates(): LevelSpec[] {
+    return Array.from({length:expansionEnd-expansionStart+1},(_,i)=>expansionCandidate(expansionStart+i)!);
+}
