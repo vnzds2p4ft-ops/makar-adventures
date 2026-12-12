@@ -1,0 +1,77 @@
+"""Isolated event framework for future authoritative campaign integration.
+
+No client score submission, pilot credit, currency reward or automatic activation.
+Provisional UTC weekly schedule; mode-specific scoring is added separately.
+"""
+import time
+from social import SocialError
+from premium_rankings import account
+from premium_teams import level,membership
+from weekly_rankings import week_bounds,WEEK
+
+RULES={
+    'royal_race':{'min_level':10,'team':False},
+    'treasure_hunt':{'min_level':5,'team':False},
+    'magic_tournament':{'min_level':15,'team':False},
+    'makars_ascent':{'min_level':10,'team':False},
+    'team_battle':{'min_level':20,'team':True},
+    'secret_adventure':{'min_level':5,'team':False},
+}
+def initialize_event_system(service):
+    with service.db() as c:
+        c.executescript("""CREATE TABLE IF NOT EXISTS premium_event_entries_v1(
+          player TEXT NOT NULL REFERENCES credentials(player),
+          event TEXT NOT NULL, period INTEGER NOT NULL, joined INTEGER NOT NULL,
+          team TEXT, PRIMARY KEY(player,event,period),
+          CHECK(joined>=period AND joined<period+604800));
+        CREATE INDEX IF NOT EXISTS premium_event_period_v1
+          ON premium_event_entries_v1(event,period);""")
+
+def eligible(c,player,key):
+    rule=RULES[key]
+    if level(c,player)<rule['min_level']:return False,None
+    if not rule['team']:return True,None
+    try:
+        t=membership(c,player)
+    except SocialError:return False,None
+    if level(c,t['owner'])<20:return False,None
+    return True,t['id']
+
+def event_state(service,token):
+    now=int(time.time());start,end=week_bounds(now)
+    with service.db() as c:
+        c.execute('BEGIN');player=account(service,c,token)
+        rows=[]
+        entries={(r['event'],r['period']):r for r in c.execute(
+            'SELECT event,period,joined,team FROM premium_event_entries_v1 WHERE player=? AND period IN (?,?)',
+            (player,start,start-WEEK))}
+        for key,rule in RULES.items():
+            allowed,team=eligible(c,player,key)
+            current=entries.get((key,start));previous=entries.get((key,start-WEEK))
+            rows.append({'id':key,'min_level':rule['min_level'],'requires_team':rule['team'],
+                'eligible':allowed,'joined':current is not None,'joined_at':current['joined'] if current else None,
+                'team_valid':not rule['team'] or bool(current and allowed and current['team']==team),
+                'previous_joined':previous is not None,'starts_at':start,'ends_at':end,
+                'status':'foundation','scoring_enabled':False,'rewards_enabled':False})
+        return {'mode':'premium-event-foundation-v1','server_time':now,'timezone':'UTC',
+                'seconds_remaining':end-now,'events':rows,'campaign_connected':False}
+
+def join_event(service,token,data):
+    if not isinstance(data,dict) or set(data)!={'event','period'}:
+        raise SocialError(400,'invalid event entry')
+    key=data['event'];period=data['period']
+    if not isinstance(key,str) or key not in RULES or type(period) is not int:
+        raise SocialError(400,'invalid event entry')
+    now=int(time.time());start,end=week_bounds(now)
+    if period!=start:raise SocialError(409,'event period unavailable')
+    with service.db() as c:
+        c.execute('BEGIN IMMEDIATE');player=account(service,c,token)
+        allowed,team=eligible(c,player,key)
+        if not allowed:raise SocialError(403,'event eligibility required')
+        prior=c.execute('SELECT joined,team FROM premium_event_entries_v1 WHERE player=? AND event=? AND period=?',
+                        (player,key,period)).fetchone()
+        if prior:
+            if prior['team']!=team:raise SocialError(409,'event team changed')
+            return {'joined':True,'replayed':True,'event':key,'period':period,'joined_at':prior['joined']}
+        c.execute('INSERT INTO premium_event_entries_v1 VALUES(?,?,?,?,?)',(player,key,period,now,team))
+        return {'joined':True,'replayed':False,'event':key,'period':period,'joined_at':now}

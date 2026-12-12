@@ -1,0 +1,56 @@
+import tempfile,unittest,time
+from pathlib import Path
+from unittest.mock import patch
+from concurrent.futures import ThreadPoolExecutor
+from social import Social,SocialError
+from premium_rankings import initialize
+from premium_teams import initialize_teams,action,state
+from premium_event_system import initialize_event_system,event_state,join_event,RULES
+from weekly_rankings import week_bounds,WEEK
+
+class PremiumEventSystemTests(unittest.TestCase):
+    def test_eligibility_periods_and_isolation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s=Social(Path(tmp)/'events.db');initialize(s);initialize_teams(s);initialize_event_system(s);initialize_event_system(s)
+            a,b,d=[s.register('eventfixture'+str(i),'fixture-password-for-tests')['token'] for i in range(3)]
+            ids=[s.me(t)['id'] for t in (a,b,d)]
+            now=int(time.time());start,end=week_bounds(now)
+            with s.db() as c:
+                for p,count in zip(ids,[19,19,4]):
+                    for n in range(1,count+1):
+                        c.execute('INSERT INTO rank_verified_clears VALUES(?,?,?)',(p,n,1))
+            def rows(t):return {r['id']:r for r in event_state(s,t)['events']}
+            def join(t,key,period=start):return join_event(s,t,{'event':key,'period':period})
+            self.assertEqual(set(rows(a)),set(RULES))
+            self.assertTrue(rows(d)['treasure_hunt']['eligible'])
+            self.assertFalse(rows(d)['royal_race']['eligible'])
+            self.assertFalse(rows(a)['team_battle']['eligible'])
+            with self.assertRaises(SocialError):join(d,'royal_race')
+            with self.assertRaises(SocialError):join(a,'royal_race',start-WEEK)
+            with self.assertRaises(SocialError):join_event(s,a,{'event':'royal_race','period':start,'score':100})
+            with ThreadPoolExecutor(2) as pool:
+                rs=list(pool.map(lambda _:join(a,'royal_race'),range(2)))
+            self.assertEqual(sorted(r['replayed'] for r in rs),[False,True])
+            self.assertTrue(rows(a)['royal_race']['joined'])
+            self.assertFalse(rows(b)['royal_race']['joined'])
+            action(s,a,{'action':'create','name':'Explorers'})
+            action(s,a,{'action':'open','open':True})
+            first=state(s,a)['team']['id']
+            action(s,b,{'action':'join','team':first})
+            self.assertTrue(join(b,'team_battle')['joined'])
+            self.assertTrue(rows(b)['team_battle']['team_valid'])
+            action(s,b,{'action':'leave'})
+            self.assertFalse(rows(b)['team_battle']['team_valid'])
+            action(s,b,{'action':'create','name':'Rangers'})
+            with self.assertRaises(SocialError):join(b,'team_battle')
+            with patch('premium_event_system.time') as clock:
+                clock.time.return_value=end
+                next_state=event_state(s,a)
+                self.assertEqual(next_state['seconds_remaining'],WEEK)
+                self.assertTrue(rows(a)['royal_race']['previous_joined'])
+                self.assertFalse(rows(a)['royal_race']['joined'])
+                with self.assertRaises(SocialError):join(a,'royal_race',start)
+                self.assertTrue(join(a,'royal_race',end)['joined'])
+            self.assertTrue(all(not r['scoring_enabled'] and not r['rewards_enabled'] for r in rows(a).values()))
+            s.logout(a)
+            with self.assertRaises(SocialError):event_state(s,a)
