@@ -1,0 +1,130 @@
+"""Server-owned match-3 verification pilot. Deliberately isolated from campaign and rewards."""
+import json,random,re,secrets,time
+from social import SocialError
+from premium_rankings import account
+
+ROWS,COLS,COLORS,MOVES,GOAL=9,7,4,20,30
+VERSION='match3-core-pilot-v1'
+TTL=1800
+DAY_LIMIT=12
+
+def matches(board):
+    hits=set()
+    for r in range(ROWS):
+        for c in range(COLS):
+            t=board[r][c]
+            if not t:continue
+            if c+2<COLS and t==board[r][c+1]==board[r][c+2]:hits.update((r,c+i) for i in range(3))
+            if r+2<ROWS and t==board[r+1][c]==board[r+2][c]:hits.update((r+i,c) for i in range(3))
+            if r+1<ROWS and c+1<COLS and t==board[r+1][c]==board[r][c+1]==board[r+1][c+1]:hits.update(((r,c),(r+1,c),(r,c+1),(r+1,c+1)))
+    return hits
+
+def swap(board,a,b):
+    r,c=a;x,y=b;board[r][c],board[x][y]=board[x][y],board[r][c]
+
+def possible(board):
+    for r in range(ROWS):
+        for c in range(COLS):
+            for x,y in ((r+1,c),(r,c+1)):
+                if x>=ROWS or y>=COLS or board[r][c]==board[x][y]:continue
+                a,b=(r,c),(x,y);swap(board,a,b)
+                ok=bool(matches(board));swap(board,a,b)
+                if ok:return True
+    return False
+
+def fresh(rng):
+    for _ in range(100):
+        board=[[0]*COLS for _ in range(ROWS)]
+        for r in range(ROWS):
+            for c in range(COLS):
+                allowed=list(range(1,COLORS+1))
+                for v in allowed[:]:
+                    if (c>=2 and board[r][c-1]==board[r][c-2]==v) or (r>=2 and board[r-1][c]==board[r-2][c]==v) or (r and c and board[r-1][c]==board[r][c-1]==board[r-1][c-1]==v):allowed.remove(v)
+                board[r][c]=rng.choice(allowed)
+        if possible(board):return board
+    raise SocialError(503,'board unavailable')
+
+def initialize_attempts(service):
+    with service.db() as c:
+        c.executescript("""CREATE TABLE IF NOT EXISTS verified_pilot_attempts(id TEXT PRIMARY KEY,player TEXT NOT NULL REFERENCES credentials(player),created INTEGER NOT NULL,expires INTEGER NOT NULL,version TEXT NOT NULL,seed TEXT NOT NULL,board TEXT NOT NULL,moves INTEGER NOT NULL,collected INTEGER NOT NULL,seq INTEGER NOT NULL,draws INTEGER NOT NULL,status TEXT NOT NULL CHECK(status IN ('playing','won','lost','abandoned','expired')));
+        CREATE INDEX IF NOT EXISTS verified_pilot_owner ON verified_pilot_attempts(player,created);
+        CREATE UNIQUE INDEX IF NOT EXISTS verified_pilot_active ON verified_pilot_attempts(player) WHERE status='playing';
+        CREATE TABLE IF NOT EXISTS verified_pilot_actions(attempt TEXT NOT NULL REFERENCES verified_pilot_attempts(id) ON DELETE CASCADE,seq INTEGER NOT NULL,action TEXT NOT NULL,result TEXT NOT NULL,PRIMARY KEY(attempt,seq));""")
+
+def public(row):
+    return {'id':row['id'],'version':row['version'],'board':json.loads(row['board']),'moves':row['moves'],'collected':row['collected'],'target':GOAL,'seq':row['seq'],'expires':row['expires'],'status':row['status'],'campaign_credit':False}
+
+def expire(c,player,now):
+    c.execute("UPDATE verified_pilot_attempts SET status='expired' WHERE player=? AND status='playing' AND expires<=?",(player,now))
+
+def create_attempt(service,token,data):
+    if data!={}:raise SocialError(400,'unexpected fields')
+    now=int(time.time())
+    with service.db() as c:
+        c.execute('BEGIN IMMEDIATE');player=account(service,c,token);expire(c,player,now)
+        current=c.execute("SELECT * FROM verified_pilot_attempts WHERE player=? AND status='playing'",(player,)).fetchone()
+        if current:return public(current)
+        if c.execute('SELECT count(*) FROM verified_pilot_attempts WHERE player=? AND created>=?',(player,now-86400)).fetchone()[0]>=DAY_LIMIT:raise SocialError(429,'daily pilot limit')
+        seed=secrets.token_hex(32);ident=secrets.token_hex(16);board=fresh(random.Random(seed+':initial'))
+        c.execute('INSERT INTO verified_pilot_attempts VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',(ident,player,now,now+TTL,VERSION,seed,json.dumps(board),MOVES,0,0,0,'playing'))
+        # Keep recent audit history; the pilot never writes campaign results.
+        c.execute("DELETE FROM verified_pilot_attempts WHERE player=? AND created<? AND status!='playing'",(player,now-7*86400))
+        return public(c.execute('SELECT * FROM verified_pilot_attempts WHERE id=?',(ident,)).fetchone())
+
+def read_attempt(service,token,ident):
+    if not isinstance(ident,str) or not re.fullmatch('[a-f0-9]{32}',ident):raise SocialError(400,'invalid attempt')
+    with service.db() as c:
+        c.execute('BEGIN IMMEDIATE');player=account(service,c,token);expire(c,player,int(time.time()))
+        row=c.execute('SELECT * FROM verified_pilot_attempts WHERE id=? AND player=?',(ident,player)).fetchone()
+        if not row:raise SocialError(404,'attempt not found')
+        return public(row)
+
+def coordinate(v):
+    return isinstance(v,list) and len(v)==2 and all(type(x) is int for x in v) and 0<=v[0]<ROWS and 0<=v[1]<COLS
+
+def move(service,token,data):
+    if set(data)!={'id','seq','from','to'}:raise SocialError(400,'invalid move fields')
+    ident,seq,a,b=(data[k] for k in ('id','seq','from','to'))
+    if not isinstance(ident,str) or not re.fullmatch('[a-f0-9]{32}',ident) or type(seq) is not int or not 0<=seq<MOVES or not coordinate(a) or not coordinate(b) or abs(a[0]-b[0])+abs(a[1]-b[1])!=1:raise SocialError(400,'invalid move')
+    action=json.dumps([a,b],separators=(',',':'));now=int(time.time())
+    with service.db() as c:
+        c.execute('BEGIN IMMEDIATE');player=account(service,c,token);expire(c,player,now)
+        row=c.execute('SELECT * FROM verified_pilot_attempts WHERE id=? AND player=?',(ident,player)).fetchone()
+        if not row:raise SocialError(404,'attempt not found')
+        prior=c.execute('SELECT action,result FROM verified_pilot_actions WHERE attempt=? AND seq=?',(ident,seq)).fetchone()
+        if prior:
+            if prior['action']!=action:raise SocialError(409,'move conflict')
+            return json.loads(prior['result'])
+        if row['version']!=VERSION or row['status']!='playing' or row['expires']<=now or row['seq']!=seq:raise SocialError(409,'attempt changed or closed')
+        board=json.loads(row['board']);swap(board,a,b);hits=matches(board)
+        if not hits:raise SocialError(422,'swap must create a match')
+        collected=row['collected'];draws=row['draws']
+        # All refill randomness is server-owned, not derived from client values.
+        rng=random.Random(row['seed']+':'+str(draws))
+        for _ in range(100):
+            if not hits:break
+            collected=min(GOAL,collected+sum(board[r][k]==1 for r,k in hits))
+            for r,k in hits:board[r][k]=0
+            for k in range(COLS):
+                keep=[board[r][k] for r in range(ROWS) if board[r][k]]
+                col=[rng.randint(1,COLORS) for _ in range(ROWS-len(keep))]+keep
+                for r,v in enumerate(col):board[r][k]=v
+            hits=matches(board)
+        else:raise SocialError(503,'cascade limit')
+        draws+=1;moves=row['moves']-1
+        status='won' if collected>=GOAL else 'lost' if moves==0 else 'playing'
+        if status=='playing' and not possible(board):board=fresh(rng)
+        c.execute('UPDATE verified_pilot_attempts SET board=?,moves=?,collected=?,seq=?,draws=?,status=? WHERE id=?',(json.dumps(board),moves,collected,seq+1,draws,status,ident))
+        result=public(c.execute('SELECT * FROM verified_pilot_attempts WHERE id=?',(ident,)).fetchone())
+        c.execute('INSERT INTO verified_pilot_actions VALUES(?,?,?,?)',(ident,seq,action,json.dumps(result)))
+        # No rank_verified_clears insert: this reduced ruleset is NOT the campaign.
+        return result
+
+def abandon(service,token,data):
+    if set(data)!={'id'} or not isinstance(data['id'],str) or not re.fullmatch('[a-f0-9]{32}',data['id']):raise SocialError(400,'invalid attempt')
+    with service.db() as c:
+        c.execute('BEGIN IMMEDIATE');player=account(service,c,token);expire(c,player,int(time.time()))
+        row=c.execute('SELECT * FROM verified_pilot_attempts WHERE id=? AND player=?',(data['id'],player)).fetchone()
+        if not row:raise SocialError(404,'attempt not found')
+        if row['status']=='playing':c.execute("UPDATE verified_pilot_attempts SET status='abandoned' WHERE id=?",(data['id'],))
+        return public(c.execute('SELECT * FROM verified_pilot_attempts WHERE id=?',(data['id'],)).fetchone())

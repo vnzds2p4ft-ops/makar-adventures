@@ -77,6 +77,7 @@ if (fs.existsSync('makar-beta-8-sapphire.zip')) {
         await import('./beta98-teams.mjs');
         await import('./beta99-events.mjs');
         await import('./beta910-living.mjs');
+        await import('./beta101-online.mjs');
     }
 } else {
     console.log('Sapphire archive not yet uploaded; retaining BETA 7.2 artwork.');

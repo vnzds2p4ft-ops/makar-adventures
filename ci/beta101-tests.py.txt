@@ -1,0 +1,48 @@
+import tempfile,unittest,random
+from pathlib import Path
+from unittest.mock import patch
+from social import Social,SocialError
+from premium_rankings import initialize,participation,standings
+from verified_attempts import initialize_attempts,create_attempt,read_attempt,move,abandon,matches,swap,fresh,possible,ROWS,COLS
+
+class TestVerifiedAttempts(unittest.TestCase):
+    def test_boards(self):
+        for seed in range(50):
+            board=fresh(random.Random(seed))
+            self.assertFalse(matches(board));self.assertTrue(possible(board))
+    def test_ownership_and_replay(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'test.db';s=Social(path);initialize(s);initialize_attempts(s)
+            a=s.register('playerone','test-password-123')['token']
+            b=s.register('playertwo','test-password-123')['token']
+            p=create_attempt(s,a,{})
+            self.assertEqual(create_attempt(s,a,{}),p)
+            self.assertFalse(p['campaign_credit'])
+            with self.assertRaises(SocialError):create_attempt(s,a,{'won':True})
+            with self.assertRaises(SocialError):read_attempt(s,b,p['id'])
+            action=None;invalid=None
+            for r in range(ROWS):
+                for c in range(COLS):
+                    for x,y in ((r+1,c),(r,c+1)):
+                        if x>=ROWS or y>=COLS:continue
+                        board=[row[:] for row in p['board']];swap(board,(r,c),(x,y))
+                        q={'id':p['id'],'seq':0,'from':[r,c],'to':[x,y]}
+                        if matches(board):action=q
+                        else:invalid=q
+            self.assertIsNotNone(action);self.assertIsNotNone(invalid)
+            with self.assertRaises(SocialError):move(s,b,action)
+            with self.assertRaises(SocialError):move(s,a,{**action,'score':1000})
+            with self.assertRaises(SocialError):move(s,a,invalid)
+            self.assertEqual(read_attempt(s,a,p['id']),p)
+            next=move(s,a,action);self.assertEqual(next['seq'],1);self.assertEqual(next['moves'],19)
+            self.assertEqual(move(s,a,action),next)
+            with self.assertRaises(SocialError):move(s,a,invalid)
+            self.assertFalse(matches(next['board']))
+            self.assertEqual(read_attempt(Social(path),a,p['id']),next)
+            participation(s,a,{'enabled':True,'alias':'Makar','country':'UA'})
+            self.assertEqual(standings(s,a,'global')['rows'],[])
+            self.assertEqual(abandon(s,a,{'id':p['id']})['status'],'abandoned' if next['status']=='playing' else next['status'])
+            self.assertEqual(abandon(s,a,{'id':p['id']})['status'],'abandoned' if next['status']=='playing' else next['status'])
+            q=create_attempt(s,a,{})
+            with patch('verified_attempts.time.time',return_value=q['expires']+1):self.assertEqual(read_attempt(s,a,q['id'])['status'],'expired')
+            with self.assertRaises(SocialError):move(s,a,{**action,'id':q['id']})
