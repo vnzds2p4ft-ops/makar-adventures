@@ -30,8 +30,9 @@ const social='src/utils/socialAccount.ts';
 const p=root+social;let s=fs.readFileSync(p,'utf8');
 for(const name of ['openPremiumRankings','openPremiumTeams']){
  const start=s.indexOf('export function '+name+'(');assert.ok(start>=0,name);
- const end=s.indexOf('\nexport function ',start+1),cut=end<0?s.length:end;
- let part=s.slice(start,cut);
+ // A later non-exported dialog may share the same opening sequence. Limit to this function's closing line.
+ const end=s.indexOf('\n}',start+1);assert.ok(end>start,'Category function end '+name);
+ const cut=end+2;let part=s.slice(start,cut);
  const old='document.body.append(d);d.showModal();void refresh();';
  assert.equal(part.split(old).length,2,'Category presentation anchor '+name);
  part=part.replace(old,"document.body.append(d);d.classList.add('makar-category');d.show();void refresh();");
