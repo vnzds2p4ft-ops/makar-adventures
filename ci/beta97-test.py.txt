@@ -19,7 +19,7 @@ class TestPremiumRankings(unittest.TestCase):
             self.assertEqual(standings(s,a,'global')['rows'],[])
             aid,bid,cid=[s.me(t)['id'] for t in (a,b,c)]
             # This is a server-only test fixture for the future authoritative verifier.
-            with patch('premium_rankings.time.time',return_value=1796601600):
+            with patch('premium_rankings.time.time',return_value=1796558400):
                 self.assertTrue(record_verified_clear(s,aid,1))
                 self.assertFalse(record_verified_clear(s,aid,1))
             with patch('premium_rankings.time.time',return_value=1797048000):
