@@ -1,0 +1,47 @@
+"""Real, opt-in pilot rankings. No client score field or campaign progress writes."""
+import time
+from social import SocialError
+from premium_rankings import account
+from verified_attempts import VERSION,GOAL,MOVES
+
+def initialize_league(service):
+    with service.db() as c:
+        c.executescript("""CREATE TABLE IF NOT EXISTS pilot_wins_v1(
+            attempt TEXT PRIMARY KEY,player TEXT NOT NULL REFERENCES credentials(player),
+            won_at INTEGER NOT NULL,version TEXT NOT NULL);
+            CREATE INDEX IF NOT EXISTS pilot_wins_by_player ON pilot_wins_v1(player,won_at);""")
+
+def record_win(c,ident,player,now):
+    # Called within the SAME transaction as the verified move and its receipt.
+    # Read the persisted server outcome, never the browser's alleged result.
+    c.execute("""INSERT OR IGNORE INTO pilot_wins_v1(attempt,player,won_at,version)
+      SELECT a.id,a.player,?,a.version FROM verified_pilot_attempts a
+      JOIN verified_pilot_actions m ON m.attempt=a.id AND m.seq=a.seq-1
+      JOIN credentials p ON p.player=a.player
+      WHERE a.id=? AND a.player=? AND a.status='won' AND a.version=?
+      AND a.collected>=? AND a.seq>=1 AND a.moves=?-a.seq AND a.expires>?""",
+      (now,ident,player,VERSION,GOAL,MOVES,now))
+
+def league_standings(service,token,scope):
+    if scope not in ('global','national','weekly'):raise SocialError(400,'invalid scope')
+    now=int(time.time());start=(now//86400-(now//86400+3)%7)*86400
+    with service.db() as c:
+        c.execute('BEGIN');player=account(service,c,token)
+        own=c.execute('SELECT alias,country FROM rank_public WHERE player=?',(player,)).fetchone()
+        out={'scope':scope,'mode':'verified-pilot-wins','participation':dict(own) if own else None,
+             'rows':[],'own_rank':None,'ends_at':start+604800 if scope=='weekly' else None}
+        if scope=='national' and not own:return out
+        country=own['country'] if scope=='national' else None
+        rows=c.execute("""WITH scores AS (
+            SELECT r.player,r.alias,r.country,count(*) AS score FROM rank_public r
+            JOIN pilot_wins_v1 v ON v.player=r.player
+            WHERE v.version=? AND v.won_at>=? AND v.won_at<=?
+              AND (? IS NULL OR r.country=?) GROUP BY r.player,r.alias,r.country),
+          ranked AS (SELECT *,rank() OVER(ORDER BY score DESC) AS rank,
+            row_number() OVER(ORDER BY score DESC,alias COLLATE NOCASE,player) AS position FROM scores)
+          SELECT rank,position,alias,country,score,player FROM ranked
+          WHERE position<=100 OR player=? ORDER BY position""",
+          (VERSION,start if scope=='weekly' else 0,now,country,country,player)).fetchall()
+        out['rows']=[{k:r[k] for k in ('rank','alias','country','score')}|{'own':r['player']==player} for r in rows if r['position']<=100]
+        out['own_rank']=next((r['rank'] for r in rows if r['player']==player),None)
+        return out

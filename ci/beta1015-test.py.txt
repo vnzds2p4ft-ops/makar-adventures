@@ -1,0 +1,48 @@
+import tempfile,unittest,random
+from pathlib import Path
+from unittest.mock import patch
+from social import Social,SocialError
+from premium_rankings import initialize,participation,standings
+from verified_attempts import initialize_attempts,create_attempt,move,abandon,matches,swap,fresh,ROWS,COLS,GOAL
+from pilot_league import initialize_league,league_standings
+
+class TestPilotLeague(unittest.TestCase):
+    def test_verified_win_and_retry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s=Social(Path(tmp)/'test.db');initialize(s);initialize_attempts(s);initialize_league(s);initialize_league(s)
+            a=s.register('leagueone','test-password-123')['token'];b=s.register('leaguetwo','test-password-123')['token']
+            participation(s,a,{'enabled':True,'alias':'Makar','country':'UA'})
+            participation(s,b,{'enabled':True,'alias':'Explorer','country':'PL'})
+            self.assertEqual(league_standings(s,a,'global')['rows'],[])
+            s.personal_progress(a,100)
+            self.assertEqual(league_standings(s,a,'global')['rows'],[])
+            p=create_attempt(s,a,{})
+            # Fixed test board: one red match created by swapping (0,2) with (1,2).
+            board=[[1,1,2,3,4,2,3],[2,3,1,4,2,3,4]]
+            for r in range(2,ROWS):board.append([2+(r+c)%3 for c in range(COLS)])
+            self.assertFalse(matches(board))
+            test_copy=[row[:] for row in board];swap(test_copy,(0,2),(1,2));self.assertTrue({(0,0),(0,1),(0,2)}<=matches(test_copy))
+            import json
+            with s.db() as c:c.execute('UPDATE verified_pilot_attempts SET board=?,collected=? WHERE id=?',(json.dumps(board),GOAL-3,p['id']))
+            action={'id':p['id'],'seq':0,'from':[0,2],'to':[1,2]}
+            with self.assertRaises(SocialError):move(s,b,action)
+            with self.assertRaises(SocialError):move(s,a,{**action,'score':100})
+            result=move(s,a,action);self.assertEqual(result['status'],'won')
+            self.assertEqual(move(s,a,action),result)
+            self.assertEqual(league_standings(s,a,'global')['rows'],[{'rank':1,'alias':'Makar','country':'UA','score':1,'own':True}])
+            self.assertEqual(league_standings(s,a,'weekly')['own_rank'],1)
+            self.assertEqual(league_standings(s,b,'national')['rows'],[])
+            self.assertEqual(standings(s,a,'global')['rows'],[])
+            q=create_attempt(s,a,{});abandon(s,a,{'id':q['id']})
+            self.assertEqual(league_standings(s,a,'global')['rows'][0]['score'],1)
+            # Retention of old attempt data must not remove historical score.
+            with s.db() as c:c.execute('DELETE FROM verified_pilot_attempts WHERE id=?',(p['id'],))
+            self.assertEqual(league_standings(s,a,'global')['rows'][0]['score'],1)
+            participation(s,a,{'enabled':False})
+            self.assertEqual(league_standings(s,b,'global')['rows'],[])
+            participation(s,a,{'enabled':True,'alias':'Makar','country':'UA'})
+            self.assertEqual(league_standings(s,a,'global')['rows'][0]['score'],1)
+            with self.assertRaises(SocialError):league_standings(s,'','global')
+            with self.assertRaises(SocialError):league_standings(s,a,'bad')
+            _,ft=s.provision_test_player('fixture',100)
+            with self.assertRaises(SocialError):league_standings(s,ft,'global')

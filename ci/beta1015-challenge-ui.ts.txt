@@ -1,0 +1,53 @@
+interface PilotAttempt {
+    id:string;version:string;board:number[][];moves:number;collected:number;target:number;seq:number;expires:number;
+    status:'playing'|'won'|'lost'|'expired'|'abandoned';campaign_credit:false;
+}
+function openPilotChallenge(){
+    if(document.getElementById('makar-pilot-challenge'))return;
+    const d=document.createElement('dialog');d.id='makar-pilot-challenge';d.setAttribute('aria-label','Тестовая серверная лига');
+    Object.assign(d.style,{width:'min(350px,86vw)',maxHeight:'85dvh',overflow:'auto',padding:'12px',border:'3px solid #e9bf67',borderRadius:'18px',background:'#fff3d7',color:'#102452',fontFamily:'Makar Sapphire Soft, system-ui'});
+    const h=document.createElement('h3');h.textContent='Тестовая лига';d.append(h);
+    const info=document.createElement('p');info.textContent='Отдельное упрощённое поле. Собери 30 красных фишек за 20 ходов. Победы считаются только в тестовой лиге.';d.append(info);
+    const status=document.createElement('p');status.setAttribute('role','status');d.append(status);
+    const grid=document.createElement('div');Object.assign(grid.style,{display:'grid',gridTemplateColumns:'repeat(7,minmax(0,1fr))',gap:'3px'});d.append(grid);
+    const actions=document.createElement('div');d.append(actions);
+    let state:PilotAttempt|null=null,selected:[number,number]|null=null,busy=false,pending:{id:string;seq:number;from:[number,number];to:[number,number]}|null=null;
+    const session=token;
+    const active=()=>d.open&&session===token;
+    function button(text:string,fn:()=>void){const b=document.createElement('button');b.type='button';b.textContent=text;Object.assign(b.style,{minHeight:'44px',margin:'3px',padding:'8px',font:'inherit',borderRadius:'10px'});b.onclick=fn;actions.append(b);return b;}
+    function valid(p:PilotAttempt){return p.version==='match3-core-pilot-v1'&&p.campaign_credit===false&&Array.isArray(p.board)&&p.board.length===9&&p.board.every(r=>Array.isArray(r)&&r.length===7&&r.every(v=>Number.isInteger(v)&&v>=1&&v<=4));}
+    const run=async(fn:()=>Promise<PilotAttempt>)=>{
+        if(busy||!active())return;busy=true;render();status.textContent='Проверка сервером…';
+        try{const p=await fn();if(!active())return;if(!valid(p))throw Error('Неверный ответ');state=p;pending=null;selected=null;render();}
+        catch{if(active()){status.textContent='Ход не подтверждён. Повтори запрос или обнови поле.';}}
+        finally{busy=false;if(active())render(false);}
+    };
+    const start=()=>void run(()=>request<PilotAttempt>('/attempts/pilot/start',{}));
+    const refresh=()=>void run(()=>state?request<PilotAttempt>('/attempts/pilot/'+state.id):request<PilotAttempt>('/attempts/pilot/start',{}));
+    const send=()=>{if(pending)void run(()=>request<PilotAttempt>('/attempts/pilot/move',pending));};
+    function render(updateStatus=true){
+        grid.replaceChildren();actions.replaceChildren();
+        if(state){
+            const p=state;
+            if(updateStatus)status.textContent=p.status==='playing'?'Ходы: '+p.moves+' · Красные: '+p.collected+'/'+p.target:p.status==='won'?'Победа подтверждена сервером!':p.status==='lost'?'Попытка завершена: ходы закончились.':'Попытка закрыта.';
+            const palette=['#b52c35','#228b57','#c59620','#2368bd'],symbols=['◆','●','▲','■'],names=['красная','зелёная','жёлтая','синяя'];
+            p.board.forEach((row,r)=>row.forEach((v,c)=>{
+                const b=document.createElement('button');b.type='button';b.textContent=symbols[v-1];b.setAttribute('aria-label',names[v-1]+', ряд '+(r+1)+', столбец '+(c+1));
+                const chosen=selected?.[0]===r&&selected?.[1]===c;b.setAttribute('aria-pressed',String(chosen));
+                Object.assign(b.style,{aspectRatio:'1',minWidth:'0',padding:'0',border:chosen?'3px solid #e9bf67':'1px solid #173b74',borderRadius:'6px',background:palette[v-1],color:'#fff',fontSize:'18px'});
+                b.disabled=busy||!!pending||p.status!=='playing';b.onclick=()=>{
+                    if(busy||pending||p.status!=='playing')return;
+                    if(selected&&Math.abs(selected[0]-r)+Math.abs(selected[1]-c)===1){
+                        pending={id:p.id,seq:p.seq,from:selected,to:[r,c]};send();
+                    }else{selected=chosen?null:[r,c];render();}
+                };grid.append(b);
+            }));
+            if(pending)button('Повторить ход',send).disabled=busy;
+            button('Обновить поле',refresh).disabled=busy;
+            if(p.status==='playing')button('Завершить попытку',()=>{if(confirm('Завершить попытку без победы?'))void run(()=>request<PilotAttempt>('/attempts/pilot/abandon',{id:p.id}));}).disabled=busy;
+            else button('Новая попытка',start).disabled=busy;
+        }else button('Начать / продолжить',start).disabled=busy;
+        button('Закрыть',()=>d.close());
+    }
+    d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);d.showModal();render();
+}
