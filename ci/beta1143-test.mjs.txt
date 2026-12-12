@@ -1,0 +1,65 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createPrivateCloudSave} from '../public/private-cloud-save.mjs';
+import {createAccountSession} from '../public/account-session.mjs';
+const draft=n=>({schema:1,entries:{'makar.campaign.completed.v2':JSON.stringify(Array.from({length:n},(_,i)=>i+1))}});
+function fixture(){
+ let current={revision:0,payload:null},lost=false,writes=0;
+ const versions=[];
+ const transport={account:'A',latest:async()=>structuredClone(current),
+ history:async()=>({mode:'private-save-history-v1',retention:10,versions:versions.map(v=>({revision:v.revision,updated:v.updated,completed:null,verified:false}))}),
+ version:async n=>structuredClone(versions.find(v=>v.revision===n)),
+ write:async({expected,payload})=>{
+  writes++;
+  if(expected!==current.revision)throw new Error('conflict');
+  current={revision:expected+1,updated:100,payload:structuredClone(payload),verified:false};
+  versions.unshift(current);
+  if(lost){lost=false;throw new Error('lost response');}
+  return {revision:current.revision};
+ }};
+ return {transport,lose:()=>lost=true,writes:()=>writes};
+}
+test('explicit backup revision, private history and immutable old version',async()=>{
+ const f=fixture();
+ const s=createPrivateCloudSave({transport:f.transport});
+ await assert.rejects(s.upload(draft(1),0),/refresh/);
+ assert.equal((await s.refresh()).revision,0);
+ assert.equal((await s.upload(draft(1),0)).revision,1);
+ assert.equal((await s.upload(draft(2),1)).revision,2);
+ assert.deepEqual((await s.history()).map(v=>v.revision),[2,1]);
+ assert.deepEqual((await s.version(1)).payload,draft(1));
+ assert.equal(f.writes(),2);
+});
+test('concurrent device conflict does not overwrite or silently retry',async()=>{
+ const f=fixture(),a=createPrivateCloudSave({transport:f.transport}),b=createPrivateCloudSave({transport:f.transport});
+ await a.refresh();await b.refresh();
+ await a.upload(draft(1),0);
+ await assert.rejects(b.upload(draft(2),0),/conflict/);
+ await assert.rejects(b.upload(draft(3),1),/review/);
+ const review=await b.review();assert.equal(review.current.revision,1);assert.equal(review.matchesDraft,false);
+ await b.acknowledge();
+ assert.deepEqual((await b.refresh()).payload,draft(1));
+ assert.equal(f.writes(),2);
+});
+test('lost acknowledgement requires explicit review even if draft matches',async()=>{
+ const f=fixture(),s=createPrivateCloudSave({transport:f.transport});
+ await s.refresh();f.lose();
+ await assert.rejects(s.upload(draft(1),0),/lost response/);
+ const review=await s.review();assert.equal(review.matchesDraft,true);
+ assert.equal(review.current.revision,1);await s.acknowledge();
+ assert.equal(f.writes(),1);
+});
+test('session-bound transport rejects previous account and malformed payload',async()=>{
+ const response=value=>({ok:true,status:200,json:async()=>value});
+ const session=createAccountSession({fetcher:async(path,opt)=>{
+  if(path.endsWith('/account/v1'))return response({mode:'registered-cloud-beta',account_id:opt.headers.Authorization.endsWith('A')?'A':'B',campaign_connected:false,real_money:false});
+  return response({revision:0,payload:null});
+ }});
+ await session.connect('token-A');
+ const s=createPrivateCloudSave({transport:session.backupTransport()});
+ await s.refresh();
+ await assert.rejects(s.upload({schema:1,entries:{password:'no'}},0),/invalid backup entries/);
+ await session.connect('token-B');
+ await assert.rejects(s.refresh(),/session changed/);
+ assert.equal(session.backupTransport().account,'B');
+});

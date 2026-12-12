@@ -1,0 +1,89 @@
+// Private device backup adapter. Never applies a save or credits cloud resources.
+const obj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+const rev=v=>Number.isSafeInteger(v)&&v>=0;
+function payload(value){
+ if(!obj(value)||value.schema!==1||!obj(value.entries)||Object.keys(value).length!==2)
+  throw new Error('invalid backup payload');
+ const entries=Object.entries(value.entries);
+ if(entries.length>64||entries.some(([k,v])=>!/^makar\.[a-zA-Z0-9_.-]{1,100}$/.test(k)||typeof v!=='string'))
+  throw new Error('invalid backup entries');
+ const result={schema:1,entries:Object.fromEntries(entries.sort(([a],[b])=>a.localeCompare(b)))};
+ if(new TextEncoder().encode(JSON.stringify(result)).length>60000)throw new Error('backup too large');
+ return result;
+}
+function readVersion(raw,requested){
+ if(!obj(raw)||!rev(raw.revision)||raw.verified===true||
+    (requested!==undefined&&(raw.revision!==requested||raw.verified!==false)))
+  throw new Error('invalid backup version');
+ if(raw.revision===0){
+  if(raw.payload!=null)throw new Error('unexpected empty backup');
+  return {revision:0,payload:null,verified:false};
+ }
+ if(!Number.isSafeInteger(raw.updated)||raw.updated<0)throw new Error('invalid backup timestamp');
+ return {revision:raw.revision,updated:raw.updated,payload:payload(raw.payload),verified:false};
+}
+const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+export function createPrivateCloudSave({transport}){
+ if(!transport||typeof transport.account!=='string'||!transport.account||
+    ['latest','history','version','write'].some(k=>typeof transport[k]!=='function'))
+  throw new Error('invalid backup transport');
+ let revision=null,busy=false,uncertain=null;
+ async function exclusive(fn){
+  if(busy)throw new Error('backup operation already running');
+  busy=true;try{return await fn();}finally{busy=false;}
+ }
+ async function latest(){
+  const value=readVersion(await transport.latest());
+  revision=value.revision;
+  return value;
+ }
+ return Object.freeze({
+  account:transport.account,
+  state:()=>({revision,busy,needsReview:uncertain!==null}),
+  refresh:()=>exclusive(latest),
+  history:()=>exclusive(async()=>{
+   const raw=await transport.history();
+   if(raw?.mode!=='private-save-history-v1'||raw.retention!==10||!Array.isArray(raw.versions)||raw.versions.length>10)
+    throw new Error('invalid backup history');
+   let prev=Infinity;
+   return raw.versions.map(v=>{
+    if(!rev(v.revision)||v.revision<1||v.revision>=prev||v.verified!==false||
+       !Number.isSafeInteger(v.updated)||v.updated<0||
+       !(v.completed===null||(Number.isSafeInteger(v.completed)&&v.completed>=0&&v.completed<=100)))
+     throw new Error('invalid history entry');
+    prev=v.revision;
+    return {revision:v.revision,updated:v.updated,completed:v.completed,verified:false};
+   });
+  }),
+  version:n=>exclusive(async()=>{
+   if(!rev(n)||n<1)throw new Error('invalid revision');
+   return readVersion(await transport.version(n),n);
+  }),
+  upload:(draft,expected)=>exclusive(async()=>{
+   if(uncertain)throw new Error('review previous save first');
+   if(!rev(expected)||expected>=Number.MAX_SAFE_INTEGER||revision!==expected)
+    throw new Error('refresh and confirm current revision first');
+   const copy=payload(draft);
+   uncertain={expected,payload:copy};
+   revision=null;
+   const ack=await transport.write({expected,payload:copy});
+   if(ack?.revision!==expected+1)throw new Error('unexpected save acknowledgement');
+   const current=await latest();
+   if(current.revision!==expected+1||!equal(current.payload,copy))
+    throw new Error('save changed after upload; review latest');
+   uncertain=null;
+   return current;
+  }),
+  review:()=>exclusive(async()=>{
+   if(!uncertain)throw new Error('no uncertain save');
+   const current=await latest();
+   return {current,matchesDraft:equal(current.payload,uncertain.payload),
+    originalRevision:uncertain.expected};
+  }),
+  // Caller must explicitly acknowledge review. Never retry or overwrite implicitly.
+  acknowledge:()=>exclusive(async()=>{
+   if(!uncertain||revision===null)throw new Error('refresh uncertain save first');
+   uncertain=null;
+  })
+ });
+}
