@@ -1,0 +1,34 @@
+const assert=require('node:assert/strict');
+const {replay,catalog,revision}=require('../server/campaign_shadow.cjs');
+const C=require('../src/match3/Campaign.ts'),U=require('../src/match3/Match3Utility.ts');
+const {match3GetBlocks}=require('../src/match3/Match3Config.ts');
+const types=match3GetBlocks('normal').flatMap((n,i)=>n.startsWith('piece-')?[i+1]:[]);
+const seed='ab'.repeat(32);let n=0;const eq=(a,b)=>{assert.deepEqual(a,b);n++;};
+const positions=Array.from({length:63},(_,i)=>[Math.floor(i/7),i%7]);
+function legal(g){
+ for(const [r,c] of positions)for(const [x,y] of [[r+1,c],[r,c+1]]){
+  if(x>=9||y>=7||!types.includes(g[r][c])||!types.includes(g[x][y])||g[r][c]===g[x][y])continue;
+  const copy=g.map(row=>row.slice()),a={row:r,column:c},b={row:x,column:y};
+  U.match3SwapPieces(copy,a,b);
+  if(U.match3GetGroups(copy,types,[b,a]).some(gr=>gr.cells.some(p=>U.match3ComparePositions(p,a)||U.match3ComparePositions(p,b))))return {from:[r,c],to:[x,y]};
+ }
+}
+(async()=>{
+ const levels=catalog();eq(levels.length,C.campaignSize);
+ for(const spec of levels){eq(spec,C.campaignLevel(spec.id));C.validateLevel(spec);}
+ assert.match(revision,/^[a-f0-9]{64}$/);
+ for(const spec of levels.filter(x=>!x.obstacles.length&&!x.mask)){
+  const request={level:spec.id,seed,actions:[]};let p=await replay(request);
+  eq(p.moves,spec.moves);eq(p.goals.map(g=>({name:g.name,count:g.target})),spec.goals);eq(p.campaign_credit,false);eq(p,await replay(request));
+  for(let i=0;i<8&&p.outcome==='playing';i++){
+   const a=legal(p.grid);if(!a)break;request.actions.push(a);
+   const q=await replay(request);eq(q,await replay(request));eq(q.seq,i+1);eq(q.moves,p.moves-1);eq(q.campaign_credit,false);
+   assert.ok(q.goals.every((g,j)=>g.remaining<=p.goals[j].remaining));p=q;
+  }
+ }
+ await assert.rejects(replay({level:6,seed,actions:[]}),/unsupported/);
+ await assert.rejects(replay({level:1,seed,actions:[{from:[0,0],to:[8,6]}]}),/coordinates/);
+ await assert.rejects(replay({level:1,seed,actions:[],won:true}),/request/);
+ await assert.rejects(replay({level:1,seed:'bad',actions:[]}),/seed/);
+ console.log(n+' real campaign catalog, shared rules and deterministic shadow replay checks passed (not campaign equivalence or score verification).');
+})().catch(e=>{console.error(e);process.exitCode=1;});

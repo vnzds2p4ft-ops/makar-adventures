@@ -1,0 +1,20 @@
+"""Internal server-side bridge to shared campaign rules. No client routes or credit."""
+import json,re,subprocess
+from pathlib import Path
+from social import SocialError
+WORKER=Path(__file__).resolve().with_name('campaign_shadow.cjs')
+def invoke(payload):
+    try:
+        raw=json.dumps(payload,separators=(',',':'),allow_nan=False)
+        if len(raw.encode())>16384:raise ValueError('request too large')
+        result=subprocess.run(['node',str(WORKER)],input=raw,text=True,capture_output=True,timeout=5,check=False,cwd=WORKER.parent.parent)
+        if result.returncode or len(result.stdout)>262144:raise ValueError('worker rejected request')
+        data=json.loads(result.stdout)
+        if data.get('version')!='campaign-shadow-v1' or data.get('campaign_credit') is not False or not re.fullmatch('[a-f0-9]{64}',data.get('revision','')):raise ValueError('invalid result')
+        return data
+    except (OSError,ValueError,TypeError,subprocess.TimeoutExpired) as e:raise SocialError(422,'shadow replay unavailable or unsupported') from e
+def campaign_catalog():
+    return invoke({'catalog':True})
+def replay_internal(level,server_seed,stored_actions):
+    """Only for trusted server-owned traces, never a score-submission endpoint."""
+    return invoke({'level':level,'seed':server_seed,'actions':stored_actions})

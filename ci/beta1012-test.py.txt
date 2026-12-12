@@ -1,0 +1,15 @@
+import unittest
+from campaign_shadow import campaign_catalog,replay_internal
+from social import SocialError
+class TestCampaignShadow(unittest.TestCase):
+    def test_internal_bridge(self):
+        catalog=campaign_catalog()
+        self.assertEqual(len(catalog['levels']),100)
+        seed='ab'*32
+        p=replay_internal(1,seed,[])
+        self.assertEqual(p,replay_internal(1,seed,[]))
+        self.assertEqual(p['revision'],catalog['revision'])
+        self.assertFalse(p['campaign_credit'])
+        self.assertEqual(p['moves'],catalog['levels'][0]['moves'])
+        with self.assertRaises(SocialError):replay_internal(6,seed,[])
+        with self.assertRaises(SocialError):replay_internal(1,seed,[{'from':[0,0],'to':[8,6]}])

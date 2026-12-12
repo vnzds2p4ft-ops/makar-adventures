@@ -1,0 +1,67 @@
+// Internal shadow replay. Only the real TypeScript rule modules are imported.
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const ts=require('typescript');
+require.extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,f);
+const load=n=>require('../src/match3/'+n+'.ts');
+const U=load('Match3Utility'),C=load('Campaign'),{MakarLevel}=load('MakarLevel'),{match3GetBlocks}=load('Match3Config'),{recoverDeadBoard,hasPlayableMove}=load('BoardRecovery');
+const {Match3Special}=load('Match3Special');
+const modules=['Campaign','CampaignProgress','Match3Config','Match3Utility','MakarLevel','BoardShape','BoardRecovery','BoardDevices','ObstacleState','Match3Special','ColourVolley','specials/Match3SpecialBlast','specials/Match3SpecialRow','specials/Match3SpecialColumn','specials/Match3SpecialColour','specials/Match3SpecialAdvanced'];
+const hash=crypto.createHash('sha256');
+for(const n of modules)hash.update(n+'\0'+fs.readFileSync(path.join(__dirname,'../src/match3',n+'.ts'),'utf8')+'\0');
+const revision=hash.digest('hex'),version='campaign-shadow-v1';
+const catalog=()=>Array.from({length:C.campaignSize},(_,i)=>C.campaignLevel(i+1));
+function rng(seed){let s=crypto.createHash('sha256').update(seed).digest().readUInt32LE(0);return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};}
+function pos(a){return Array.isArray(a)&&a.length===2&&Number.isInteger(a[0])&&Number.isInteger(a[1])&&a[0]>=0&&a[0]<9&&a[1]>=0&&a[1]<7?{row:a[0],column:a[1]}:null;}
+function check(condition,message){if(!condition)throw Error(message);}
+function keys(o,expected){return o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).sort().join(',')===expected;}
+async function replay(input){
+ check(keys(input,'actions,level,seed'),'invalid request');
+ check(Number.isInteger(input.level)&&input.level>=1&&input.level<=C.campaignSize,'invalid level');
+ check(typeof input.seed==='string'&&/^[a-f0-9]{64}$/.test(input.seed),'invalid server seed');
+ const spec=C.campaignLevel(input.level);
+ check(!spec.obstacles.length&&!spec.mask,'unsupported obstacle or mask');
+ check(Array.isArray(input.actions)&&input.actions.length<=spec.moves,'too many actions');
+ const old=Math.random;Math.random=rng(input.seed);
+ try{
+  const level=new MakarLevel();level.reset(spec);
+  const names=match3GetBlocks(spec.hard?'hard':'normal'),types=names.flatMap((n,i)=>n.startsWith('piece-')?[i+1]:[]),typesMap=Object.fromEntries(names.map((n,i)=>[i+1,n]));
+  let grid=U.match3CreateGrid(9,7,types);
+  const game={},special=new Match3Special(game);game.special=special;names.forEach((n,i)=>special.addSpecialHandler(n,i+1));
+  const board={get grid(){return grid;},commonTypes:types,typesMap,rows:9,columns:7,getAnimationEpoch:()=>1,specialVisual(){},isFrozen:()=>false,getTypeByPosition:p=>U.match3GetPieceType(grid,p)||0,
+   popPieces:async ps=>{for(const p of ps){const t=board.getTypeByPosition(p);if(!t)continue;check(types.includes(t),'unsupported special activation');grid[p.row][p.column]=0;level.collect(typesMap[t]);}},
+   spawnPiece:async(p,t)=>{check(grid[p.row][p.column]===0&&special.isSpecial(t),'invalid special spawn');grid[p.row][p.column]=t;}};
+  game.board=board;
+  function recover(){const plan=recoverDeadBoard(grid,types,Math.random);if(plan)grid=plan.grid;check(hasPlayableMove(grid,types),'unrecoverable board');}
+  recover();
+  for(const a of input.actions){
+   check(level.outcome()==='playing','attempt finished');
+   check(keys(a,'from,to'),'unsupported action');
+   const from=pos(a.from),to=pos(a.to);check(from&&to&&Math.abs(from.row-to.row)+Math.abs(from.column-to.column)===1,'invalid coordinates');
+   const x=board.getTypeByPosition(from),y=board.getTypeByPosition(to);
+   check(types.includes(x)&&types.includes(y)&&x!==y,'unsupported bonus or equal swap');
+   U.match3SwapPieces(grid,from,to);
+   const groups=U.match3GetGroups(grid,types,[to,from]);
+   check(groups.some(g=>g.cells.some(p=>U.match3ComparePositions(p,from)||U.match3ComparePositions(p,to))),'swap must create match');
+   level.spendMove(true);special.preferredPositions=[to,from];
+   let round=0;
+   while(true){
+    check(++round<=100,'cascade limit');
+    await special.process();
+    const unique=new Map(U.match3GetMatches(grid,undefined,3,types).flat().map(p=>[p.row+':'+p.column,p]));
+    await board.popPieces([...unique.values()]);
+    U.match3ApplyGravity(grid);U.match3FillUp(grid,types);
+    if(!U.match3GetMatches(grid,undefined,3,types).length)break;
+   }
+   if(level.outcome()==='playing')recover();
+  }
+  return {version,revision,level:spec.id,moves:level.moves,goals:spec.goals.map((g,i)=>({name:g.name,remaining:level.remaining[i],target:g.count})),grid,seq:input.actions.length,outcome:level.outcome(),campaign_credit:false};
+ }finally{Math.random=old;}
+}
+async function main(){
+ let raw='';for await(const c of process.stdin){raw+=c;check(Buffer.byteLength(raw)<=16384,'request too large');}
+ const input=JSON.parse(raw);
+ if(keys(input,'catalog')&&input.catalog===true)return {version,revision,levels:catalog(),campaign_credit:false};
+ return replay(input);
+}
+if(require.main===module)main().then(r=>process.stdout.write(JSON.stringify(r)+'\n')).catch(e=>{process.stdout.write(JSON.stringify({error:String(e.message||'replay failed')})+'\n');process.exitCode=1;});
+module.exports={replay,catalog,revision,version};
