@@ -3,10 +3,10 @@
   "version": "0.0.1",
   "type": "module",
   "scripts": {
-    "prestart": "run-s assets",
+    "prestart": "run-s import:golden assets",
     "start": "vite --open",
     "assets": "assetpack",
-    "prebuild": "run-s clean format lint:fix format format:check lint assets types",
+    "prebuild": "run-s clean import:golden format lint:fix format format:check lint assets types",
     "build": "vite build",
     "types": "tsc",
     "prepreview": "run-s build",
@@ -15,7 +15,8 @@
     "lint": "eslint src",
     "lint:fix": "eslint src --fix",
     "format": "prettier --write src",
-    "format:check": "prettier --check src"
+    "format:check": "prettier --check src",
+    "import:golden": "node scripts/import-golden-assets.mjs"
   },
   "dependencies": {
     "@pixi/sound": "^6.0.1",

@@ -17,3 +17,6 @@ The old single test level is deliberately not counted as a campaign victory. Cal
 recordAtlantisVictory(chapterRelativeLevel) only from actual confirmed campaign completion.
 The current art is the first chapter only; chapter switching requires subsequent art and
 the real campaign. No fake resource or notification values were added.
+
+## Single archive import
+Upload `golden-adventure-1.3-assets.zip` to the `puzzling-potions/` directory. The importer extracts only the expected public resources, validates the 25 puzzle pieces and required textures, and runs automatically before start/build. The archive is optional for legacy development builds.
