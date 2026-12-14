@@ -1,236 +1,340 @@
-import { Container, Graphics, Sprite, Ticker } from 'pixi.js';
 import gsap from 'gsap';
-import { navigation } from '../utils/navigation';
-import { GameScreen } from './GameScreen';
+import { Container, Graphics, Sprite, Texture, Ticker } from 'pixi.js';
+
 import { SettingsPopup } from '../popups/SettingsPopup';
 import { Label } from '../ui/Label';
 import { bgm } from '../utils/audio';
+import { goldenAssets, GoldenName } from '../utils/GoldenAdventureAssets';
+import { clearedAtlantisLevels } from '../utils/GoldenAdventureProgress';
+import { navigation } from '../utils/navigation';
+import { GameScreen } from './GameScreen';
 
-const W = 375;
-const H = 700;
+const W = 864;
+const H = 1536;
 const font = 'Arial Rounded MT Bold, Arial, sans-serif';
-const tabs = ['Карта', 'Таблицы', 'Главная', 'Команда', 'Магазин'];
-const tabArt = ['map', 'trophy', 'home', 'team', 'shop'];
-const gold = 0xffd77c;
-const purple = 0x40216e;
+const titles = ['Карта', 'Рейтинг', 'Главная', 'Команда', 'Магазин'];
+const icons: GoldenName[] = ['map', 'ranking', 'home', 'team', 'shop'];
+const aliases: Partial<Record<GoldenName, string>> = {
+    avatar: 'avatar', coin: 'coin', heart: 'heart', gem: 'gem', gear: 'gear',
+    'logo-base': 'ui-logo', 'event-tile': 'ui-event', tasks: 'tasks', chest: 'chest',
+    trophy: 'trophy', balloon: 'gift', 'play-frame': 'ui-play', nav: 'ui-nav',
+    'active-tab': 'ui-selected', map: 'map', ranking: 'trophy', home: 'home', shop: 'shop',
+};
 
-function label(text: string, size = 16, fill = 0xffffff) {
-    return new Label(text, { fontFamily: font, fontSize: size, fill, fontWeight: 'bold', align: 'center', stroke: { color: 0x241340, width: size >= 20 ? 2 : 1 }, dropShadow: { color: 0x160b28, alpha: 0.55, distance: 1, blur: 1 } });
+function label(value: string, size: number, color = 0xffffff) {
+    return new Label(value, {
+        fontFamily: font,
+        fontSize: size,
+        fontWeight: 'bold',
+        fill: color,
+        align: 'center',
+        stroke: { color: 0x4b2414, width: size > 38 ? 7 : 4 },
+        dropShadow: { color: 0x2c130b, alpha: 0.7, distance: 3, blur: 1 },
+    });
 }
 
-function art(name: string, w: number, h = w) {
-    const sprite = Sprite.from('makar-menu-' + name);
-    sprite.anchor.set(0.5);
-    sprite.scale.set(Math.min(w / sprite.texture.width, h / sprite.texture.height));
-    sprite.eventMode = 'none';
-    return sprite;
+function at<T extends Container>(child: T, x: number, y: number): T {
+    child.position.set(x, y);
+    return child;
 }
 
-/** Layered bevels; all labels remain separate, localisable text. */
-function plate(g: Graphics, w: number, h: number, color = purple, light = 0x7549b9) {
-    const x = -w / 2;
-    const y = -h / 2;
-    g.clear().roundRect(x, y + 4, w, h, 15).fill({ color: 0x180b27, alpha: 0.75 });
-    g.roundRect(x, y, w, h, 15).fill(0x925313);
-    g.roundRect(x + 2, y + 1, w - 4, h - 5, 13).fill(gold);
-    g.roundRect(x + 5, y + 4, w - 10, h - 10, 10).fill(color);
-    g.roundRect(x + 7, y + 6, w - 14, Math.max(8, h * 0.34), 8).fill(light);
-    g.roundRect(x + 12, y + 7, w - 24, 2, 1).fill({ color: 0xffffff, alpha: 0.42 });
-    return g;
+function texture(name: GoldenName): Texture | undefined {
+    const current = goldenAssets.textures.get(name);
+    if (current) return current;
+    const alias = aliases[name];
+    return alias ? Texture.from('makar-menu-' + alias) : undefined;
 }
 
-function clickable(button: Container, action: () => void) {
+function art(name: GoldenName, w: number, h: number, stretch = false): Container {
+    const result = new Container();
+    const tex = texture(name);
+    if (tex && tex.width > 1 && tex.height > 1) {
+        const s = new Sprite(tex);
+        s.anchor.set(0.5);
+        if (stretch) {
+            s.width = w;
+            s.height = h;
+        } else {
+            s.scale.set(Math.min(w / tex.width, h / tex.height));
+        }
+        result.addChild(s);
+    }
+    result.eventMode = 'none';
+    return result;
+}
+
+function bevel(w: number, h: number, r: number, color = 0x814217): Graphics {
+    return new Graphics()
+        .roundRect(-w / 2, -h / 2 + 10, w, h, r).fill(0x492413)
+        .roundRect(-w / 2, -h / 2, w, h, r).fill(0xc98b52)
+        .roundRect(-w / 2 + 9, -h / 2 + 9, w - 18, h - 20, Math.max(4, r - 8)).fill(color);
+}
+
+function surface(name: GoldenName, w: number, h: number, r: number, color?: number): Container {
+    const box = new Container();
+    if (goldenAssets.textures.has(name)) box.addChild(art(name, w, h, true));
+    else box.addChild(bevel(w, h, r, color));
+    return box;
+}
+
+function click(button: Container, action: () => void) {
     button.eventMode = 'static';
     button.cursor = 'pointer';
     button.on('pointertap', () => {
         gsap.killTweensOf(button.scale);
-        gsap.fromTo(button.scale, { x: 0.95, y: 0.95 }, { x: 1, y: 1, duration: 0.16 });
+        gsap.fromTo(button.scale, { x: 0.97, y: 0.97 }, { x: 1, y: 1, duration: 0.14 });
         action();
     });
 }
 
-function teamIcon() {
-    const g = new Graphics();
-    for (const [x, y, r] of [[-12, -4, 8], [12, -4, 8], [0, -10, 10]]) {
-        g.roundRect(x - r, y + 6, r * 2, 19, 7).fill(0xb77413);
-        g.roundRect(x - r + 1, y + 5, r * 2 - 2, 16, 6).fill(0xffce4a);
-        g.circle(x, y, r).fill(0xa96812).circle(x, y - 1, r - 1.5).fill(0xffdd76);
+/** Render the lettering along a shallow arc, with the gradient inside each glyph. */
+function logoLettering(): Sprite {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1200;
+    canvas.height = 420;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+        const line = (value: string, size: number, baseline: number, maxWidth: number, lower: boolean) => {
+            ctx.font = '900 ' + size + 'px ' + font;
+            const widths = Array.from(value, (letter) => ctx.measureText(letter).width);
+            const total = widths.reduce((sum, width) => sum + width, 0);
+            const factor = Math.min(1, maxWidth / total);
+            let x = -total / 2;
+            for (const [i, letter] of Array.from(value).entries()) {
+                const center = (x + widths[i] / 2) * factor;
+                const t = center / (maxWidth / 2);
+                ctx.save();
+                ctx.translate(600 + center, baseline + 25 * t * t);
+                ctx.rotate(0.075 * t);
+                ctx.scale(factor, 1);
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'alphabetic';
+                ctx.lineJoin = 'round';
+                ctx.lineWidth = 16;
+                ctx.strokeStyle = '#4c210e';
+                ctx.strokeText(letter, 0, 10);
+                ctx.fillStyle = lower ? '#a94b17' : '#ba4b0e';
+                ctx.fillText(letter, 0, 10);
+                ctx.strokeStyle = '#6d2f10';
+                ctx.lineWidth = 9;
+                ctx.strokeText(letter, 0, 0);
+                const gradient = ctx.createLinearGradient(0, -size, 0, 0);
+                gradient.addColorStop(0, '#fff9d7');
+                gradient.addColorStop(0.45, lower ? '#ffe9a6' : '#ffe57a');
+                gradient.addColorStop(1, lower ? '#efac3c' : '#ff9e0b');
+                ctx.fillStyle = gradient;
+                ctx.fillText(letter, 0, 0);
+                ctx.restore();
+                x += widths[i];
+            }
+        };
+        line('Makar’s', 172, 181, 850, false);
+        line('Adventures', 152, 342, 1080, true);
     }
-    return g;
+    const sprite = new Sprite(Texture.from(canvas));
+    sprite.anchor.set(0.5);
+    sprite.width = 500;
+    sprite.height = 175;
+    sprite.eventMode = 'none';
+    return sprite;
+}
+
+function safeArea(): { top: number; bottom: number } {
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)';
+    document.body.appendChild(probe);
+    const style = getComputedStyle(probe);
+    const result = { top: parseFloat(style.paddingTop) || 0, bottom: parseFloat(style.paddingBottom) || 0 };
+    probe.remove();
+    return result;
 }
 
 export class HomeScreen extends Container {
     public static assetBundles = ['home', 'common', 'game'];
     private readonly background = Sprite.from('makar-game-background');
-    private readonly shade = new Graphics();
-    private readonly scene = Sprite.from('makar-game-background');
-    private readonly sceneMask = new Graphics();
-    private readonly sceneShade = new Graphics();
-    private readonly layoutRoot = new Container();
-    private readonly mainPage = new Container();
-    private readonly otherPage = new Container();
+    private readonly root = new Container();
+    private readonly header = new Container();
+    private readonly logo = new Container();
+    private readonly lower = new Container();
     private readonly nav = new Container();
-    private readonly navButtons: Container[] = [];
-    private readonly navPlates: Sprite[] = [];
-    private readonly title = label('', 28, 0xffdf8b);
-    private readonly detail = label('', 16, 0xfff2d9);
-    private readonly otherPlay: Container;
-    private readonly hero = art('makar-full', 225, 346);
-    private heroBaseScale = 1;
+    private readonly page = new Container();
     private readonly modal = new Container();
-    private readonly modalTitle = label('', 23, 0xffdf8b);
-    private readonly modalDetail = label('', 16, 0xfff2d9);
-    private clock = 0;
-    private activeTab = 2;
+    private readonly modalShade = new Graphics();
+    private readonly modalPanel = new Container();
+    private readonly pageTitle = label('', 48);
+    private readonly pageBody = label('', 28);
+    private readonly modalTitle = label('', 42);
+    private readonly modalBody = label('', 28);
+    private readonly progressText = label('0 / 30', 29);
+    private readonly fill = new Graphics();
+    private readonly navButtons: Container[] = [];
+    private readonly flames: Container[] = [];
+    private eventsPopup?: Container;
+    private built = false;
     private leaving = false;
+    private tab = 2;
+    private viewWidth = W;
+    private viewHeight = H;
+    private time = 0;
 
     constructor() {
         super();
         this.background.anchor.set(0.5);
-        this.scene.anchor.set(0.5);
-        this.scene.mask = this.sceneMask;
-        this.addChild(this.background, this.shade, this.scene, this.sceneMask, this.sceneShade, this.layoutRoot);
-        this.layoutRoot.addChild(this.mainPage, this.otherPage);
-        this.hero.anchor.set(0.5, 1);
-        this.hero.position.set(W / 2, 515);
-        this.heroBaseScale = this.hero.scale.x;
-        const shadow = new Graphics();
-        for (let i = 0; i < 7; i++) {
-            shadow.ellipse(W / 2, 514, 64 - i * 6, 11 - i).fill({ color: 0x101624, alpha: 0.09 });
-        }
-        this.mainPage.addChild(shadow, this.hero);
-        this.hero.eventMode = 'static';
-        this.hero.cursor = 'pointer';
-        this.hero.on('pointertap', () => {
-            gsap.killTweensOf(this.hero);
-            gsap.to(this.hero, { rotation: 0.045, duration: 0.15, yoyo: true, repeat: 3, onComplete: () => { this.hero.rotation = 0; } });
-        });
-        const banner = new Container();
-        banner.position.set(W / 2, 120);
-        banner.addChild(art('ui-logo', 304, 92));
-        const logo = label('Makar’s', 32, 0xffde69);
-        logo.y = -15;
-        const sub = label('Adventures', 25, 0xfff4db);
-        sub.y = 17;
-        banner.addChild(logo, sub);
-        this.mainPage.addChild(banner);
-        const events = [
-            ['trophy', 'Гонка', 'Королевская гонка'],
-            ['chest', 'Сокровища', 'Охота за сокровищами'],
-            ['tasks', 'Задания', 'Ежедневные задания'],
-            ['gift', 'Сезон', 'Сезон приключений'],
+        this.addChild(this.background, this.root);
+        this.root.addChild(this.header, this.logo, this.lower, this.page, this.nav, this.modal);
+    }
+
+    private build() {
+        this.built = true;
+        this.header.addChild(at(art('avatar', 122, 122), 76, 69));
+        this.header.addChild(at(art('avatar-ring', 143, 143), 76, 69));
+        this.header.addChild(at(art('badge', 60, 60), 126, 126));
+        this.header.addChild(at(label('1', 31), 126, 126));
+
+        const resources: { name: GoldenName; value: string; x: number; width: number }[] = [
+            { name: 'coin', value: '0', x: 249, width: 192 },
+            { name: 'heart', value: '5  Полные', x: 467, width: 202 },
+            { name: 'gem', value: '0', x: 680, width: 180 },
         ];
-        events.forEach(([image, text, full], i) => {
-            const button = new Container();
-            const frame = art('ui-event', 70);
-            const icon = art(image, 47);
-            const name = label(text, 10);
-            name.y = 34;
-            const strip = new Graphics().roundRect(-36, 25, 72, 19, 7).fill(0x362054).stroke({ color: gold, width: 1.2 });
-            button.addChild(frame, icon, strip, name);
-            button.position.set(i < 2 ? 43 : W - 43, 220 + (i % 2) * 107);
-            clickable(button, () => this.openInfo(full, 'Событие в разработке.\nБудет доступно после\nподключения игровой системы.'));
-            this.mainPage.addChild(button);
-        });
-        const play = this.makePlay();
-        play.position.set(W / 2, 558);
-        this.mainPage.addChild(play);
-
-        const panel = new Container();
-        panel.position.set(W / 2, 333);
-        panel.addChild(plate(new Graphics(), 335, 398));
-        this.title.y = -144;
-        this.detail.y = -19;
-        this.otherPlay = this.makePlay();
-        this.otherPlay.y = 132;
-        panel.addChild(this.title, this.detail, this.otherPlay);
-        this.otherPage.addChild(panel);
-
-        this.buildHeader();
-        this.nav.position.set(W / 2, 661);
-        this.nav.addChild(art('ui-nav', 375, 79));
-        const separators = new Graphics();
-        for (let i = 0; i < 4; i++) {
-            const x = -111 + i * 74;
-            separators.rect(x, -26, 1, 61).fill({ color: 0xe5ccff, alpha: 0.32 });
-            separators.rect(x + 1, -26, 1, 61).fill({ color: 0x20143f, alpha: 0.6 });
+        for (const item of resources) {
+            const box = at(new Container(), item.x, 57);
+            box.addChild(surface('resource', item.width, 62, 25));
+            box.addChild(at(art(item.name, 65, 65), -item.width / 2 + 16, 0));
+            const count = label(item.value, item.name === 'heart' ? 25 : 34);
+            count.x = 7;
+            box.addChild(count);
+            const plus = at(new Container(), item.width / 2 - 20, 0);
+            if (goldenAssets.textures.has('plus')) plus.addChild(art('plus', 48, 48));
+            else plus.addChild(new Graphics().circle(0, 0, 23).fill(0x419a24), label('+', 34));
+            click(plus, () => this.info('Ресурсы', 'Покупки пока недоступны.'));
+            box.addChild(plus);
+            this.header.addChild(box);
         }
-        this.nav.addChild(separators);
-        tabs.forEach((text, i) => {
-            const b = new Container();
-            const g = art('ui-selected', 82, 91);
-            const hit = new Graphics().rect(-35, -33, 70, 68).fill({ color: 0xffffff, alpha: 0.001 });
-            const icon = i === 3 ? teamIcon() : art(tabArt[i], 44);
-            icon.position.set(0, -10);
-            const name = label(text, 11);
-            name.y = 23;
-            b.addChild(hit, g, icon, name);
-            b.x = (i - 2) * 74;
-            clickable(b, () => this.setTab(i));
-            this.navButtons.push(b);
-            this.navPlates.push(g);
-            this.nav.addChild(b);
-        });
-        this.layoutRoot.addChild(this.nav);
+        const settings = at(new Container(), 809, 58);
+        settings.addChild(surface('settings-base', 80, 80, 38), art('gear', 56, 56));
+        click(settings, () => { void navigation.presentPopup(SettingsPopup); });
+        this.header.addChild(settings);
 
-        const block = new Graphics().rect(0, 0, W, H).fill({ color: 0x0d071c, alpha: 0.75 });
-        block.eventMode = 'static';
-        const dialog = new Container();
-        dialog.position.set(W / 2, H / 2);
-        dialog.addChild(plate(new Graphics(), 327, 238));
-        this.modalTitle.y = -65;
-        this.modalDetail.y = -4;
-        const close = new Container();
-        close.addChild(plate(new Graphics(), 165, 43, 0x317d1b, 0x7ac745), label('Закрыть', 19));
-        close.y = 79;
-        clickable(close, () => { this.modal.visible = false; });
-        dialog.addChild(this.modalTitle, this.modalDetail, close);
-        this.modal.addChild(block, dialog);
+        this.logo.position.set(W / 2, 245);
+        this.logo.addChild(art('logo-base', 565, 250, true));
+        this.logo.addChild(art('leaves', 605, 300, true));
+        this.logo.addChild(at(art('compass', 112, 112), 0, -115));
+        this.logo.addChild(at(logoLettering(), 0, 19));
+
+        const events: [GoldenName, string][] = [
+            ['tasks', 'Задания'], ['chest', 'Сокровища'], ['trophy', 'Турнир'], ['balloon', 'События'],
+        ];
+        for (const [i, [name, title]] of events.entries()) {
+            const tile = at(new Container(), 145 + i * 192, 913);
+            tile.addChild(surface('event-tile', 185, 179, 36));
+            tile.addChild(at(art(name, 129, 113), 0, -25));
+            tile.addChild(at(label(title, title === 'Сокровища' ? 27 : 31), 0, 50));
+            click(tile, () => {
+                if (i === 3 && this.eventsPopup) this.eventsPopup.visible = !this.eventsPopup.visible;
+                else this.info(title, 'Раздел пока недоступен.');
+            });
+            this.lower.addChild(tile);
+        }
+
+        for (const x of [77, 787]) {
+            const torch = at(new Container(), x, 1175);
+            if (goldenAssets.textures.has('torch')) {
+                torch.addChild(art('torch', 152, 235, true));
+                const flame = at(art('torch-fire', 112, 145), 0, -173);
+                torch.addChild(flame);
+                this.flames.push(flame);
+            }
+            this.lower.addChild(torch);
+        }
+
+        const play = at(new Container(), W / 2, 1087);
+        play.addChild(surface('play-frame', 580, 195, 83));
+        const side = new Graphics().roundRect(-252, -65, 504, 143, 68).fill(0x276818);
+        play.addChild(side);
+        if (goldenAssets.textures.has('green')) play.addChild(at(art('green', 510, 147, true), 0, -13));
+        else play.addChild(at(bevel(510, 148, 70, 0x62b625), 0, -13));
+        const playTitle = at(label('Играть', 77, 0xffe49b), -48, -15);
+        play.addChild(playTitle);
+        if (goldenAssets.textures.has('arrow')) play.addChild(at(art('arrow', 82, 82), 162, -14));
+        else play.addChild(at(new Graphics().poly([-31, -39, 35, 0, -31, 39]).fill(0xffc431).stroke({ color: 0x7c3c15, width: 5 }), 162, -14));
+        click(play, () => this.startGame());
+        this.lower.addChild(play);
+
+        const progress = at(new Container(), W / 2, 1242);
+        progress.addChild(surface('progress-panel', 500, 102, 42));
+        progress.addChild(at(art('star', 69, 69), -190, 0));
+        progress.addChild(at(surface('progress-track', 250, 40, 19, 0x41200d), -27, 0));
+        progress.addChild(at(this.fill, -152, 0));
+        progress.addChild(at(surface('counter', 111, 43, 10, 0x51260d), 171, 0));
+        progress.addChild(at(this.progressText, 171, 0));
+        this.lower.addChild(progress);
+        const world = at(new Container(), W / 2, 1177);
+        world.addChild(surface('world-label', 326, 58, 23));
+        world.addChild(label('Мир 1 · Атлантида', 31));
+        this.lower.addChild(world);
+
+        this.eventsPopup = at(new Container(), 717, 702);
+        this.eventsPopup.addChild(surface('events-popup', 266, 330, 28, 0xf0d29a));
+        const choices: [GoldenName, string][] = [
+            ['flags', 'Гонка'], ['target', 'Испытание'], ['wheel', 'Колесо удачи'], ['team-event', 'Командное событие'],
+        ];
+        for (const [i, [name, title]] of choices.entries()) {
+            const row = at(new Container(), 0, -123 + i * 65);
+            row.addChild(new Graphics().roundRect(-116, -28, 232, 56, 14).fill(0xffe5b4));
+            row.addChild(at(art(name, 52, 48), -83, 0));
+            row.addChild(at(label(title, title.length > 13 ? 17 : 22, 0xfff3cb), 13, 0));
+            click(row, () => this.info(title, 'Раздел пока недоступен.'));
+            this.eventsPopup.addChild(row);
+        }
+        this.eventsPopup.visible = false;
+        this.lower.addChild(this.eventsPopup);
+
+        this.nav.addChild(surface('nav', 856, 197, 65));
+        for (const i of titles.keys()) {
+            const button = new Container();
+            this.navButtons.push(button);
+            click(button, () => this.setTab(i));
+            this.nav.addChild(button);
+        }
+
+        this.page.addChild(bevel(700, 650, 40), at(this.pageTitle, 0, -230), this.pageBody);
+        this.modalShade.eventMode = 'static';
+        this.modalPanel.addChild(bevel(700, 430, 40), at(this.modalTitle, 0, -125), this.modalBody);
+        const close = at(new Container(), 0, 135);
+        close.addChild(bevel(260, 75, 35, 0x529b24), label('Закрыть', 32));
+        click(close, () => { this.modal.visible = false; });
+        this.modalPanel.addChild(close);
+        this.modal.addChild(this.modalShade, this.modalPanel);
         this.modal.visible = false;
-        this.layoutRoot.addChild(this.modal);
         this.setTab(2);
     }
 
-    private buildHeader() {
-        const header = new Container();
-        header.position.set(W / 2, 41);
-        header.addChild(art('ui-header', 370, 62));
-        const avatar = art('avatar', 62);
-        avatar.x = -151;
-        header.addChild(avatar);
-        const resources = [['coin', '0'], ['heart', '5'], ['gem', '0']];
-        resources.forEach(([name, amount], i) => {
-            const container = new Container();
-            container.x = -76 + 85 * i;
-            const base = new Graphics().roundRect(-39, -16, 77, 32, 9).fill(0x2a174f).stroke({ color: gold, width: 1 });
-            const icon = art(name, 29);
-            icon.x = -22;
-            const count = label(amount, 20);
-            count.x = 12;
-            container.addChild(base, icon, count);
-            header.addChild(container);
+    private setTab(index: number) {
+        this.tab = index;
+        this.logo.visible = index === 2;
+        this.lower.visible = index === 2;
+        this.page.visible = index !== 2;
+        this.pageTitle.text = titles[index];
+        this.pageBody.text = index === 0 ? 'Мир 1 · Атлантида\nКампания пока недоступна' : 'Раздел пока недоступен';
+        if (this.eventsPopup) this.eventsPopup.visible = false;
+        let left = -409;
+        this.navButtons.forEach((button, i) => {
+            const active = i === index;
+            const width = active ? 210 : 152;
+            button.removeChildren().forEach((child) => child.destroy({ children: true }));
+            button.position.set(left + width / 2, active ? -24 : -2);
+            left += width;
+            button.addChild(surface(active ? 'active-tab' : 'inactive-tab', width - 3, active ? 225 : 163, 29));
+            button.addChild(at(art(icons[i], active ? 159 : 109, active ? 139 : 94), 0, active ? -33 : -21));
+            button.addChild(at(label(titles[i], active ? 34 : 27), 0, active ? 72 : 54));
         });
-        const settings = new Container();
-        settings.x = 154;
-        settings.addChild(new Graphics().circle(0, 0, 19).fill(gold).circle(0, 0, 16).fill(purple), art('gear', 25));
-        clickable(settings, () => { navigation.presentPopup(SettingsPopup); });
-        header.addChild(settings);
-        const preview = label('Тестовые ресурсы', 10, 0xffe1a3);
-        preview.y = 34;
-        header.addChild(preview);
-        this.layoutRoot.addChild(header);
+        this.nav.setChildIndex(this.navButtons[index], this.nav.children.length - 1);
     }
 
-    private makePlay() {
-        const button = new Container();
-        const g = art('ui-play', 306, 98);
-        const title = label('Уровень 1', 30);
-        title.y = -13;
-        const play = label('▶  Играть', 23, 0xfff1bd);
-        play.y = 17;
-        button.addChild(g, title, play);
-        clickable(button, () => this.startGame());
-        return button;
+    private info(title: string, body: string) {
+        this.modalTitle.text = title;
+        this.modalBody.text = body;
+        this.modal.visible = true;
     }
 
     private startGame() {
@@ -244,80 +348,66 @@ export class HomeScreen extends Container {
         });
     }
 
-    private openInfo(title: string, detail: string) {
-        this.modalTitle.text = title;
-        this.modalDetail.text = detail;
-        this.modal.visible = true;
-    }
-
-    private setTab(index: number) {
-        if (this.activeTab !== index) {
-            gsap.killTweensOf(this.mainPage);
-            gsap.killTweensOf(this.otherPage);
-        }
-        this.activeTab = index;
-        this.mainPage.visible = index === 2;
-        this.otherPage.visible = index !== 2;
-        this.otherPlay.visible = index === 0;
-        this.title.text = tabs[index];
-        this.detail.text = [
-            'Волшебное королевство\n\nУровень 1 доступен.\nСледующие уровни появятся\nпосле внедрения карты.',
-            'Рейтинги ещё не подключены.\nЗдесь будут только реальные\nигроки и команды.',
-            '',
-            'Команды и обмен жизнями\nбудут доступны после\nподключения аккаунтов.',
-            'Магазин в разработке.\nПокупки и списания\nпока недоступны.',
-        ][index];
-        this.navButtons.forEach((b, i) => {
-            const active = i === index;
-            b.y = active ? -9 : 0;
-            this.navPlates[i].visible = active;
-        });
-        this.nav.setChildIndex(this.navButtons[index], this.nav.children.length - 1);
-        const page = index === 2 ? this.mainPage : this.otherPage;
-        gsap.fromTo(page, { alpha: 0.65 }, { alpha: 1, duration: 0.18 });
+    private refreshProgress() {
+        goldenAssets.refresh();
+        const count = clearedAtlantisLevels().length;
+        this.progressText.text = count + ' / 30';
+        this.fill.clear();
+        if (count > 0) this.fill.roundRect(0, -16, 250 * count / 30, 32, 15).fill(0x73c930);
     }
 
     public prepare() {
         this.leaving = false;
         this.modal.visible = false;
-        this.clock = 0;
-        this.hero.rotation = 0;
-        this.hero.scale.set(this.heroBaseScale);
-        this.hero.y = 515;
-        this.setTab(2);
+        this.time = 0;
+        if (this.built) {
+            this.setTab(2);
+            this.refreshProgress();
+        }
     }
 
     public resize(width: number, height: number) {
-        const texture = this.background.texture;
-        this.background.scale.set(Math.max(width / texture.width, height / texture.height));
+        this.viewWidth = width;
+        this.viewHeight = height;
+        const safe = safeArea();
+        const cssScale = width / Math.max(1, window.innerWidth);
+        const top = safe.top * cssScale;
+        const bottom = safe.bottom * cssScale;
+        const scale = Math.min(width / W, Math.max(1, height - top - bottom) / H);
+        const logicalHeight = (height - top - bottom) / scale;
+        const offset = logicalHeight - H;
+        this.root.scale.set(scale);
+        this.root.position.set((width - W * scale) / 2, top);
+        this.lower.y = offset;
+        this.nav.position.set(W / 2, 1402 + offset);
+        this.page.position.set(W / 2, logicalHeight / 2);
+        this.modalPanel.position.set(W / 2, logicalHeight / 2);
+        this.modalShade.clear().rect(-width / scale, -top / scale, width * 3 / scale, height / scale).fill({ color: 0x28170e, alpha: 0.75 });
+        const tex = this.background.texture;
+        this.background.scale.set(Math.max(width / tex.width, height / tex.height));
         this.background.position.set(width / 2, height / 2);
-        const scale = Math.min(width / W, height / H, 1.45);
-        const wide = width / height > 0.85;
-        const sceneWidth = wide ? Math.min(width, W * scale + 32) : width;
-        const sceneX = (width - sceneWidth) / 2;
-        this.shade.clear().rect(0, 0, width, height).fill({ color: 0x13102e, alpha: wide ? 0.72 : 0.2 });
-        this.scene.scale.set(Math.max(sceneWidth / texture.width, height / texture.height));
-        this.scene.position.set(width / 2, height / 2);
-        this.sceneMask.clear().rect(sceneX, 0, sceneWidth, height).fill(0xffffff);
-        this.sceneShade.clear().rect(sceneX, 0, sceneWidth, height).fill({ color: 0x101b26, alpha: 0.11 });
-        this.layoutRoot.scale.set(scale);
-        this.layoutRoot.position.set((width - W * scale) / 2, (height - H * scale) / 2);
-        this.nav.y = (height - this.layoutRoot.y) / scale - 40;
     }
 
     public update(ticker: Ticker) {
-        if (this.activeTab !== 2 || this.modal.visible || document.hidden) return;
-        this.clock += Math.min(ticker.deltaMS, 50) / 1000;
-        this.hero.scale.y = this.heroBaseScale * (1 + Math.sin(this.clock * 1.8) * 0.009);
+        if (this.tab !== 2 || this.modal.visible || document.hidden) return;
+        this.time += Math.min(ticker.deltaMS, 50) / 1000;
+        this.flames.forEach((flame, i) => {
+            flame.scale.y = 1 + 0.035 * Math.sin(this.time * 6 + i * 1.8);
+            flame.alpha = 0.95 + 0.05 * Math.cos(this.time * 8 + i);
+        });
     }
 
     public async show() {
+        await goldenAssets.load();
+        if (!this.built) this.build();
+        if (goldenAssets.puzzleTexture) this.background.texture = goldenAssets.puzzleTexture;
+        this.refreshProgress();
+        this.resize(this.viewWidth, this.viewHeight);
         bgm.play('common/bgm-main.mp3', { volume: 0.7 });
-        await gsap.fromTo(this.layoutRoot, { alpha: 0 }, { alpha: 1, duration: 0.3 });
+        await gsap.fromTo(this.root, { alpha: 0 }, { alpha: 1, duration: 0.25 });
     }
 
     public async hide() {
-        gsap.killTweensOf(this.hero);
-        await gsap.to(this.layoutRoot, { alpha: 0, duration: 0.2 });
+        await gsap.to(this.root, { alpha: 0, duration: 0.2 });
     }
 }
