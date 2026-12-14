@@ -52,3 +52,25 @@ fs.appendFileSync(root+'public/golden-home-polish.css',"\n/* Device feedback: ke
  }
 }
 console.log('Golden Adventure device feedback: status backdrop, sharper curved title, compact progress, smaller dock icons and restored original Home asset.');
+
+
+ // Geometry stage 1: normalize the iOS entry metadata before any app scripts.
+fs.appendFileSync(root+'public/golden-home-polish.css',"\n/* Stage 1 only: use the existing scene through the full web viewport.\n   Keep safe-area positions of controls and the inner dock unchanged. */\nhtml.golden-immersive,html.golden-immersive body:not(.premium-map-page){\n margin:0!important;padding:0!important;width:100%!important;height:100%!important;\n min-height:100%!important;overflow:hidden!important;\n}\nhtml.golden-immersive{background:#173e45 url('./golden-adventure/puzzle/color.webp') center center/cover no-repeat!important}\nhtml.golden-immersive body:not(.premium-map-page){position:fixed!important;inset:0!important;background:transparent!important}\nhtml.golden-immersive body>canvas{display:block;margin:0!important;position:absolute;left:0;top:0}\nhtml.golden-immersive #makar-shared-dock{background:transparent!important;box-shadow:none}\n/* Only the decorative backing extends into the bottom safe area. The five\n   existing tab buttons retain their original grid size and hit targets. */\nhtml.golden-immersive #makar-shared-dock .makar-dock-inner{isolation:isolate}\nhtml.golden-immersive #makar-shared-dock .makar-dock-inner::before{\n content:\"\";position:absolute;z-index:-1;left:0;right:0;top:0;bottom:calc(-1 * var(--dock-safe));\n background:url('./golden-adventure/assets/nav.webp') center top/100% 100% no-repeat;pointer-events:none;\n}\nhtml.golden-immersive #makar-shared-dock .makar-dock-inner{background:none!important}\n");
+{
+ const p=root+'index.html';let html=fs.readFileSync(p,'utf8');
+ const names=new Set(['viewport','apple-mobile-web-app-capable','apple-mobile-web-app-status-bar-style','theme-color','mobile-web-app-capable']);
+ html=html.replace(/<meta\b[^>]*>/gi,tag=>{
+  const name=tag.match(/\bname\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+  return name&&names.has((name[1]||name[2]||name[3]||'').toLowerCase())?'':tag;
+ });
+ const head='<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n';
+ assert.ok(/<head\b[^>]*>/i.test(html));
+ html=html.replace(/<head\b[^>]*>/i,tag=>tag+'\n'+head);
+ // Keep installed app identity and storage origin unchanged. Theme color is
+ // deliberately absent from the entry document, so iOS can use the translucent bar.
+ fs.writeFileSync(p,html);
+ assert.equal((html.match(/name="viewport"/g)||[]).length,1);
+ assert.equal((html.match(/name="apple-mobile-web-app-status-bar-style"/g)||[]).length,1);
+ assert.ok(html.includes('viewport-fit=cover')&&html.includes('black-translucent'));
+}
+console.log('Golden geometry 1: immersive entry, original scene backing, dock artwork through bottom safe area. Controls and puzzle progress unchanged.');
