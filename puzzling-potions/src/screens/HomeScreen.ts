@@ -186,8 +186,8 @@ export class HomeScreen extends Container {
 
     private build() {
         this.built = true;
-        this.header.addChild(at(art('avatar', 122, 122), 76, 69));
-        this.header.addChild(at(art('avatar-ring', 143, 143), 76, 69));
+        this.header.addChild(at(art('avatar', 122, 122), 76, 75));
+        this.header.addChild(at(art('avatar-ring', 143, 143), 76, 75));
         this.header.addChild(at(art('badge', 60, 60), 126, 126));
         this.header.addChild(at(label('1', 31), 126, 126));
 

@@ -1,3 +1,5 @@
+/// <reference types="vite/client" />
+
 import { Assets, Texture } from 'pixi.js';
 
 import { clearedAtlantisLevels, unlockedAtlantisPieces } from './GoldenAdventureProgress';
