@@ -1,0 +1,3 @@
+# Golden Adventure integration base
+
+Based on live Render beta commit c9080a1d17493a95073d2ead22a2554d53b49589 rather than the legacy main branch. The approved Golden Adventure asset archive and importer are reused from the validated 1.3 build without another upload. The current beta's ZIP/CI patch chain, campaign, wallet and account logic are intentionally retained. The legacy Golden Adventure HomeScreen must not replace the beta HomeScreen wholesale; its new visual layout must be adapted to the final ReferenceHome overlay after all existing beta build patches. No production service has been changed.
