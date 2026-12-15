@@ -205,3 +205,14 @@ if (fs.existsSync('makar-beta-8-sapphire.zip')) {
 } else {
     console.log('Sapphire archive not yet uploaded; retaining BETA 7.2 artwork.');
 }
+
+// Premium Matte spear overlay (approved PNG archive).
+if (fs.existsSync('makar-premium-matte-spear-vfx.zip')) {
+    const { execFileSync } = await import('node:child_process');
+    const archive = 'makar-premium-matte-spear-vfx.zip';
+    execFileSync('unzip', ['-tq', archive], { stdio: 'inherit' });
+    execFileSync('unzip', ['-oq', archive], { stdio: 'inherit' });
+    await import('./spear-matte-install.mjs');
+} else {
+    console.log('Premium Matte spear archive pending; existing bonuses retained.');
+}
