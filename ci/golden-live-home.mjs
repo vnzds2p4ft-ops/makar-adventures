@@ -79,3 +79,45 @@ console.log('Golden geometry 1: immersive entry, original scene backing, dock ar
 fs.writeFileSync(root+'public/screen-test.html',"<!doctype html><html lang=\"ru\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\"><meta name=\"apple-mobile-web-app-capable\" content=\"yes\"><meta name=\"apple-mobile-web-app-status-bar-style\" content=\"black-translucent\"><meta name=\"apple-mobile-web-app-title\" content=\"Makar Screen Test\"><link rel=\"manifest\" href=\"./screen-test.webmanifest\"><title>Makar Screen Test</title><style>html{margin:0;width:100%;height:100%;background:#173e45 url('./golden-adventure/puzzle/color.webp') center/cover no-repeat}body{margin:0;min-height:100vh;background:transparent;color:white;font:16px system-ui}main{position:relative;margin:0 auto;top:calc(env(safe-area-inset-top,0px) + 100px);padding:20px;background:#102a3de8;border-radius:16px;width:calc(100% - 72px);max-width:440px}pre{white-space:pre-wrap;font-size:14px}#probe{position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}#edge{position:fixed;left:0;right:0;top:0;height:4px;background:#e7c15e}#bottom{position:fixed;left:0;right:0;bottom:0;height:4px;background:#e7c15e}</style></head><body><div id=\"probe\"></div><div id=\"edge\"></div><div id=\"bottom\"></div><main><h2>Проверка экрана</h2><p>При полноэкранном режиме игровой фон виден за часами. Золотые линии обозначают границы веб-области.</p><pre id=\"result\"></pre><p>Это отдельный тест, он не читает и не изменяет сохранения игры.</p></main><script>function report(){const p=getComputedStyle(document.getElementById('probe')),v=window.visualViewport;document.getElementById('result').textContent=['Режим: '+(navigator.standalone||matchMedia('(display-mode: standalone)').matches?'установленное приложение':'браузер'),'Экран: '+screen.width+' × '+screen.height,'Окно: '+innerWidth+' × '+innerHeight,'Видимая область: '+(v?Math.round(v.width)+' × '+Math.round(v.height):'н/д'),'Верхний отступ: '+p.paddingTop,'Нижний отступ: '+p.paddingBottom,'Системная строка: '+document.querySelector('meta[name=\"apple-mobile-web-app-status-bar-style\"]').content].join('\\n')}report();addEventListener('resize',report);addEventListener('pageshow',report);window.visualViewport?.addEventListener('resize',report);</script></body></html>");
 fs.writeFileSync(root+'public/screen-test.webmanifest',"{\"id\":\"./screen-test.html\",\"name\":\"Makar Screen Test\",\"short_name\":\"Screen Test\",\"start_url\":\"./screen-test.html\",\"scope\":\"./\",\"display\":\"standalone\",\"orientation\":\"portrait\",\"background_color\":\"#173e45\"}");
 console.log('Golden geometry 1: independent iOS viewport diagnostic installed.');
+
+ // Reuse the exact tested Apple metadata combination, without changing the
+ // existing app identity, game state, renderer scale or interactive geometry.
+fs.appendFileSync(root+'public/golden-home-polish.css',"\n/* Geometry stage 1: an actual viewport-sized scenery layer, independent of\n   WebKit's root background painting and the canvas safe-area layout. */\nhtml.golden-immersive #makar-viewport-backdrop{\n position:fixed!important;inset:0!important;width:100%!important;height:100%!important;\n min-height:100dvh!important;object-fit:cover;object-position:center;\n display:block!important;pointer-events:none!important;z-index:0;\n}\nhtml.golden-immersive body>canvas{z-index:1}\nhtml.golden-immersive #makar-shared-dock{bottom:0!important}\n");
+{
+ const p=root+'index.html';let html=fs.readFileSync(p,'utf8');
+ html=html.replace(/<meta\b[^>]*\bname\s*=\s*["']mobile-web-app-capable["'][^>]*>/gi,'');
+ const link=/<link\b[^>]*\brel\s*=\s*["']manifest["'][^>]*>/i;
+ const existing=html.match(link);
+ if(existing){
+  const href=existing[0].match(/\bhref\s*=\s*["']([^"']+)["']/i)?.[1];
+  if(href&&/^(?:\.\/|\/)?[\w.-]+\.(?:json|webmanifest)$/i.test(href)){
+   const file=root+'public/'+href.replace(/^\.\//,'').replace(/^\//,'');
+   if(fs.existsSync(file)){
+    const manifest=JSON.parse(fs.readFileSync(file,'utf8'));
+    delete manifest.theme_color;manifest.display='standalone';
+    if(Array.isArray(manifest.display_override))delete manifest.display_override;
+    fs.writeFileSync(file,JSON.stringify(manifest,null,2)+'\n');
+   }
+  }
+ }else{
+  const manifest={id:'./',name:'Makar’s Adventures',short_name:'Makar',start_url:'./',scope:'./',display:'standalone',orientation:'portrait',background_color:'#173e45'};
+  fs.writeFileSync(root+'public/makar-immersive.webmanifest',JSON.stringify(manifest,null,2));
+  html=html.replace('</head>','<link rel="manifest" href="./makar-immersive.webmanifest"></head>');
+ }
+ const bg='<img id="makar-viewport-backdrop" src="./golden-adventure/puzzle/color.webp" alt="" aria-hidden="true" draggable="false">';
+ assert.ok(/<body\b[^>]*>/i.test(html));
+ html=html.replace(/<body\b[^>]*>/i,tag=>tag+bg);
+ // Optional read-only on-device metrics, only when explicitly requested by URL.
+ const report='<script>(function(){if(new URLSearchParams(location.search).get("screen")!=="1")return;addEventListener("DOMContentLoaded",function(){const probe=document.createElement("div");probe.style.cssText="position:fixed;visibility:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)";document.body.append(probe);const panel=document.createElement("pre");panel.style.cssText="position:fixed;top:calc(env(safe-area-inset-top) + 110px);left:8px;right:8px;z-index:9999;background:#102a3de8;color:white;padding:10px;font:12px monospace;white-space:pre-wrap;pointer-events:none";document.body.append(panel);function update(){const s=getComputedStyle(probe),v=window.visualViewport;panel.textContent=["standalone: "+(navigator.standalone||matchMedia("(display-mode: standalone)").matches),"screen: "+screen.width+" x "+screen.height,"window: "+innerWidth+" x "+innerHeight,"visual: "+(v?v.width+" x "+v.height:"n/a"),"safe: "+s.paddingTop+" / "+s.paddingBottom].join("\\n")}update();addEventListener("resize",update);window.visualViewport?.addEventListener("resize",update);});})();</script>';
+ html=html.replace('</head>',report+'</head>');
+ fs.writeFileSync(p,html);
+ assert.equal((html.match(/id="makar-viewport-backdrop"/g)||[]).length,1);
+ assert.equal((html.match(/name="apple-mobile-web-app-status-bar-style"/g)||[]).length,1);
+}
+{
+ const p=root+'public/screen-test.html';let html=fs.readFileSync(p,'utf8');
+ const style='<style>#full-scene{position:fixed;inset:0;width:100%;height:100%;min-height:100dvh;object-fit:cover;object-position:center;pointer-events:none;z-index:-1}body{isolation:isolate}</style>';
+ html=html.replace('</head>',style+'</head>').replace('<body>','<body><img id="full-scene" src="./golden-adventure/puzzle/color.webp" alt="" aria-hidden="true">');
+ fs.writeFileSync(p,html);
+}
+console.log('Golden geometry 1: explicit full-viewport scenery and tested standalone metadata; interactive layout unchanged.');
