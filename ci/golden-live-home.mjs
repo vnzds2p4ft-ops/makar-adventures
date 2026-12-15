@@ -776,3 +776,53 @@ console.log('Golden Home 1.9.2C3: complete activity tiles scaled to 92%, feet ra
  assert.ok(source.includes('const ACTIVITY_SCALE=.92,ACTIVITY_LIFT=18;'),'Approved tile size and height unchanged');
 }
 console.log('Golden Home 1.9.2D: closer sandstone-pad alignment, slightly darker feathered contact shadows; size, height and foreground unchanged.');
+
+// Golden Adventure 2.0: approved launch screen and app icon, installed together.
+{
+ const archive='makar-launch-2.0.zip';
+ if(fs.existsSync(archive)){
+  const {createHash}=await import('node:crypto');
+  assert.equal(createHash('sha256').update(fs.readFileSync(archive)).digest('hex'),'7d44751f5823c55c6ee19856861f9d24afd51affbabfebaffa662e72911e6dfe','Unexpected launch resource archive');
+  const files={'icon-1024.png':'723ad1adb781ca6d0fe43d1d2d843d603c125abf489c21f3acd8976b38d6f07e','icon-180.png':'190bf322303217af86465ac83e6ad9cdc19f1134475af2786bbcd6e3a591ab01','icon-192.png':'c70d5358e1ee3a0e09357143f8be78da7a6689b2f60da480dddaad3b3f419ed1','icon-512.png':'14a8980c28c0d204abdd451729cd3d12207d36da29a095bc9ef22ccf5d385bca','loading-1170x2532.png':'01895e61b0e70fb25b5b3e0e6950f53b174a0a811155d7487e36d6dd9222b1e1','loading.webp':'626ba49f8bf0b53016f06dcf8241f88499bcd2b0d719c02782d9f85b3984cbd5'};
+  const out=root+'public/makar-launch-2';
+  fs.mkdirSync(out,{recursive:true});
+  for(const [name,hash] of Object.entries(files)){
+   const data=execFileSync('unzip',['-p',archive,name],{maxBuffer:8*1024*1024});
+   assert.equal(createHash('sha256').update(data).digest('hex'),hash,name);
+   if(name.endsWith('.png')){
+    assert.equal(data.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+    const n=Number(name.match(/^icon-(\d+)/)?.[1]||0);
+    assert.deepEqual([data.readUInt32BE(16),data.readUInt32BE(20)],n?[n,n]:[1170,2532]);
+   }
+   fs.writeFileSync(out+'/'+name,data);
+  }
+  // Keep existing manifest identity, start URL, scope and standalone settings.
+  const p=root+'index.html';let html=fs.readFileSync(p,'utf8');
+  const manifestTag=html.match(/<link\b[^>]*\brel=["']manifest["'][^>]*>/i);
+  const manifestHref=manifestTag?.[0].match(/\bhref=["']([^"']+)["']/i)?.[1];
+  assert.ok(manifestHref&&/^(?:\.\/|\/)?[\w.-]+\.(?:json|webmanifest)$/.test(manifestHref),'Existing local manifest');
+  const manifestPath=root+'public/'+manifestHref.replace(/^(?:\.\/|\/)/,'');
+  const manifest=JSON.parse(fs.readFileSync(manifestPath,'utf8'));
+  manifest.icons=[192,512,1024].map(n=>({src:'./makar-launch-2/icon-'+n+'.png',sizes:n+'x'+n,type:'image/png',purpose:'any'}));
+  manifest.background_color='#dfa050';
+  fs.writeFileSync(manifestPath,JSON.stringify(manifest,null,2)+'\n');
+  html=html.replace(/<link\b[^>]*\brel=["'](?:apple-touch-icon(?:-precomposed)?|(?:shortcut )?icon)["'][^>]*>/gi,'');
+  const head='<link rel="apple-touch-icon" sizes="180x180" href="./makar-launch-2/icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="./makar-launch-2/icon-192.png"><link rel="preload" as="image" href="./makar-launch-2/loading.webp"><style>html.golden-launch-pending,html.golden-immersive.golden-launch-pending{background:#dfa050 url("./makar-launch-2/loading.webp") center/cover no-repeat fixed!important}#makar-launch-cover{position:fixed;inset:0;z-index:2147483647;overflow:hidden;display:block;background:#dfa050 url("./makar-launch-2/loading.webp") center/cover no-repeat;opacity:1;transition:opacity .22s ease;touch-action:none}#makar-launch-cover[data-finished]{opacity:0;pointer-events:none}@media(prefers-reduced-motion:reduce){#makar-launch-cover{transition:none}}</style><script>document.documentElement.classList.add("golden-launch-pending");</script>';
+  assert.ok(html.includes('</head>')&&/<body\b[^>]*>/i.test(html));
+  html=html.replace('</head>',head+'</head>');
+  html=html.replace(/<body\b[^>]*>/i,tag=>tag+'<div id="makar-launch-cover" role="status" aria-label="Завантаження Makar’s Adventures"></div>');
+  fs.writeFileSync(p,html);
+  // Hide only when the actual initialization promise finishes, after the first
+  // rendered frame. Do not show this startup cover when changing game tabs.
+  const mainPath=root+'src/main.ts';let main=fs.readFileSync(mainPath,'utf8');
+  const startup=/^[ \t]*(?:void[ \t]+)?init\(\);[ \t]*$/gm;
+  const calls=Array.from(main.matchAll(startup));
+  assert.equal(calls.length,1,'Expected one existing app startup invocation');
+  const replacement="function finishGoldenLaunch() {\n    const cover = document.getElementById('makar-launch-cover');\n    document.documentElement.classList.remove('golden-launch-pending');\n    if (!cover) return;\n    cover.setAttribute('data-finished', 'true');\n    window.setTimeout(() => cover.remove(), 240);\n}\n\nvoid init().then(() => {\n    requestAnimationFrame(() => requestAnimationFrame(finishGoldenLaunch));\n}, (error: unknown) => {\n    finishGoldenLaunch();\n    throw error;\n});";
+  main=main.replace(startup,()=>replacement);
+  fs.writeFileSync(mainPath,main);
+  console.log('Golden Launch 2.0: six approved files verified; startup-only splash and existing manifest icon updated.');
+ }else{
+  console.log('Golden Launch 2.0: approved launch archive not yet uploaded; retain existing splash and icon.');
+ }
+}
