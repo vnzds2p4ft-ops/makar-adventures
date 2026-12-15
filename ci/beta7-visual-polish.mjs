@@ -303,13 +303,61 @@ if (fs.existsSync('makar-premium-matte-spear-vfx.zip')) {
     console.log('Premium Matte spear archive pending; existing bonuses retained.');
 }
 
-/* Temporary gameplay shell only. No piece, bonus, obstacle or VFX archive is touched. */
+/* Temporary gameplay shell v1.1 — use the actual atlas-backed GameScreen fields. */
 const temporaryGameplayArchive = 'makar-temporary-gameplay-visual-v1.zip';
-if (process.env.MAKAR_ENABLE_UNVERIFIED_GAMEPLAY_SKIN === '1' && fs.existsSync(temporaryGameplayArchive)) {
+if (fs.existsSync(temporaryGameplayArchive)) {
     const { execFileSync } = await import('node:child_process');
     execFileSync('unzip', ['-tq', temporaryGameplayArchive], { stdio: 'inherit' });
     execFileSync('unzip', ['-oq', temporaryGameplayArchive], { stdio: 'inherit' });
-    await import('../temporary-gameplay-art/install.mjs');
-} else {
-    console.log('Temporary gameplay skin paused pending GameScreen variant compatibility; retaining current gameplay screen.');
+    const {createHash}=await import('node:crypto');
+    const source='puzzling-potions/';
+    const art='temporary-gameplay-art/';
+    const atlas=source+'raw-assets/game{m}/game-atlas{tps}/';
+    const read=p=>fs.readFileSync(source+p,'utf8');
+    const hash=p=>createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+    const protectedDir=source+'src/match3';
+    const protectedFiles=fs.readdirSync(protectedDir,{recursive:true,withFileTypes:true}).filter(f=>f.isFile()).map(f=>(f.parentPath||f.path)+'/'+f.name).sort();
+    const before=protectedFiles.map(hash);
+    const exact=(value,pattern,replacement,label)=>{
+        const matches=[...value.matchAll(new RegExp(pattern.source,pattern.flags.includes('g')?pattern.flags:pattern.flags+'g'))];
+        if(matches.length!==1)throw Error('Temporary skin 1.1: '+label+' ('+matches.length+')');
+        return value.replace(pattern,replacement);
+    };
+    try {
+        const screenPath='src/screens/GameScreen.ts',shelfPath='src/ui/Shelf.ts',layoutPath='src/ui/PremiumGameplayLayout.ts';
+        let screen=read(screenPath),shelf=read(shelfPath),layout=read(layoutPath);
+        // The packaged GameScreen has its own existing brand, dynamic panels and separate scene sprites.
+        if(!screen.includes('this.brand')||!screen.includes('this.hud')||!screen.includes('this.sceneBackground')||!screen.includes('this.scene'))throw Error('Unsupported GameScreen fields: '+screen.split('\n').filter(l=>/readonly.*(Sprite|Container)/.test(l)).slice(0,12).join(' | '));
+        screen=exact(screen,/this\.shelf\s*=\s*new Shelf\(\);/,m=>m+'\n        this.shelf.temporarySkin = true;','shelf construction');
+        screen=exact(screen,/private readonly brand\s*=\s*Sprite\.from\(['"][^'"]+['"]\);/, "private readonly brand = Sprite.from('temp-game-logo');",'existing logo');
+        // Change only the two scene sprites. No global background or shared Home logo overwritten.
+        screen=exact(screen,/public\s+resize\(\s*width:\s*number,\s*height:\s*number\s*\)\s*(?::\s*void\s*)?\{/,m=>m+"\n        this.sceneBackground.texture=Texture.from('temp-game-background');\n        this.scene.texture=this.sceneBackground.texture;",'resize');
+        screen=exact(screen,/this\.hud\.position\.set\([^;]+\);/,m=>m+'\n        this.hud.y += 39 * this.hud.scale.y;','HUD position');
+        // Reuse the live brand sprite and its existing parent. Position it after the original layout.
+        screen=exact(screen,/this\.premium\.layout\([^;]+\);/,m=>"this.brand.visible=true;\n        this.brand.alpha=1;\n        this.brand.anchor.set(.5);\n        const temporaryLogoScale=Math.min(118/Math.max(1,this.brand.texture.width),44/Math.max(1,this.brand.texture.height));\n        this.brand.scale.set(temporaryLogoScale);\n        this.brand.position.set(0,-4);\n        this.sceneShade.visible=false;\n        "+m,'logo and scene placement');
+        // Keep the current portrait and all live goal labels, settings and ability callbacks.
+        screen=exact(screen,/premiumGameplayLayout\(width,\s*height,\s*boardWidth,\s*boardHeight,\s*this\.shelf\.framePadding\)/,m=>m.slice(0,-1)+', true)','game layout opt-in');
+        layout=exact(layout,/framePadding\?\s*:\s*(?:\{[^}]+\}|[A-Za-z_$][\w$]*)\s*\)/,m=>m.slice(0,-1)+', temporarySkin = false)','layout parameter');
+        layout=exact(layout,/const top = 140 \* hudScale;/,'const top = (temporarySkin ? 179 : 140) * hudScale;','header reserve');
+        // Existing default Shelf stays available; only the GameScreen instance opts into this appearance.
+        shelf=exact(shelf,/private readonly base: Container;/,m=>m+'\n    public temporarySkin = false;','visual opt-in');
+        shelf=exact(shelf,/const color = sapphireCellColor\(r, c, rows\);/,'const color = this.temporarySkin ? ((r+c)%2===0 ? 0x383541 : 0x322f3a) : sapphireCellColor(r, c, rows);','charcoal cell base');
+        shelf=exact(shelf,/Sprite\.from\('sapphire-cell'\)/,"Sprite.from(this.temporarySkin ? 'temp-game-cell' : 'sapphire-cell')",'cell art');
+        shelf=exact(shelf,/cell\.alpha = 0;\s*cell\.visible = false;/,'cell.alpha = this.temporarySkin ? 1 : 0;\n                cell.visible = this.temporarySkin;','cell visibility');
+        shelf=exact(shelf,/pixels\.data\.set\(raster\.rgba\);/,"if (this.temporarySkin) {\n                    for (let i=0;i<raster.rgba.length;i+=4) {\n                        const luma=(raster.rgba[i]*.20+raster.rgba[i+1]*.50+raster.rgba[i+2]*.30)/255;\n                        raster.rgba[i]=Math.round(73+182*luma);\n                        raster.rgba[i+1]=Math.round(36+178*luma);\n                        raster.rgba[i+2]=Math.round(20+132*luma);\n                    }\n                }\n                pixels.data.set(raster.rgba);",'warm frame material');
+        const replacements={'background.png':'temp-game-background.png','logo.png':'temp-game-logo.png','cell.png':'temp-game-cell.png','moves.png':'beta7-moves.png','goals.png':'beta7-goals.png','settings.png':'beta8292-gear.png'};
+        for(const [from,to] of Object.entries(replacements)){
+            if(!fs.existsSync(art+from))throw Error('Missing skin art: '+from);
+            if(!to.startsWith('temp-game-')&&!fs.existsSync(atlas+to))throw Error('Missing existing atlas target: '+to);
+        }
+        // All anchors and assets validated before any write.
+        for(const [p,value] of [[screenPath,screen],[shelfPath,shelf],[layoutPath,layout]])fs.writeFileSync(source+p,value);
+        for(const [from,to] of Object.entries(replacements))fs.copyFileSync(art+from,atlas+to);
+        for(let n=0;n<protectedFiles.length;n++)if(before[n]!==hash(protectedFiles[n]))throw Error('Match3 changed: '+protectedFiles[n]);
+        console.log('Temporary gameplay visual 1.1 installed; original Match3 source hashes unchanged.');
+    } catch(error) {
+        // Preflight is transactional for incompatible variants; no partial skin on mismatch.
+        console.warn('Temporary gameplay visual 1.1 preflight: '+error.message);
+        throw error;
+    }
 }
