@@ -660,3 +660,6 @@ console.log('Golden Home 1.9.0E: Play enlarged 76 -> 88 units, optical offset +5
  assert.equal(1273-1267,6);
 }
 console.log('Golden Home 1.9.0G: gem end recessed, settings shifted left, title tracking increased, world scale .66, Play centered and level lowered.');
+
+fs.appendFileSync(root+'public/golden-home-polish.css',"\n/* 1.9.1A: enlarge only the selected house, anchored to the roof.\n   Keep the label, selection frame and all other tabs at their approved positions. */\n@media (orientation:portrait){\n #makar-shared-dock .makar-dock-slots .makar-dock-tab[data-tab=\"home\"][aria-current=\"page\"] .makar-dock-icon,\n html.golden-immersive.golden-native-clipped #makar-shared-dock .makar-dock-slots .makar-dock-tab[data-tab=\"home\"][aria-current=\"page\"] .makar-dock-icon{\n  transform:translateX(-50%) scale(1.15);\n  transform-origin:50% 0%;\n }\n}\n");
+console.log('Golden Home 1.9.1A: selected house enlarged by 15 percent from its top anchor; other navigation and landscape layout unchanged.');
