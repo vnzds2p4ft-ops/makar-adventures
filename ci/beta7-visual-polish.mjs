@@ -302,3 +302,14 @@ if (fs.existsSync('makar-premium-matte-spear-vfx.zip')) {
 } else {
     console.log('Premium Matte spear archive pending; existing bonuses retained.');
 }
+
+/* Temporary gameplay shell only. No piece, bonus, obstacle or VFX archive is touched. */
+const temporaryGameplayArchive = 'makar-temporary-gameplay-visual-v1.zip';
+if (fs.existsSync(temporaryGameplayArchive)) {
+    const { execFileSync } = await import('node:child_process');
+    execFileSync('unzip', ['-tq', temporaryGameplayArchive], { stdio: 'inherit' });
+    execFileSync('unzip', ['-oq', temporaryGameplayArchive], { stdio: 'inherit' });
+    await import('../temporary-gameplay-art/install.mjs');
+} else {
+    console.log('Temporary gameplay visual archive not uploaded; retaining current gameplay screen.');
+}
