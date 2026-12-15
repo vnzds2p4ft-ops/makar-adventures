@@ -97,9 +97,10 @@ export class Match3SpecialBlast {
         if (pieceType !== this.pieceType) return;
 
         const list: Match3Position[] = [];
-        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
-            if (dr || dc) list.push({ row: position.row + dr, column: position.column + dc });
-        }
+        for (let dr = -1; dr <= 1; dr++)
+            for (let dc = -1; dc <= 1; dc++) {
+                if (dr || dc) list.push({ row: position.row + dr, column: position.column + dc });
+            }
 
         // Pop all pieces in the list
         this.match3.board.specialVisual('special-blast', position, list);

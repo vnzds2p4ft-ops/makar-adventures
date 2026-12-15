@@ -43,9 +43,17 @@ export class Match3Actions {
         const targeted = kind <= 3 || kind === 6;
         if (targeted && (!first || first.isLocked())) return false;
         const second = to ? board.getPieceByPosition(to) : null;
-        if (kind === 3 && (!first || !to || !second || second.isLocked() ||
-            Math.abs(from.row - to.row) + Math.abs(from.column - to.column) !== 1 ||
-            this.match3.special.isSpecial(first.type) || this.match3.special.isSpecial(second.type))) return false;
+        if (
+            kind === 3 &&
+            (!first ||
+                !to ||
+                !second ||
+                second.isLocked() ||
+                Math.abs(from.row - to.row) + Math.abs(from.column - to.column) !== 1 ||
+                this.match3.special.isSpecial(first.type) ||
+                this.match3.special.isSpecial(second.type))
+        )
+            return false;
         if (kind === 6 && (!first || !board.commonTypes.includes(first.type))) return false;
         this.busy = true;
         try {
@@ -55,9 +63,9 @@ export class Match3Actions {
                 if (!this.onExtraMoves) return false;
                 this.onExtraMoves();
             } else if (kind === 5) {
-                const pieces = board.pieces.filter(p => board.commonTypes.includes(p.type));
+                const pieces = board.pieces.filter((p) => board.commonTypes.includes(p.type));
                 if (pieces.length < 2) return false;
-                const positions = pieces.map(p => p.getGridPosition());
+                const positions = pieces.map((p) => p.getGridPosition());
                 const shuffled = [...pieces];
                 let valid = false;
                 for (let attempt = 0; attempt < 200 && !valid; attempt++) {
@@ -66,37 +74,55 @@ export class Match3Actions {
                         [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
                     }
                     const temp = match3CloneGrid(board.grid);
-                    positions.forEach((p,i) => match3SetPieceType(temp,p,shuffled[i].type));
+                    positions.forEach((p, i) => match3SetPieceType(temp, p, shuffled[i].type));
                     if (match3GetMatches(temp, undefined, 3, board.commonTypes).length) continue;
-                    valid = board.pieces.some(p => this.match3.special.isSpecial(p.type));
+                    valid = board.pieces.some((p) => this.match3.special.isSpecial(p.type));
                     for (const p of positions) {
                         if (valid) break;
-                        for (const q of [{row:p.row+1,column:p.column},{row:p.row,column:p.column+1}]) {
-                            if (!board.commonTypes.includes(match3GetPieceType(temp,q))) continue;
-                            match3SwapPieces(temp,p,q);
-                            if (match3GetMatches(temp,[p,q],3,board.commonTypes).length) valid = true;
-                            match3SwapPieces(temp,p,q);
+                        for (const q of [
+                            { row: p.row + 1, column: p.column },
+                            { row: p.row, column: p.column + 1 },
+                        ]) {
+                            if (!board.commonTypes.includes(match3GetPieceType(temp, q))) continue;
+                            match3SwapPieces(temp, p, q);
+                            if (match3GetMatches(temp, [p, q], 3, board.commonTypes).length) valid = true;
+                            match3SwapPieces(temp, p, q);
                         }
                     }
                 }
                 if (!valid) return false;
-                positions.forEach((p,i) => {
+                positions.forEach((p, i) => {
                     const piece = shuffled[i];
-                    match3SetPieceType(board.grid,p,piece.type);
-                    piece.row=p.row; piece.column=p.column;
+                    match3SetPieceType(board.grid, p, piece.type);
+                    piece.row = p.row;
+                    piece.column = p.column;
                 });
-                await Promise.all(shuffled.map(piece => {
-                    const p=board.getViewPositionByGridPosition(piece.getGridPosition());
-                    return piece.animateSwap(p.x,p.y);
-                }));
+                await Promise.all(
+                    shuffled.map((piece) => {
+                        const p = board.getViewPositionByGridPosition(piece.getGridPosition());
+                        return piece.animateSwap(p.x, p.y);
+                    }),
+                );
             } else if (kind === 6) {
-                const bomb = this.match3.special.specialTypes.find(t => board.typesMap[t] === 'special-blast');
+                const bomb = this.match3.special.specialTypes.find((t) => board.typesMap[t] === 'special-blast');
                 if (!bomb) return false;
-                await board.spawnPiece(from,bomb);
+                await board.spawnPiece(from, bomb);
             } else {
-                const positions = kind === 7 ? board.pieces.filter(p => board.getTypeByPosition(p.getGridPosition()))
-                    .sort((a,b) => (board.targetPriority?.(b.type) ?? 0) - (board.targetPriority?.(a.type) ?? 0)).slice(0,5).map(p=>p.getGridPosition())
-                    : board.pieces.filter(p => kind === 0 ? p === first : kind === 1 ? p.row === from.row : p.column === from.column).map(p => p.getGridPosition());
+                const positions =
+                    kind === 7
+                        ? board.pieces
+                              .filter((p) => board.getTypeByPosition(p.getGridPosition()))
+                              .sort(
+                                  (a, b) =>
+                                      (board.targetPriority?.(b.type) ?? 0) - (board.targetPriority?.(a.type) ?? 0),
+                              )
+                              .slice(0, 5)
+                              .map((p) => p.getGridPosition())
+                        : board.pieces
+                              .filter((p) =>
+                                  kind === 0 ? p === first : kind === 1 ? p.row === from.row : p.column === from.column,
+                              )
+                              .map((p) => p.getGridPosition());
                 if (!positions.length) return false;
                 await board.popPieces(positions, true);
             }
@@ -224,11 +250,12 @@ export class Match3Actions {
         const valid = tool || this.validateMove(positionA, positionB);
 
         // Fire the callback, even if the move is invalid
-        if (!tool) this.match3.onMove?.({
-            from: positionA,
-            to: positionB,
-            valid,
-        });
+        if (!tool)
+            this.match3.onMove?.({
+                from: positionA,
+                to: positionB,
+                valid,
+            });
 
         if (valid) {
             // If move is valid, swap types in the grid and update view coordinates
@@ -258,7 +285,8 @@ export class Match3Actions {
                 pieceB.animateSwap(viewPositionB.x, viewPositionB.y),
             ]);
         } else if (!tool && this.match3.special.isSpecial(pieceA.type) && this.match3.special.isSpecial(pieceB.type)) {
-            const a = pieceA.type, b = pieceB.type;
+            const a = pieceA.type,
+                b = pieceB.type;
             // Both cells are reserved before awaiting, so neither fires alone.
             await Promise.all([board.popPiece(positionA, true, true), board.popPiece(positionB, true, true)]);
             if (epoch === board.getAnimationEpoch()) await new Match3Combo(this.match3).trigger(a, b, positionB);

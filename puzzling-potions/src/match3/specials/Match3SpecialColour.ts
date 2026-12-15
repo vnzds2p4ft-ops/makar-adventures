@@ -28,7 +28,7 @@ export class Match3SpecialColour {
             const middle = Math.floor(match.length / 2);
             const middlePosition = match[middle];
             this.match3.board.specialVisual('special-colour', middlePosition, match, true);
-                await this.match3.board.popPieces(match);
+            await this.match3.board.popPieces(match);
             await this.match3.board.spawnPiece(middlePosition, this.pieceType);
         }
     }

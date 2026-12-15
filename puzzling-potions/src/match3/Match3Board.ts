@@ -37,7 +37,12 @@ export class Match3Board {
     /** The size (width & height) of each board slot */
     public tileSize = 0;
     /** Optional visual-only notification with actual affected cells. */
-    public onSpecialVisual?: (name: string, origin: Match3Position, targets: Match3Position[], spawning: boolean) => void;
+    public onSpecialVisual?: (
+        name: string,
+        origin: Match3Position,
+        targets: Match3Position[],
+        spawning: boolean,
+    ) => void;
 
     public specialVisual(name: string, origin: Match3Position, targets: Match3Position[], spawning = false) {
         this.onSpecialVisual?.(name, origin, targets, spawning);
@@ -66,7 +71,13 @@ export class Match3Board {
     }
 
     /** Fly the original snitch art with independently flapping wings; no grid mutation. */
-    public async flySnitch(name: string, from: Match3Position, to: Match3Position, epoch: number, carry?: string): Promise<boolean> {
+    public async flySnitch(
+        name: string,
+        from: Match3Position,
+        to: Match3Position,
+        epoch: number,
+        carry?: string,
+    ): Promise<boolean> {
         if (epoch !== this.animationEpoch) return false;
         const a = this.getViewPositionByGridPosition(from);
         const b = this.getViewPositionByGridPosition(to);
@@ -105,7 +116,10 @@ export class Match3Board {
             while (elapsed < duration && epoch === this.animationEpoch) {
                 const t = Math.min(1, elapsed / duration);
                 const flap = Math.sin(elapsed * 0.055);
-                flight.position.set(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t - Math.sin(Math.PI * t) * this.tileSize * 0.65);
+                flight.position.set(
+                    a.x + (b.x - a.x) * t,
+                    a.y + (b.y - a.y) * t - Math.sin(Math.PI * t) * this.tileSize * 0.65,
+                );
                 left.rotation = flap * 0.42;
                 right.rotation = -flap * 0.42;
                 left.scale.x = right.scale.x = 0.83 + 0.17 * Math.cos(elapsed * 0.055);
@@ -126,13 +140,15 @@ export class Match3Board {
     /** Launch both directions at a common speed and pop cells on impact. */
     public async popRocketWave(origin: Match3Position, positions: Match3Position[]) {
         const epoch = this.animationEpoch;
-        await Promise.all(positions.map(async position => {
-            const distance = Math.abs(position.row - origin.row) + Math.abs(position.column - origin.column);
-            if (distance === 0) return;
-            if (await this.waitForSpecial(distance * this.rocketCellMs, epoch)) {
-                await this.popPiece(position, true);
-            }
-        }));
+        await Promise.all(
+            positions.map(async (position) => {
+                const distance = Math.abs(position.row - origin.row) + Math.abs(position.column - origin.column);
+                if (distance === 0) return;
+                if (await this.waitForSpecial(distance * this.rocketCellMs, epoch)) {
+                    await this.popPiece(position, true);
+                }
+            }),
+        );
     }
 
     /** List of common types available for the game */
@@ -280,7 +296,11 @@ export class Match3Board {
         // Reserve the cell synchronously, so overlapping chains cannot trigger the same bonus twice.
         const epoch = this.animationEpoch;
         match3SetPieceType(this.grid, position, 0);
-        const keepSource = isSpecial && ['special-colour', 'special-super-colour', 'special-snitch-green', 'special-snitch-gold'].includes(piece.name);
+        const keepSource =
+            isSpecial &&
+            ['special-colour', 'special-super-colour', 'special-snitch-green', 'special-snitch-gold'].includes(
+                piece.name,
+            );
         if (isSpecial) {
             this.bringToFront(piece);
             await piece.animateCharge();

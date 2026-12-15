@@ -15,7 +15,15 @@ const gold = 0xffd77c;
 const purple = 0x40216e;
 
 function label(text: string, size = 16, fill = 0xffffff) {
-    return new Label(text, { fontFamily: font, fontSize: size, fill, fontWeight: 'bold', align: 'center', stroke: { color: 0x241340, width: size >= 20 ? 2 : 1 }, dropShadow: { color: 0x160b28, alpha: 0.55, distance: 1, blur: 1 } });
+    return new Label(text, {
+        fontFamily: font,
+        fontSize: size,
+        fill,
+        fontWeight: 'bold',
+        align: 'center',
+        stroke: { color: 0x241340, width: size >= 20 ? 2 : 1 },
+        dropShadow: { color: 0x160b28, alpha: 0.55, distance: 1, blur: 1 },
+    });
 }
 
 function art(name: string, w: number, h = w) {
@@ -30,7 +38,9 @@ function art(name: string, w: number, h = w) {
 function plate(g: Graphics, w: number, h: number, color = purple, light = 0x7549b9) {
     const x = -w / 2;
     const y = -h / 2;
-    g.clear().roundRect(x, y + 4, w, h, 15).fill({ color: 0x180b27, alpha: 0.75 });
+    g.clear()
+        .roundRect(x, y + 4, w, h, 15)
+        .fill({ color: 0x180b27, alpha: 0.75 });
     g.roundRect(x, y, w, h, 15).fill(0x925313);
     g.roundRect(x + 2, y + 1, w - 4, h - 5, 13).fill(gold);
     g.roundRect(x + 5, y + 4, w - 10, h - 10, 10).fill(color);
@@ -51,10 +61,17 @@ function clickable(button: Container, action: () => void) {
 
 function teamIcon() {
     const g = new Graphics();
-    for (const [x, y, r] of [[-12, -4, 8], [12, -4, 8], [0, -10, 10]]) {
+    for (const [x, y, r] of [
+        [-12, -4, 8],
+        [12, -4, 8],
+        [0, -10, 10],
+    ]) {
         g.roundRect(x - r, y + 6, r * 2, 19, 7).fill(0xb77413);
         g.roundRect(x - r + 1, y + 5, r * 2 - 2, 16, 6).fill(0xffce4a);
-        g.circle(x, y, r).fill(0xa96812).circle(x, y - 1, r - 1.5).fill(0xffdd76);
+        g.circle(x, y, r)
+            .fill(0xa96812)
+            .circle(x, y - 1, r - 1.5)
+            .fill(0xffdd76);
     }
     return g;
 }
@@ -103,7 +120,15 @@ export class HomeScreen extends Container {
         this.hero.cursor = 'pointer';
         this.hero.on('pointertap', () => {
             gsap.killTweensOf(this.hero);
-            gsap.to(this.hero, { rotation: 0.045, duration: 0.15, yoyo: true, repeat: 3, onComplete: () => { this.hero.rotation = 0; } });
+            gsap.to(this.hero, {
+                rotation: 0.045,
+                duration: 0.15,
+                yoyo: true,
+                repeat: 3,
+                onComplete: () => {
+                    this.hero.rotation = 0;
+                },
+            });
         });
         const banner = new Container();
         banner.position.set(W / 2, 120);
@@ -126,10 +151,15 @@ export class HomeScreen extends Container {
             const icon = art(image, 47);
             const name = label(text, 10);
             name.y = 34;
-            const strip = new Graphics().roundRect(-36, 25, 72, 19, 7).fill(0x362054).stroke({ color: gold, width: 1.2 });
+            const strip = new Graphics()
+                .roundRect(-36, 25, 72, 19, 7)
+                .fill(0x362054)
+                .stroke({ color: gold, width: 1.2 });
             button.addChild(frame, icon, strip, name);
             button.position.set(i < 2 ? 43 : W - 43, 220 + (i % 2) * 107);
-            clickable(button, () => this.openInfo(full, 'Событие в разработке.\nБудет доступно после\nподключения игровой системы.'));
+            clickable(button, () =>
+                this.openInfo(full, 'Событие в разработке.\nБудет доступно после\nподключения игровой системы.'),
+            );
             this.mainPage.addChild(button);
         });
         const play = this.makePlay();
@@ -183,7 +213,9 @@ export class HomeScreen extends Container {
         const close = new Container();
         close.addChild(plate(new Graphics(), 165, 43, 0x317d1b, 0x7ac745), label('Закрыть', 19));
         close.y = 79;
-        clickable(close, () => { this.modal.visible = false; });
+        clickable(close, () => {
+            this.modal.visible = false;
+        });
         dialog.addChild(this.modalTitle, this.modalDetail, close);
         this.modal.addChild(block, dialog);
         this.modal.visible = false;
@@ -198,7 +230,11 @@ export class HomeScreen extends Container {
         const avatar = art('avatar', 62);
         avatar.x = -151;
         header.addChild(avatar);
-        const resources = [['coin', '0'], ['heart', '5'], ['gem', '0']];
+        const resources = [
+            ['coin', '0'],
+            ['heart', '5'],
+            ['gem', '0'],
+        ];
         resources.forEach(([name, amount], i) => {
             const container = new Container();
             container.x = -76 + 85 * i;
@@ -213,7 +249,9 @@ export class HomeScreen extends Container {
         const settings = new Container();
         settings.x = 154;
         settings.addChild(new Graphics().circle(0, 0, 19).fill(gold).circle(0, 0, 16).fill(purple), art('gear', 25));
-        clickable(settings, () => { navigation.presentPopup(SettingsPopup); });
+        clickable(settings, () => {
+            navigation.presentPopup(SettingsPopup);
+        });
         header.addChild(settings);
         const preview = label('Тестовые ресурсы', 10, 0xffe1a3);
         preview.y = 34;
@@ -295,7 +333,10 @@ export class HomeScreen extends Container {
         const wide = width / height > 0.85;
         const sceneWidth = wide ? Math.min(width, W * scale + 32) : width;
         const sceneX = (width - sceneWidth) / 2;
-        this.shade.clear().rect(0, 0, width, height).fill({ color: 0x13102e, alpha: wide ? 0.72 : 0.2 });
+        this.shade
+            .clear()
+            .rect(0, 0, width, height)
+            .fill({ color: 0x13102e, alpha: wide ? 0.72 : 0.2 });
         this.scene.scale.set(Math.max(sceneWidth / texture.width, height / texture.height));
         this.scene.position.set(width / 2, height / 2);
         this.sceneMask.clear().rect(sceneX, 0, sceneWidth, height).fill(0xffffff);

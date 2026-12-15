@@ -47,7 +47,13 @@ export class PausePopup extends Container {
         await navigation.showScreen(HomeScreen);
     }
 
-    public resize(w: number, h: number) { this.window.resize(w, h); }
-    public async show() { await this.window.show(); }
-    public async hide() { await this.window.hide(); }
+    public resize(w: number, h: number) {
+        this.window.resize(w, h);
+    }
+    public async show() {
+        await this.window.show();
+    }
+    public async hide() {
+        await this.window.hide();
+    }
 }

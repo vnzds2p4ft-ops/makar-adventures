@@ -15,9 +15,9 @@ export class SettingsPopup extends Container {
         super();
         const sliders = [this.master, this.music, this.sfxSlider];
         sliders.forEach((slider, i) => slider.position.set(-140, -70 + i * 65));
-        this.master.onUpdate.connect(v => userSettings.setMasterVolume(v / 100));
-        this.music.onUpdate.connect(v => userSettings.setBgmVolume(v / 100));
-        this.sfxSlider.onUpdate.connect(v => userSettings.setSfxVolume(v / 100));
+        this.master.onUpdate.connect((v) => userSettings.setMasterVolume(v / 100));
+        this.music.onUpdate.connect((v) => userSettings.setBgmVolume(v / 100));
+        this.sfxSlider.onUpdate.connect((v) => userSettings.setSfxVolume(v / 100));
         const done = makarButton('Готово', () => {
             if (this.closing) return;
             this.closing = true;
@@ -34,7 +34,13 @@ export class SettingsPopup extends Container {
         this.music.value = userSettings.getBgmVolume() * 100;
         this.sfxSlider.value = userSettings.getSfxVolume() * 100;
     }
-    public resize(w: number, h: number) { this.window.resize(w, h); }
-    public async show() { await this.window.show(); }
-    public async hide() { await this.window.hide(); }
+    public resize(w: number, h: number) {
+        this.window.resize(w, h);
+    }
+    public async show() {
+        await this.window.show();
+    }
+    public async hide() {
+        await this.window.hide();
+    }
 }

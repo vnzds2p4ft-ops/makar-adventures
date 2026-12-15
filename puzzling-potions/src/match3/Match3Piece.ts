@@ -201,7 +201,12 @@ export class Match3Piece extends Container {
         const bomb = this.name === 'special-blast' || this.name === 'special-tnt';
         const sphere = this.name === 'special-colour' || this.name === 'special-super-colour';
         const size = bomb ? 1.27 : sphere ? 1.12 : 1.16;
-        await gsap.to(this.scale, { x: size, y: size, duration: bomb ? 0.32 : sphere ? 0.22 : 0.19, ease: 'sine.inOut' });
+        await gsap.to(this.scale, {
+            x: size,
+            y: size,
+            duration: bomb ? 0.32 : sphere ? 0.22 : 0.19,
+            ease: 'sine.inOut',
+        });
     }
 
     /** Stop pending tweens before returning a piece to the pool. */
@@ -220,7 +225,12 @@ export class Match3Piece extends Container {
         const duration = 0.1;
         await Promise.all([
             gsap.to(this.image, { alpha: 0, duration, ease: 'sine.in' }),
-            gsap.to(this.image.scale, { x: this.image.scale.x * 0.72, y: this.image.scale.y * 0.72, duration, ease: 'quad.in' }),
+            gsap.to(this.image.scale, {
+                x: this.image.scale.x * 0.72,
+                y: this.image.scale.y * 0.72,
+                duration,
+                ease: 'quad.in',
+            }),
         ]);
         if (version === this.animationVersion) this.visible = false;
     }
@@ -240,7 +250,7 @@ export class Match3Piece extends Container {
         if (this.paused) return;
         if (this.highlight.visible) {
             this.highlight.rotation += app.ticker.deltaTime * 0.03;
-            this.highlight.alpha = 0.10 + Math.sin(app.ticker.lastTime * 0.005) * 0.04;
+            this.highlight.alpha = 0.1 + Math.sin(app.ticker.lastTime * 0.005) * 0.04;
             this.image.rotation = Math.sin(app.ticker.lastTime * 0.006) * 0.065;
         } else {
             this.image.rotation = 0;

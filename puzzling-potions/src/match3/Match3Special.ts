@@ -91,7 +91,7 @@ export class Match3Special {
         const epoch = board.getAnimationEpoch();
         for (const group of groups) {
             if (!group.bonus || board.getAnimationEpoch() !== epoch) continue;
-            const type = this.specialTypes.find(t => board.typesMap[t] === group.bonus);
+            const type = this.specialTypes.find((t) => board.typesMap[t] === group.bonus);
             if (!type) continue;
             board.specialVisual(group.bonus, group.at, group.cells, true);
             await board.popPieces(group.cells);

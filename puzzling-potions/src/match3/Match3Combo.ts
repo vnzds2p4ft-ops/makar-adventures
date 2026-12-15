@@ -15,28 +15,39 @@ export class Match3Combo {
         const rocket = (n: string) => n === 'special-row' || n === 'special-column';
         const cells = () => {
             const list: { position: Match3Position; type: Match3Type }[] = [];
-            match3ForEach(board.grid, (position, type) => { if (type) list.push({ position, type }); });
+            match3ForEach(board.grid, (position, type) => {
+                if (type) list.push({ position, type });
+            });
             return list;
         };
         const priority = (type: Match3Type) => board.targetPriority?.(type) ?? 0;
-        const best = (exclude: Set<string>) => cells().filter(p => !exclude.has(`${p.position.row}:${p.position.column}`))
-            .sort((x,y) => priority(y.type) - priority(x.type) || Number(board.commonTypes.includes(y.type)) - Number(board.commonTypes.includes(x.type)))[0];
+        const best = (exclude: Set<string>) =>
+            cells()
+                .filter((p) => !exclude.has(`${p.position.row}:${p.position.column}`))
+                .sort(
+                    (x, y) =>
+                        priority(y.type) - priority(x.type) ||
+                        Number(board.commonTypes.includes(y.type)) - Number(board.commonTypes.includes(x.type)),
+                )[0];
         const clear = async (positions: Match3Position[], visual = 'special-blast') => {
             if (!active()) return;
             board.specialVisual(visual, origin, positions);
             await board.popPieces(positions, true);
         };
         if (names.every(disco)) {
-            await clear(cells().map(p => p.position));
+            await clear(cells().map((p) => p.position));
             return;
         }
         if (names.some(disco)) {
             const other = disco(names[0]) ? b : a;
             const count = names.includes('special-super-colour') ? 2 : 1;
             const colors = new Map<Match3Type, number>();
-            for (const p of cells()) if (board.commonTypes.includes(p.type)) colors.set(p.type, (colors.get(p.type) ?? 0) + 1);
-            const chosen = [...colors.keys()].sort((x,y) => priority(y) - priority(x) || colors.get(y)! - colors.get(x)!).slice(0,count);
-            const targets = cells().filter(p => chosen.includes(p.type));
+            for (const p of cells())
+                if (board.commonTypes.includes(p.type)) colors.set(p.type, (colors.get(p.type) ?? 0) + 1);
+            const chosen = [...colors.keys()]
+                .sort((x, y) => priority(y) - priority(x) || colors.get(y)! - colors.get(x)!)
+                .slice(0, count);
+            const targets = cells().filter((p) => chosen.includes(p.type));
             // Transform cells into bonuses before any resulting chain reactions.
             for (const p of targets) {
                 if (!active()) return;
@@ -51,7 +62,7 @@ export class Match3Combo {
         }
         if (names.some(snitch)) {
             const both = names.every(snitch);
-            const gold = names.filter(n => n === 'special-snitch-gold').length;
+            const gold = names.filter((n) => n === 'special-snitch-gold').length;
             const count = both ? (gold === 2 ? 5 : gold === 1 ? 3 : 2) : gold ? 2 : 1;
             const flyer = gold ? 'special-snitch-gold' : 'special-snitch-green';
             const other = snitch(names[0]) ? b : a;
@@ -71,16 +82,19 @@ export class Match3Combo {
         }
         // Area combinations: two rockets create a cross; bomb/TNT plus rocket
         // creates parallel rows and columns; two area bonuses enlarge the radius.
-        const positions = cells().filter(({position: p}) => {
-            const dr = Math.abs(p.row-origin.row), dc = Math.abs(p.column-origin.column);
-            if (names.every(rocket)) return dr === 0 || dc === 0;
-            if (names.some(rocket)) {
-                const width = names.includes('special-tnt') ? 2 : 1;
-                return dr <= width || dc <= width;
-            }
-            const radius = 2 + names.filter(n => n === 'special-tnt').length;
-            return dr <= radius && dc <= radius;
-        }).map(p => p.position);
+        const positions = cells()
+            .filter(({ position: p }) => {
+                const dr = Math.abs(p.row - origin.row),
+                    dc = Math.abs(p.column - origin.column);
+                if (names.every(rocket)) return dr === 0 || dc === 0;
+                if (names.some(rocket)) {
+                    const width = names.includes('special-tnt') ? 2 : 1;
+                    return dr <= width || dc <= width;
+                }
+                const radius = 2 + names.filter((n) => n === 'special-tnt').length;
+                return dr <= radius && dc <= radius;
+            })
+            .map((p) => p.position);
         await clear(positions);
     }
 }

@@ -24,17 +24,23 @@ export class PremiumHud extends Container {
         super();
         try {
             const stored = JSON.parse(localStorage.getItem(storageKey) || 'null');
-            if (Array.isArray(stored) && (stored.length === 4 || stored.length === 8) && stored.every((n) => Number.isInteger(n) && n >= 0)) {
+            if (
+                Array.isArray(stored) &&
+                (stored.length === 4 || stored.length === 8) &&
+                stored.every((n) => Number.isInteger(n) && n >= 0)
+            ) {
                 this.inventory = [...stored, ...Array(8 - stored.length).fill(3)];
             }
-        } catch { /* Storage can be unavailable in private browsing. */ }
+        } catch {
+            /* Storage can be unavailable in private browsing. */
+        }
         this.meter.addChild(this.track);
         for (let i = 0; i < 3; i++) {
             const star = Sprite.from('makar-progress-star');
             star.anchor.set(0.5);
             star.width = 23;
             star.height = 23;
-            star.position.set(-146 + (i + 1) * 292 / 3, 0);
+            star.position.set(-146 + ((i + 1) * 292) / 3, 0);
             this.stars.push(star);
             this.meter.addChild(star);
         }
@@ -48,12 +54,34 @@ export class PremiumHud extends Container {
             backing.anchor.set(0.5);
             backing.width = 76;
             backing.height = 74;
-            const art = i < 4 ? Sprite.from(textures[i]) : new Label(['+5','🧭','🪄','⚡'][i-4], {fontFamily: font, fontSize: 35, fill: 0xfff2cb, fontWeight: 'bold'});
+            const art =
+                i < 4
+                    ? Sprite.from(textures[i])
+                    : new Label(['+5', '🧭', '🪄', '⚡'][i - 4], {
+                          fontFamily: font,
+                          fontSize: 35,
+                          fill: 0xfff2cb,
+                          fontWeight: 'bold',
+                      });
             art.anchor.set(0.5);
-            if (i < 4) { const scale = Math.min(52 / art.width, 52 / art.height); art.scale.set(scale); }
+            if (i < 4) {
+                const scale = Math.min(52 / art.width, 52 / art.height);
+                art.scale.set(scale);
+            }
             art.y = -3;
-            const badge = new Graphics().circle(27, 23, 11).fill(0x7b1329).circle(27, 21, 10).fill(0xf0a64c).circle(27, 21, 8.8).fill(0xc72934);
-            const count = new Label(this.inventory[i], { fontFamily: font, fontSize: 12, fill: 0xffffff, fontWeight: 'bold' });
+            const badge = new Graphics()
+                .circle(27, 23, 11)
+                .fill(0x7b1329)
+                .circle(27, 21, 10)
+                .fill(0xf0a64c)
+                .circle(27, 21, 8.8)
+                .fill(0xc72934);
+            const count = new Label(this.inventory[i], {
+                fontFamily: font,
+                fontSize: 12,
+                fill: 0xffffff,
+                fontWeight: 'bold',
+            });
             count.position.set(27, 21);
             button.addChild(backing, plate, art, badge, count);
             button.position.set(-147 + 42 * i, 0);
@@ -61,8 +89,11 @@ export class PremiumHud extends Container {
             button.eventMode = 'static';
             button.cursor = 'pointer';
             button.on('pointertap', () => {
-                if (this.inventory[i] <= 0) { this.hint.text = 'Нет инструментов'; return; }
-                gsap.fromTo(button.scale, { x: 0.50, y: 0.50 }, { x: 0.55, y: 0.55, duration: 0.2 });
+                if (this.inventory[i] <= 0) {
+                    this.hint.text = 'Нет инструментов';
+                    return;
+                }
+                gsap.fromTo(button.scale, { x: 0.5, y: 0.5 }, { x: 0.55, y: 0.55, duration: 0.2 });
                 this.onSelect?.(i);
             });
             this.buttons.push(button);
@@ -83,9 +114,14 @@ export class PremiumHud extends Container {
 
     public progress(value: number) {
         const p = Math.max(0, Math.min(1, value));
-        this.track.clear().roundRect(-151, -8, 302, 16, 8).fill(0x91601d)
-            .roundRect(-150, -7, 300, 14, 7).fill(0xffdc78)
-            .roundRect(-146, -4, 292, 8, 4).fill(0x2b1b50);
+        this.track
+            .clear()
+            .roundRect(-151, -8, 302, 16, 8)
+            .fill(0x91601d)
+            .roundRect(-150, -7, 300, 14, 7)
+            .fill(0xffdc78)
+            .roundRect(-146, -4, 292, 8, 4)
+            .fill(0x2b1b50);
         if (p > 0) this.track.roundRect(-146, -4, Math.max(1, 292 * p), 8, Math.min(4, 146 * p)).fill(0x77c72b);
         for (let i = 0; i < 3; i++) {
             this.stars[i].tint = p + 0.0001 >= (i + 1) / 3 ? 0xffffff : 0x77728b;
@@ -93,7 +129,8 @@ export class PremiumHud extends Container {
     }
 
     public select(index: number) {
-        this.hint.text = index < 0 ? '' : index === 3 ? 'Перчатка: выбери две соседние фишки' : names[index] + ': выбери клетку';
+        this.hint.text =
+            index < 0 ? '' : index === 3 ? 'Перчатка: выбери две соседние фишки' : names[index] + ': выбери клетку';
         this.plates.forEach((plate, i) => {
             const active = index === i;
             plate.clear();
@@ -105,6 +142,10 @@ export class PremiumHud extends Container {
     public consume(index: number) {
         this.inventory[index] = Math.max(0, this.inventory[index] - 1);
         this.counts[index].text = this.inventory[index];
-        try { localStorage.setItem(storageKey, JSON.stringify(this.inventory)); } catch { /* Local storage is optional. */ }
+        try {
+            localStorage.setItem(storageKey, JSON.stringify(this.inventory));
+        } catch {
+            /* Local storage is optional. */
+        }
     }
 }

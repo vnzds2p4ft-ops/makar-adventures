@@ -44,11 +44,36 @@ export class GameScreen extends Container {
     private lookTarget = 0;
     private look = 0;
     private pulse = 0;
-    private readonly movesLabel = new Label('30', { fontFamily: 'Arial Rounded MT Bold, Arial, sans-serif', fontSize: 40, fill: 0x231846, fontWeight: 'bold' });
-    private readonly movesTitle = new Label('Ходы', { fontFamily: 'Arial Rounded MT Bold, Arial, sans-serif', fontSize: 16, fill: 0xffffff, fontWeight: 'bold' });
-    private readonly goalsTitle = new Label('Цели', { fontFamily: 'Arial Rounded MT Bold, Arial, sans-serif', fontSize: 16, fill: 0xffffff, fontWeight: 'bold' });
-    private readonly levelTitle = new Label('Уровень 1', { fontFamily: 'Arial Rounded MT Bold, Arial, sans-serif', fontSize: 20, fill: 0xffffff, fontWeight: 'bold' });
-    private readonly comboLabel = new Label('', { fontFamily: 'Arial Rounded MT Bold, Arial, sans-serif', fontSize: 20, fill: 0xffeb91, fontWeight: 'bold' });
+    private readonly movesLabel = new Label('30', {
+        fontFamily: 'Arial Rounded MT Bold, Arial, sans-serif',
+        fontSize: 40,
+        fill: 0x231846,
+        fontWeight: 'bold',
+    });
+    private readonly movesTitle = new Label('Ходы', {
+        fontFamily: 'Arial Rounded MT Bold, Arial, sans-serif',
+        fontSize: 16,
+        fill: 0xffffff,
+        fontWeight: 'bold',
+    });
+    private readonly goalsTitle = new Label('Цели', {
+        fontFamily: 'Arial Rounded MT Bold, Arial, sans-serif',
+        fontSize: 16,
+        fill: 0xffffff,
+        fontWeight: 'bold',
+    });
+    private readonly levelTitle = new Label('Уровень 1', {
+        fontFamily: 'Arial Rounded MT Bold, Arial, sans-serif',
+        fontSize: 20,
+        fill: 0xffffff,
+        fontWeight: 'bold',
+    });
+    private readonly comboLabel = new Label('', {
+        fontFamily: 'Arial Rounded MT Bold, Arial, sans-serif',
+        fontSize: 20,
+        fill: 0xffeb91,
+        fontWeight: 'bold',
+    });
     private readonly goalIcons: Sprite[] = [];
     private readonly goalLabels: Label[] = [];
     private readonly controlPlates = new Graphics();
@@ -89,8 +114,8 @@ export class GameScreen extends Container {
         this.match3.onMove = this.onMove.bind(this);
         this.match3.onMatch = this.onMatch.bind(this);
         this.match3.onPop = this.onPop.bind(this);
-        this.match3.board.targetPriority = type => {
-            const index = firstLevel.goals.findIndex(goal => goal.name === this.match3.board.typesMap[type]);
+        this.match3.board.targetPriority = (type) => {
+            const index = firstLevel.goals.findIndex((goal) => goal.name === this.match3.board.typesMap[type]);
             return index >= 0 && this.level.remaining[index] > 0 ? 100 : 0;
         };
         this.match3.onProcessComplete = this.onProcessComplete.bind(this);
@@ -119,7 +144,12 @@ export class GameScreen extends Container {
             icon.anchor.set(0.5);
             icon.width = 48;
             icon.height = 48;
-            const label = new Label(goal.count, { fontFamily: 'Arial Rounded MT Bold, Arial, sans-serif', fontSize: 22, fill: 0x231846, fontWeight: 'bold' });
+            const label = new Label(goal.count, {
+                fontFamily: 'Arial Rounded MT Bold, Arial, sans-serif',
+                fontSize: 22,
+                fill: 0x231846,
+                fontWeight: 'bold',
+            });
             this.goalIcons.push(icon);
             this.goalLabels.push(label);
             this.hud.addChild(icon, label);
@@ -243,7 +273,10 @@ export class GameScreen extends Container {
                 this.gloveOrigin = from;
                 const pos = this.match3.board.getViewPositionByGridPosition(from);
                 const size = this.match3.config.tileSize;
-                this.toolHighlight.clear().roundRect(pos.x - size / 2 + 2, pos.y - size / 2 + 2, size - 4, size - 4, 6).stroke({color: 0xffd75d, width: 3});
+                this.toolHighlight
+                    .clear()
+                    .roundRect(pos.x - size / 2 + 2, pos.y - size / 2 + 2, size - 4, size - 4, 6)
+                    .stroke({ color: 0xffd75d, width: 3 });
                 this.premium.hint.text = 'Выбери соседнюю фишку';
                 return true;
             }
@@ -254,16 +287,19 @@ export class GameScreen extends Container {
         this.toolHighlight.clear();
         this.toolBusy = true;
         this.premium.interactiveChildren = false;
-        void this.match3.actions.useTool(tool, from, to).then((used) => {
-            if (used) {
-                this.premium.consume(tool);
-                this.selectedTool = -1;
-            }
-        }).finally(() => {
-            this.toolBusy = false;
-            this.premium.select(this.selectedTool);
-            this.premium.interactiveChildren = !this.finished && !this.portraitPaused;
-        });
+        void this.match3.actions
+            .useTool(tool, from, to)
+            .then((used) => {
+                if (used) {
+                    this.premium.consume(tool);
+                    this.selectedTool = -1;
+                }
+            })
+            .finally(() => {
+                this.toolBusy = false;
+                this.premium.select(this.selectedTool);
+                this.premium.interactiveChildren = !this.finished && !this.portraitPaused;
+            });
         return true;
     }
 
@@ -345,7 +381,10 @@ export class GameScreen extends Container {
         const sceneWidth = wide ? Math.min(width, 375 * hudScale + 32) : width;
         const sceneX = (width - sceneWidth) / 2;
         const insetY = Math.max(0, (height - 700 * hudScale) / 2);
-        this.shade.clear().rect(0, 0, width, height).fill({ color: 0x13102e, alpha: wide ? 0.72 : 0.2 });
+        this.shade
+            .clear()
+            .rect(0, 0, width, height)
+            .fill({ color: 0x13102e, alpha: wide ? 0.72 : 0.2 });
         this.scene.scale.set(Math.max(sceneWidth / texture.width, height / texture.height));
         this.scene.position.set(centerX, centerY);
         this.sceneMask.clear().rect(sceneX, 0, sceneWidth, height).fill(0xffffff);
@@ -365,8 +404,15 @@ export class GameScreen extends Container {
         this.controlPlates.clear();
         for (const x of [centerX - edge, centerX + edge]) {
             const y = insetY + 18 * hudScale;
-            this.controlPlates.circle(x, y + 2, 20).fill(0x6d4018).circle(x, y, 20).fill(0xe8b34b)
-                .circle(x, y, 17).fill(0xffe4a6).circle(x, y, 15).fill(0xf4dcad);
+            this.controlPlates
+                .circle(x, y + 2, 20)
+                .fill(0x6d4018)
+                .circle(x, y, 20)
+                .fill(0xe8b34b)
+                .circle(x, y, 17)
+                .fill(0xffe4a6)
+                .circle(x, y, 15)
+                .fill(0xf4dcad);
         }
 
         const top = insetY + 190 * hudScale;
@@ -446,7 +492,9 @@ export class GameScreen extends Container {
         this.settingsButton.eventMode = 'none';
         this.result.visible = true;
         this.result.interactiveChildren = false;
-        void this.result.show().then(() => { this.result.interactiveChildren = true; });
+        void this.result.show().then(() => {
+            this.result.interactiveChildren = true;
+        });
     }
 
     public blur() {
