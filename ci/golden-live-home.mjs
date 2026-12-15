@@ -499,3 +499,21 @@ fs.writeFileSync(root+'scripts/golden-activity-regression.cjs',"const assert=req
  pkg.scripts.prebuild='node scripts/golden-activity-regression.cjs && '+pkg.scripts.prebuild;
  fs.writeFileSync(p,JSON.stringify(pkg,null,2)+'\n');
 }
+
+
+ // Golden Home 1.8.8A: native iOS top-edge blur workaround (experimental).
+ // An empty, fixed, text-clipped surface gives WebKit an edge sample
+ // without painting a solid rectangle over the actual game artwork.
+ // ?topblur=0 disables the experiment for device A/B comparison.
+ {
+ const p=root+'index.html';let html=fs.readFileSync(p,'utf8');
+ assert.ok(html.includes('viewport-fit=cover')&&html.includes('black-translucent'));
+ assert.ok(!html.includes('id="makar-ios-top-edge-surface"'));
+ assert.ok(/<body\b[^>]*>/i.test(html));
+ html=html.replace(/<body\b[^>]*>/i,tag=>tag+'<div id="makar-ios-top-edge-surface" aria-hidden="true"></div>');
+ assert.ok(/<\/head>/i.test(html));
+ html=html.replace(/<\/head>/i,'<script>if(new URLSearchParams(location.search).get("topblur")==="0")document.documentElement.classList.add("golden-top-edge-disabled");</script></head>');
+ fs.writeFileSync(p,html);
+ fs.appendFileSync(root+'public/golden-home-polish.css',"\n/* 1.8.8A: iOS standalone top-edge compositing experiment.\n   Do not modify viewport recovery, bottom dock, safe areas or the scene geometry. */\nhtml.golden-immersive #makar-viewport-backdrop{\n filter:none!important;-webkit-filter:none!important;\n backdrop-filter:none!important;-webkit-backdrop-filter:none!important;\n image-rendering:auto!important;\n}\n#makar-ios-top-edge-surface{display:none}\n@supports (-webkit-touch-callout:none) and (-webkit-background-clip:text){\n html.golden-ios-standalone #makar-ios-top-edge-surface{\n  display:block;position:fixed;top:0;left:0;right:0;height:12px;\n  margin:0;padding:0;border:0;background-color:#739a9a;\n  -webkit-background-clip:text;background-clip:text;color:transparent;\n  pointer-events:none;user-select:none;z-index:2;\n }\n html.golden-ios-standalone.golden-calibrating #makar-ios-top-edge-surface,\n html.golden-ios-standalone.golden-top-edge-disabled #makar-ios-top-edge-surface{display:none}\n}\n");
+ }
+ console.log('Golden Home 1.8.8A: iOS top-edge sampling experiment; existing scene, controls, safe areas and bottom dock preserved. Native status bar requires device verification.');
