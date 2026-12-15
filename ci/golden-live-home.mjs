@@ -169,3 +169,14 @@ console.log('Golden geometry 1: in-game read-only viewport and canvas diagnostic
  fs.writeFileSync(p,s);
 }
 console.log('Golden geometry 1: visible diagnostic control, automatic installed Home report, no visual geometry changes.');
+
+
+ // Device measurements confirmed WebKit clips the physical bottom 47 CSS px.
+ // Do not display diagnostic UI during ordinary play.
+{
+ const p=root+'public/golden-screen-probe.js';let s=fs.readFileSync(p,'utf8');
+ assert.ok(s.startsWith('(function(){'));
+ s=s.replace('(function(){',"(function(){\n if(new URLSearchParams(location.search).get('screen')!=='2')return;");
+ fs.writeFileSync(p,s);
+}
+console.log('Golden geometry 1: diagnostics opt-in only; retain safe-area layout and existing saves.');
