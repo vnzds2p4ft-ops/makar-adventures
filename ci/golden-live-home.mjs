@@ -132,3 +132,15 @@ fs.writeFileSync(root+'public/golden-screen-cover.js',"(function(){\n const root
  fs.writeFileSync(p,html);
 }
 console.log('Golden geometry 1: explicit standalone screen height and measured decorative dock extension, game saves and control positions untouched.');
+
+ // Stage 1: WebKit standalone root sizing workaround; retain actual renderer
+ // resize events, do not change campaign data or icon placement.
+fs.appendFileSync(root+'public/golden-home-polish.css',"\n/* Stage 1: standalone root must use the legacy viewport-height unit itself.\n   Setting screen.height in JS or extending fixed descendants is not equivalent. */\n@media (display-mode: standalone), (display-mode: fullscreen){\n html.golden-immersive,html.golden-immersive body:not(.premium-map-page){\n  height:100vh!important;min-height:100vh!important;max-height:none!important;\n }\n html.golden-immersive body:not(.premium-map-page){\n  position:relative!important;inset:auto!important;\n }\n html.golden-immersive #makar-viewport-backdrop{\n  height:100vh!important;min-height:100vh!important;\n }\n /* Don't stretch the stone art an extra status-bar height if WebKit clips it.\n    The existing interactive dock and safe-area padding are unchanged. */\n html.golden-immersive #makar-shared-dock .makar-dock-inner::before{\n  bottom:calc(-1 * var(--dock-safe))!important;\n }\n}\n/* If native WebKit still reserves a strip, blend its sampled root color\n   with the stone dock rather than leaving an unrelated teal band. */\nhtml.golden-immersive:has(#makar-shared-dock:not([hidden])){\n background-color:#523b2c!important;\n}\n");
+{
+ const p=root+'public/golden-screen-cover.js';let s=fs.readFileSync(p,'utf8');
+ const old="if(height>0)root.style.setProperty('--golden-screen-height',height+'px');";
+ assert.equal(s.split(old).length,2);
+ s=s.replace(old,"if(standalone())root.style.removeProperty('--golden-screen-height');else if(height>0)root.style.setProperty('--golden-screen-height',height+'px');");
+ fs.writeFileSync(p,s);
+}
+console.log('Golden geometry 1: standalone root 100vh workaround and dock-matched native background fallback.');
