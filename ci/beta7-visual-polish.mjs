@@ -206,80 +206,80 @@ if (fs.existsSync('makar-beta-8-sapphire.zip')) {
     console.log('Sapphire archive not yet uploaded; retaining BETA 7.2 artwork.');
 }
 
+
 // Premium Matte spear overlay (approved PNG archive).
 if (fs.existsSync('makar-premium-matte-spear-vfx.zip')) {
     const { execFileSync } = await import('node:child_process');
     const archive = 'makar-premium-matte-spear-vfx.zip';
-    execFileSync('unzip', ['-tq', archive], { stdio: 'inherit' });
-    execFileSync('unzip', ['-oq', archive], { stdio: 'inherit' });
-    // The archive's original installer expected an older, byte-identical wave body.
-    // Keep the actual post-overlay game rules intact and attach visual-only hooks.
-    const boardPath = 'puzzling-potions/src/match3/Match3Board.ts';
-    const importLine = "import { spearCharge, spearFlight, spearImpact } from './MatteSpearVfx';";
-    let boardSource = fs.readFileSync(boardPath, 'utf8');
-    if (!boardSource.includes('matteOriginalPopRocketWave')) {
-        const declaration = /^([ \t]*)public\s+async\s+popRocketWave\s*\(\s*origin\s*:\s*Match3Position\s*,\s*positions\s*:\s*Match3Position\s*\[\s*\]\s*,?\s*\)\s*(?::\s*Promise\s*<\s*void\s*>\s*)?\{/m;
-        const found = declaration.exec(boardSource);
-        if (!found) throw new Error('Spear compatibility: wave declaration not found; existing rules left intact');
-        const indent = found[1];
-        const begin = found.index + found[0].length;
-        const tail = boardSource.slice(begin);
-        const close = new RegExp('^' + indent + '\\}[ \\t]*\\r?$','m').exec(tail);
-        let hitHooks = 0;
-        if (close) {
-            const body = tail.slice(0, close.index);
-            // Trigger the impact on the original damage call, not on a guessed target list.
-            const changedBody = body.replace(/^([ \t]*)(await\s+this\.popPiece\(\s*([A-Za-z_$][\w$]*)\s*,\s*true\b)/gm, (_match, ws, call, position) => {
-                hitHooks++;
-                return ws + 'void spearImpact(this, ' + position + ', this.getAnimationEpoch()).catch(error => console.warn("Spear impact VFX", error));\n' + ws + call;
+    execFileSync('unzip', ['-tq', archive], { stdio:'inherit' });
+    execFileSync('unzip', ['-oq', archive], { stdio:'inherit' });
+    const root='puzzling-potions/';
+    const boardPath=root+'src/match3/Match3Board.ts';
+    const fxPath=root+'src/ui/GameEffects.ts';
+    let board=fs.readFileSync(boardPath,'utf8'), fx=fs.readFileSync(fxPath,'utf8');
+    const replaceOne=(s,from,to,label)=>{
+        if(s.split(from).length!==2)throw new Error('Spear 1.1 patch mismatch: '+label);
+        return s.replace(from,()=>to);
+    };
+    const declaration='public async popRocketWave(origin: Match3Position, positions: Match3Position[]) {';
+    const wrapper=`public async popRocketWave(origin: Match3Position, positions: Match3Position[]) {
+        const epoch = this.getAnimationEpoch();
+        const vertical = positions.some(p => p.row !== origin.row);
+        const horizontal = positions.some(p => p.column !== origin.column);
+        if (vertical && horizontal) { await this.matteOriginalPopRocketWave(origin, positions); return; }
+        const hitCells = new Set<string>();
+        try {
+            await runSpearWave(this, origin, positions, epoch, async p => {
+                if (this.getAnimationEpoch() !== epoch) return;
+                const key = p.row + ':' + p.column;
+                if (hitCells.has(key)) return;
+                hitCells.add(key);
+                await this.popPiece(p, true);
             });
-            boardSource = boardSource.slice(0, begin) + changedBody + tail.slice(close.index);
-        }
-        const wrapper = [
-            indent + 'public async popRocketWave(origin: Match3Position, positions: Match3Position[]) {',
-            indent + '    const epoch = this.getAnimationEpoch();',
-            indent + '    const vertical = positions.some(p => p.row !== origin.row);',
-            indent + '    const horizontal = positions.some(p => p.column !== origin.column);',
-            indent + '    if (vertical && horizontal) { await this.matteOriginalPopRocketWave(origin, positions); return; }',
-            indent + '    const along = (p: Match3Position) => vertical ? p.row - origin.row : p.column - origin.column;',
-            indent + '    const negative = Math.max(0, ...positions.map(p => -along(p)));',
-            indent + '    const positive = Math.max(0, ...positions.map(along));',
-            indent + '    try { if (!(await spearCharge(this, origin, vertical, epoch))) return; } catch (error) { console.warn("Spear charge VFX", error); }',
-            indent + '    if (epoch !== this.getAnimationEpoch()) return;',
-            indent + '    const safe = (promise: Promise<void>) => promise.catch(error => { console.warn("Spear flight VFX", error); });',
-            ...(hitHooks ? [] : [
-                indent + '    // Compatibility fallback: original damage rules remain authoritative.',
-                indent + '    for (const p of positions) {',
-                indent + '        const distance = Math.abs(along(p));',
-                indent + '        if (distance > 0) void safe((async () => { if (await this.waitForSpecial(distance * this.rocketCellMs, epoch)) await spearImpact(this, p, epoch); })());',
-                indent + '    }',
-            ]),
-            indent + '    await Promise.all([this.matteOriginalPopRocketWave(origin, positions), safe(spearFlight(this, origin, vertical, -1, negative, epoch)), safe(spearFlight(this, origin, vertical, 1, positive, epoch))]);',
-            indent + '}',
-            '',
-        ].join('\n');
-        boardSource = boardSource.replace(declaration, match => wrapper + '\n' + match.replace('public', 'private').replace('popRocketWave', 'matteOriginalPopRocketWave'));
-        if (!boardSource.includes(importLine)) boardSource = importLine + '\n' + boardSource;
-        fs.writeFileSync(boardPath, boardSource);
-        // Remove only the direct old row/column activation effect. Keep spawn and combo effects.
-        for (const [file, name] of [['Match3SpecialRow.ts', 'special-row'], ['Match3SpecialColumn.ts', 'special-column']]) {
-            const p = 'puzzling-potions/src/match3/specials/' + file;
-            const s = fs.readFileSync(p, 'utf8');
-            const direct = new RegExp('^[ \\t]*this\\.match3\\.board\\.specialVisual\\(\\s*[\\x27\\x22]' + name + '[\\x27\\x22]\\s*,\\s*position\\s*,\\s*list\\s*\\);[ \\t]*\\r?\\n', 'gm');
-            const matches = [...s.matchAll(direct)];
-            if (matches.length === 1) fs.writeFileSync(p, s.replace(direct, ''));
-            else console.log('Spear compatibility: direct legacy hook count', name, matches.length);
-        }
-        console.log('Spear compatibility: preserved existing wave rules; exact impact hooks:', hitHooks);
-    }
-    const spearAtlas = 'puzzling-potions/raw-assets/game{m}/game-atlas{tps}/';
-    for (const [name, count] of Object.entries({charge:7,split:6,flight:6,wave:7,sparks:4,smoke:4})) {
-        for (let i = 0; i < count; i++) {
-            const p = spearAtlas + 'spear-' + name + '-' + String(i).padStart(2, '0') + '.png';
-            if (!fs.existsSync(p)) throw new Error('Missing approved spear texture: ' + p);
+        } catch (error) {
+            console.warn('Spear 1.1 visual fallback', error);
+            if (this.getAnimationEpoch() === epoch) await this.matteOriginalPopRocketWave(origin, positions.filter(p=>!hitCells.has(p.row+':'+p.column)));
         }
     }
-    console.log('Premium Matte Spear VFX compatibility installer complete.');
+
+    private async matteOriginalPopRocketWave(origin: Match3Position, positions: Match3Position[]) {`;
+    board=replaceOne(board,declaration,wrapper,'wave declaration');
+    board="import { runSpearWave } from './MatteSpearVfx';\n"+board;
+    const directEdits=[];
+    for(const [file,name] of [['Match3SpecialRow.ts','special-row'],['Match3SpecialColumn.ts','special-column']]){
+        const p=root+'src/match3/specials/'+file,s=fs.readFileSync(p,'utf8');
+        const old="        this.match3.board.specialVisual('"+name+"', position, list);";
+        directEdits.push([p,replaceOne(s,old,'','direct legacy '+name)]);
+    }
+    const oldFragment=`            if (f.age >= TILE_FRAGMENT_LIFE) { this.recycleSprite(f.sprite); return false; }
+            const pose = tileFragmentPose(f.index, f.age, f.tile);
+            f.sprite.position.set(f.point.x + pose.x, f.point.y + pose.y);`;
+    const newFragment=`            // Screen-space destination, independent of the board's height.
+            const parent = f.sprite.parent;
+            const bottom = parent ? parent.toLocal({x:0,y:spearViewportApp.screen.height}).y : f.point.y + f.tile * 14;
+            const distance = Math.max(f.tile, bottom - f.point.y + f.tile * .65);
+            const life = Math.max(TILE_FRAGMENT_LIFE, 820 + Math.min(480, distance / Math.max(1,f.tile) * 40) + f.index*18);
+            if (f.age >= life) { this.recycleSprite(f.sprite); return false; }
+            const t = Math.min(1, f.age / life);
+            const pose = tileFragmentPose(f.index, t*TILE_FRAGMENT_LIFE, f.tile);
+            const lift = f.tile*(.25+.13*(f.index%3));
+            pose.y = distance*t*t + lift*(t*t-t);
+            pose.x *= .70;
+            pose.alpha = Math.min(1,(1-t)/.07);
+            f.sprite.position.set(f.point.x + pose.x, f.point.y + pose.y);`;
+    fx=replaceOne(fx,oldFragment,newFragment,'full-screen fragment tick');
+    fx="import { app as spearViewportApp } from '../main';\n"+fx;
+    const atlas=root+'raw-assets/game{m}/game-atlas{tps}/';
+    for(const [name,count] of Object.entries({charge:7,split:6,flight:6,wave:7,sparks:4,smoke:4})){
+        for(let i=0;i<count;i++){
+            const p=atlas+'spear-'+name+'-'+String(i).padStart(2,'0')+'.png';
+            if(!fs.existsSync(p))throw new Error('Missing approved spear texture '+p);
+        }
+    }
+    fs.writeFileSync(root+'src/match3/MatteSpearVfx.ts',"import { Container, Graphics, Sprite, Texture } from 'pixi.js';\nimport { app } from '../main';\nimport type { Match3Board } from './Match3Board';\nimport type { Match3Position } from './Match3Utility';\n\ntype Sequence = 'charge' | 'split' | 'flight' | 'wave' | 'sparks' | 'smoke';\nconst counts: Record<Sequence,number> = { charge:7, split:6, flight:6, wave:7, sparks:4, smoke:4 };\nconst frames = (key:Sequence) => Array.from({length:counts[key]},(_,i)=>Texture.from('spear-'+key+'-'+String(i).padStart(2,'0')));\nconst frameIndex = (length:number,t:number) => Math.max(0,Math.min(length-1,Math.floor(t*length)));\nconst make = (texture:Texture) => { const s=new Sprite(texture); s.anchor.set(.5); s.eventMode='none'; return s; };\nfunction layer() {\n    const c=new Container(); c.eventMode='none'; c.zIndex=9999; app.stage.addChild(c); return c;\n}\nfunction dispose(c:Container) { if(!c.destroyed){ c.parent?.removeChild(c); c.destroy({children:true}); } }\nfunction point(board:Match3Board,p:Match3Position) {\n    return app.stage.toLocal(board.match3.toGlobal(board.getViewPositionByGridPosition(p)));\n}\nfunction unit(board:Match3Board,p:Match3Position) {\n    const a=board.getViewPositionByGridPosition(p);\n    const x=app.stage.toLocal(board.match3.toGlobal(a));\n    const y=app.stage.toLocal(board.match3.toGlobal({x:a.x+board.tileSize,y:a.y}));\n    return Math.max(1,Math.hypot(y.x-x.x,y.y-x.y));\n}\nasync function timeline(board:Match3Board,epoch:number,duration:number,draw:(t:number)=>void) {\n    const steps=Math.max(1,Math.ceil(duration/16));\n    for(let i=0;i<=steps;i++){\n        if(board.getAnimationEpoch()!==epoch || board.match3.destroyed)return false;\n        draw(i/steps);\n        if(i<steps && !(await board.waitForSpecial(duration/steps,epoch)))return false;\n    }\n    return true;\n}\nasync function charge(board:Match3Board,origin:Match3Position,vertical:boolean,epoch:number,tile:number) {\n    const c=layer(), a=point(board,origin); c.position.set(a.x,a.y); c.rotation=vertical?Math.PI/2:0;\n    const preparation=frames('charge'), split=frames('split'), s=make(preparation[0]); c.addChild(s);\n    const centers=[156,156,156,153,147,140,133];\n    try {\n        if(!(await timeline(board,epoch,170,t=>{\n            const i=frameIndex(preparation.length,t);\n            s.texture=preparation[i]; s.anchor.set(centers[i]/288,.51);\n            s.width=s.height=tile*1.22*(1+.15*Math.sin(t*Math.PI/2));\n        })))return false;\n        return await timeline(board,epoch,80,t=>{\n            s.texture=split[frameIndex(split.length,t)];s.anchor.set(.54,.48);\n            s.width=s.height=tile*1.42;\n        });\n    } finally { dispose(c); }\n}\n/** Broad matte flame under the approved raster trail, without additive glow. */\nfunction flame(g:Graphics,tile:number,phase:number) {\n    g.clear();\n    for(let i=0;i<3;i++){\n        const wide=tile*[.68,.47,.24][i],start=tile*(.54+i*.12),end=tile*(3.25-i*.52);\n        const wave=Math.sin(phase*8+i*2)*wide*.18;\n        g.moveTo(start,-wide*.28).quadraticCurveTo(tile*1.45,-wide*1.1,end,wide*.14+wave)\n         .quadraticCurveTo(tile*2.1,wide*.34,tile*1.8,wide*.76)\n         .quadraticCurveTo(tile*1.05,wide*.95,start,wide*.22).closePath()\n         .fill({color:[0xa94f26,0xd88940,0xeab76a][i],alpha:[.64,.78,.82][i]});\n    }\n}\nasync function impact(board:Match3Board,at:Match3Position,epoch:number,tile:number) {\n    const c=layer(), a=point(board,at);c.position.set(a.x,a.y);\n    const waves=frames('wave'),sparks=frames('sparks'),smoke=frames('smoke');\n    const w=make(waves[0]),e=make(sparks[0]),m=make(smoke[0]);c.addChild(m,w,e);\n    try{\n        await timeline(board,epoch,320,t=>{\n            w.texture=waves[frameIndex(waves.length,t*1.35)];w.width=w.height=tile*(1.45+.45*t);w.alpha=Math.max(0,1-t*1.25);\n            e.texture=sparks[frameIndex(sparks.length,t)];e.width=e.height=tile*(1.8+.4*t);e.alpha=.95*(1-t);\n            m.texture=smoke[frameIndex(smoke.length,Math.max(0,(t-.15)/.85))];m.width=m.height=tile*1.8;m.alpha=t<.15?0:.42*Math.sin(Math.PI*(t-.15)/.85);\n        });\n    }finally{dispose(c);}\n}\n/** The visible nose and each hit share a single coordinate clock. */\nexport async function runSpearWave(board:Match3Board,origin:Match3Position,positions:Match3Position[],epoch:number,hit:(p:Match3Position)=>Promise<void>) {\n    const vertical=positions.some(p=>p.row!==origin.row), tile=unit(board,origin);\n    const a=point(board,origin);\n    if(!(await charge(board,origin,vertical,epoch,tile)))return;\n    const f=frames('flight'), embers=frames('sparks');\n    const screenStart=app.stage.toLocal({x:0,y:0}),screenEnd=app.stage.toLocal({x:app.screen.width,y:app.screen.height});\n    const axis=(p:{x:number;y:number})=>vertical?p.y:p.x;\n    const initial=axis(a), offset=tile*.27, speed=tile/55;\n    const tasks:Promise<void>[]=[];\n    const seen=new Set<string>();\n    const safe=(p:Promise<void>)=>p.catch(error=>{console.warn('Spear impact art',error);});\n    const fronts=([-1,1] as const).map(sign=>{\n        const c=layer();c.rotation=(vertical?Math.PI/2:0)+(sign>0?Math.PI:0);\n        const g=new Graphics(),s=make(f[0]),e=make(embers[0]);c.addChild(g,e,s);\n        const edge=sign<0?axis(screenStart):axis(screenEnd);\n        const limit=Math.max(offset,sign*(edge-initial)+tile*3.5);\n        const targets=positions.map(p=>({p,d:sign*(axis(point(board,p))-initial)})).filter(x=>x.d>tile*.1).sort((x,y)=>x.d-y.d);\n        return {sign,c,g,s,e,limit,targets,next:0};\n    });\n    const duration=Math.max(...fronts.map(v=>v.limit-offset))/speed;\n    const tipX=[60,44,44,43,42,44];\n    try{\n        await timeline(board,epoch,duration,t=>{\n            const elapsed=t*duration;\n            for(const v of fronts){\n                const travel=offset+elapsed*speed, d=Math.min(v.limit,travel), i=frameIndex(f.length,Math.min(.999,elapsed/150));\n                v.c.position.set(a.x+(vertical?0:v.sign*d),a.y+(vertical?v.sign*d:0));\n                v.c.visible=travel<=v.limit;\n                v.s.texture=f[i];v.s.anchor.set(tipX[i]/288,.5);v.s.width=tile*4.0;v.s.height=tile*2.85;\n                flame(v.g,tile,elapsed/100);\n                v.e.texture=embers[frameIndex(embers.length,(elapsed%180)/180)];v.e.width=tile*2.8;v.e.height=tile*1.85;v.e.position.set(tile*1.9,0);v.e.alpha=.74;\n                while(v.next<v.targets.length && d>=Math.max(0,v.targets[v.next].d-tile*.42)){\n                    const p=v.targets[v.next++].p,key=p.row+':'+p.column;\n                    if(seen.has(key))continue;\n                    seen.add(key);\n                    if(board.getPieceByPosition(p))void safe(impact(board,p,epoch,tile));\n                    tasks.push(hit(p));\n                }\n            }\n        });\n    }finally{for(const v of fronts)dispose(v.c);await Promise.all(tasks);}\n}\n");
+    fs.writeFileSync(boardPath,board);fs.writeFileSync(fxPath,fx);
+    for(const [p,s] of directEdits)fs.writeFileSync(p,s);
+    console.log('Spear VFX 1.1: coordinate-driven hits, viewport flight, wide matte flames and full-screen fragment gravity. Approved PNGs retained.');
 } else {
     console.log('Premium Matte spear archive pending; existing bonuses retained.');
 }
