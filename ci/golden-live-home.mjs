@@ -815,11 +815,11 @@ console.log('Golden Home 1.9.2D: closer sandstone-pad alignment, slightly darker
   // Hide only when the actual initialization promise finishes, after the first
   // rendered frame. Do not show this startup cover when changing game tabs.
   const mainPath=root+'src/main.ts';let main=fs.readFileSync(mainPath,'utf8');
-  const startup=/^[ \t]*(?:void[ \t]+)?init\(\);[ \t]*$/gm;
+  const startup=/^([ \t]*)async function init\s*\(\s*\)\s*\{/gm;
   const calls=Array.from(main.matchAll(startup));
-  assert.equal(calls.length,1,'Expected one existing app startup invocation');
-  const replacement="function finishGoldenLaunch() {\n    const cover = document.getElementById('makar-launch-cover');\n    document.documentElement.classList.remove('golden-launch-pending');\n    if (!cover) return;\n    cover.setAttribute('data-finished', 'true');\n    window.setTimeout(() => cover.remove(), 240);\n}\n\nvoid init().then(() => {\n    requestAnimationFrame(() => requestAnimationFrame(finishGoldenLaunch));\n}, (error: unknown) => {\n    finishGoldenLaunch();\n    throw error;\n});";
-  main=main.replace(startup,()=>replacement);
+  assert.equal(calls.length,1,'Expected one async application initializer');
+  const wrapper="async function init() {\n    try {\n        await initGoldenApplication();\n        requestAnimationFrame(() => requestAnimationFrame(finishGoldenLaunch));\n    } catch (error) {\n        finishGoldenLaunch();\n        throw error;\n    }\n}\n\nfunction finishGoldenLaunch() {\n    const cover = document.getElementById('makar-launch-cover');\n    document.documentElement.classList.remove('golden-launch-pending');\n    if (!cover) return;\n    cover.setAttribute('data-finished', 'true');\n    window.setTimeout(() => cover.remove(), 240);\n}\n\nasync function initGoldenApplication() {";
+  main=main.replace(startup,()=>wrapper);
   fs.writeFileSync(mainPath,main);
   console.log('Golden Launch 2.0: six approved files verified; startup-only splash and existing manifest icon updated.');
  }else{
