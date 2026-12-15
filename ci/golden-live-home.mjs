@@ -840,3 +840,51 @@ console.log('Golden Home 1.9.2D: closer sandstone-pad alignment, slightly darker
  }
  console.log('Golden Home 1.9.2E: near foreground anchored below dock; activity row, shadows and gameplay preserved.');
 }
+
+// Golden Pieces 1.0: install approved raster art after every legacy overlay.
+{
+ const archive='makar-golden-pieces-1.0.zip',prefix='golden-pieces-1.0/';
+ const crypto=await import('node:crypto');
+ const hash=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
+ assert.ok(fs.existsSync(archive),'Golden Pieces archive missing');
+ assert.equal(hash(fs.readFileSync(archive)),'ed08164ddcce2a245a7795827201a2c1362e8e145524644c7aaac662c1f2a224','Approved Golden Pieces archive hash');
+ const read=path=>execFileSync('unzip',['-p',archive,prefix+path],{maxBuffer:8*1024*1024});
+ const manifest=JSON.parse(read('manifest.json').toString('utf8'));
+ assert.equal(manifest.version,'Golden Pieces 1.0');
+ assert.equal(manifest.fragment_count,5);
+ assert.equal(Object.keys(manifest.sha256).length,32);
+ const verified=new Map();
+ for(const [path,sha] of Object.entries(manifest.sha256)){
+  const bytes=read(path);assert.equal(hash(bytes),sha,path);
+  assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+  assert.equal(bytes[25],6,'RGBA '+path);verified.set(path,bytes);
+ }
+ const ids={diamond:'piece-frog',strawberry:'piece-dragon',leaf:'piece-newt',banana:'piece-snake'};
+ assert.equal(manifest.pieces.length,4);
+ const dir=root+'raw-assets/game{m}/game-atlas{tps}/';
+ for(const p of manifest.pieces){
+  assert.equal(p.legacy_texture,ids[p.name]);assert.equal(p.fragments.length,5);
+  const put=(source,name,size)=>{
+   const bytes=verified.get(source);assert.ok(bytes,source);
+   assert.equal(bytes.readUInt32BE(16),size);assert.equal(bytes.readUInt32BE(20),size);
+   assert.ok(fs.existsSync(dir+name+'.png'),'Existing texture '+name);
+   fs.writeFileSync(dir+name+'.png',bytes);
+  };
+  put(p.whole,p.legacy_texture,224);
+  p.fragments.forEach((path,i)=>put(path,p.legacy_texture+'-fragment-'+i,256));
+ }
+ const edit=(path,from,to)=>{
+  const file=root+path,s=fs.readFileSync(file,'utf8');
+  assert.equal(s.split(from).length,2,'Golden Pieces patch mismatch '+path+': '+from);
+  fs.writeFileSync(file,s.replace(from,()=>to));
+ };
+ const config=fs.readFileSync(root+'src/match3/Match3Config.ts','utf8');
+ assert.match(config,/campaignTileNames\s*=\s*\['piece-dragon',\s*'piece-frog',\s*'piece-newt',\s*'piece-snake'\]/,'Existing four campaign colors');
+ edit('src/ui/TileBreak.ts','TILE_FRAGMENT_COUNT = 6','TILE_FRAGMENT_COUNT = 5');
+ edit('src/ui/TileBreak.ts','index * 60 - 60','index * (360 / TILE_FRAGMENT_COUNT) - 60');
+ const fx='src/ui/GameEffects.ts';
+ edit(fx,'sprite.anchor.set(anchor.x, anchor.y);','sprite.anchor.set(.5, .5);');
+ edit(fx,'sprite.width = sprite.height = size;\n            this.fragmentLayer.addChild(sprite);','sprite.width = sprite.height = size * .55;\n            this.fragmentLayer.addChild(sprite);');
+ edit(fx,'f.sprite.width = f.sprite.height = f.tile * pose.scale;','f.sprite.width = f.sprite.height = f.tile * .55 * pose.scale;');
+ console.log('Golden Pieces 1.0: 32 PNG hashes verified; four approved tiles and twenty independent debris textures installed; five-fragment shatter, existing colors and level IDs retained.');
+}
