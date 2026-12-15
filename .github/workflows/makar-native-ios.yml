@@ -1,0 +1,36 @@
+name: Makar Native Fullscreen iOS
+on:
+  workflow_dispatch:
+  push:
+    branches: [beta-6-test]
+    paths: ['.github/workflows/makar-native-ios.yml']
+permissions:
+  contents: read
+concurrency:
+  group: makar-native-ios
+  cancel-in-progress: true
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Build native iOS simulator app
+        run: bash native-ios/build-ios.sh
+      - name: Verify status-bar plist
+        run: |
+          APP=native-ios/build/DerivedData/Build/Products/Debug-iphonesimulator/App.app
+          test -d "$APP"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :UIStatusBarHidden' "$APP/Info.plist")" = true
+          test "$(/usr/libexec/PlistBuddy -c 'Print :UIViewControllerBasedStatusBarAppearance' "$APP/Info.plist")" = true
+      - name: Archive simulator app
+        run: ditto -c -k --keepParent native-ios/build/DerivedData/Build/Products/Debug-iphonesimulator/App.app native-ios/Makar-Simulator.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: makar-ios-simulator-unsigned
+          path: native-ios/Makar-Simulator.zip
+          if-no-files-found: error
+          retention-days: 7
