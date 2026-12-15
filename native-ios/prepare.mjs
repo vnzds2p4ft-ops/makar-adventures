@@ -1,0 +1,20 @@
+import { cpSync, existsSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
+import assert from 'node:assert/strict';
+const dir=fileURLToPath(new URL('.',import.meta.url));
+const dist=resolve(dir,'../puzzling-potions/dist');
+const target=resolve(dir,'www');
+assert.ok(existsSync(resolve(dist,'index.html')),'Build the verified web game first');
+assert.ok(existsSync(resolve(dist,'golden-adventure/puzzle/color.webp')),'Missing approved game artwork');
+rmSync(target,{recursive:true,force:true});
+cpSync(dist,target,{recursive:true});
+const path=resolve(target,'index.html');
+let html=readFileSync(path,'utf8');
+// PWA-only status bar and viewport recovery must not control native WKWebView.
+html=html.replace(/<meta\b[^>]*\bname=["']apple-mobile-web-app-status-bar-style["'][^>]*>/gi,'');
+html=html.replace(/<script\b[^>]*\bsrc=["'][^"']*golden-viewport-recover\.js[^"']*["'][^>]*>\s*<\/script>/gi,'');
+assert.ok(/<\/head>/i.test(html),'Missing document head');
+html=html.replace(/<\/head>/i,'<style>html,body{overscroll-behavior:none}#makar-ios-top-edge-surface,#golden-screen-recover{display:none!important}</style></head>');
+writeFileSync(path,html);
+console.log('Native-only web bundle prepared; source dist and saved games untouched.');
