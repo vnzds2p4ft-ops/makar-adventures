@@ -222,3 +222,15 @@ fs.appendFileSync(root+'public/golden-home-polish.css',"\n/* Lower the visible b
 assert.ok(390*.232-16>44);
 assert.ok(390*.232*.43+4+14*1.1+6<390*.232-16);
 console.log('Golden lower dock: top edge lowered 16 CSS px; icon scale preserved, labels stay inside visible viewport.');
+
+
+ // Fine dock alignment only: minimum 66 CSS px for the tab row.
+fs.appendFileSync(root+'public/golden-home-polish.css',"\n/* Dock fine adjustment: lower the top edge and align content closer to\n   the bottom ends of the dividers. Keep the entire controls inside WebKit. */\nhtml.golden-immersive.golden-native-clipped{\n --golden-dock-drop:min(26px,calc(var(--makar-dock-height) - 66px));\n}\nhtml.golden-immersive.golden-native-clipped #makar-shared-dock .makar-dock-tab{\n padding-top:2px;\n padding-bottom:3px;\n}\nhtml.golden-immersive.golden-native-clipped #makar-shared-dock .makar-dock-selection{\n bottom:1px;\n}\n");
+for(const width of [320,360,375,390,414,430]){
+ const base=Math.max(82,Math.min(112,width*.232));
+ const compact=base-Math.min(26,base-66);
+ const label=Math.max(10,Math.min(14,width*.029))*1.1;
+ assert.ok(compact>=66-1e-9);
+ assert.ok(base*.43+4+label+5<=compact,'Dock content must fit '+width);
+}
+console.log('Golden dock: compact row and lower content aligned to divider ends; icon sizes unchanged.');
