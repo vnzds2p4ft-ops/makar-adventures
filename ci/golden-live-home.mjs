@@ -262,3 +262,16 @@ fs.writeFileSync(root+'public/golden-viewport-recover.js',"(function(){\n const 
 const vmViewport=await import('node:vm');
 new vmViewport.Script(fs.readFileSync(root+'public/golden-viewport-recover.js','utf8'));
 console.log('Golden viewport: experimental root overflow recalibration, Home-only manual retry, restored viewport uses stone backing through safe bottom.');
+
+
+ // Reuse the individually approved inactive navigation stone texture.
+ // The golden active plate, all five routes and recovered viewport remain intact.
+{
+ const asset=root+'public/golden-adventure/assets/inactive-tab.webp';
+ assert.ok(fs.existsSync(asset),'Missing approved inactive navigation tile');
+ const bytes=fs.readFileSync(asset);
+ assert.equal(bytes.toString('ascii',0,4),'RIFF');
+ assert.equal(bytes.toString('ascii',8,12),'WEBP');
+ fs.appendFileSync(root+'public/golden-home-polish.css',"\n/* Approved individual stone tiles. No dock geometry / viewport changes. */\n#makar-shared-dock .makar-dock-tab,\nhtml.golden-immersive.golden-native-clipped #makar-shared-dock .makar-dock-tab{\n z-index:auto;position:relative;background:transparent!important;border:0!important;\n}\n#makar-shared-dock .makar-dock-tab::after{content:none!important}\n#makar-shared-dock .makar-dock-tab::before{\n content:\"\";position:absolute;left:4px;right:4px;top:5px;bottom:4px;\n background:url('./golden-adventure/assets/inactive-tab.webp') center/100% 100% no-repeat;\n z-index:0;pointer-events:none;opacity:1;transition:opacity .18s ease;\n}\n#makar-shared-dock .makar-dock-tab:first-of-type::before{left:8px}\n#makar-shared-dock .makar-dock-tab:last-child::before{right:8px}\n#makar-shared-dock .makar-dock-tab[aria-current=page]::before{opacity:0}\n#makar-shared-dock .makar-dock-selection{z-index:1;pointer-events:none}\n#makar-shared-dock .makar-dock-tab .makar-dock-icon,\n#makar-shared-dock .makar-dock-tab .makar-dock-label{\n position:relative;z-index:2;pointer-events:none;\n}\n@media(prefers-reduced-motion:reduce){#makar-shared-dock .makar-dock-tab::before{transition:none}}\n");
+}
+console.log('Golden dock: approved individual inactive stone plaques beneath every tab; existing gold selection and full-screen placement preserved.');
