@@ -212,7 +212,78 @@ if (fs.existsSync('makar-premium-matte-spear-vfx.zip')) {
     const archive = 'makar-premium-matte-spear-vfx.zip';
     execFileSync('unzip', ['-tq', archive], { stdio: 'inherit' });
     execFileSync('unzip', ['-oq', archive], { stdio: 'inherit' });
-    await import('./spear-matte-install.mjs');
+    // The archive's original installer expected an older, byte-identical wave body.
+    // Keep the actual post-overlay game rules intact and attach visual-only hooks.
+    const boardPath = 'puzzling-potions/src/match3/Match3Board.ts';
+    const importLine = "import { spearCharge, spearFlight, spearImpact } from './MatteSpearVfx';";
+    let boardSource = fs.readFileSync(boardPath, 'utf8');
+    if (!boardSource.includes('matteOriginalPopRocketWave')) {
+        const declaration = /^([ \t]*)public\s+async\s+popRocketWave\s*\(\s*origin\s*:\s*Match3Position\s*,\s*positions\s*:\s*Match3Position\s*\[\s*\]\s*,?\s*\)\s*(?::\s*Promise\s*<\s*void\s*>\s*)?\{/m;
+        const found = declaration.exec(boardSource);
+        if (!found) throw new Error('Spear compatibility: wave declaration not found; existing rules left intact');
+        const indent = found[1];
+        const begin = found.index + found[0].length;
+        const tail = boardSource.slice(begin);
+        const close = new RegExp('^' + indent + '\\}[ \\t]*\\r?
+} else {
+    console.log('Premium Matte spear archive pending; existing bonuses retained.');
+}
+, 'm').exec(tail);
+        let hitHooks = 0;
+        if (close) {
+            const body = tail.slice(0, close.index);
+            // Trigger the impact on the original damage call, not on a guessed target list.
+            const changedBody = body.replace(/^([ \t]*)(await\s+this\.popPiece\(\s*([A-Za-z_$][\w$]*)\s*,\s*true\b)/gm, (_match, ws, call, position) => {
+                hitHooks++;
+                return ws + 'void spearImpact(this, ' + position + ', this.getAnimationEpoch()).catch(error => console.warn("Spear impact VFX", error));\n' + ws + call;
+            });
+            boardSource = boardSource.slice(0, begin) + changedBody + tail.slice(close.index);
+        }
+        const wrapper = [
+            indent + 'public async popRocketWave(origin: Match3Position, positions: Match3Position[]) {',
+            indent + '    const epoch = this.getAnimationEpoch();',
+            indent + '    const vertical = positions.some(p => p.row !== origin.row);',
+            indent + '    const horizontal = positions.some(p => p.column !== origin.column);',
+            indent + '    if (vertical && horizontal) { await this.matteOriginalPopRocketWave(origin, positions); return; }',
+            indent + '    const along = (p: Match3Position) => vertical ? p.row - origin.row : p.column - origin.column;',
+            indent + '    const negative = Math.max(0, ...positions.map(p => -along(p)));',
+            indent + '    const positive = Math.max(0, ...positions.map(along));',
+            indent + '    try { if (!(await spearCharge(this, origin, vertical, epoch))) return; } catch (error) { console.warn("Spear charge VFX", error); }',
+            indent + '    if (epoch !== this.getAnimationEpoch()) return;',
+            indent + '    const safe = (promise: Promise<void>) => promise.catch(error => { console.warn("Spear flight VFX", error); });',
+            ...(hitHooks ? [] : [
+                indent + '    // Compatibility fallback: original damage rules remain authoritative.',
+                indent + '    for (const p of positions) {',
+                indent + '        const distance = Math.abs(along(p));',
+                indent + '        if (distance > 0) void safe((async () => { if (await this.waitForSpecial(distance * this.rocketCellMs, epoch)) await spearImpact(this, p, epoch); })());',
+                indent + '    }',
+            ]),
+            indent + '    await Promise.all([this.matteOriginalPopRocketWave(origin, positions), safe(spearFlight(this, origin, vertical, -1, negative, epoch)), safe(spearFlight(this, origin, vertical, 1, positive, epoch))]);',
+            indent + '}',
+            '',
+        ].join('\n');
+        boardSource = boardSource.replace(declaration, match => wrapper + '\n' + match.replace('public', 'private').replace('popRocketWave', 'matteOriginalPopRocketWave'));
+        if (!boardSource.includes(importLine)) boardSource = importLine + '\n' + boardSource;
+        fs.writeFileSync(boardPath, boardSource);
+        // Remove only the direct old row/column activation effect. Keep spawn and combo effects.
+        for (const [file, name] of [['Match3SpecialRow.ts', 'special-row'], ['Match3SpecialColumn.ts', 'special-column']]) {
+            const p = 'puzzling-potions/src/match3/specials/' + file;
+            const s = fs.readFileSync(p, 'utf8');
+            const direct = new RegExp('^[ \\t]*this\\.match3\\.board\\.specialVisual\\(\\s*[\\x27\\x22]' + name + '[\\x27\\x22]\\s*,\\s*position\\s*,\\s*list\\s*\\);[ \\t]*\\r?\\n', 'gm');
+            const matches = [...s.matchAll(direct)];
+            if (matches.length === 1) fs.writeFileSync(p, s.replace(direct, ''));
+            else console.log('Spear compatibility: direct legacy hook count', name, matches.length);
+        }
+        console.log('Spear compatibility: preserved existing wave rules; exact impact hooks:', hitHooks);
+    }
+    const spearAtlas = 'puzzling-potions/raw-assets/game{m}/game-atlas{tps}/';
+    for (const [name, count] of Object.entries({charge:7,split:6,flight:6,wave:7,sparks:4,smoke:4})) {
+        for (let i = 0; i < count; i++) {
+            const p = spearAtlas + 'spear-' + name + '-' + String(i).padStart(2, '0') + '.png';
+            if (!fs.existsSync(p)) throw new Error('Missing approved spear texture: ' + p);
+        }
+    }
+    console.log('Premium Matte Spear VFX compatibility installer complete.');
 } else {
     console.log('Premium Matte spear archive pending; existing bonuses retained.');
 }
