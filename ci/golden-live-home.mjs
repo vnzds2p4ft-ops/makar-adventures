@@ -357,3 +357,32 @@ console.log('Golden dock v3: tight recessed stone tiles, dark backing seams, exp
 // Enlarge the selected lens vertically, without redistributing the four ordinary slots.
 fs.appendFileSync(root+'public/golden-home-polish.css',"\n/* Dock v4: enlarge the active lens only. The four ordinary plates, their\n   grid columns, outer frame and recovered viewport keep their v3 geometry. */\n#makar-shared-dock .makar-dock-slots .makar-dock-selection,\nhtml.golden-immersive.golden-native-clipped #makar-shared-dock .makar-dock-slots .makar-dock-selection,\nhtml.golden-immersive.golden-viewport-restored #makar-shared-dock .makar-dock-slots .makar-dock-selection{\n top:-29px;bottom:-4px;width:23.664122%;height:auto;\n background-size:100% 100%!important;\n}\n#makar-shared-dock .makar-dock-slots .makar-dock-tab[aria-current=\"page\"] .makar-dock-icon,\nhtml.golden-immersive #makar-shared-dock .makar-dock-slots .makar-dock-tab[aria-current=\"page\"] .makar-dock-icon,\nhtml.golden-immersive.golden-native-clipped #makar-shared-dock .makar-dock-slots .makar-dock-tab[aria-current=\"page\"] .makar-dock-icon{\n width:min(86%,65px);height:calc(var(--icon-height)*1.48);\n max-height:none;transform:translate(-50%,-3px);\n transform-origin:50% 100%;\n filter:drop-shadow(0 2px 2px #4e240e) drop-shadow(0 0 4px #e7b44555);\n}\n#makar-shared-dock .makar-dock-slots .makar-dock-tab[aria-current=\"page\"] .makar-dock-label{\n font-size:calc(var(--label-size)*1.06);\n}\n@media(orientation:landscape) and (max-height:500px){\n #makar-shared-dock .makar-dock-slots .makar-dock-selection,\n html.golden-immersive.golden-native-clipped #makar-shared-dock .makar-dock-slots .makar-dock-selection,\n html.golden-immersive.golden-viewport-restored #makar-shared-dock .makar-dock-slots .makar-dock-selection{top:-12px;bottom:0}\n #makar-shared-dock .makar-dock-slots .makar-dock-tab[aria-current=\"page\"] .makar-dock-icon,\n html.golden-immersive #makar-shared-dock .makar-dock-slots .makar-dock-tab[aria-current=\"page\"] .makar-dock-icon,\n html.golden-immersive.golden-native-clipped #makar-shared-dock .makar-dock-slots .makar-dock-tab[aria-current=\"page\"] .makar-dock-icon{height:29px;width:min(86%,45px)}\n}\n");
 console.log('Golden dock v4: taller selected gold lens, larger selected illustration, unchanged inactive slots and full-screen anchor.');
+
+
+ // Golden Adventure UI resources 1.5. Original art is retained in the user resource archive.
+ // Runtime WebP copies are exact verified conversions, not recreated art.
+{
+ const {createHash}=await import('node:crypto');
+ const files=[
+  ['nav-premium-v15.webp','10f488d428b2f55f78a2bd458cc238032e2b7ff12c56c5fd727e7377f9009755'],
+  ['active-tab-matte-v15.webp','e03d936e6aad43d8a8cda199a8d791ff3bc004d0d6e3e18a7214924adf00afba']
+ ];
+ for(const [name,sha] of files){
+  const bytes=fs.readFileSync(new URL('./golden-dock-v15/'+name,import.meta.url));
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),sha,'Approved art checksum '+name);
+  assert.equal(bytes.toString('ascii',8,12),'WEBP');
+  fs.writeFileSync(root+'public/golden-adventure/assets/'+name,bytes);
+ }
+ fs.appendFileSync(root+'public/golden-home-polish.css',"\n/* Golden dock v1.5: approved new stone backing and approved matte gold lens.\n   Keep full-screen recovery, five-tab routing and normal plaque geometry. */\n#makar-shared-dock .makar-dock-inner,\nhtml.golden-immersive #makar-shared-dock .makar-dock-inner,\nhtml.golden-immersive.golden-viewport-restored #makar-shared-dock .makar-dock-inner{\n --frame-height:calc(var(--dock-base) + var(--frame-safe));\n --rim-top:calc(var(--frame-height)*.145);\n --rim-bottom:calc(var(--frame-height)*.155);\n --rim-side:3.7%;\n background:none!important;\n}\n#makar-shared-dock .makar-dock-inner::before,\nhtml.golden-immersive #makar-shared-dock .makar-dock-inner::before,\nhtml.golden-immersive.golden-viewport-restored #makar-shared-dock .makar-dock-inner::before{\n background:url('./golden-adventure/assets/nav-premium-v15.webp') center/100% 100% no-repeat!important;\n filter:none!important;\n}\n#makar-shared-dock .makar-dock-slots{\n background:#492510;\n box-shadow:inset 0 1px 3px #2b140c99;\n}\n#makar-shared-dock .makar-dock-slots .makar-dock-selection,\nhtml.golden-immersive.golden-native-clipped #makar-shared-dock .makar-dock-slots .makar-dock-selection,\nhtml.golden-immersive.golden-viewport-restored #makar-shared-dock .makar-dock-slots .makar-dock-selection{\n top:-24px;bottom:-4px;height:auto;\n width:calc(23.664122% + 6px);\n background:url('./golden-adventure/assets/active-tab-matte-v15.webp') center/100% 100% no-repeat!important;\n border:0!important;border-radius:0!important;\n box-shadow:none!important;\n filter:drop-shadow(0 2px 3px #4c270b80);\n pointer-events:none;\n}\n#makar-shared-dock .makar-dock-slots .makar-dock-tab[aria-current=\"page\"] .makar-dock-icon,\nhtml.golden-immersive #makar-shared-dock .makar-dock-slots .makar-dock-tab[aria-current=\"page\"] .makar-dock-icon,\nhtml.golden-immersive.golden-native-clipped #makar-shared-dock .makar-dock-slots .makar-dock-tab[aria-current=\"page\"] .makar-dock-icon{\n filter:drop-shadow(0 2px 2px #4e240e);\n}\n#makar-shared-dock .makar-dock-slots .makar-dock-tab[aria-current=\"page\"] .makar-dock-label{\n text-shadow:0 2px 1px #3b2418;\n}\n@media(orientation:landscape) and (max-height:500px){\n #makar-shared-dock .makar-dock-inner,\n html.golden-immersive #makar-shared-dock .makar-dock-inner,\n html.golden-immersive.golden-viewport-restored #makar-shared-dock .makar-dock-inner{--rim-top:7px;--rim-bottom:8px}\n #makar-shared-dock .makar-dock-slots .makar-dock-selection,\n html.golden-immersive.golden-native-clipped #makar-shared-dock .makar-dock-slots .makar-dock-selection,\n html.golden-immersive.golden-viewport-restored #makar-shared-dock .makar-dock-slots .makar-dock-selection{top:-12px;bottom:0;width:calc(23.664122% + 4px)}\n}\n");
+ // 6px wider lens overlaps neighboring slots by 3px each, never the screen edge.
+ for(const w of [320,360,390,430,540]){
+  const inner=w*.926,normal=inner/5.24,active=normal*1.24;
+  assert.ok(normal>=44);
+  assert.ok(w*.037>=3);
+  for(let i=0;i<5;i++) {
+   const center=i*normal+active/2+w*.037;
+   assert.ok(center-(active+6)/2>=0 && center+(active+6)/2<=w+1e-8);
+  }
+ }
+}
+console.log('Golden dock 1.5: approved warm stone frame and matte gold lens, 3px overlap, existing five-tab routing and viewport preserved.');
