@@ -224,11 +224,7 @@ if (fs.existsSync('makar-premium-matte-spear-vfx.zip')) {
         const indent = found[1];
         const begin = found.index + found[0].length;
         const tail = boardSource.slice(begin);
-        const close = new RegExp('^' + indent + '\\}[ \\t]*\\r?
-} else {
-    console.log('Premium Matte spear archive pending; existing bonuses retained.');
-}
-, 'm').exec(tail);
+        const close = new RegExp('^' + indent + '\\}[ \\t]*\\r?$','m').exec(tail);
         let hitHooks = 0;
         if (close) {
             const body = tail.slice(0, close.index);
