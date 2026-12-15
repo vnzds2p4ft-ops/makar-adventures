@@ -303,7 +303,7 @@ if (fs.existsSync('makar-premium-matte-spear-vfx.zip')) {
     console.log('Premium Matte spear archive pending; existing bonuses retained.');
 }
 
-/* Temporary gameplay shell v1.1 — use the actual atlas-backed GameScreen fields. */
+/* Temporary gameplay shell v1.2 — use the actual atlas-backed GameScreen fields. */
 const temporaryGameplayArchive = 'makar-temporary-gameplay-visual-v1.zip';
 if (fs.existsSync(temporaryGameplayArchive)) {
     const { execFileSync } = await import('node:child_process');
@@ -323,6 +323,7 @@ if (fs.existsSync(temporaryGameplayArchive)) {
         if(matches.length!==1)throw Error('Temporary skin 1.1: '+label+' ('+matches.length+')');
         return value.replace(pattern,replacement);
     };
+    let writesStarted=false;
     try {
         const screenPath='src/screens/GameScreen.ts',shelfPath='src/ui/Shelf.ts',layoutPath='src/ui/PremiumGameplayLayout.ts';
         let screen=read(screenPath),shelf=read(shelfPath),layout=read(layoutPath);
@@ -340,7 +341,7 @@ if (fs.existsSync(temporaryGameplayArchive)) {
         layout=exact(layout,/framePadding\?\s*:\s*(?:\{[^}]+\}|[A-Za-z_$][\w$]*)\s*\)/,m=>m.slice(0,-1)+', temporarySkin = false)','layout parameter');
         layout=exact(layout,/const top = 140 \* hudScale;/,'const top = (temporarySkin ? 179 : 140) * hudScale;','header reserve');
         // Existing default Shelf stays available; only the GameScreen instance opts into this appearance.
-        shelf=exact(shelf,/private readonly base: Container;/,m=>m+'\n    public temporarySkin = false;','visual opt-in');
+        shelf=exact(shelf,/\bclass\s+Shelf\s+extends\s+Container\s*\{/,m=>m+'\n    public temporarySkin = false;','visual opt-in');
         shelf=exact(shelf,/const color = sapphireCellColor\(r, c, rows\);/,'const color = this.temporarySkin ? ((r+c)%2===0 ? 0x383541 : 0x322f3a) : sapphireCellColor(r, c, rows);','charcoal cell base');
         shelf=exact(shelf,/Sprite\.from\('sapphire-cell'\)/,"Sprite.from(this.temporarySkin ? 'temp-game-cell' : 'sapphire-cell')",'cell art');
         shelf=exact(shelf,/cell\.alpha = 0;\s*cell\.visible = false;/,'cell.alpha = this.temporarySkin ? 1 : 0;\n                cell.visible = this.temporarySkin;','cell visibility');
@@ -351,13 +352,16 @@ if (fs.existsSync(temporaryGameplayArchive)) {
             if(!to.startsWith('temp-game-')&&!fs.existsSync(atlas+to))throw Error('Missing existing atlas target: '+to);
         }
         // All anchors and assets validated before any write.
+        writesStarted=true;
         for(const [p,value] of [[screenPath,screen],[shelfPath,shelf],[layoutPath,layout]])fs.writeFileSync(source+p,value);
         for(const [from,to] of Object.entries(replacements))fs.copyFileSync(art+from,atlas+to);
         for(let n=0;n<protectedFiles.length;n++)if(before[n]!==hash(protectedFiles[n]))throw Error('Match3 changed: '+protectedFiles[n]);
-        console.log('Temporary gameplay visual 1.1 installed; original Match3 source hashes unchanged.');
+        console.log('Temporary gameplay visual 1.2 installed; original Match3 source hashes unchanged.');
     } catch(error) {
         // Preflight is transactional for incompatible variants; no partial skin on mismatch.
-        console.warn('Temporary gameplay visual 1.1 preflight: '+error.message);
-        throw error;
+        console.warn('Temporary gameplay visual 1.2: '+error.message);
+        if(writesStarted) throw error;
+        // Incompatible shell: leave the live gameplay source and atlas untouched.
+        console.warn('Temporary skin skipped before writes; previous approved interface retained.');
     }
 }
