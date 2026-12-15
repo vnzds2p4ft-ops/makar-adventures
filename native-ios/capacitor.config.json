@@ -1,0 +1,14 @@
+{
+  "appId": "com.makaradventures.game.beta",
+  "appName": "Makar’s Adventures Beta",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#173e45"
+  },
+  "plugins": {
+    "SystemBars": {
+      "hidden": true
+    }
+  }
+}
