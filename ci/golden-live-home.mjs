@@ -299,3 +299,40 @@ for(const width of [320,360,375,390,414,430,540]){
  assert.ok((active-column)/2<=4.1,'Active plaque must not cover adjacent stone tile');
 }
 console.log('Golden dock final alignment: uniform inactive plaques, narrower active plaque, shared label baseline, full-screen anchor retained.');
+
+
+ // Rebuild the dock's DOM structure, retaining the original state/route controller.
+{
+ const p=root+'public/shared-dock.js';let s=fs.readFileSync(p,'utf8');
+ const anchor="const inner=document.createElement('div');inner.className='makar-dock-inner';nav.append(inner);";
+ assert.equal(s.split(anchor).length,2,'Dock inner anchor');
+ s=s.replace(anchor,anchor+"\n  const slots=document.createElement('div');slots.className='makar-dock-slots';inner.append(slots);");
+ for(const item of ['plate','b']){
+  const old='inner.append('+item+');';assert.equal(s.split(old).length,2,old);s=s.replace(old,'slots.append('+item+');');
+ }
+ fs.writeFileSync(p,s);
+ // Run the resulting actual controller with DOM doubles and all five routes.
+ const vm=await import('node:vm');
+ class Element{
+  constructor(){this.children=[];this.dataset={};this.style={};this.attrs={};this.hidden=false;this.classList={contains:()=>false,add:()=>{}};}
+  append(...x){this.children.push(...x);}setAttribute(k,v){this.attrs[k]=v;}removeAttribute(k){delete this.attrs[k];}
+ }
+ const body=new Element(),selected=[],urls=[];
+ const location={search:'',href:'https://game.example/',origin:'https://game.example',assign:u=>urls.push(u)};
+ const window={matchMedia:()=>({matches:true}),addEventListener:()=>{}};window.parent=window;
+ vm.runInNewContext(s,{window,location,URL,URLSearchParams,document:{body,createElement:()=>new Element(),addEventListener:()=>{}},setTimeout:f=>f()});
+ const dock=window.makarDock;dock.mount(2,i=>{selected.push(i);dock.setActive(i);});
+ const nav=body.children[0],inner=nav.children[0],slots=inner.children[0],plate=slots.children[0],tabs=slots.children.slice(1);
+ assert.equal(slots.className,'makar-dock-slots');assert.equal(tabs.length,5);
+ assert.equal(plate.className,'makar-dock-selection');
+ for(const i of [1,0,3,4,2]){
+  tabs[i].onclick();
+  assert.equal(nav.dataset.active,String(i));
+  assert.equal(tabs.filter(t=>t.attrs['aria-current']==='page').length,1);
+  assert.equal(tabs[i].attrs['aria-current'],'page');
+  assert.equal(slots.children[0],plate);
+ }
+ assert.deepEqual(selected,[1,0,3,4,2]);assert.deepEqual(urls,[]);
+}
+fs.appendFileSync(root+'public/golden-home-polish.css',"\n/* Golden dock v2: an inset five-slot grid inside the approved stone frame.\n   Preserve outer frame, recovered fullscreen viewport and approved warm palette. */\n#makar-shared-dock .makar-dock-inner{\n --rim-top:10px;--rim-bottom:13px;--rim-side:4.3%;\n --frame-safe:0px;\n --slot-height:calc(var(--dock-base) + var(--frame-safe) - var(--rim-top) - var(--rim-bottom));\n --label-size:clamp(9px,2.75vw,13px);\n --label-height:calc(var(--label-size)*1.1);\n --content-bottom:max(6px,calc(var(--frame-safe) - var(--rim-bottom) + 3px));\n --icon-height:clamp(18px,calc(var(--slot-height) - var(--content-bottom) - var(--label-height) - 10px),37px);\n display:block;\n}\nhtml.golden-immersive.golden-viewport-restored #makar-shared-dock .makar-dock-inner{--frame-safe:var(--dock-safe)}\n#makar-shared-dock .makar-dock-slots{\n position:absolute;left:var(--rim-side);right:var(--rim-side);top:var(--rim-top);\n bottom:calc(var(--rim-bottom) - var(--frame-safe));\n display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;\n isolation:isolate;pointer-events:auto;\n}\n#makar-shared-dock .makar-dock-slots .makar-dock-tab,\nhtml.golden-immersive.golden-native-clipped #makar-shared-dock .makar-dock-slots .makar-dock-tab{\n position:relative;min-height:0;height:100%;width:100%;min-width:0;\n padding:0;margin:0;border:0!important;background:transparent!important;\n border-radius:10px;z-index:auto;display:block;overflow:visible;\n}\n#makar-shared-dock .makar-dock-slots .makar-dock-tab::before,\n#makar-shared-dock .makar-dock-slots .makar-dock-tab:first-of-type::before,\n#makar-shared-dock .makar-dock-slots .makar-dock-tab:last-child::before{\n inset:3px 3px 3px;pointer-events:none;\n background:url('./golden-adventure/assets/inactive-tab.webp') center/100% 100% no-repeat;\n}\n#makar-shared-dock .makar-dock-slots .makar-dock-tab[aria-current=page]::before{opacity:0}\n#makar-shared-dock .makar-dock-slots .makar-dock-tab::after{content:none!important}\n/* One matte selection plate. Its gold is a restrained metal gradient,\n   not the old glossy/glowing artwork. It never covers the stone rim. */\n#makar-shared-dock .makar-dock-slots .makar-dock-selection,\nhtml.golden-immersive.golden-native-clipped #makar-shared-dock .makar-dock-slots .makar-dock-selection,\nhtml.golden-immersive.golden-viewport-restored #makar-shared-dock .makar-dock-slots .makar-dock-selection{\n position:absolute;z-index:1;top:0;bottom:0;height:auto;width:calc(20% - 2px);\n border:3px solid transparent!important;border-radius:12px!important;\n background:linear-gradient(155deg,#82502d,#714321 60%,#60381e) padding-box,linear-gradient(155deg,#e2c180,#c29b54 48%,#a47b39 75%,#c7a363) border-box!important;\n box-shadow:inset 0 0 0 1px #54341999,0 1px 3px #3b211f65!important;\n transform:translateX(-50%)!important;\n transition:left .24s cubic-bezier(.2,.75,.3,1);\n pointer-events:none;\n}\n#makar-shared-dock[data-active=\"0\"] .makar-dock-slots .makar-dock-selection{left:10%}\n#makar-shared-dock[data-active=\"1\"] .makar-dock-slots .makar-dock-selection{left:30%}\n#makar-shared-dock[data-active=\"2\"] .makar-dock-slots .makar-dock-selection{left:50%}\n#makar-shared-dock[data-active=\"3\"] .makar-dock-slots .makar-dock-selection{left:70%}\n#makar-shared-dock[data-active=\"4\"] .makar-dock-slots .makar-dock-selection{left:90%}\n#makar-shared-dock .makar-dock-slots .makar-dock-tab .makar-dock-icon,\nhtml.golden-immersive.golden-native-clipped #makar-shared-dock .makar-dock-slots .makar-dock-tab .makar-dock-icon{\n position:absolute;left:50%;bottom:calc(var(--content-bottom) + var(--label-height) + 3px);\n width:min(72%,49px);height:var(--icon-height);max-height:none;\n background-size:contain!important;background-position:center!important;\n transform:translateX(-50%);transform-origin:50% 100%;\n pointer-events:none;z-index:2;\n}\n#makar-shared-dock .makar-dock-slots .makar-dock-tab[aria-current=page] .makar-dock-icon{\n transform:translate(-50%,-1px) scale(1.08);\n}\n#makar-shared-dock .makar-dock-slots .makar-dock-tab .makar-dock-label,\n#makar-shared-dock .makar-dock-slots .makar-dock-tab[aria-current=page] .makar-dock-label{\n position:absolute;left:0;right:0;bottom:var(--content-bottom);\n font-size:var(--label-size);line-height:1.1;text-align:center;\n transform:none!important;pointer-events:none;z-index:2;\n}\n@media(orientation:landscape) and (max-height:500px){\n #makar-shared-dock .makar-dock-inner{--rim-top:7px;--rim-bottom:8px;--label-size:10px;--content-bottom:3px;--icon-height:22px}\n}\n@media(prefers-reduced-motion:reduce){#makar-shared-dock .makar-dock-slots .makar-dock-selection{transition:none}}\n");
+console.log('Golden dock v2: inset five-slot grid, one matte gold active frame, all five controller transitions passed in DOM doubles; approved palette and full-screen geometry retained.');
