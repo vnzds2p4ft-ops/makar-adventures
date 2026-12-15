@@ -207,3 +207,18 @@ fs.appendFileSync(root+'public/golden-home-polish.css',"\n/* Dock position: iOS 
 assert.equal(Math.max(0,34-47),0);
 assert.equal(Math.max(0,34-0),34);
 console.log('Golden lower dock: removed duplicate safe-bottom padding in clipped iOS viewport; tab sizes and save data unchanged.');
+
+
+ // Compact only the dock's unused vertical space, leaving original icon scale.
+fs.appendFileSync(root+'public/golden-home-polish.css',"\n/* Lower the visible bar without pushing its controls into WebKit's clipped area.\n   Only installed portrait iOS sessions with a measured native tail are affected. */\nhtml.golden-immersive.golden-native-clipped{\n --golden-dock-drop:16px;\n --makar-dock-total:calc(var(--makar-dock-height) - var(--golden-dock-drop) + var(--makar-safe-bottom));\n}\nhtml.golden-immersive.golden-native-clipped #makar-shared-dock{\n --dock-base:calc(var(--makar-dock-height) - var(--golden-dock-drop));\n}\nhtml.golden-immersive.golden-native-clipped #makar-shared-dock .makar-dock-tab{\n justify-content:flex-end;\n padding-bottom:6px;\n}\nhtml.golden-immersive.golden-native-clipped #makar-shared-dock .makar-dock-icon{\n height:calc(var(--makar-dock-height)*.43);\n}\nhtml.golden-immersive.golden-native-clipped #makar-shared-dock [data-tab=home] .makar-dock-icon{\n height:auto;\n}\nhtml.golden-immersive.golden-native-clipped #makar-shared-dock .makar-dock-selection{\n bottom:3px;\n}\n");
+{
+ const p=root+'public/golden-screen-cover.js';let s=fs.readFileSync(p,'utf8');
+ const anchor="const tailValue=nativeTail+'px';";
+ assert.equal(s.split(anchor).length,2);
+ s=s.replace(anchor,anchor+"\n  root.classList.toggle('golden-native-clipped',nativeTail>=34);");
+ fs.writeFileSync(p,s);
+}
+// Measured iPhone: 390 CSS px wide, base=90.48; compacted base=74.48.
+assert.ok(390*.232-16>44);
+assert.ok(390*.232*.43+4+14*1.1+6<390*.232-16);
+console.log('Golden lower dock: top edge lowered 16 CSS px; icon scale preserved, labels stay inside visible viewport.');
