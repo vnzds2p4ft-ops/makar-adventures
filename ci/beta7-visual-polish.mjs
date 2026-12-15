@@ -365,3 +365,56 @@ if (fs.existsSync(temporaryGameplayArchive)) {
         console.warn('Temporary skin skipped before writes; previous approved interface retained.');
     }
 }
+
+
+/* Campaign lives: charge only on a terminal loss or confirmed abandonment. */
+{
+    const root='puzzling-potions/';
+    const path=root+'src/match3/Economy.ts';
+    let code=fs.readFileSync(path,'utf8');
+    const exact=(s,a,b,label)=>{
+        if(s.split(a).length!==2)throw Error('Life-on-loss patch mismatch: '+label);
+        return s.replace(a,()=>b);
+    };
+    code=exact(code,
+        'if(reserved){s.lives--;if(!s.nextLifeAt)s.nextLifeAt=this.clock()+LIFE_INTERVAL;this.state=s;this.save();}',
+        '// Admission checks availability; no life or regeneration timer is spent on entry.',
+        'start');
+    code=exact(code,
+        'if(!won){recordOutcome(s.profile,\'loss\');',
+        'if(!won){this.chargeLostLife(ticket,s,now);recordOutcome(s.profile,\'loss\');',
+        'terminal loss');
+    code=exact(code,
+        'if(ticket.reserved){s.lives=Math.min(MAX_LIVES,s.lives+1);if(s.lives===MAX_LIVES)s.nextLifeAt=0;}',
+        '// Wins leave the current life count and existing regeneration timer untouched.',
+        'win');
+    code=exact(code,
+        "const now=this.clock(),s=this.snapshotAt(now);recordOutcome(s.profile,'abandon');",
+        "const now=this.clock(),s=this.snapshotAt(now);this.chargeLostLife(ticket,s,now);recordOutcome(s.profile,'abandon');",
+        'abandon');
+    code=exact(code,'    abandon(ticket:Attempt)',`    /** A paid campaign attempt costs at most one life, only at terminal failure. */
+    private chargeLostLife(ticket:Attempt,s:EconomyState,now:number){
+        if(!ticket.reserved||ticket.practice||s.unlimitedUntil>now||s.lives<=0)return;
+        s.lives--;
+        if(!s.nextLifeAt)s.nextLifeAt=now+LIFE_INTERVAL;
+    }
+    abandon(ticket:Attempt)`,'charge helper');
+    const testPath=root+'scripts/economy-regression.cjs';
+    let tests=fs.readFileSync(testPath,'utf8');
+    tests=exact(tests,'const a=e.begin(1);eq(e.snapshot().lives,4);','const a=e.begin(1);eq(e.snapshot().lives,5);eq(e.snapshot().nextLifeAt,0);','old admission assertion');
+    tests=exact(tests,'const abandoned=e.begin(3);e.abandon(abandoned);','const abandoned=e.begin(3);eq(e.snapshot().lives,3);e.abandon(abandoned);','abandon assertion');
+    tests+=`
+const lifeStore=new Map(), lifeStorage={getItem:k=>lifeStore.get(k)??null,setItem:(k,v)=>lifeStore.set(k,v)};
+let lifeNow=1700000000000, life=new Economy(lifeStorage,()=>lifeNow);
+const a1=life.begin(1);eq(life.snapshot().lives,5);eq(life.snapshot().nextLifeAt,0);
+life.finish(a1,false);eq(life.snapshot().lives,4);const deadline=life.snapshot().nextLifeAt;eq(deadline,lifeNow+LIFE_INTERVAL);
+life.finish(a1,false);life.abandon(a1);eq(life.snapshot().lives,4);
+const a2=life.begin(2);eq(life.snapshot().lives,4);life.finish(a2,true,details);eq(life.snapshot().lives,4);eq(life.snapshot().nextLifeAt,deadline);
+const a3=life.begin(2);life.abandon(a3);life.abandon(a3);eq(life.snapshot().lives,3);eq(life.snapshot().nextLifeAt,deadline);
+const p=life.begin(0);life.finish(p,false);eq(life.snapshot().lives,3);
+eq(life.grantUnlimited(15),true);const u=life.begin(2);lifeNow+=16*60_000;life.finish(u,false);eq(life.snapshot().lives,3);
+console.log('Life-on-loss regression passed: entry, win, loss, abandon, practice, unlimited, regeneration, duplicate finish.');
+`;
+    fs.writeFileSync(path,code);fs.writeFileSync(testPath,tests);
+    console.log('Campaign life-on-loss policy installed: wins and entry free, loss/abandon once.');
+}
