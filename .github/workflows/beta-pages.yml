@@ -1,0 +1,64 @@
+name: Makar Beta - build and publish
+
+on:
+  push:
+    branches: [beta-6-test]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: makar-beta-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/beta-6-test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Extract approved archives and apply existing patches
+        run: |
+          set -euo pipefail
+          unzip -oq makar-beta-6-test-update.zip
+          unzip -oq makar-beta-6-test-update-part2.zip
+          unzip -oq makar-beta-6.5.1-build-fix.zip
+          node ci/beta7-regression-fix.mjs
+          node ci/beta7-visual-polish.mjs
+      - name: Install, format, build and verify
+        working-directory: puzzling-potions
+        run: |
+          set -euo pipefail
+          npm ci
+          npm run format
+          npm run build -- --base=./
+          npm run test:build-output
+          test -s dist/index.html
+      - name: Save test build for GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: puzzling-potions/dist
+          retention-days: 3
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish validated beta
+        id: deployment
+        uses: actions/deploy-pages@v4
