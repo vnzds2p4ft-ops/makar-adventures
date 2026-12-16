@@ -441,6 +441,20 @@ if(fs.existsSync('makar-bomb-vfx-final.zip')){
     const archive='makar-bomb-vfx-final.zip';
     execFileSync('unzip',['-tq',archive],{stdio:'inherit'});
     execFileSync('unzip',['-oq',archive,'bomb-final/*'],{stdio:'inherit'});
+    // J.2.3: adapt only the extracted installer's declaration anchor to the
+    // current GameEffects API. Keep all 58 approved frames and VFX code intact.
+    const bombInstaller='bomb-final/install.mjs';
+    const bombFxSource=fs.readFileSync('puzzling-potions/src/ui/GameEffects.ts','utf8');
+    const oldBombDecl='    private specialVisual(name: string, origin: Match3Position, targets: Match3Position[], spawning: boolean) {';
+    const currentBombDecl='    private specialVisual(name: string, origin: Match3Position, targets: Match3Position[], spawning: boolean, durationMs?: number) {';
+    if(bombFxSource.split(currentBombDecl).length===2){
+        const installer=fs.readFileSync(bombInstaller,'utf8');
+        if(installer.split(oldBombDecl).length!==2)throw Error('Bomb FINAL installer declaration anchor mismatch');
+        fs.writeFileSync(bombInstaller,installer.replace(oldBombDecl,currentBombDecl));
+        console.log('J.2.3: Bomb FINAL installer adapted to durationMs signature; original archive preserved.');
+    }else if(bombFxSource.split(oldBombDecl).length!==2){
+        throw Error('Bomb FINAL: unknown GameEffects declaration');
+    }
     await import('../bomb-final/install.mjs');
 }else{
     console.log('Bomb FINAL asset archive pending; previous bomb art and effects retained.');
