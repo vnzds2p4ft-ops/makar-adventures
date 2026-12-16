@@ -472,3 +472,9 @@ if(fs.existsSync('makar-bomb-vfx-final.zip')){
 }else{
     console.log('Bomb FINAL asset archive pending; previous bomb art and effects retained.');
 }
+
+/* Atlantis J: final texture overlay and optimized isolated Home review. */
+{
+    const {execFileSync}=await import('node:child_process');
+    execFileSync(process.execPath,['ci/atlantis-j-integration.mjs','--apply-on-build-checkout'],{stdio:'inherit'});
+}
