@@ -170,14 +170,39 @@ try{
     }
     place(entry(main,'D10_play_arrow.png'),562,1080,39,48);
     assert.equal(entry(main,'D10_play_arrow.png').x+entry(main,'D10_play_arrow.png').width/2,entry(main,'D09_play_golden_frame.png').x+entry(main,'D09_play_golden_frame.png').width/2);
-    for(const nav of geoLayout.navigation){
+    // J.9.6: a single set of slot boundaries governs seats, frames, icons and hit targets.
+    const navEdges=geoLayout.navigation.map((_,active)=>{
+      if(active===2)return [0,145,264,444,560,709];
+      const out=[0];for(let i=0;i<5;i++)out.push(i===4?709:out[i]+(i===active?180:132));return out;
+    });
+    geoLayout.navEdges=navEdges;
+    const seatNames=['E02_map_tab_seating.png','E03_ranking_tab_seating.png','E04_home_tab_seating.png','E05_team_tab_seating.png','E06_shop_tab_seating.png'];
+    const iconNames=['F05_map_icon.png','F06_ranking_podium.png','F07_R2_home_temple.png','F08_team_icon.png','F09_shop_storefront.png'];
+    const navFrameX=[];
+    for(const [active,nav] of geoLayout.navigation.entries()){
+      const edges=navEdges[active],center=i=>(edges[i]+edges[i+1])/2;
+      const frameX=Math.max(0,Math.min(529,Math.round(center(active)-90)));
+      navFrameX.push(frameX);
       for(const e of nav){
-        if(e.kind==='fixed'&&(e.asset.endsWith('/E01_bottom_stone_navigation_base.png')||e.asset.endsWith('/E01_R2_inner_backing.png')))place(e,e.x,e.y-7,e.width,e.height+7);
-        else if(e.kind==='active')place(e,e.x,e.y+30,e.width,e.height-8);
-        else if(e.kind==='active icon')place(e,e.x,e.y+24,e.width,e.height);
-        else if(e.kind==='inactive icon')place(e,e.x,e.y+10,e.width,e.height);
+        if(e.kind==='fixed'&&(e.asset.endsWith('/E01_bottom_stone_navigation_base.png')||e.asset.endsWith('/E01_R2_inner_backing.png')))place(e,0,1367,709,169);
+        else if(e.kind==='fixed'){
+          const i=seatNames.findIndex(n=>e.asset.endsWith('/'+n));assert.ok(i>=0,'J.9.6 seat '+e.asset);
+          const l=Math.max(19,edges[i]+4),rr=Math.min(690,edges[i+1]-4);
+          place(e,l,1404,rr-l,103);
+        }else if(e.kind==='active')place(e,frameX,1335,180,201);
+        else if(e.kind==='active icon'||e.kind==='inactive icon'){
+          const i=iconNames.findIndex(n=>e.asset.endsWith('/'+n));assert.ok(i>=0,'J.9.6 icon '+e.asset);
+          const on=i===active;
+          const limitW=on?108:Math.min(90,edges[i+1]-edges[i]-24),limitH=on?94:74;
+          const ratio=Math.min(limitW/e.width,limitH/e.height);
+          const w=Math.round(e.width*ratio),h=Math.round(e.height*ratio);
+          place(e,Math.round(center(i)-w/2),Math.round((on?1413:1453)-h/2),w,h);
+        }
       }
+      for(const e of nav.filter(e=>e.kind==='active'))assert.equal(e.y+e.height,1536);
+      for(let i=0;i<5;i++){const e=entry(nav,iconNames[i]);assert.ok(Math.abs(e.x+e.width/2-center(i))<=.5);}
     }
+    assert.equal(entry(geoLayout.navigation[2],iconNames[2]).width,108);
     fs.writeFileSync(geometryFile,JSON.stringify(geoLayout,null,2)+'\n');
     const rendererFile=path.join(review,'atlantis-home.mjs');
     let renderer=fs.readFileSync(rendererFile,'utf8');
@@ -189,7 +214,7 @@ try{
     renderer=replaceOne(renderer,"lines.drawImage(images.get(pz.outlines),0,0,pw,ph);lines.globalCompositeOperation='destination-in';lines.drawImage(palace.canvas,0,0);lines.globalCompositeOperation='source-over';puzzle.drawImage(lines.canvas,0,0);","lines.drawImage(images.get(pz.outlines),0,0,pw,ph);",'J.6 full outlines');
     renderer=replaceOne(renderer,"drawEntry(ctx,ePalace);rebuildPuzzle();ctx.drawImage(puzzle.canvas,px,py);\n for(const e of manifest.environment.slice(2,6))drawEntry(ctx,e);","drawEntry(ctx,ePalace);for(const e of manifest.environment.slice(2,4))drawEntry(ctx,e);rebuildPuzzle();\n // J.9.4: use one continuous row mapping for both the 25 masks and their original outlines.\n const profile=[[0,178,531],[.19,169,540],[.36,125,584],[.51,93,616],[.76,86,623],[.90,116,593],[1,185,524]];\n function spanAt(t){let j=1;while(j<profile.length-1&&t>profile[j][0])j++;const a=profile[j-1],b=profile[j],u=clamp((t-a[0])/(b[0]-a[0]),0,1),v=u*u*(3-2*u);return [a[1]+(b[1]-a[1])*v,a[2]+(b[2]-a[2])*v];}\n function drawPuzzleLayer(layer,opacity){ctx.save();ctx.globalAlpha=opacity;const step=2;for(let y=0;y<ph;y+=step){const sh=Math.min(step,ph-y),[l,r]=spanAt((y+sh/2)/ph);ctx.drawImage(layer,0,y,pw,sh,l,py+y,r-l,sh);}ctx.restore();}\n drawPuzzleLayer(puzzle.canvas,.96);drawPuzzleLayer(lines.canvas,.95);\n for(const e of manifest.environment.slice(4,6))drawEntry(ctx,e);",'J.6 reference puzzle layering');
     renderer=replaceOne(renderer,"[[36,190,342,479][i],1045+mainShift,[139,138,138,205][i],142]","[[30,187,335,479][i],1055+mainShift,[150,145,145,205][i],142]",'J.6 action hit zones');
-    renderer=replaceOne(renderer,"...Array.from({length:5},(_,i)=>({name:'tab',index:i,box:[i*W/5,1404+delta+navShift,W/5,Math.max(0,safeBottom-(1404+delta+navShift))]}))","...Array.from({length:5},(_,i)=>{const active=i===labels(state).active;const edges=labels(state).active===2?[0,145,264,444,560,709]:[0,W/5,2*W/5,3*W/5,4*W/5,W];const top=(active?1343:1404)+delta+navShift;return {name:'tab',index:i,box:[edges[i],top,edges[i+1]-edges[i],Math.max(0,safeBottom-top)]};})",'J.6 navigation hit zones');
+    renderer=replaceOne(renderer,"...Array.from({length:5},(_,i)=>({name:'tab',index:i,box:[i*W/5,1404+delta+navShift,W/5,Math.max(0,safeBottom-(1404+delta+navShift))]}))","...Array.from({length:5},(_,i)=>{const active=i===labels(state).active;const edges=manifest.navEdges[labels(state).active];const top=(active?1335:1404)+delta;return {name:'tab',index:i,box:[edges[i],top,edges[i+1]-edges[i],Math.max(0,safeBottom-top)]};})",'J.6 navigation hit zones');
     renderer=replaceOne(renderer,"for(const e of manifest.foreground){if(e===charEntry)ctx.drawImage(character.canvas,e.x,e.y);else drawEntry(ctx,e);}","// J.9.3: small, scene-local contact shadows using existing PNG layers.\n function contactShade(cx,cy,rx,ry,alpha,color='29,21,15'){ctx.save();ctx.translate(cx,cy);ctx.scale(rx,ry);const shade=ctx.createRadialGradient(0,0,0,0,0,1);shade.addColorStop(0,'rgba('+color+','+alpha+')');shade.addColorStop(.6,'rgba('+color+','+(alpha*.55)+')');shade.addColorStop(1,'rgba('+color+',0)');ctx.fillStyle=shade;ctx.fillRect(-1,-1,2,2);ctx.restore();}\n for(const e of manifest.foreground){\n   if(e===charEntry){contactShade(467,963,53,10,.34);contactShade(263,1018,46,9,.22,'5,64,76');ctx.drawImage(character.canvas,e.x,e.y);}\n   else {if(e.asset.endsWith('/G05_foreground_support_elements.png')&&e.width===78)contactShade(e.x+e.width/2,e.y+e.height-4,37,7,.35,'8,56,65');drawEntry(ctx,e);if(e.asset.endsWith('/G04_front_rock.png'))contactShade(469,961,47,8,.18);}\n }",'J.9.3 foreground contact shading');
     assert.deepEqual([hero.clip.x_max,hero.clip.y_start,hero.clip.y_end],[331,1001,1021]);
     assert.equal(entry(foreground,'G02_trident_coin.png').x,427);
@@ -200,7 +225,8 @@ try{
     assert.ok(geoLayout.puzzle.mask_paths.every(name=>fs.existsSync(path.join(review,'assets',name))),'J.9.4 approved puzzle masks missing');
     console.log('Atlantis J.9.4: continuous puzzle geometry, same masks and reveal order; no source artwork replaced.');
     assert.deepEqual([hero.x,hero.y,hero.width,hero.height],[192,515,331,523]);
-    assert.equal(geoLayout.navigation[2].find(e=>e.kind==='active').y,1343);
+    assert.equal(geoLayout.navigation[2].find(e=>e.kind==='active').y,1335);
+    renderer=replaceOne(renderer,"const interactive=e.kind!=='fixed';","const interactive=e.kind==='active icon'||e.kind==='inactive icon';",'J.9.6 keep stone and active frame at physical bottom');
     fs.writeFileSync(rendererFile,renderer);
     console.log('Atlantis J.8 reference refinement: submerged boot, rounded puzzle silhouette, platform, dock and typography.');
     const typography=path.join(review,'atlantis-typography.mjs');
@@ -218,7 +244,7 @@ try{
     type=replaceOne(type,"[200,1129,119,32],29","[200,1141,119,28],24",'J.8 tournament lettering');
     type=replaceOne(type,"[348,1129,119,32],29","[348,1141,119,28],24",'J.8 events lettering');
     type=replaceOne(type,"[515,1122,134,40],38","[515,1133,133,36],32",'J.8 play lettering');
-    type=replaceOne(type,"[TAB_X[active]+19,1484,142,34],33","[TAB_X[active]+19,1484,142,34],31",'J.8 navigation lettering');
+    type=replaceOne(type,"[TAB_X[active]+19,1484,142,34],33","[TAB_X[active]+19,1467,142,32],26",'J.8 navigation lettering');
     type=replaceOne(type,"[188,184,68,30],29","[192,186,62,26],23","J.9.1 coins");
     type=replaceOne(type,"[316,180,43,38],35","[316,183,43,32],30","J.9.1 heart number");
     type=replaceOne(type,"[373,185,76,29],23","[374,187,73,25],18","J.9.1 lives status");
@@ -229,6 +255,8 @@ try{
     type=replaceOne(type,"heart:{top:'#fff7df',bottom:'#f2d09e',outline:'#8d271c',depth:'#ae4830',stroke:.07,extrude:.055}","heart:{top:'#fffaf0',bottom:'#f5d6a4',outline:'#641a13',depth:'#91301f',stroke:.09,extrude:.045}","J.9.1 heart contrast");
     type=replaceOne(type,"button:{top:'#fff9e8',bottom:'#f0d3a1',outline:'#5c301a',depth:'#97613c',stroke:.09,extrude:.055}","button:{top:'#fffcef',bottom:'#efc78d',outline:'#3d1c0e',depth:'#75451f',stroke:.11,extrude:.05}",'J.9.5 button label contrast');
     type=replaceOne(type,"play:{top:'#fff9d6',bottom:'#e7d590',outline:'#365c15',depth:'#61821e',stroke:.08,extrude:.065}","play:{top:'#fffbe2',bottom:'#e8d18d',outline:'#263d13',depth:'#40521c',stroke:.10,extrude:.05}",'J.9.5 play label contrast');
+    type=replaceOne(type,'export const TAB_X=[2,123,264,409,527];','export const TAB_X='+JSON.stringify(navFrameX)+';','J.9.6 label centers');
+    type=replaceOne(type,"active:{top:'#fff3a0',bottom:'#eaa02d',outline:'#643214',depth:'#aa601e',stroke:.085,extrude:.065}","active:{top:'#fff4b4',bottom:'#f1b240',outline:'#4a220d',depth:'#82400f',stroke:.11,extrude:.055}",'J.9.6 active label contrast');
     fs.writeFileSync(typography,type);
     execFileSync(process.execPath,['--check',typography],{stdio:'inherit'});
     execFileSync(process.execPath,['--check',path.join(review,'atlantis-home.mjs')],{stdio:'inherit'});
