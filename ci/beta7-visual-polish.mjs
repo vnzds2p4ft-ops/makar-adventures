@@ -455,6 +455,19 @@ if(fs.existsSync('makar-bomb-vfx-final.zip')){
     }else if(bombFxSource.split(oldBombDecl).length!==2){
         throw Error('Bomb FINAL: unknown GameEffects declaration');
     }
+    // Older packaged Match3Piece variants have no TNT flag; adapt the
+    // installer anchor without modifying the approved sequence or its timing.
+    const bombPieceSource=fs.readFileSync('puzzling-potions/src/match3/Match3Piece.ts','utf8');
+    const longChargeLine="        const bomb = this.name === 'special-blast' || this.name === 'special-tnt';";
+    const shortChargeLine="        const bomb = this.name === 'special-blast';";
+    if(bombPieceSource.split(shortChargeLine).length===2 && !bombPieceSource.includes(longChargeLine)){
+        const installer=fs.readFileSync(bombInstaller,'utf8');
+        if(installer.split(longChargeLine).length!==2)throw Error('Bomb FINAL installer charge anchor mismatch');
+        fs.writeFileSync(bombInstaller,installer.replace(longChargeLine,shortChargeLine));
+        console.log('J.2.3: Bomb FINAL installer adapted to single-bomb charge declaration.');
+    }else if(bombPieceSource.split(longChargeLine).length!==2){
+        throw Error('Bomb FINAL: unknown Match3Piece charge declaration');
+    }
     await import('../bomb-final/install.mjs');
 }else{
     console.log('Bomb FINAL asset archive pending; previous bomb art and effects retained.');
