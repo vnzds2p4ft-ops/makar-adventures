@@ -435,28 +435,13 @@ console.log('Life-on-loss regression passed: entry, win, loss, abandon, practice
     console.log('Campaign life-on-loss policy installed: wins and entry free, loss/abandon once.');
 }
 
-/* Bomb VFX 1.0: visual-only charge and amber explosion; no changes to blast targets or pop timing. */
-{
-    const root='puzzling-potions/src/';
-    const piecePath=root+'match3/Match3Piece.ts', effectsPath=root+'ui/GameEffects.ts';
-    let piece=fs.readFileSync(piecePath,'utf8'), effects=fs.readFileSync(effectsPath,'utf8');
-    const one=(s,a,b,label)=>{
-        if(s.split(a).length!==2)throw Error('Bomb VFX 1.0 anchor: '+label);
-        return s.replace(a,()=>b);
-    };
-    const chargeLine="        const bomb = this.name === 'special-blast' || this.name === 'special-tnt';";
-    const bombCharge="        if (this.name === 'special-blast') {\n            const version=this.animationVersion;\n            const fuse=new BombFuseGraphics();\n            fuse.eventMode='none';\n            this.addChild(fuse);\n            const baseRotation=this.rotation;\n            const size=Math.max(1,this.image.height);\n            const drawFuse=()=>{\n                if(version!==this.animationVersion || fuse.destroyed)return;\n                const t=Math.max(0,Math.min(1,(this.scale.x-1)/.27));\n                this.rotation=baseRotation+Math.sin(t*Math.PI*2)*.19;\n                const x=size*.10, y=-size*.37;\n                const flicker=.78+.22*Math.sin(t*48);\n                fuse.clear().circle(x,y,size*.065*flicker).fill({color:0xffa52b,alpha:.46});\n                fuse.circle(x,y,size*.034*flicker).fill({color:0xffedb0,alpha:.95});\n                for(let n=0;n<5;n++){\n                    const angle=n*Math.PI*2/5+t*5, reach=size*(.06+.08*((n+t*3)%1));\n                    fuse.moveTo(x+Math.cos(angle)*size*.03,y+Math.sin(angle)*size*.03)\n                        .lineTo(x+Math.cos(angle)*reach,y+Math.sin(angle)*reach)\n                        .stroke({color:n%2?0xffa13d:0xffe1a1,width:size*.012,alpha:.88,cap:'round'});\n                }\n            };\n            try {\n                drawFuse();\n                await gsap.to(this.scale,{x:1.27,y:1.27,duration:.32,ease:'sine.inOut',onUpdate:drawFuse});\n            } finally {\n                if(version===this.animationVersion)this.rotation=baseRotation;\n                if(!fuse.destroyed){fuse.parent?.removeChild(fuse);fuse.destroy();}\n            }\n            return;\n        }\n";
-    const bombExplosion="        // The bomb still damages exactly the cells provided by the existing special.\n        if(!spawning && name==='special-blast'){\n            const b=this.game.match3.board, tile=b.tileSize;\n            const p=b.getViewPositionByGridPosition(origin);\n            const valid=targets.filter(v=>v.row>=0&&v.column>=0&&v.row<b.rows&&v.column<b.columns);\n            const extent=Math.max(tile,...valid.map(v=>{\n                const q=b.getViewPositionByGridPosition(v);\n                return Math.hypot(q.x-p.x,q.y-p.y);\n            }));\n            this.soft(p,0xfff0c3,tile*1.6,145,.92);\n            this.soft(p,0xffb54c,tile*2.8,250,.82);\n            this.pulse(p,0xffc26a,extent+tile*.25,1.12,310);\n            this.burst(p,0xffbf50,18,1.15);\n            this.burst(p,0xffe2a0,8,.74);\n            for(let i=0;i<8;i++){\n                const angle=i*Math.PI/4, dx=Math.cos(angle),dy=Math.sin(angle);\n                const q={x:p.x+dx*tile*.23,y:p.y+dy*tile*.23};\n                this.soft(q,i%2?0xc18d62:0x94745a,tile*(.75+.10*(i%3)),390,.42,true,55,dx*tile*1.25,dy*tile*1.25-tile*.35);\n            }\n            this.shakePower=Math.max(this.shakePower,3.4);\n            this.shakeAge=240;\n            throttle('makar-special-vfx',95,()=>sfx.play('common/sfx-special.wav',{volume:.55}));\n            return;\n        }\n";
-    const visualDecl='    private specialVisual(name: string, origin: Match3Position, targets: Match3Position[], spawning: boolean) {';
-    // Preflight all anchors before writing either file; incompatible variants retain existing effects.
-    if(piece.split(chargeLine).length===2 && effects.split(visualDecl).length===2 &&
-       /\bprivate\s+animationVersion\b/.test(piece) && /\bprivate\s+soft\(/.test(effects) &&
-       /\bprivate\s+burst\(/.test(effects) && /\bprivate\s+pulse\(/.test(effects)){
-        piece=one(piece,chargeLine,bombCharge+chargeLine,'charge');
-        piece="import { Graphics as BombFuseGraphics } from 'pixi.js';\n"+piece;
-        effects=one(effects,visualDecl,visualDecl+'\n'+bombExplosion,'explosion');
-        fs.writeFileSync(piecePath,piece);
-        fs.writeFileSync(effectsPath,effects);
-        console.log('Bomb VFX 1.0: fuse, charge wobble, amber blast, smoke; original blast area unchanged.');
-    }else console.warn('Bomb VFX 1.0 skipped: incompatible archive; original visual retained.');
+/* Bomb VFX 1.0 FINAL — install approved PNG sequence only when the final asset archive is present. */
+if(fs.existsSync('makar-bomb-vfx-final.zip')){
+    const {execFileSync}=await import('node:child_process');
+    const archive='makar-bomb-vfx-final.zip';
+    execFileSync('unzip',['-tq',archive],{stdio:'inherit'});
+    execFileSync('unzip',['-oq',archive,'bomb-final/*'],{stdio:'inherit'});
+    await import('../bomb-final/install.mjs');
+}else{
+    console.log('Bomb FINAL asset archive pending; previous bomb art and effects retained.');
 }
