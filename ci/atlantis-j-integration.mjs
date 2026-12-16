@@ -1,5 +1,5 @@
 // Atlantis J staged integration. Standalone, not invoked by the live Render build.
-// Run from repository root with both package parts. Default mode is read-only.
+// Run from repository root with all six small package parts. Default mode is read-only.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 
 const repo=process.cwd();
-const archives=[1,2].map(n=>path.join(repo,'makar-atlantis-j-integration-part'+n+'.zip'));
+const archives=Array.from({length:6},(_,i)=>path.join(repo,'makar-atlantis-j-small-'+String(i+1).padStart(2,'0')+'.zip'));
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'makar-atlantis-j-'));
 const apply=process.argv.includes('--apply-on-build-checkout');
 const root=path.join(repo,'puzzling-potions');
