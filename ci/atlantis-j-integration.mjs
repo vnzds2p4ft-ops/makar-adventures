@@ -143,7 +143,16 @@ try{
     place(entry(foreground,'G04_front_rock.png'),358,950,234,110);
     const ripples=foreground.filter(e=>e.asset.endsWith('/G05_foreground_support_elements.png')).find(e=>e.width===161);
     assert.ok(ripples,'J.6 waterline ripple');
-    place(ripples,196,1007,164,31);
+    // J.9.3: register the coin behind the fingers and ground the foreground props.
+    place(entry(foreground,'G02_trident_coin.png'),427,606,92,94);
+    // Fade only the submerged boot, leaving the raised foot untouched.
+    hero.clip={...hero.clip,x_max:331,y_start:1001,y_end:1021};
+    place(ripples,196,1006,140,29);
+    const star=foreground.find(e=>e.asset.endsWith('/G05_foreground_support_elements.png')&&e.width===80);
+    assert.ok(star,'J.9.3 starfish source');
+    place(star,126,1017,78,48);
+    place(entry(geoLayout.environment,'H01_poseidon_left.png'),9,316,150,188);
+    assert.equal(hero.clip.type,'waterline_alpha_fade');
     // Reference puzzle spans the architecture and water, not just the palace alpha.
     geoLayout.puzzle.box=[62,345,584,665];
     geoLayout.puzzle.clip_to='reference scene silhouette; hero and statues drawn above';
@@ -175,6 +184,10 @@ try{
     renderer=replaceOne(renderer,"drawEntry(ctx,ePalace);rebuildPuzzle();ctx.drawImage(puzzle.canvas,px,py);\n for(const e of manifest.environment.slice(2,6))drawEntry(ctx,e);","drawEntry(ctx,ePalace);for(const e of manifest.environment.slice(2,4))drawEntry(ctx,e);rebuildPuzzle();\n ctx.save();ctx.beginPath();ctx.moveTo(180,345);ctx.lineTo(529,345);ctx.lineTo(529,392);ctx.bezierCurveTo(507,379,503,415,523,416);ctx.bezierCurveTo(537,412,529,429,529,472);ctx.lineTo(545,472);ctx.bezierCurveTo(566,450,583,479,567,493);ctx.lineTo(573,584);ctx.lineTo(594,584);ctx.bezierCurveTo(575,607,612,622,615,601);ctx.lineTo(615,879);ctx.lineTo(534,879);ctx.bezierCurveTo(515,862,502,889,519,899);ctx.lineTo(531,1009);ctx.lineTo(110,1009);ctx.lineTo(110,882);ctx.lineTo(90,882);ctx.lineTo(90,584);ctx.lineTo(127,584);ctx.bezierCurveTo(144,569,150,592,136,603);ctx.lineTo(136,475);ctx.lineTo(180,475);ctx.lineTo(180,438);ctx.bezierCurveTo(201,454,208,416,190,417);ctx.bezierCurveTo(171,425,180,399,180,345);ctx.closePath();ctx.clip();ctx.globalAlpha=.90;ctx.drawImage(puzzle.canvas,px,py);ctx.globalAlpha=.90;ctx.drawImage(lines.canvas,px,py);ctx.restore();\n for(const e of manifest.environment.slice(4,6))drawEntry(ctx,e);",'J.6 reference puzzle layering');
     renderer=replaceOne(renderer,"[[36,190,342,479][i],1045+mainShift,[139,138,138,205][i],142]","[[30,187,335,479][i],1045+mainShift,[150,145,145,205][i],142]",'J.6 action hit zones');
     renderer=replaceOne(renderer,"...Array.from({length:5},(_,i)=>({name:'tab',index:i,box:[i*W/5,1404+delta+navShift,W/5,Math.max(0,safeBottom-(1404+delta+navShift))]}))","...Array.from({length:5},(_,i)=>{const active=i===labels(state).active;const edges=labels(state).active===2?[0,145,264,444,560,709]:[0,W/5,2*W/5,3*W/5,4*W/5,W];const top=(active?1343:1404)+delta+navShift;return {name:'tab',index:i,box:[edges[i],top,edges[i+1]-edges[i],Math.max(0,safeBottom-top)]};})",'J.6 navigation hit zones');
+    renderer=replaceOne(renderer,"for(const e of manifest.foreground){if(e===charEntry)ctx.drawImage(character.canvas,e.x,e.y);else drawEntry(ctx,e);}","// J.9.3: small, scene-local contact shadows using existing PNG layers.\n function contactShade(cx,cy,rx,ry,alpha,color='29,21,15'){ctx.save();ctx.translate(cx,cy);ctx.scale(rx,ry);const shade=ctx.createRadialGradient(0,0,0,0,0,1);shade.addColorStop(0,'rgba('+color+','+alpha+')');shade.addColorStop(.6,'rgba('+color+','+(alpha*.55)+')');shade.addColorStop(1,'rgba('+color+',0)');ctx.fillStyle=shade;ctx.fillRect(-1,-1,2,2);ctx.restore();}\n for(const e of manifest.foreground){\n   if(e===charEntry){contactShade(467,963,53,10,.34);contactShade(263,1018,46,9,.22,'5,64,76');ctx.drawImage(character.canvas,e.x,e.y);}\n   else {if(e.asset.endsWith('/G05_foreground_support_elements.png')&&e.width===78)contactShade(e.x+e.width/2,e.y+e.height-4,37,7,.35,'8,56,65');drawEntry(ctx,e);if(e.asset.endsWith('/G04_front_rock.png'))contactShade(469,961,47,8,.18);}\n }",'J.9.3 foreground contact shading');
+    assert.deepEqual([hero.clip.x_max,hero.clip.y_start,hero.clip.y_end],[331,1001,1021]);
+    assert.equal(entry(foreground,'G02_trident_coin.png').x,427);
+    assert.equal(entry(geoLayout.environment,'H01_poseidon_left.png').x,9);
     assert.deepEqual(geoLayout.puzzle.box,[62,345,584,665]);
     assert.deepEqual([hero.x,hero.y,hero.width,hero.height],[192,515,331,523]);
     assert.equal(geoLayout.navigation[2].find(e=>e.kind==='active').y,1343);
