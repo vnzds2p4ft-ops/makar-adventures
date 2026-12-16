@@ -124,6 +124,11 @@ try{
       const matches=list.filter(e=>e.asset.endsWith('/'+name));
       assert.equal(matches.length,1,'J.6 layout anchor '+name);return matches[0];
     };
+    // J.9.1: top HUD geometry only. Original approved assets remain unchanged.
+    place(entry(geoLayout.top,'A08_settings_gear.png'),648,187,30,30);
+    place(entry(geoLayout.top,'A06_avatar_frame.png'),10,136,126,126);
+    place(entry(geoLayout.top,'J1_A09_avatar_portrait.png'),21,147,104,104);
+    assert.equal(entry(geoLayout.top,'A06_avatar_frame.png').width,entry(geoLayout.top,'A06_avatar_frame.png').height);
     const foreground=geoLayout.foreground;
     const hero=entry(foreground,'G01_makar_character.png');
     // Expand the hero and keep the original pose, coin and straps registered to it.
@@ -181,12 +186,20 @@ try{
     type=replaceOne(type,"[48,1129,115,32]","[44,1129,122,32]",'J.6 tasks label alignment');
     type=replaceOne(type,"[201,1129,115,32]","[200,1129,119,32]",'J.6 tournament label alignment');
     type=replaceOne(type,"[353,1129,115,32]","[348,1129,119,32]",'J.6 events label alignment');
-    type=replaceOne(type,"[248,244,211,39],39","[248,246,211,37],36",'J.8 world lettering');
+    type=replaceOne(type,"[248,244,211,39],39","[248,247,211,35],32",'J.9.1 world lettering');
     type=replaceOne(type,"[44,1129,122,32],29","[44,1130,122,30],27",'J.8 tasks lettering');
     type=replaceOne(type,"[200,1129,119,32],29","[200,1130,119,30],27",'J.8 tournament lettering');
     type=replaceOne(type,"[348,1129,119,32],29","[348,1130,119,30],27",'J.8 events lettering');
     type=replaceOne(type,"[515,1122,134,40],38","[515,1122,134,40],35",'J.8 play lettering');
     type=replaceOne(type,"[TAB_X[active]+19,1484,142,34],33","[TAB_X[active]+19,1484,142,34],31",'J.8 navigation lettering');
+    type=replaceOne(type,"[188,184,68,30],29","[192,186,62,26],23","J.9.1 coins");
+    type=replaceOne(type,"[316,180,43,38],35","[316,183,43,32],30","J.9.1 heart number");
+    type=replaceOne(type,"[373,185,76,29],23","[374,187,73,25],18","J.9.1 lives status");
+    type=replaceOne(type,"[524,184,56,30],29","[527,186,50,26],23","J.9.1 gems");
+    type=replaceOne(type,"[442,302,65,27],27","[442,303,65,25],24","J.9.1 progress");
+    type=replaceOne(type,"title:{top:'#fff5d4',bottom:'#e9bc7c',outline:'#693713',depth:'#a96c37',stroke:.075,extrude:.06}","title:{top:'#fff9df',bottom:'#e5ac62',outline:'#48230e',depth:'#79451f',stroke:.095,extrude:.05}","J.9.1 title contrast");
+    type=replaceOne(type,"number:{top:'#fffbed',bottom:'#f1d6aa',outline:'#603018',depth:'#a66a3d',stroke:.075,extrude:.055}","number:{top:'#fffdf2',bottom:'#efd2a0',outline:'#40200e',depth:'#74401f',stroke:.095,extrude:.045}","J.9.1 number contrast");
+    type=replaceOne(type,"heart:{top:'#fff7df',bottom:'#f2d09e',outline:'#8d271c',depth:'#ae4830',stroke:.07,extrude:.055}","heart:{top:'#fffaf0',bottom:'#f5d6a4',outline:'#641a13',depth:'#91301f',stroke:.09,extrude:.045}","J.9.1 heart contrast");
     fs.writeFileSync(typography,type);
     execFileSync(process.execPath,['--check',typography],{stdio:'inherit'});
     execFileSync(process.execPath,['--check',path.join(review,'atlantis-home.mjs')],{stdio:'inherit'});
