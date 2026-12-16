@@ -186,9 +186,11 @@ try{
     for(const name of ['D06_play_inner_fill_green.png','D09_play_golden_frame.png']){
       const e=entry(main,name);place(e,e.x,e.y+10,e.width,e.height);
     }
-    place(entry(main,'D10_play_arrow.png'),562,1090,39,48);
-    assert.equal(entry(main,'D10_play_arrow.png').x+entry(main,'D10_play_arrow.png').width/2,entry(main,'D09_play_golden_frame.png').x+entry(main,'D09_play_golden_frame.png').width/2);
-    // J.9.6: a single set of slot boundaries governs seats, frames, icons and hit targets.
+    // J.11.2: optical centering of the asymmetric triangle, not its bounding rectangle.
+    place(entry(main,'D10_play_arrow.png'),568,1090,39,48);
+    assert.equal(entry(main,'D10_play_arrow.png').x+entry(main,'D10_play_arrow.png').width/2,entry(main,'D09_play_golden_frame.png').x+entry(main,'D09_play_golden_frame.png').width/2+6);
+    // J.11.1: fit seating to the actual transparent stone aperture, with full-bleed outer stone.
+    // Hit boxes remain full-width; only the artwork is inset.
     const navEdges=geoLayout.navigation.map((_,active)=>{
       if(active===2)return [0,145,264,444,560,709];
       const out=[0];for(let i=0;i<5;i++)out.push(i===4?709:out[i]+(i===active?180:132));return out;
@@ -197,27 +199,32 @@ try{
     const seatNames=['E02_map_tab_seating.png','E03_ranking_tab_seating.png','E04_home_tab_seating.png','E05_team_tab_seating.png','E06_shop_tab_seating.png'];
     const iconNames=['F05_map_icon.png','F06_ranking_podium.png','F07_R2_home_temple.png','F08_team_icon.png','F09_shop_storefront.png'];
     const navFrameX=[];
+    const dock={x:-30,y:1367,width:769,height:169};
+    // Stone PNG opening is approximately x=6%..94%, y=31%..82% of its bounds.
+    const seatInner={left:16,right:693,top:1419,bottom:1504};
     for(const [active,nav] of geoLayout.navigation.entries()){
-      const edges=navEdges[active],seatBounds=i=>[Math.max(12,edges[i]+3),Math.min(697,edges[i+1]-3)],center=i=>{const [l,r]=seatBounds(i);return i===active?(edges[i]+edges[i+1])/2:(l+r)/2;};
+      const edges=navEdges[active],seatBounds=i=>[Math.max(seatInner.left,edges[i]+2),Math.min(seatInner.right,edges[i+1]-2)],center=i=>{const [l,r]=seatBounds(i);return i===active?(edges[i]+edges[i+1])/2:(l+r)/2;};
       const frameX=Math.max(0,Math.min(529,Math.round(center(active)-90)));
       navFrameX.push(frameX);
       for(const e of nav){
-        if(e.kind==='fixed'&&(e.asset.endsWith('/E01_bottom_stone_navigation_base.png')||e.asset.endsWith('/E01_R2_inner_backing.png')))place(e,-14,1367,737,169);
+        if(e.kind==='fixed'&&(e.asset.endsWith('/E01_bottom_stone_navigation_base.png')||e.asset.endsWith('/E01_R2_inner_backing.png')))place(e,dock.x,dock.y,dock.width,dock.height);
         else if(e.kind==='fixed'){
           const i=seatNames.findIndex(n=>e.asset.endsWith('/'+n));assert.ok(i>=0,'J.9.6 seat '+e.asset);
           const [l,rr]=seatBounds(i);
-          place(e,l,1403,rr-l,104);
+          place(e,l,seatInner.top,rr-l,seatInner.bottom-seatInner.top);
         }else if(e.kind==='active')place(e,frameX,1320,180,216);
         else if(e.kind==='active icon'||e.kind==='inactive icon'){
           const i=iconNames.findIndex(n=>e.asset.endsWith('/'+n));assert.ok(i>=0,'J.9.6 icon '+e.asset);
           const on=i===active;
-          const [l,rr]=seatBounds(i);const limitW=on?100:Math.min(90,rr-l-22),limitH=on?87:74;
+          const [l,rr]=seatBounds(i);const limitW=on?100:Math.min(88,rr-l-18),limitH=on?87:68;
           const ratio=Math.min(limitW/e.width,limitH/e.height);
           const w=Math.round(e.width*ratio),h=Math.round(e.height*ratio);
-          place(e,Math.round(center(i)-w/2),Math.round((on?1420:1455)-h/2),w,h);
+          place(e,Math.round(center(i)-w/2),Math.round((on?1420:1461)-h/2),w,h);
         }
       }
       for(const e of nav.filter(e=>e.kind==='active'))assert.equal(e.y+e.height,1536);
+      for(const name of seatNames){const e=entry(nav,name);assert.ok(e.x>=seatInner.left&&e.x+e.width<=seatInner.right&&e.y===seatInner.top&&e.y+e.height===seatInner.bottom,'J.11.1 seat outside stone opening');}
+      for(const name of ['E01_bottom_stone_navigation_base.png','E01_R2_inner_backing.png']){const e=entry(nav,name);assert.ok(e.x<0&&e.x+e.width>709&&e.y+e.height===1536,'J.11.1 dock must overhang both sides');}
       for(let i=0;i<5;i++){const e=entry(nav,iconNames[i]);assert.ok(Math.abs(e.x+e.width/2-center(i))<=.5);}
     }
     assert.ok(entry(geoLayout.navigation[2],iconNames[2]).width<=100);
@@ -258,17 +265,17 @@ try{
     assert.equal(geoLayout.navigation[2].find(e=>e.kind==='active').y,1320);
     renderer=replaceOne(renderer,"const interactive=e.kind!=='fixed';","const interactive=false;",'J.9.6 keep stone and active frame at physical bottom');
     renderer=replaceOne(renderer,"for(const e of manifest.environment.slice(6))drawEntry(ctx,e,0,e.y>=1250?delta:0);","for(const e of manifest.environment.slice(6,8))drawEntry(ctx,e);ctx.restore();for(const e of manifest.environment.slice(8))drawEntry(ctx,e,0,delta);",'J.9.8 scaled scene / bottom decorations');
-    renderer=replaceOne(renderer,"for(const e of manifest.main)drawEntry(ctx,e,0,mainShift,e.asset===manifest.play[0]?manifest.play[variant]:null);","ctx.save();ctx.translate(W*(1-sceneScale)/2,345*(1-sceneScale));ctx.scale(sceneScale,sceneScale);for(const e of manifest.main){if(e===platformEntry)ctx.drawImage(platformLighting.canvas,e.x,e.y+mainShift,e.width,e.height);else {drawEntry(ctx,e,0,mainShift,e.asset===manifest.play[0]?manifest.play[variant]:null);if(e.asset===manifest.play[0])drawPlayDepth(e,mainShift);}}ctx.restore();",'J.9.8 scaled main buttons');
+    renderer=replaceOne(renderer,"for(const e of manifest.main)drawEntry(ctx,e,0,mainShift,e.asset===manifest.play[0]?manifest.play[variant]:null);","ctx.save();ctx.translate(W*(1-sceneScale)/2,345*(1-sceneScale));ctx.scale(sceneScale,sceneScale);for(const e of manifest.main){if(e===platformEntry)ctx.drawImage(platformLighting.canvas,e.x,e.y+mainShift,e.width,e.height);else if(e.asset===manifest.play[0])drawPlayDepth(e,mainShift,manifest.play[variant]);else drawEntry(ctx,e,0,mainShift);}ctx.restore();",'J.9.8 scaled main buttons');
     renderer=replaceOne(renderer,"ctx.translate(dx,dy);metrics.push(...drawTypography(ctx,state,filter));","if(dy===mainShift&&filter('tasks')){ctx.translate(W*(1-sceneScale)/2,345*(1-sceneScale));ctx.scale(sceneScale,sceneScale);}ctx.translate(dx,dy);metrics.push(...drawTypography(ctx,state,filter));",'J.9.8 matching button typography');
     renderer=replaceOne(renderer,"const {topShift,mainShift,delta,navShift,logicalHeight:h}=last;","const {topShift,mainShift,delta,navShift,sceneScale,logicalHeight:h}=last;const mainBox=([x,y,w,h])=>[W*(1-sceneScale)/2+x*sceneScale,345*(1-sceneScale)+y*sceneScale,w*sceneScale,h*sceneScale];",'J.9.8 hit transform');
     renderer=replaceOne(renderer,"box:[[30,187,335,479][i],1055+mainShift,[150,145,145,205][i],142]","box:mainBox([[30,187,335,479][i],1055+mainShift,[150,145,145,205][i],142])",'J.9.8 matching action hits');
     renderer=replaceOne(renderer,"[id=>id==='activeTab',delta+navShift,slide]","[id=>id==='activeTab',delta,slide]",'J.10.1 label and frame use the same vertical origin');
     // Keep the artwork at the physical edge, but reserve the system gesture area for touch.
-    console.log('Atlantis J.10.1: widened dock, shared seat centers, lowered temple and label.');
+    console.log('Atlantis J.11.1: 769-wide full-bleed dock, seats aligned to stone aperture, shared hit targets.');
     renderer=replaceOne(renderer," const topIDs=new Set(['coins','lives','lifeStatus','gems','world','progress']);"," // J.10.2: light the approved stone sprite once, in its own alpha-masked surface.\n const platformEntry=manifest.main.find(e=>e.asset.endsWith('/D01_stone_platform_main_buttons.png'));\n if(!platformEntry)throw Error('J.10.2 platform missing');\n const platformLighting=canvasContext(Math.ceil(platformEntry.width*2),Math.ceil(platformEntry.height*2));\n const ppw=platformLighting.canvas.width,pph=platformLighting.canvas.height;\n platformLighting.scale(ppw/platformEntry.width,pph/platformEntry.height);\n platformLighting.imageSmoothingQuality='high';\n drawEntry(platformLighting,platformEntry,-platformEntry.x,-platformEntry.y);\n // One-time tonal pass: keep the original stone detail, alpha and leaf colours.\n const pixels=platformLighting.getImageData(0,0,ppw,pph),rgba=pixels.data;\n const mix=(a,b,t)=>a+(b-a)*t;\n const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};\n for(let y=0;y<pph;y++){\n   const t=(y+.5)/pph;\n   // Upper plane receives overhead light; the vertical face and lower rim are recessed.\n   const gain=1+.095*(1-smooth(t/.48))-.16*smooth((t-.36)/.22)-.085*smooth((t-.72)/.25);\n   for(let x=0;x<ppw;x++){const i=(y*ppw+x)*4;if(!rgba[i+3])continue;\n     const red=rgba[i],green=rgba[i+1],blue=rgba[i+2];\n     const leaf=green>red*1.08&&green>blue*1.25;\n     const weight=leaf?.24:1,localGain=mix(1,gain,weight);\n     for(let j=0;j<3;j++){const v=rgba[i+j];rgba[i+j]=clamp(128+(v-128)*mix(1,1.065,weight)+(localGain-1)*v,0,255);}\n   }\n }\n platformLighting.putImageData(pixels,0,0);\n // Four soft cast shadows plus tighter contact shadows, confined to platform alpha.\n platformLighting.save();platformLighting.globalCompositeOperation='source-atop';\n function platformShade(cx,cy,rx,ry,alpha){\n   const g=platformLighting;g.save();g.translate(cx,cy);g.scale(rx,ry);\n   const shade=g.createRadialGradient(0,0,0,0,0,1);\n   shade.addColorStop(0,'rgba(54,32,19,'+alpha+')');shade.addColorStop(.55,'rgba(54,32,19,'+(alpha*.62)+')');shade.addColorStop(1,'rgba(54,32,19,0)');\n   g.fillStyle=shade;g.fillRect(-1,-1,2,2);g.restore();\n }\n const buttonFeet=['D02_tasks_button_base.png','D03_tournament_button_base.png','D04_events_button_base.png','D09_play_golden_frame.png'].map(name=>manifest.main.find(e=>e.asset.endsWith('/'+name)));\n if(buttonFeet.some(e=>!e))throw Error('J.10.2 contact shadow button missing');\n for(const e of buttonFeet){\n   const cx=e.x+e.width/2-platformEntry.x,cy=e.y+e.height-platformEntry.y;\n   platformShade(cx+5,cy+7,e.width*.48,15,.36);\n   platformShade(cx,cy+1,e.width*.40,6,.48);\n }\n platformLighting.restore();\n const topIDs=new Set(['coins','lives','lifeStatus','gems','world','progress']);",'J.10.2 cached stone lighting and four contact shadows');
     console.log('Atlantis J.10.2: platform top light, recessed face, soft cast and contact shadows; original artwork and geometry preserved.');
-    renderer=replaceOne(renderer," const topIDs=new Set(['coins','lives','lifeStatus','gems','world','progress']);"," function drawPlayDepth(e,dy){\n   // Local tonal depth within the existing inner fill, never over its transparent edge.\n   ctx.save();ctx.translate(e.x,e.y+dy);\n   const w=e.width,h=e.height;\n   ctx.beginPath();ctx.ellipse(w/2,h/2,w*.42,h*.40,0,0,Math.PI*2);ctx.clip();\n   const g=ctx.createLinearGradient(0,0,0,h);\n   g.addColorStop(0,'rgba(255,244,204,.075)');g.addColorStop(.40,'rgba(255,244,204,0)');g.addColorStop(.66,'rgba(43,31,10,0)');g.addColorStop(1,'rgba(43,31,10,.16)');\n   ctx.fillStyle=g;ctx.fillRect(0,0,w,h);ctx.restore();\n }\n  const topIDs=new Set(['coins','lives','lifeStatus','gems','world','progress']);",'J.10.3 subtle Play inset depth');
-    console.log('Atlantis J.10.3: lower action labels and Play arrow, retain difficulty palette and button hit areas.');
+    renderer=replaceOne(renderer," const topIDs=new Set(['coins','lives','lifeStatus','gems','world','progress']);"," const playLighting=new Map();\n function drawPlayDepth(e,dy,asset){\n   // J.11.2: cache each original difficulty fill with lighting masked to its exact alpha.\n   let layer=playLighting.get(asset);\n   if(!layer){\n     const w=e.width,h=e.height;\n     layer=canvasContext(Math.ceil(w*2),Math.ceil(h*2));layer.scale(layer.canvas.width/w,layer.canvas.height/h);\n     layer.imageSmoothingQuality='high';drawEntry(layer,e,-e.x,-e.y,asset);\n     layer.globalCompositeOperation='source-atop';\n     const g=layer.createLinearGradient(0,h*.14,0,h*.85);\n     g.addColorStop(0,'rgba(255,246,208,.19)');g.addColorStop(.37,'rgba(255,246,208,.045)');\n     g.addColorStop(.54,'rgba(43,31,10,0)');g.addColorStop(1,'rgba(43,31,10,.27)');\n     layer.fillStyle=g;layer.fillRect(0,0,w,h);\n     const shine=layer.createRadialGradient(w*.42,h*.3,0,w*.42,h*.3,w*.36);\n     shine.addColorStop(0,'rgba(255,249,222,.12)');shine.addColorStop(1,'rgba(255,249,222,0)');\n     layer.fillStyle=shine;layer.fillRect(0,0,w,h);layer.globalCompositeOperation='source-over';\n     playLighting.set(asset,layer);\n   }\n   ctx.drawImage(layer.canvas,e.x,e.y+dy,e.width,e.height);\n }\n  const topIDs=new Set(['coins','lives','lifeStatus','gems','world','progress']);",'J.11.2 alpha-masked Play lighting for all three colors');
+    console.log('Atlantis J.11.2: inset action labels, optically centered arrow, stronger matte depth on each difficulty fill.');
     renderer=replaceOne(renderer,"character.fillRect(0,y0,clip.x_max-charEntry.x,charEntry.height-y0);character.restore();","character.fillRect(0,y0,clip.x_max-charEntry.x,charEntry.height-y0);character.restore();\n // J.10.4: subtle water colour on submerged boot only; preserve alpha and leather above the waterline.\n character.save();character.globalCompositeOperation='source-atop';\n const tint=character.createLinearGradient(0,y0-3,0,y1);\n tint.addColorStop(0,'rgba(8,115,126,0)');tint.addColorStop(1,'rgba(8,115,126,.28)');\n character.fillStyle=tint;character.fillRect(0,y0-3,clip.x_max-charEntry.x,charEntry.height-y0+3);character.restore();\n const rippleEntry=manifest.foreground.find(e=>e.component==='water_ripples');\n const rockEntry=manifest.foreground.find(e=>e.asset.endsWith('/G04_front_rock.png'));\n if(!rippleEntry||!rockEntry)throw Error('J.10.4 missing contact layers');\n const groundedRock=canvasContext(Math.ceil(rockEntry.width*2.1),Math.ceil(rockEntry.height*2.1));\n groundedRock.scale(groundedRock.canvas.width/rockEntry.width,groundedRock.canvas.height/rockEntry.height);\n groundedRock.imageSmoothingQuality='high';drawEntry(groundedRock,rockEntry,-rockEntry.x,-rockEntry.y);\n // J.10.5: preserve the approved rock silhouette and existing boot registration.\n // Tonal grading is performed once on its cached derivative, not on the source PNG.\n {\n   const rw=groundedRock.canvas.width,rh=groundedRock.canvas.height;\n   const image=groundedRock.getImageData(0,0,rw,rh),data=image.data;\n   const ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};\n   for(let y=0;y<rh;y++){\n     const v=(y+.5)/rh;\n     for(let x=0;x<rw;x++){\n       const i=(y*rw+x)*4;if(!data[i+3])continue;\n       const u=(x+.5)/rw,r=data[i],g=data[i+1],b=data[i+2];\n       const leaf=g>r*1.06&&g>b*1.20;\n       const amount=leaf?.18:1;\n       const light=.065*(1-ease(v/.55))-.12*ease((v-.35)/.65)-.035*ease((u-.65)/.35);\n       const luma=.2126*r+.7152*g+.0722*b;\n       const contrast=(luma-128)*.075*amount;\n       const reflect=.035*ease((v-.76)/.24)*amount;\n       data[i]=clamp(r*(1+light*amount)+contrast+(10-r)*reflect,0,255);\n       data[i+1]=clamp(g*(1+light*amount)+contrast+(116-g)*reflect,0,255);\n       data[i+2]=clamp(b*(1+light*amount)+contrast+(129-b)*reflect,0,255);\n     }\n   }\n   groundedRock.putImageData(image,0,0);\n }\n groundedRock.save();groundedRock.globalCompositeOperation='source-atop';\n groundedRock.translate(465-rockEntry.x,958-rockEntry.y);groundedRock.scale(54,9);\n const footShade=groundedRock.createRadialGradient(0,0,0,0,0,1);\n footShade.addColorStop(0,'rgba(45,25,14,.52)');footShade.addColorStop(.55,'rgba(45,25,14,.28)');footShade.addColorStop(1,'rgba(45,25,14,0)');\n groundedRock.fillStyle=footShade;groundedRock.fillRect(-1,-1,2,2);groundedRock.restore();\n",'J.10.4 submerged boot tint and alpha clipped rock contact shadow');
     console.log('Atlantis J.10.4: coin and boot registered to existing art; two-pass ripples and contact shadow.');
     console.log('Atlantis J.10.5: cached rock relief, top lighting, reflected water tone and grounded base; spiral stone pending approved source.');
@@ -291,10 +298,10 @@ try{
     type=replaceOne(type,"[201,1129,115,32]","[200,1129,119,32]",'J.6 tournament label alignment');
     type=replaceOne(type,"[353,1129,115,32]","[348,1129,119,32]",'J.6 events label alignment');
     type=replaceOne(type,"[248,244,211,39],39","[248,251,211,35],32",'J.9.1 world lettering');
-    type=replaceOne(type,"[44,1129,122,32],29","[45,1152,120,26],24",'J.8 tasks lettering');
-    type=replaceOne(type,"[200,1129,119,32],29","[200,1152,119,26],24",'J.8 tournament lettering');
-    type=replaceOne(type,"[348,1129,119,32],29","[348,1152,119,26],24",'J.8 events lettering');
-    type=replaceOne(type,"[515,1122,134,40],38","[515,1143,133,34],32",'J.8 play lettering');
+    type=replaceOne(type,"[44,1129,122,32],29","[52,1152,106,23],21",'J.8 tasks lettering');
+    type=replaceOne(type,"[200,1129,119,32],29","[207,1152,105,23],22",'J.8 tournament lettering');
+    type=replaceOne(type,"[348,1129,119,32],29","[355,1152,105,23],21",'J.8 events lettering');
+    type=replaceOne(type,"[515,1122,134,40],38","[518,1137,128,30],30",'J.8 play lettering');
     type=replaceOne(type,"[TAB_X[active]+19,1484,142,34],33","[TAB_X[active]+19,1472,142,32],26",'J.8 navigation lettering');
     type=replaceOne(type,"[188,184,68,30],29","[192,186,62,26],23","J.9.1 coins");
     type=replaceOne(type,"[316,180,43,38],35","[316,183,43,33],30","J.9.1 heart number");
