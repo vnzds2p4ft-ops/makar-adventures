@@ -164,6 +164,10 @@ try{
     renderer=replaceOne(renderer,"lines.drawImage(images.get(pz.outlines),0,0,pw,ph);lines.globalCompositeOperation='destination-in';lines.drawImage(palace.canvas,0,0);lines.globalCompositeOperation='source-over';puzzle.drawImage(lines.canvas,0,0);","lines.drawImage(images.get(pz.outlines),0,0,pw,ph);",'J.6 full outlines');
     renderer=replaceOne(renderer,"drawEntry(ctx,ePalace);rebuildPuzzle();ctx.drawImage(puzzle.canvas,px,py);\n for(const e of manifest.environment.slice(2,6))drawEntry(ctx,e);","drawEntry(ctx,ePalace);for(const e of manifest.environment.slice(2,4))drawEntry(ctx,e);rebuildPuzzle();\n ctx.save();ctx.beginPath();ctx.moveTo(178,345);ctx.lineTo(530,345);ctx.lineTo(616,585);ctx.lineTo(616,1025);ctx.lineTo(90,1025);ctx.lineTo(90,585);ctx.closePath();ctx.clip();ctx.globalAlpha=.38;ctx.drawImage(puzzle.canvas,px,py);ctx.globalAlpha=.72;ctx.drawImage(lines.canvas,px,py);ctx.restore();\n for(const e of manifest.environment.slice(4,6))drawEntry(ctx,e);",'J.6 reference puzzle layering');
     renderer=replaceOne(renderer,"[[36,190,342,479][i],1045+mainShift,[139,138,138,205][i],142]","[[30,187,335,479][i],1045+mainShift,[150,145,145,205][i],142]",'J.6 action hit zones');
+    renderer=replaceOne(renderer,"...Array.from({length:5},(_,i)=>({name:'tab',index:i,box:[i*W/5,1404+delta+navShift,W/5,Math.max(0,safeBottom-(1404+delta+navShift))]}))","...Array.from({length:5},(_,i)=>{const active=i===labels(state).active;const edges=labels(state).active===2?[0,145,264,444,560,709]:[0,W/5,2*W/5,3*W/5,4*W/5,W];const top=(active?1338:1404)+delta+navShift;return {name:'tab',index:i,box:[edges[i],top,edges[i+1]-edges[i],Math.max(0,safeBottom-top)]};})",'J.6 navigation hit zones');
+    assert.deepEqual(geoLayout.puzzle.box,[90,345,526,680]);
+    assert.deepEqual([hero.x,hero.y,hero.width,hero.height],[190,515,335,513]);
+    assert.equal(geoLayout.navigation[2].find(e=>e.kind==='active').y,1338);
     fs.writeFileSync(rendererFile,renderer);
     console.log('Atlantis J.6 reference geometry applied: hero, puzzle, platform, navigation and hit zones.');
     const typography=path.join(review,'atlantis-typography.mjs');
