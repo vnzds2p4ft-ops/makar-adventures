@@ -127,7 +127,7 @@ try{
     const foreground=geoLayout.foreground;
     const hero=entry(foreground,'G01_makar_character.png');
     // Expand the hero and keep the original pose, coin and straps registered to it.
-    const oldHero={...hero},heroBox=[190,515,335,513];
+    const oldHero={...hero},heroBox=[192,515,331,523];
     const sxHero=heroBox[2]/oldHero.width,syHero=heroBox[3]/oldHero.height;
     for(const name of ['G03_makar_backpack.png','G02_trident_coin.png','G03_R2_front_straps.png']){
       const e=entry(foreground,name);
@@ -135,15 +135,15 @@ try{
     }
     hero.clip={...hero.clip,x_max:Math.round(heroBox[0]+(hero.clip.x_max-oldHero.x)*sxHero),y_start:Math.round(heroBox[1]+(hero.clip.y_start-oldHero.y)*syHero),y_end:Math.round(heroBox[1]+(hero.clip.y_end-oldHero.y)*syHero)};
     place(hero,...heroBox);
-    place(entry(foreground,'G04_front_rock.png'),358,963,234,97);
+    place(entry(foreground,'G04_front_rock.png'),358,950,234,110);
     const ripples=foreground.filter(e=>e.asset.endsWith('/G05_foreground_support_elements.png')).find(e=>e.width===161);
     assert.ok(ripples,'J.6 waterline ripple');
-    place(ripples,195,1010,164,31);
+    place(ripples,208,1018,164,31);
     // Reference puzzle spans the architecture and water, not just the palace alpha.
     geoLayout.puzzle.box=[90,345,526,680];
     geoLayout.puzzle.clip_to='reference scene silhouette; hero and statues drawn above';
     const main=geoLayout.main;
-    place(entry(main,'D01_stone_platform_main_buttons.png'),3,1154,703,107);
+    place(entry(main,'D01_stone_platform_main_buttons.png'),3,1157,703,109);
     for(const [name,x,w] of [['D02_tasks_button_base.png',30,150],['D03_tournament_button_base.png',187,145],['D04_events_button_base.png',335,145]]){
       place(entry(main,name),x,1056,w,130);
     }
@@ -152,9 +152,9 @@ try{
     }
     for(const nav of geoLayout.navigation){
       for(const e of nav){
-        if(e.kind==='active')place(e,e.x,e.y+25,e.width,e.height-3);
-        else if(e.kind==='active icon')place(e,e.x,e.y+20,e.width,e.height);
-        else if(e.kind==='inactive icon')place(e,e.x,e.y+17,e.width,e.height);
+        if(e.kind==='active')place(e,e.x,e.y+30,e.width,e.height-8);
+        else if(e.kind==='active icon')place(e,e.x,e.y+24,e.width,e.height);
+        else if(e.kind==='inactive icon')place(e,e.x,e.y+10,e.width,e.height);
       }
     }
     fs.writeFileSync(geometryFile,JSON.stringify(geoLayout,null,2)+'\n');
@@ -162,21 +162,21 @@ try{
     let renderer=fs.readFileSync(rendererFile,'utf8');
     renderer=replaceOne(renderer,"puzzle.drawImage(mask.canvas,0,0);puzzle.drawImage(palace.canvas,0,0);puzzle.globalCompositeOperation='source-over';","puzzle.drawImage(mask.canvas,0,0);puzzle.globalCompositeOperation='source-over';",'J.6 puzzle full mask');
     renderer=replaceOne(renderer,"lines.drawImage(images.get(pz.outlines),0,0,pw,ph);lines.globalCompositeOperation='destination-in';lines.drawImage(palace.canvas,0,0);lines.globalCompositeOperation='source-over';puzzle.drawImage(lines.canvas,0,0);","lines.drawImage(images.get(pz.outlines),0,0,pw,ph);",'J.6 full outlines');
-    renderer=replaceOne(renderer,"drawEntry(ctx,ePalace);rebuildPuzzle();ctx.drawImage(puzzle.canvas,px,py);\n for(const e of manifest.environment.slice(2,6))drawEntry(ctx,e);","drawEntry(ctx,ePalace);for(const e of manifest.environment.slice(2,4))drawEntry(ctx,e);rebuildPuzzle();\n ctx.save();ctx.beginPath();ctx.moveTo(178,345);ctx.lineTo(530,345);ctx.lineTo(616,585);ctx.lineTo(616,1025);ctx.lineTo(90,1025);ctx.lineTo(90,585);ctx.closePath();ctx.clip();ctx.globalAlpha=.38;ctx.drawImage(puzzle.canvas,px,py);ctx.globalAlpha=.72;ctx.drawImage(lines.canvas,px,py);ctx.restore();\n for(const e of manifest.environment.slice(4,6))drawEntry(ctx,e);",'J.6 reference puzzle layering');
+    renderer=replaceOne(renderer,"drawEntry(ctx,ePalace);rebuildPuzzle();ctx.drawImage(puzzle.canvas,px,py);\n for(const e of manifest.environment.slice(2,6))drawEntry(ctx,e);","drawEntry(ctx,ePalace);for(const e of manifest.environment.slice(2,4))drawEntry(ctx,e);rebuildPuzzle();\n ctx.save();ctx.beginPath();ctx.moveTo(178,345);ctx.lineTo(530,345);ctx.lineTo(530,472);ctx.lineTo(573,472);ctx.lineTo(573,583);ctx.lineTo(616,583);ctx.lineTo(616,1025);ctx.lineTo(90,1025);ctx.lineTo(90,583);ctx.lineTo(130,583);ctx.lineTo(130,472);ctx.lineTo(178,472);ctx.closePath();ctx.clip();ctx.globalAlpha=.90;ctx.drawImage(puzzle.canvas,px,py);ctx.globalAlpha=.90;ctx.drawImage(lines.canvas,px,py);ctx.restore();\n for(const e of manifest.environment.slice(4,6))drawEntry(ctx,e);",'J.6 reference puzzle layering');
     renderer=replaceOne(renderer,"[[36,190,342,479][i],1045+mainShift,[139,138,138,205][i],142]","[[30,187,335,479][i],1045+mainShift,[150,145,145,205][i],142]",'J.6 action hit zones');
-    renderer=replaceOne(renderer,"...Array.from({length:5},(_,i)=>({name:'tab',index:i,box:[i*W/5,1404+delta+navShift,W/5,Math.max(0,safeBottom-(1404+delta+navShift))]}))","...Array.from({length:5},(_,i)=>{const active=i===labels(state).active;const edges=labels(state).active===2?[0,145,264,444,560,709]:[0,W/5,2*W/5,3*W/5,4*W/5,W];const top=(active?1338:1404)+delta+navShift;return {name:'tab',index:i,box:[edges[i],top,edges[i+1]-edges[i],Math.max(0,safeBottom-top)]};})",'J.6 navigation hit zones');
+    renderer=replaceOne(renderer,"...Array.from({length:5},(_,i)=>({name:'tab',index:i,box:[i*W/5,1404+delta+navShift,W/5,Math.max(0,safeBottom-(1404+delta+navShift))]}))","...Array.from({length:5},(_,i)=>{const active=i===labels(state).active;const edges=labels(state).active===2?[0,145,264,444,560,709]:[0,W/5,2*W/5,3*W/5,4*W/5,W];const top=(active?1343:1404)+delta+navShift;return {name:'tab',index:i,box:[edges[i],top,edges[i+1]-edges[i],Math.max(0,safeBottom-top)]};})",'J.6 navigation hit zones');
     assert.deepEqual(geoLayout.puzzle.box,[90,345,526,680]);
-    assert.deepEqual([hero.x,hero.y,hero.width,hero.height],[190,515,335,513]);
-    assert.equal(geoLayout.navigation[2].find(e=>e.kind==='active').y,1338);
+    assert.deepEqual([hero.x,hero.y,hero.width,hero.height],[192,515,331,523]);
+    assert.equal(geoLayout.navigation[2].find(e=>e.kind==='active').y,1343);
     fs.writeFileSync(rendererFile,renderer);
-    console.log('Atlantis J.6 reference geometry applied: hero, puzzle, platform, navigation and hit zones.');
+    console.log('Atlantis J.7 reference refinement: planted foot, visible locked puzzle, platform and navigation.');
     const typography=path.join(review,'atlantis-typography.mjs');
     let type=fs.readFileSync(typography,'utf8');
     type=replaceOne(type,'num(state.coins??660)','state.coinsLabel??num(state.coins??660)','real coin label');
     type=replaceOne(type,'num(state.gems??0)','state.gemsLabel??num(state.gems??0)','real gem label');
     type=replaceOne(type,'String(lives)','state.livesLabel??String(lives)','unlimited lives');
     type=replaceOne(type,"['lifeStatus',status,","['lifeStatus',state.lifeStatusLabel??status,",'live life timer');
-    type=replaceOne(type,"[TAB_X[active]+19,1460,142,34]","[TAB_X[active]+19,1481,142,34]",'J.6 active tab label alignment');
+    type=replaceOne(type,"[TAB_X[active]+19,1460,142,34]","[TAB_X[active]+19,1484,142,34]",'J.6 active tab label alignment');
     type=replaceOne(type,"[48,1129,115,32]","[44,1129,122,32]",'J.6 tasks label alignment');
     type=replaceOne(type,"[201,1129,115,32]","[200,1129,119,32]",'J.6 tournament label alignment');
     type=replaceOne(type,"[353,1129,115,32]","[348,1129,119,32]",'J.6 events label alignment');
