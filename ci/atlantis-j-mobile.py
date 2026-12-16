@@ -29,6 +29,9 @@ with Image.open(assets/m['sky']) as im:
     ratio[m['sky']]=min(1,max(1489/im.width,3226/im.height))
 assert set(m['assets'])==set(ratio), f'unmapped assets {set(m["assets"])-set(ratio)} / {set(ratio)-set(m["assets"])}'
 scene={e['asset'] for e in m['environment']+m['foreground']}|{m['sky']}
+water=m['environment'][0]['asset']
+palace=m['environment'][1]['asset']
+# J.10.9: tonal separation by depth; never sharpen or recolor the whole screen.
 scales={}; before=after=0
 for name in m['assets']:
     f=assets/name
@@ -43,7 +46,13 @@ for name in m['assets']:
             if (nw,nh)!=(ow,oh): im=im.resize((nw,nh),Image.Resampling.LANCZOS)
             if name in scene:
                 # Mild tonal separation only; keep original alpha, palette and matte finish.
-                alpha=im.getchannel('A'); rgb=ImageEnhance.Contrast(im.convert('RGB')).enhance(1.035)
+                alpha=im.getchannel('A')
+                rgb=im.convert('RGB')
+                factor=1.075 if name==water else 1.025 if name in (palace,m['sky']) else 1.045
+                rgb=ImageEnhance.Contrast(rgb).enhance(factor)
+                if name==water:
+                    rgb=ImageEnhance.Brightness(rgb).enhance(.985)
+                    rgb=ImageEnhance.Color(rgb).enhance(1.025)
                 im=rgb.convert('RGBA'); im.putalpha(alpha)
             im.save(f,format='PNG',optimize=False,compress_level=6)
 def scaled_box(box,name):
@@ -54,7 +63,7 @@ for e in entries:
 assert all(scales[n]==scales[m['play'][0]] for n in m['play'])
 pf['crop']=scaled_box(pf['crop'],pf['asset'])
 layout.write_text(json.dumps(m,ensure_ascii=False,indent=2),encoding='utf-8')
-report={'original_decoded_rgba_bytes':before,'review_decoded_rgba_bytes':after,'asset_count':len(m['assets']),'quality':'Premium HD 2.1x', 'note':'Decoded PNG estimate only; excludes canvases, GPU copies and device overhead; originals retained.'}
+report={'original_decoded_rgba_bytes':before,'review_decoded_rgba_bytes':after,'asset_count':len(m['assets']),'quality':'Premium HD 2.1x / J.10.9 depth grading', 'note':'Decoded PNG estimate only; excludes canvases, GPU copies and device overhead; originals retained.'}
 (root/'mobile-optimization.json').write_text(json.dumps(report,indent=2))
 assert after < 120*1024*1024, report
 print('Atlantis mobile review:',json.dumps(report))
