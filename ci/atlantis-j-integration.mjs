@@ -112,12 +112,70 @@ try{
     write('src/screens/HomeScreen.ts',home);
     // Preserve the real controller for other tabs; only its Home presentation is replaced.
     fs.appendFileSync(path.join(root,'public/golden-home-polish.css'),'\nhtml.atlantis-live-home #makar-shared-dock[data-active="2"]{visibility:hidden!important;pointer-events:none!important}\n');
+
+    // J.6: align independent approved assets against the 709x1536 reference.
+    // Apply after mobile optimization so source_crop coordinates remain valid.
+    const geometryFile=path.join(review,'layout.json');
+    const geoLayout=JSON.parse(fs.readFileSync(geometryFile,'utf8'));
+    const place=(e,x,y,width,height)=>{
+      Object.assign(e,{x,y,width,height,normalized:[x/709,y/1536,width/709,height/1536]});
+    };
+    const entry=(list,name)=>{
+      const matches=list.filter(e=>e.asset.endsWith('/'+name));
+      assert.equal(matches.length,1,'J.6 layout anchor '+name);return matches[0];
+    };
+    const foreground=geoLayout.foreground;
+    const hero=entry(foreground,'G01_makar_character.png');
+    // Expand the hero and keep the original pose, coin and straps registered to it.
+    const oldHero={...hero},heroBox=[190,515,335,513];
+    const sxHero=heroBox[2]/oldHero.width,syHero=heroBox[3]/oldHero.height;
+    for(const name of ['G03_makar_backpack.png','G02_trident_coin.png','G03_R2_front_straps.png']){
+      const e=entry(foreground,name);
+      place(e,Math.round(heroBox[0]+(e.x-oldHero.x)*sxHero),Math.round(heroBox[1]+(e.y-oldHero.y)*syHero),Math.round(e.width*sxHero),Math.round(e.height*syHero));
+    }
+    hero.clip={...hero.clip,x_max:Math.round(heroBox[0]+(hero.clip.x_max-oldHero.x)*sxHero),y_start:Math.round(heroBox[1]+(hero.clip.y_start-oldHero.y)*syHero),y_end:Math.round(heroBox[1]+(hero.clip.y_end-oldHero.y)*syHero)};
+    place(hero,...heroBox);
+    place(entry(foreground,'G04_front_rock.png'),358,963,234,97);
+    const ripples=foreground.filter(e=>e.asset.endsWith('/G05_foreground_support_elements.png')).find(e=>e.width===161);
+    assert.ok(ripples,'J.6 waterline ripple');
+    place(ripples,195,1010,164,31);
+    // Reference puzzle spans the architecture and water, not just the palace alpha.
+    geoLayout.puzzle.box=[90,345,526,680];
+    geoLayout.puzzle.clip_to='reference scene silhouette; hero and statues drawn above';
+    const main=geoLayout.main;
+    place(entry(main,'D01_stone_platform_main_buttons.png'),3,1154,703,107);
+    for(const [name,x,w] of [['D02_tasks_button_base.png',30,150],['D03_tournament_button_base.png',187,145],['D04_events_button_base.png',335,145]]){
+      place(entry(main,name),x,1056,w,130);
+    }
+    for(const [name,x,y,w,h] of [['F01_tasks_parchment.png',66,1054,77,80],['F02_tournament_trophy.png',211,1054,97,80],['F03_events_balloon.png',376,1054,65,80]]){
+      place(entry(main,name),x,y,w,h);
+    }
+    for(const nav of geoLayout.navigation){
+      for(const e of nav){
+        if(e.kind==='active')place(e,e.x,e.y+25,e.width,e.height-3);
+        else if(e.kind==='active icon')place(e,e.x,e.y+20,e.width,e.height);
+        else if(e.kind==='inactive icon')place(e,e.x,e.y+17,e.width,e.height);
+      }
+    }
+    fs.writeFileSync(geometryFile,JSON.stringify(geoLayout,null,2)+'\n');
+    const rendererFile=path.join(review,'atlantis-home.mjs');
+    let renderer=fs.readFileSync(rendererFile,'utf8');
+    renderer=replaceOne(renderer,"puzzle.drawImage(mask.canvas,0,0);puzzle.drawImage(palace.canvas,0,0);puzzle.globalCompositeOperation='source-over';","puzzle.drawImage(mask.canvas,0,0);puzzle.globalCompositeOperation='source-over';",'J.6 puzzle full mask');
+    renderer=replaceOne(renderer,"lines.drawImage(images.get(pz.outlines),0,0,pw,ph);lines.globalCompositeOperation='destination-in';lines.drawImage(palace.canvas,0,0);lines.globalCompositeOperation='source-over';puzzle.drawImage(lines.canvas,0,0);","lines.drawImage(images.get(pz.outlines),0,0,pw,ph);",'J.6 full outlines');
+    renderer=replaceOne(renderer,"drawEntry(ctx,ePalace);rebuildPuzzle();ctx.drawImage(puzzle.canvas,px,py);\n for(const e of manifest.environment.slice(2,6))drawEntry(ctx,e);","drawEntry(ctx,ePalace);for(const e of manifest.environment.slice(2,4))drawEntry(ctx,e);rebuildPuzzle();\n ctx.save();ctx.beginPath();ctx.moveTo(178,345);ctx.lineTo(530,345);ctx.lineTo(616,585);ctx.lineTo(616,1025);ctx.lineTo(90,1025);ctx.lineTo(90,585);ctx.closePath();ctx.clip();ctx.globalAlpha=.38;ctx.drawImage(puzzle.canvas,px,py);ctx.globalAlpha=.72;ctx.drawImage(lines.canvas,px,py);ctx.restore();\n for(const e of manifest.environment.slice(4,6))drawEntry(ctx,e);",'J.6 reference puzzle layering');
+    renderer=replaceOne(renderer,"[[36,190,342,479][i],1045+mainShift,[139,138,138,205][i],142]","[[30,187,335,479][i],1045+mainShift,[150,145,145,205][i],142]",'J.6 action hit zones');
+    fs.writeFileSync(rendererFile,renderer);
+    console.log('Atlantis J.6 reference geometry applied: hero, puzzle, platform, navigation and hit zones.');
     const typography=path.join(review,'atlantis-typography.mjs');
     let type=fs.readFileSync(typography,'utf8');
     type=replaceOne(type,'num(state.coins??660)','state.coinsLabel??num(state.coins??660)','real coin label');
     type=replaceOne(type,'num(state.gems??0)','state.gemsLabel??num(state.gems??0)','real gem label');
     type=replaceOne(type,'String(lives)','state.livesLabel??String(lives)','unlimited lives');
     type=replaceOne(type,"['lifeStatus',status,","['lifeStatus',state.lifeStatusLabel??status,",'live life timer');
+    type=replaceOne(type,"[TAB_X[active]+19,1460,142,34]","[TAB_X[active]+19,1481,142,34]",'J.6 active tab label alignment');
+    type=replaceOne(type,"[48,1129,115,32]","[44,1129,122,32]",'J.6 tasks label alignment');
+    type=replaceOne(type,"[201,1129,115,32]","[200,1129,119,32]",'J.6 tournament label alignment');
+    type=replaceOne(type,"[353,1129,115,32]","[348,1129,119,32]",'J.6 events label alignment');
     fs.writeFileSync(typography,type);
     execFileSync(process.execPath,['--check',typography],{stdio:'inherit'});
     execFileSync(process.execPath,['--check',path.join(review,'atlantis-home.mjs')],{stdio:'inherit'});
