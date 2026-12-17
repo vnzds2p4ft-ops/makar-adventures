@@ -346,6 +346,44 @@ try{
     renderer=replaceOne(renderer,"if(bottomStar.y+bottomStar.height+5<=1367+delta){","const dockBase=manifest.navigation[0].find(e=>e.asset.endsWith('/E01_bottom_stone_navigation_base.png'));\n const beamTop=dockBase.y+dockBase.height*.16;\n if(bottomStar.y+bottomStar.height+5<=beamTop+delta){","J.12.1 preserve lower rock star against the actual stone beam");
     renderer=replaceOne(renderer,"const top=(active?1320:1403)+delta;","const top=(active?1320:1389)+delta;","J.12.1 touch area follows upper seating");
     renderer=replaceOne(renderer,"for(const e of nav){const moving=e.kind==='active'||e.kind==='active icon';const interactive=false;drawEntry(ctx,e,moving?slide:0,delta+(interactive?navShift:0));}","for(const e of nav){\n   const moving=e.kind==='active'||e.kind==='active icon',dx=moving?slide:0;\n   // Keep the shadows under the artwork, not on top of the stone rim or caption.\n   if(e.kind==='inactive icon'||e.kind==='active icon')contactShade(e.x+e.width/2+dx,e.y+e.height-2+delta,e.width*.36,5,e.kind==='active icon'?.22:.32,'37,19,10');\n   drawEntry(ctx,e,dx,delta);\n }","J.12.1 restrained icon contact shadow");
+    // J.12.2 + J.12.3: the user approved one original character sprite with
+    // the trident coin physically gripped in the hand and both backpack straps.
+    // Source archives stay immutable; replace only the four live review layers.
+    const mergedSource=path.join(repo,'ci','atlantis-hero-j122.png');
+    const mergedBytes=fs.readFileSync(mergedSource);
+    assert.equal(sha(mergedBytes),'3db5ff09077e6489f87c82d26aabae7d6e9bfdcdb8f582a9a0da64fa09ac900c','Approved merged hero source hash');
+    assert.deepEqual([mergedBytes.readUInt32BE(16),mergedBytes.readUInt32BE(20),mergedBytes[25]],[957,1643,6],'Approved RGBA original');
+    const mergedName='G_Makar_Character_Foreground/G01_R3_makar_coin_backpack.png';
+    const mergedDest=path.join(review,'assets',mergedName);
+    // Same mobile resampling only: preserve the original in Git and keep RGBA.
+    // A 696-pixel wide derivative matches the 2.1x live character cache.
+    execFileSync('python3',['-c','from PIL import Image; import sys; src=Image.open(sys.argv[1]); assert src.mode=="RGBA"; out=src.resize((696,1195),Image.Resampling.LANCZOS); out.save(sys.argv[2],optimize=True)',mergedSource,mergedDest],{stdio:'inherit',env});
+    const mergedRuntime=fs.readFileSync(mergedDest);
+    assert.deepEqual([mergedRuntime.readUInt32BE(16),mergedRuntime.readUInt32BE(20),mergedRuntime[25]],[696,1195,6]);
+    const retiredNames=new Set([hero.asset,entry(foreground,'G02_trident_coin.png').asset,entry(foreground,'G03_makar_backpack.png').asset,entry(foreground,'G03_R2_front_straps.png').asset]);
+    assert.equal(retiredNames.size,4);
+    const originalHeroBox=[hero.x,hero.y,hero.width,hero.height];
+    const originalWaterline={...hero.clip};
+    const retained=foreground.filter(e=>e===hero||!retiredNames.has(e.asset));
+    assert.equal(retained.length,foreground.length-3);
+    hero.asset=mergedName;hero.source_crop=[0,0,696,1195];
+    geoLayout.foreground=retained;
+    geoLayout.assets=geoLayout.assets.filter(a=>!retiredNames.has(a)).concat(mergedName);
+    assert.equal(geoLayout.assets.length,86,'One combined sprite replaces four independent images');
+    assert.deepEqual([hero.x,hero.y,hero.width,hero.height],originalHeroBox);
+    assert.deepEqual(hero.clip,originalWaterline);
+    // The approved candidate was registered using both boot silhouettes:
+    // original raised-sole y=961, new y=961; waterline center x=250 in both.
+    // Retain existing rock, its shadow, and ripple geometry.
+    for(const e of [...geoLayout.foreground,...geoLayout.environment,...geoLayout.top,...geoLayout.main,...geoLayout.navigation.flat()])assert.ok(!retiredNames.has(e.asset),'Retired sprite still referenced');
+    for(const retired of retiredNames)fs.unlinkSync(path.join(review,'assets',retired));
+    fs.writeFileSync(geometryFile,JSON.stringify(geoLayout,null,2)+'\n');
+    const mobileInfoPath=path.join(review,'mobile-optimization.json'),mobileInfo=JSON.parse(fs.readFileSync(mobileInfoPath,'utf8'));
+    mobileInfo.review_decoded_rgba_bytes=geoLayout.assets.reduce((sum,a)=>{const bytes=fs.readFileSync(path.join(review,'assets',a));return sum+bytes.readUInt32BE(16)*bytes.readUInt32BE(20)*4;},0);
+    mobileInfo.asset_count=geoLayout.assets.length;
+    mobileInfo.quality+=' / J.12.2 one merged approved hero sprite';
+    fs.writeFileSync(mobileInfoPath,JSON.stringify(mobileInfo,null,2)+'\n');
+    console.log('Atlantis J.12.2/J.12.3: approved merged hero, gripped coin and uninterrupted straps; exact boot registration and frozen scenery.');
     fs.writeFileSync(rendererFile,renderer);
     console.log('Atlantis J.8 reference refinement: submerged boot, rounded puzzle silhouette, platform, dock and typography.');
     console.log('Atlantis J.9.7 Premium HD: up to 3x device density, 3.2 MP canvas cap, 2.1x hero cache, high-quality resampling.');
@@ -390,7 +428,7 @@ try{
     assert.ok(pkg.scripts['test:build-output'],'existing regression gate missing');
     pkg.scripts['test:build-output']+=' && node scripts/atlantis-j-live-output.mjs';
     write('package.json',JSON.stringify(pkg,null,2)+'\n');
-    write('scripts/atlantis-j-live-output.mjs',"import fs from 'node:fs';\nimport path from 'node:path';\nimport assert from 'node:assert/strict';\nconst root='dist',review=path.join(root,'atlantis-j-review');\nconst manifest=JSON.parse(fs.readFileSync(path.join(review,'layout.json'),'utf8'));\nassert.equal(manifest.assets.length,89);\nfor(const file of manifest.assets)assert.ok(fs.statSync(path.join(review,'assets',file)).size>0,file);\nfor(const file of ['atlantis-home.mjs','atlantis-typography.mjs','fonts/makar-ultra-puffy22.woff2'])assert.ok(fs.statSync(path.join(review,file)).size>0,file);\nconst files=fs.readdirSync(root,{recursive:true}).filter(p=>typeof p==='string'&&p.endsWith('.js'));\nassert.ok(files.some(p=>fs.readFileSync(path.join(root,p),'utf8').includes('[Atlantis J.3] live Home loaded')),'Atlantis live adapter absent from compiled application');\nassert.ok(files.some(p=>fs.readFileSync(path.join(root,p),'utf8').includes('[Atlantis J.4] fitting approved Home to Safari viewport')),'Safari viewport fix missing from compiled application');\nassert.ok(files.some(p=>fs.readFileSync(path.join(root,p),'utf8').includes('[Atlantis J.5] existing puzzle order mapped to 25 display masks')),'Puzzle mapping fix missing from compiled application');\nassert.ok(files.some(p=>fs.readFileSync(path.join(root,p),'utf8').includes('[Atlantis J.9.2] full viewport')),'Full viewport adapter missing from compiled application');\nassert.ok(files.some(p=>fs.readFileSync(path.join(root,p),'utf8').includes('[Atlantis J.11.9] synchronized viewport')),'J.11.9 stable viewport absent from bundle');\nconsole.log('Atlantis J.4 build-output gate: live adapter and Safari viewport fix bundled, all 89 optimized assets and font published.');\n");
+    write('scripts/atlantis-j-live-output.mjs',"import fs from 'node:fs';\nimport path from 'node:path';\nimport assert from 'node:assert/strict';\nconst root='dist',review=path.join(root,'atlantis-j-review');\nconst manifest=JSON.parse(fs.readFileSync(path.join(review,'layout.json'),'utf8'));\nassert.equal(manifest.assets.length,86);\nassert.ok(manifest.assets.includes('G_Makar_Character_Foreground/G01_R3_makar_coin_backpack.png'));\nassert.equal(manifest.foreground.filter(e=>e.clip?.type==='waterline_alpha_fade').length,1);\nassert.ok(!manifest.foreground.some(e=>/G02_trident_coin|G03_makar_backpack|G03_R2_front_straps/.test(e.asset)));\nfor(const file of manifest.assets)assert.ok(fs.statSync(path.join(review,'assets',file)).size>0,file);\nfor(const file of ['atlantis-home.mjs','atlantis-typography.mjs','fonts/makar-ultra-puffy22.woff2'])assert.ok(fs.statSync(path.join(review,file)).size>0,file);\nconst files=fs.readdirSync(root,{recursive:true}).filter(p=>typeof p==='string'&&p.endsWith('.js'));\nassert.ok(files.some(p=>fs.readFileSync(path.join(root,p),'utf8').includes('[Atlantis J.3] live Home loaded')),'Atlantis live adapter absent from compiled application');\nassert.ok(files.some(p=>fs.readFileSync(path.join(root,p),'utf8').includes('[Atlantis J.4] fitting approved Home to Safari viewport')),'Safari viewport fix missing from compiled application');\nassert.ok(files.some(p=>fs.readFileSync(path.join(root,p),'utf8').includes('[Atlantis J.5] existing puzzle order mapped to 25 display masks')),'Puzzle mapping fix missing from compiled application');\nassert.ok(files.some(p=>fs.readFileSync(path.join(root,p),'utf8').includes('[Atlantis J.9.2] full viewport')),'Full viewport adapter missing from compiled application');\nassert.ok(files.some(p=>fs.readFileSync(path.join(root,p),'utf8').includes('[Atlantis J.11.9] synchronized viewport')),'J.11.9 stable viewport absent from bundle');\nconsole.log('Atlantis J.4 build-output gate: live adapter and Safari viewport fix bundled, all 86 optimized assets and font published.');\n");
     assert.deepEqual(frozen.map(p=>sha(fs.readFileSync(path.join(root,p)))),before,'Frozen gameplay source changed');
     console.log('Atlantis J.3: live Home adapter installed; game logic and approved VFX untouched; browser/device validation required.');
 
