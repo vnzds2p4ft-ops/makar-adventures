@@ -1,0 +1,239 @@
+{
+  "format": 1,
+  "resources": {
+    "J1_Local_Corrections/J1_05/H08_R2_water_continuous.png": {
+      "resource_id": "01",
+      "sha256": "3b5e3d6d27d5583231b9619f50eab7f024e54e2d2570ce526bd9902140f50e55",
+      "size": [
+        709,
+        846
+      ],
+      "new": false
+    },
+    "H_Scene_Environment/H03_left_architecture_waterfalls.png": {
+      "resource_id": "02",
+      "sha256": "b48c48617575ce449d75c8986b7cfb27cfd419d568d46aaf3d9f3ed763ea7824",
+      "size": [
+        471,
+        1265
+      ],
+      "new": false
+    },
+    "H_Scene_Environment/H04_right_architecture_waterfalls.png": {
+      "resource_id": "03",
+      "sha256": "6ea290b4d07acb71f5a76584d7e9c1c8ef3917dec8e90665031db8c59d1772f8",
+      "size": [
+        557,
+        1098
+      ],
+      "new": false
+    },
+    "H_Scene_Environment/H05_atlantis_central_palace.png": {
+      "resource_id": "04",
+      "sha256": "32a90d61bee4b506c16dfda98c3858de7c8c2ea763cb20b8a0d43febd21a7b55",
+      "size": [
+        986,
+        822
+      ],
+      "new": false
+    },
+    "H_Scene_Environment/H01_poseidon_left.png": {
+      "resource_id": "05",
+      "sha256": "a209f82bb464edbacdb3d0ce89f457c8661e733bfb2227d74b9f0e5f0c7bbf45",
+      "size": [
+        333,
+        397
+      ],
+      "new": false
+    },
+    "H_Scene_Environment/H02_poseidon_right.png": {
+      "resource_id": "06",
+      "sha256": "69a64fcfd31816c62f964af74602679a6a052fe40ad82bfabcf385d09cdfc242",
+      "size": [
+        339,
+        424
+      ],
+      "new": false
+    },
+    "H_Scene_Environment/J13/NEW_14A_atlantis_spiral_stone.png": {
+      "resource_id": "14A",
+      "sha256": "9bebf3a22f31dde5d41b80afcab49b8f8f53d8f3a018724e0690946246397a7a",
+      "size": [
+        332,
+        338
+      ],
+      "new": true
+    },
+    "H_Scene_Environment/J13/NEW_14B_atlantis_right_tropical_leaves.png": {
+      "resource_id": "14B",
+      "sha256": "7be9a51caca62c231e3ce5c41442b0d1989e9daedb736664c1d6f9a0470846a7",
+      "size": [
+        244,
+        410
+      ],
+      "new": true
+    },
+    "H_Scene_Environment/J13/NEW_14C_atlantis_starfish_rock.png": {
+      "resource_id": "14C",
+      "sha256": "7dbe28ba10f4a5d0bfd100d680ee880b603468522437a5b7aa36f903475699e9",
+      "size": [
+        317,
+        128
+      ],
+      "new": true
+    },
+    "A_Top_UI/A06_avatar_frame.png": {
+      "resource_id": "43",
+      "sha256": "35a6eb39fcf605af600f32967acb29fefd4c60f8b0d2f54c6b43a78e5385bafb",
+      "size": [
+        273,
+        272
+      ],
+      "new": false
+    },
+    "A_Top_UI/A03_coins_plaque.png": {
+      "resource_id": "45",
+      "sha256": "31b1b236cbac6f9e4f808678fd2d4a6ff972ea0d65a7014235eadf7776898afe",
+      "size": [
+        339,
+        94
+      ],
+      "new": false
+    },
+    "A_Top_UI/J1_A10_coin_M.png": {
+      "resource_id": "46",
+      "sha256": "16f25cc51497ca757609d23a9404c2b0be4a581ce3c6f25f63f62511ee00937d",
+      "size": [
+        52,
+        53
+      ],
+      "new": false
+    },
+    "A_Top_UI/A04_lives_plaque.png": {
+      "resource_id": "47",
+      "sha256": "9efce152c67597a4a8344d02e2d8e3e8c1d4876b02ec71703fdc10e26778ba8a",
+      "size": [
+        294,
+        95
+      ],
+      "new": false
+    },
+    "A_Top_UI/J1_A11_heart_empty.png": {
+      "resource_id": "48",
+      "sha256": "bbfad78d3ca5131fb976a33886ba46c92eb89364e0c7411c4b83e92fb908b2db",
+      "size": [
+        66,
+        60
+      ],
+      "new": false
+    },
+    "A_Top_UI/A05_gems_plaque.png": {
+      "resource_id": "49",
+      "sha256": "a2e7253713278a4114b2473e36623d21c2729135ecc5a333b28a38189b6bcf2c",
+      "size": [
+        320,
+        95
+      ],
+      "new": false
+    },
+    "A_Top_UI/J1_A12_purple_diamond.png": {
+      "resource_id": "50",
+      "sha256": "a6cbff4d720d292e529cae38e2f48aeef44506f015c948b1b7f5efdb6d434a73",
+      "size": [
+        58,
+        50
+      ],
+      "new": false
+    },
+    "A_Top_UI/J1_A13_green_plus.png": {
+      "resource_id": "51",
+      "sha256": "d15ec609c478485e82daaba81790ebc40a551e7230554f64e72c219e16c8af1b",
+      "size": [
+        39,
+        40
+      ],
+      "new": false
+    }
+  },
+  "decorations": {
+    "spiralStone": {
+      "asset": "H_Scene_Environment/J13/NEW_14A_atlantis_spiral_stone.png",
+      "x": 540,
+      "y": 963,
+      "width": 158,
+      "height": 161,
+      "source_crop": [
+        0,
+        0,
+        332,
+        338
+      ],
+      "normalized": [
+        0.7616361071932299,
+        0.626953125,
+        0.22284908321579688,
+        0.10481770833333333
+      ]
+    },
+    "rightLeaves": {
+      "asset": "H_Scene_Environment/J13/NEW_14B_atlantis_right_tropical_leaves.png",
+      "x": 628,
+      "y": 825,
+      "width": 116,
+      "height": 195,
+      "source_crop": [
+        0,
+        0,
+        244,
+        410
+      ],
+      "normalized": [
+        0.8857545839210155,
+        0.537109375,
+        0.16361071932299012,
+        0.126953125
+      ]
+    },
+    "starRock": {
+      "asset": "H_Scene_Environment/J13/NEW_14C_atlantis_starfish_rock.png",
+      "x": 104,
+      "y": 1010,
+      "width": 151,
+      "height": 61,
+      "source_crop": [
+        0,
+        0,
+        317,
+        128
+      ],
+      "normalized": [
+        0.1466854724964739,
+        0.6575520833333334,
+        0.21297602256699577,
+        0.039713541666666664
+      ]
+    }
+  },
+  "starfish": {
+    "asset": "G_Makar_Character_Foreground/G05_foreground_support_elements.png",
+    "component": "starfish",
+    "source_crop": [
+      32,
+      1054,
+      153,
+      1128
+    ],
+    "x": 151,
+    "y": 1007,
+    "width": 57,
+    "height": 30,
+    "normalized": [
+      0.21297602256699577,
+      0.6555989583333334,
+      0.08039492242595205,
+      0.01953125
+    ],
+    "z": 2,
+    "rotation": 0.08
+  }
+}
