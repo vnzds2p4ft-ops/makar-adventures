@@ -1,0 +1,86 @@
+{
+  "format": 1,
+  "resources": {
+    "A_Top_UI/A07_settings_base.png": {
+      "sha256": "033f810f4ce2afb319a3ad03a5d197a0f1518899e794bfee3010190415bd2fc4",
+      "size": [
+        143,
+        147
+      ],
+      "new": false,
+      "resource": "52"
+    },
+    "A_Top_UI/A08_settings_gear.png": {
+      "sha256": "9b2480b6dc13863f1cead90f455c54026826798fc5817ae4d25d9235f1949698",
+      "size": [
+        77,
+        77
+      ],
+      "new": false,
+      "resource": "53"
+    },
+    "J1_Local_Corrections/J1_03/B01_R2_world_title_plaque.png": {
+      "sha256": "ab0c4da56e87d6dc8253e9fa9be4ca692f44de8b93fb9bc3b3e4512abf88d14e",
+      "size": [
+        352,
+        58
+      ],
+      "new": false,
+      "resource": "54"
+    },
+    "E_Bottom_Navigation/E01_bottom_stone_strip.png": {
+      "sha256": "3bf9eb754629fff7846135e0ae00c8fbd0421e75173dc03f43cabcced7f69177",
+      "size": [
+        1486,
+        73
+      ],
+      "new": true,
+      "resource": "15"
+    },
+    "E_Bottom_Navigation/E02_universal_tab_seating.png": {
+      "sha256": "1e3a9c7896c52b5e8e018688a11cab7736b96ff73c230df4d1a6dda6a220c372",
+      "size": [
+        262,
+        192
+      ],
+      "new": true,
+      "resource": "17"
+    },
+    "D_Main_Buttons/D01_stone_platform_main_buttons.png": {
+      "sha256": "12fed728ffef75877c9175e8e2770a089b21b5a4df727eb98131a96aab942ac9",
+      "size": [
+        1384,
+        208
+      ],
+      "new": false,
+      "resource": "31"
+    },
+    "D_Main_Buttons/D02_tasks_button_base.png": {
+      "sha256": "23aeace585e2799c995d14bca00c726bdad80b875cd5e3b99e400dd931b44b98",
+      "size": [
+        292,
+        274
+      ],
+      "new": false,
+      "resource": "32"
+    },
+    "D_Main_Buttons/D03_tournament_button_base.png": {
+      "sha256": "633d31d2b622dadd2622beb3a05aec35e49b0b889a194bbe8af95dfe577ec473",
+      "size": [
+        290,
+        274
+      ],
+      "new": false,
+      "resource": "33"
+    },
+    "D_Main_Buttons/D04_events_button_base.png": {
+      "sha256": "e735fff671745c241ac314598cb7571affa022e9db599e62a58d9afe854c9127",
+      "size": [
+        292,
+        275
+      ],
+      "new": false,
+      "resource": "34"
+    }
+  }
+}
