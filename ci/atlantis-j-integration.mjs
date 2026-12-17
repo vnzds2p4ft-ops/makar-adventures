@@ -231,7 +231,7 @@ try{
     // J.11.2: optical centering of the asymmetric triangle, not its bounding rectangle.
     place(entry(main,'D10_play_arrow.png'),568,1090,39,48);
     assert.equal(entry(main,'D10_play_arrow.png').x+entry(main,'D10_play_arrow.png').width/2,entry(main,'D09_play_golden_frame.png').x+entry(main,'D09_play_golden_frame.png').width/2+6);
-    // J.11.1: fit seating to the actual transparent stone aperture, with full-bleed outer stone.
+    // J.12.1: taller full-bleed stone dock, proportional icons, seated inside its aperture.
     // Hit boxes remain full-width; only the artwork is inset.
     const navEdges=geoLayout.navigation.map((_,active)=>{
       if(active===2)return [0,145,264,444,560,709];
@@ -241,9 +241,9 @@ try{
     const seatNames=['E02_map_tab_seating.png','E03_ranking_tab_seating.png','E04_home_tab_seating.png','E05_team_tab_seating.png','E06_shop_tab_seating.png'];
     const iconNames=['F05_map_icon.png','F06_ranking_podium.png','F07_R2_home_temple.png','F08_team_icon.png','F09_shop_storefront.png'];
     const navFrameX=[];
-    const dock={x:-30,y:1367,width:769,height:169};
+    const dock={x:-30,y:1346,width:769,height:190};
     // Stone PNG opening is approximately x=6%..94%, y=31%..82% of its bounds.
-    const seatInner={left:16,right:693,top:1419,bottom:1504};
+    const seatInner={left:16,right:693,top:1405,bottom:1502};
     for(const [active,nav] of geoLayout.navigation.entries()){
       const edges=navEdges[active],seatBounds=i=>[Math.max(seatInner.left,edges[i]+2),Math.min(seatInner.right,edges[i+1]-2)],center=i=>{const [l,r]=seatBounds(i);return i===active?(edges[i]+edges[i+1])/2:(l+r)/2;};
       const frameX=Math.max(0,Math.min(529,Math.round(center(active)-90)));
@@ -258,19 +258,26 @@ try{
         else if(e.kind==='active icon'||e.kind==='inactive icon'){
           const i=iconNames.findIndex(n=>e.asset.endsWith('/'+n));assert.ok(i>=0,'J.9.6 icon '+e.asset);
           const on=i===active;
-          const [l,rr]=seatBounds(i);const limitW=on?100:Math.min(88,rr-l-18),limitH=on?87:68;
+          const [l,rr]=seatBounds(i);const limitW=on?116:Math.min(102,rr-l-14),limitH=on?100:80;
           const ratio=Math.min(limitW/e.width,limitH/e.height);
           const w=Math.round(e.width*ratio),h=Math.round(e.height*ratio);
-          place(e,Math.round(center(i)-w/2),Math.round((on?1420:1461)-h/2),w,h);
+          place(e,Math.round(center(i)-w/2),Math.round((on?1407:1453)-h/2),w,h);
         }
       }
       for(const e of nav.filter(e=>e.kind==='active'))assert.equal(e.y+e.height,1536);
       for(const name of seatNames){const e=entry(nav,name);assert.ok(e.x>=seatInner.left&&e.x+e.width<=seatInner.right&&e.y===seatInner.top&&e.y+e.height===seatInner.bottom,'J.11.1 seat outside stone opening');}
       for(const name of ['E01_bottom_stone_navigation_base.png','E01_R2_inner_backing.png']){const e=entry(nav,name);assert.ok(e.x<0&&e.x+e.width>709&&e.y+e.height===1536,'J.11.1 dock must overhang both sides');}
-      for(let i=0;i<5;i++){const e=entry(nav,iconNames[i]);assert.ok(Math.abs(e.x+e.width/2-center(i))<=.5);}
+      for(let i=0;i<5;i++){
+        const e=entry(nav,iconNames[i]);assert.ok(Math.abs(e.x+e.width/2-center(i))<=.5);
+        if(i===active){assert.ok(e.y>=1354&&e.y+e.height<=1468,'J.12.1 selected icon must clear the ornament and caption');}
+        else{const [l,r]=seatBounds(i);assert.ok(e.x>=l+6&&e.x+e.width<=r-6&&e.y>=seatInner.top+7&&e.y+e.height<=seatInner.bottom-7,'J.12.1 inactive icon inside seating');}
+      }
     }
-    assert.ok(entry(geoLayout.navigation[2],iconNames[2]).width<=100);
-    assert.ok(entry(geoLayout.navigation[2],iconNames[2]).y>=1376);
+    assert.equal(dock.y+dock.height,1536,'J.12.1 bottom anchored');
+    const homeTemple=entry(geoLayout.navigation[2],iconNames[2]);
+    assert.ok(homeTemple.width>=112&&homeTemple.width<=116&&homeTemple.height>=96&&homeTemple.height<=100);
+    assert.ok(homeTemple.y>=1354&&homeTemple.y+homeTemple.height<=1468);
+    console.log('Atlantis J.12.1: stone dock +21 design px; enlarged icons, fixed bottom, all five routes validated.');
     fs.writeFileSync(geometryFile,JSON.stringify(geoLayout,null,2)+'\n');
     const rendererFile=path.join(review,'atlantis-home.mjs');
     let renderer=fs.readFileSync(rendererFile,'utf8');
@@ -335,6 +342,10 @@ try{
     renderer=replaceOne(renderer,"drawEntry(ctx,ePalace);drawEntry(ctx,manifest.environment[3]);rebuildPuzzle();","drawEntry(ctx,ePalace);drawEntry(ctx,manifest.environment[3],sideShift);rebuildPuzzle();","J.11.9 right architecture edge");
     renderer=replaceOne(renderer,"drawEntry(ctx,leftStatue);ctx.drawImage(leftArchitectureLit.canvas,leftArchitecture.x,leftArchitecture.y,leftArchitecture.width,leftArchitecture.height);drawEntry(ctx,manifest.environment[5]);","drawEntry(ctx,leftStatue,-sideShift);ctx.drawImage(leftArchitectureLit.canvas,leftArchitecture.x-sideShift,leftArchitecture.y,leftArchitecture.width,leftArchitecture.height);drawEntry(ctx,manifest.environment[5],sideShift);","J.11.9 statue and left architecture edges");
     renderer=replaceOne(renderer,"for(const e of manifest.environment.slice(6,8))drawEntry(ctx,e);ctx.restore();","drawEntry(ctx,manifest.environment[6],-sideShift);drawEntry(ctx,manifest.environment[7],sideShift);ctx.restore();","J.11.9 flower edges");
+    // J.12.1: keep navigation touch targets, star placement and depth synchronized.
+    renderer=replaceOne(renderer,"if(bottomStar.y+bottomStar.height+5<=1367+delta){","const dockBase=manifest.navigation[0].find(e=>e.asset.endsWith('/E01_bottom_stone_navigation_base.png'));\n const beamTop=dockBase.y+dockBase.height*.16;\n if(bottomStar.y+bottomStar.height+5<=beamTop+delta){","J.12.1 preserve lower rock star against the actual stone beam");
+    renderer=replaceOne(renderer,"const top=(active?1320:1403)+delta;","const top=(active?1320:1389)+delta;","J.12.1 touch area follows upper seating");
+    renderer=replaceOne(renderer,"for(const e of nav){const moving=e.kind==='active'||e.kind==='active icon';const interactive=false;drawEntry(ctx,e,moving?slide:0,delta+(interactive?navShift:0));}","for(const e of nav){\n   const moving=e.kind==='active'||e.kind==='active icon',dx=moving?slide:0;\n   // Keep the shadows under the artwork, not on top of the stone rim or caption.\n   if(e.kind==='inactive icon'||e.kind==='active icon')contactShade(e.x+e.width/2+dx,e.y+e.height-2+delta,e.width*.36,5,e.kind==='active icon'?.22:.32,'37,19,10');\n   drawEntry(ctx,e,dx,delta);\n }","J.12.1 restrained icon contact shadow");
     fs.writeFileSync(rendererFile,renderer);
     console.log('Atlantis J.8 reference refinement: submerged boot, rounded puzzle silhouette, platform, dock and typography.');
     console.log('Atlantis J.9.7 Premium HD: up to 3x device density, 3.2 MP canvas cap, 2.1x hero cache, high-quality resampling.');
