@@ -424,6 +424,7 @@ try{
     // J.13.1: apply the nine approved assets and contiguous bottom navigation after typography.
     execFileSync(process.execPath,[path.join(repo,'ci/atlantis-j131-overlay.mjs'),review],{stdio:'inherit'});
     execFileSync(process.execPath,[path.join(repo,'ci/atlantis-j132-overlay.mjs'),review,root],{stdio:'inherit'});
+    execFileSync(process.execPath,[path.join(repo,'ci/atlantis-j133-overlay.mjs'),review],{stdio:'inherit'});
     execFileSync(process.execPath,['--check',typography],{stdio:'inherit'});
     execFileSync(process.execPath,['--check',path.join(review,'atlantis-home.mjs')],{stdio:'inherit'});
     // Exercise the published renderer's real geometry across portrait sizes without deployment.
