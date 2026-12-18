@@ -1,0 +1,101 @@
+// Premium Matte launch v3: independent final build overlay.
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+const root='puzzling-potions', art='ci/launch-v3';
+function read(f){return fs.readFileSync(path.join(root,f),'utf8');}
+function write(f,s){fs.writeFileSync(path.join(root,f),s);}
+function replace(s,a,b,label){assert.equal(s.split(a).length,2,'Launch anchor: '+label);return s.replace(a,()=>b);}
+const sizes=[32,180,192,512,1024];
+const iconDir=path.join(root,'public/app-icons');
+fs.mkdirSync(iconDir,{recursive:true});
+for(const size of sizes){
+ const name='makar-icon-'+size+'.png', bytes=fs.readFileSync(path.join(art,name));
+ assert.equal(bytes.readUInt32BE(16),size);assert.equal(bytes.readUInt32BE(20),size);assert.equal(bytes[25],2);
+ fs.writeFileSync(path.join(iconDir,name),bytes);
+}
+// The approved full-bleed source is retained outside the web runtime; legacy audit name receives 1024px deployment master.
+fs.copyFileSync(path.join(art,'makar-icon-1024.png'),path.join(iconDir,'makar-approved-original.png'));
+const launchDir=path.join(root,'public/launch-v3');
+fs.mkdirSync(launchDir,{recursive:true});
+fs.copyFileSync(path.join(art,'splash.webp'),path.join(launchDir,'splash.webp'));
+const css=`
+#startup-loading {
+ position:fixed;inset:0;z-index:900;overflow:hidden;
+ background:#12484c url('./launch-v3/splash.webp') center center/cover no-repeat;
+ color:#fff3d9; text-align:center; font-family:system-ui,sans-serif;
+}
+#startup-loading .launch-progress {
+ position:absolute;bottom:max(5.2%,calc(env(safe-area-inset-bottom,0px) + 22px));
+ left:50%;transform:translateX(-50%);width:min(74vw,340px);
+ padding:8px 10px 5px;
+ background:linear-gradient(180deg,rgba(34,26,14,.10),rgba(30,25,14,.38));
+ border-radius:22px;
+}
+#startup-loading .launch-track {
+ box-sizing:border-box; position:relative;height:clamp(18px,3.2vw,26px);padding:3px;
+ background:linear-gradient(#8b471a,#e7a047 21%,#ffe19a 31%,#cc862a 76%,#8a4718);
+ border:1px solid #ffdb88;border-radius:99px;box-shadow:0 2px 4px #30210f88,inset 0 1px 1px #fff0ac;
+}
+#startup-loading .launch-well{height:100%;border-radius:99px;overflow:hidden;background:linear-gradient(#3e1b0b,#6c3618)}
+#startup-loading .launch-fill{
+ position:relative;height:100%;width:12%;border-radius:99px;overflow:hidden;
+ background:linear-gradient(#fff0a0 0%,#f5c251 25%,#e5a01f 78%,#b56e17 100%);
+ box-shadow:inset 0 1px 2px #fff9bfaa;transition:width .34s ease-out;
+}
+#startup-loading .launch-fill::after {
+ content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 17%,#fff4c088 48%,transparent 80%);
+ transform:translateX(-100%);animation:launch-v3-shimmer 1.55s linear infinite;
+}
+@keyframes launch-v3-shimmer{to{transform:translateX(100%)}}
+#startup-loading .launch-label{
+ margin:7px 0 0;font-size:clamp(13px,3.5vw,17px);font-weight:800;line-height:1.2;
+ color:#fff3d7;text-shadow:0 1px 2px #301b08,0 0 5px #301b08;
+}
+@media (min-aspect-ratio: 3/4){#startup-loading{background-size:contain;background-color:#164f53}}
+@media (prefers-reduced-motion:reduce){#startup-loading .launch-fill{transition:none}#startup-loading .launch-fill::after{animation:none}}
+`;
+let html=read('index.html');
+assert.match(html,/<div id="startup-loading"[\s\S]*?<\/div>/,'Original startup overlay');
+html=html.replace(/<div id="startup-loading"[\s\S]*?<\/div>/,`<div id="startup-loading" role="status" aria-live="polite" aria-label="Makar’s Adventures — Загрузка">
+      <div class="launch-progress">
+        <div class="launch-track" aria-hidden="true"><div class="launch-well"><div id="launch-progress-fill" class="launch-fill"></div></div></div>
+        <p class="launch-label">Загрузка приключения…</p>
+      </div>
+    </div>`);
+html=replace(html,'    <style>','    <link rel="preload" href="./launch-v3/splash.webp" as="image" />\n    <style>'+css,'inline splash CSS');
+html=html.replace('content="#4c0b92"','content="#12484c"');
+html=html.replace('href="./manifest.webmanifest"','href="./manifest.webmanifest?v=3"');
+for(const f of ['index.html','public/campaign.html','public/story.html','public/editor.html']){
+ let s=f==='index.html'?html:read(f);
+ for(const n of [32,180])s=s.replaceAll('app-icons/makar-icon-'+n+'.png','app-icons/makar-icon-'+n+'.png?v=3');
+ write(f,s);
+}
+const manifest=JSON.parse(read('public/manifest.webmanifest'));
+manifest.background_color='#12484c';manifest.theme_color='#12484c';
+write('public/manifest.webmanifest',JSON.stringify(manifest,null,2)+'\n');
+// Milestones reflect completed boot steps, not a simulated timer or fake byte percentage.
+// The existing success/error paths remove the overlay immediately and never delay the game.
+let main=read('src/main.ts');
+const helper=`/** Startup-only progress, advances on completed initialization milestones. */
+function updateLaunchProgress(value: number) {
+    const fill = document.getElementById('launch-progress-fill');
+    if (fill) fill.style.width = value + '%';
+}
+
+`;
+main=replace(main,'/** Setup app and initialise assets */',helper+'/** Setup app and initialise assets */','progress helper');
+main=replace(main,'    // Add pixi canvas element','    updateLaunchProgress(28);\n\n    // Add pixi canvas element','renderer ready');
+main=replace(main,'    await initAssets();','    await initAssets();\n    updateLaunchProgress(57);','assets ready');
+main=replace(main,'    startupReady = true;','    startupReady = true;','readiness guard');
+main=replace(main,"    document.getElementById('startup-loading')?.remove();\n    startupReady = true;","    updateLaunchProgress(100);\n    document.getElementById('startup-loading')?.remove();\n    startupReady = true;",'route ready');
+write('src/main.ts',main);
+const sha=createHash('sha256').update(fs.readFileSync(path.join(iconDir,'makar-approved-original.png'))).digest('hex');
+let iconTest=read('scripts/premium649-regression.mjs');
+iconTest=replace(iconTest,'feb1441a22e45bbd59af0c23e5be2d36ef7b9755906260ca635de044b79b96f4',sha,'new deployed icon hash');
+write('scripts/premium649-regression.mjs',iconTest);
+let audit=read('scripts/build-audit.mjs');
+audit=replace(audit,"'premium-gameplay/loading.png','manifest.webmanifest'","'premium-gameplay/loading.png','launch-v3/splash.webp','manifest.webmanifest'",'output audit');
+write('scripts/build-audit.mjs',audit);
+console.log('Premium Matte launch v3: approved icon, splash and real startup milestones installed.');

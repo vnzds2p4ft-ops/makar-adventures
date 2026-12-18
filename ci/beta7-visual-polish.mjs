@@ -481,3 +481,6 @@ if(fs.existsSync('makar-bomb-vfx-final.zip')){
 
 /* Premium Matte gameplay: install the approved modular UI last. */
 await import('./premium-matte-gameplay.mjs');
+
+/* Premium Matte launch v3: app icon and startup-only loading UI. */
+await import('./premium-matte-launch.mjs');
