@@ -527,3 +527,6 @@ await import('./author-ui-geometry-v1.mjs');
 
 /* Author UI 2.1: splash-harmonized standalone upper HUD art. */
 await import('./author-ui-upper-hud-v2.mjs');
+
+/* Author UI 2.6: final Home artwork and validated WebP assets. */
+await import('./author-ui-home-final.mjs');
