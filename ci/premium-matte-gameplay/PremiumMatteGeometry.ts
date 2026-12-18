@@ -45,8 +45,8 @@ export function matteContours(rows: number, columns: number, mask?: readonly str
     return {active,paths};
 }
 export function matteToolAction(index: number): number {
-    // Maintain the four existing inventory buckets 4..7, map their actual actions.
-    return index >= 4 && index <= 6 ? index-4 : index;
+    // Preserve the live tool action and inventory IDs 0, 1, 2 and 3.
+    return index;
 }
 export function matteGameplayLayout(width: number, height: number, boardWidth: number, boardHeight: number, padding?: {horizontal: number; vertical: number}) {
     const wide=width/height>.85;

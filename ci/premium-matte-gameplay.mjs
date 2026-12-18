@@ -30,6 +30,7 @@ edit('ui/Shelf.ts',s=>{
  return one(s,/public setup\(options:[\s\S]*?\{\s*this\.reset\(\);/,m=>m+"\n        if (matteGameplayEnabled()) { this.framePadding = setupMatteShelf(this.base, options); return; }",'shelf setup');
 });
 edit('ui/PremiumHud.ts',s=>{
+ assert.match(s,/const activeTools = \[0, 1, 2, 3\] as const;/,'existing action and inventory IDs 0–3');
  s=mark(s,"import { MatteToolArt, matteFit, matteGameplayEnabled, matteKey, matteSprite } from './PremiumMatteGameplay';");
  s=one(s,/class PremiumHud extends Container\s*\{/,m=>m+"\n    private readonly matteTools: MatteToolArt[] = [];",'independent ability artwork');
  s=one(s,/this\.gear\.addChild\(gearBase,\s*gearArt,\s*this\.gearCancel\);/,m=>m+[
@@ -46,25 +47,25 @@ edit('ui/PremiumHud.ts',s=>{
   '            const matte=matteSprite(16); matte.anchor.set(.5);matteFit(matte,344.08,86);matte.position.set(1.1,.44);matte.eventMode="none";this.quickTools.addChild(matte);',
   '        }'
  ].join('\n'),'tray');
- s=one(s,/button\.addChild\(base,\s*plate,\s*count\);/,m=>m+[
+ s=one(s,/button\.addChild\(base,\s*art,\s*plate,\s*badge,\s*count\);/,m=>m+[
   '',
   '            if(matteGameplayEnabled()) {',
-  '                base.visible=false;plate.visible=false;',
-  '                const art=new MatteToolArt(i);art.position.set(1.1,1.54);',
-  '                button.addChild(art,count);this.matteTools.push(art);',
+  '                base.visible=false;art.visible=false;plate.visible=false;badge.visible=false;',
+  '                const matteArt=new MatteToolArt(i);matteArt.position.set(1.1,1.54);',
+  '                button.addChild(matteArt,count);this.matteTools.push(matteArt);',
   '            }'
  ].join('\n'),'slot');
  s=one(s,/private refreshAbilityCounter\(slot: number\)\s*\{\s*const value\s*=\s*this\.inventory\[activeTools\[slot\]\];/,m=>m+"\n        this.matteTools[slot]?.sync(value<=0,this.selected===activeTools[slot]);",'locked and selected states');
  s=one(s,/this\.hint\.text\s*=\s*index < 0 \? ''[^;]+;/,m=>m+[
   '',
   '        if(matteGameplayEnabled()) {',
-  "            this.hint.text = index===4 ? 'Кирка: выбери клетку' : index===5 ? 'Духовая трубка: выбери ряд' : index===6 ? 'Обелиск энергии: выбери столбец' : index===7 ? 'Порталы: выбери две фишки' : '';",
+  "            this.hint.text = index===0 ? 'Кирка: выбери клетку' : index===1 ? 'Духовая трубка: выбери ряд' : index===2 ? 'Обелиск энергии: выбери столбец' : index===3 ? 'Порталы: выбери две соседние фишки' : '';",
   '        }'
  ].join('\n'),'new tool instructions');
  return s;
 });
 edit('screens/GameScreen.ts',s=>{
- s=mark(s,"import { MattePortrait, MatteSceneLayers, matteFit, matteGameplayEnabled, matteKey, matteSprite } from '../ui/PremiumMatteGameplay';\nimport { matteGameplayLayout, matteToolAction } from '../ui/PremiumMatteGeometry';");
+ s=mark(s,"import { MattePortrait, MatteSceneLayers, matteFit, matteGameplayEnabled, matteKey, matteSprite } from '../ui/PremiumMatteGameplay';\nimport { matteGameplayLayout } from '../ui/PremiumMatteGeometry';");
  s=one(s,/class GameScreen extends Container\s*\{/,m=>m+"\n    private matteScene?: MatteSceneLayers;\n    private mattePortrait?: MattePortrait;\n    private matteCrest?: Sprite;",'new scene fields');
  s=one(s,/this\.addChild\(this\.sceneBackground,\s*this\.shade,\s*this\.scene,\s*this\.sceneMask,\s*this\.sceneShade,\s*this\.atmosphere\);/,m=>m+"\n        if(matteGameplayEnabled()) {this.matteScene=new MatteSceneLayers();this.addChild(this.matteScene);}",'foreground layers');
  s=one(s,/this\.hud\.addChild\(this\.portrait\);/,m=>m+[
@@ -74,9 +75,6 @@ edit('screens/GameScreen.ts',s=>{
   '            this.matteCrest=matteSprite(5);this.matteCrest.anchor.set(.5);this.matteCrest.eventMode="none";this.hud.addChildAt(this.matteCrest,0);',
   '        }'
  ].join('\n'),'portrait frame and world crest');
- s=one(s,/if\s*\(this\.selectedTool\s*===\s*4\s*\|\|\s*this\.selectedTool\s*===\s*5\)\s*this\.handleToolTarget\(\{\s*row:\s*-1,\s*column:\s*-1\s*\}\);/,m=>m.replace(/if\s*\(/,'if (!matteGameplayEnabled() && (').replace(/\)\s*this\.handleToolTarget/, ')) this.handleToolTarget'),'targeted action (no instant +5 or shuffle)');
- s=one(s,/this\.match3\.actions\.useTool\(tool,\s*from,\s*to\)/,'this.match3.actions.useTool(matteGameplayEnabled() ? matteToolAction(tool) : tool, from, to)','confirmed gameplay tool map');
- s=one(s,/feedback\(`tool\$\{tool\}` as import\('\.\.\/utils\/premiumCues'\)\.Cue\);/,m=>m.replace('tool}','matteGameplayEnabled() ? matteToolAction(tool) : tool}'),'correct tool sound');
  s=one(s,/const texture = this\.sceneBackground\.texture;/,m=>[
   "        if(matteGameplayEnabled()) {this.sceneBackground.texture=Texture.from(this.world==='atlantis'?matteKey(6):'premium64-world-'+this.world);this.scene.texture=this.sceneBackground.texture;}",
   '        '+m
