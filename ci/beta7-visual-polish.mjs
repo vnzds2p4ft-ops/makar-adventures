@@ -506,3 +506,6 @@ await import('./visual-harmony-emotions-v2.mjs');
 
 /* Visual Harmony 1.7: victory popup over retained board. */
 await import('./visual-harmony-victory-window.mjs');
+
+/* Functional audit: bonus pairs and sequential sphere transformations. */
+await import('./bonus-audit-v1.mjs');
