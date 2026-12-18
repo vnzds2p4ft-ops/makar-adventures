@@ -490,3 +490,6 @@ await import('./mobile-bonus-vfx.mjs');
 
 /* Protect active cascades and bonus chains across level resets. */
 await import('./mobile-cascade-stability.mjs');
+
+/* Gameplay Final: match-search and private resource optimization. */
+await import('./gameplay-final.mjs');
