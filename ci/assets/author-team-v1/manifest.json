@@ -1,0 +1,62 @@
+{
+  "version": "author-team-1.0",
+  "stage": "optimized production resources; shared artwork not duplicated",
+  "assets": [
+    {
+      "file": "expedition-camp.jpg",
+      "width": 1200,
+      "height": 675,
+      "bytes": 994451,
+      "sha256": "2913473c38d29cc6f735b1944f541feada84ed4a1a43e7aca12d1ebc14d476b5"
+    },
+    {
+      "file": "ui/title-plaque.webp",
+      "width": 791,
+      "height": 337,
+      "bytes": 263662,
+      "sha256": "ad279aaf2659ee3d603475d24c78f8e5736e88b533118cb1eec2d0ad54acd000"
+    },
+    {
+      "file": "ui/team-crest.webp",
+      "width": 330,
+      "height": 277,
+      "bytes": 110830,
+      "sha256": "69cc40e262963d273408c5cb5a102eaa612ff7b1f3d5285a3e9dea20b9609476"
+    },
+    {
+      "file": "ui/duel-emblem.webp",
+      "width": 460,
+      "height": 300,
+      "bytes": 167418,
+      "sha256": "4bcfc6b68d8367399fb279f7d65183264186d53609cd4dd9a56fb8a3814d214e"
+    },
+    {
+      "file": "ui/rewards-emblem.webp",
+      "width": 460,
+      "height": 305,
+      "bytes": 168290,
+      "sha256": "265779805e5267fee5de5df4e6001910d6ed6c12c2e0e55970442bf6982840b5"
+    }
+  ],
+  "total_bytes": 1704651,
+  "shared_resources": {
+    "base": "premium-rating/author-v1",
+    "files": [
+      "background.jpg",
+      "ui/button-wood.webp",
+      "ui/button-gold.webp",
+      "ui/player-row.webp",
+      "ui/refresh.webp"
+    ],
+    "dock": "existing shared five-tab dock, team active"
+  },
+  "source": "approved team-concept.png; original non-matte cinematic sunny Atlantis",
+  "runtime_only": [
+    "localized text",
+    "team names",
+    "level access condition",
+    "actual members and messages",
+    "competition and reward state",
+    "refresh and tab navigation"
+  ]
+}

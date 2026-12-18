@@ -1,0 +1,133 @@
+/* Author Team 1.0 — approved sunny Atlantis; shared art and existing state. */
+#makar-premium-teams.makar-category.premium-team {
+  --team-ink:#4c250f;--team-width:min(100%,510px);
+  background:#59351c url('../premium-rating/author-v1/background.jpg') center top / min(100%,600px) 100% no-repeat!important;
+  color:#fff3d6!important;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;scroll-padding-bottom:32px;
+  -webkit-overflow-scrolling:touch;
+}
+#makar-premium-teams.premium-team::-webkit-scrollbar{display:none}
+#makar-premium-teams.premium-team>*{width:var(--team-width);max-width:100%;margin-inline:auto;box-sizing:border-box}
+#makar-premium-teams.premium-team [hidden]{display:none!important}
+#makar-premium-teams.premium-team .team-header{
+  height:clamp(116px,18.6dvh,166px);margin-block:0 4px;display:flex;justify-content:center;align-items:flex-end;
+  padding:0 0 3px;background:none;overflow:visible;
+}
+#makar-premium-teams.premium-team .team-hero{display:none}
+#makar-premium-teams.premium-team .team-sr{
+  position:relative;width:min(88%,345px,max(260px,calc(43.6dvh - 12px)));height:auto;aspect-ratio:791/337;clip-path:none;overflow:visible;
+  display:flex;align-items:center;justify-content:center;padding:13% 10% 0;box-sizing:border-box;
+  background:url('./author-v1/ui/title-plaque.webp') center/100% 100% no-repeat;
+  color:#fff1d3;-webkit-text-stroke:.5px #53260d;paint-order:stroke fill;text-shadow:0 2px #53260d,0 3px 1px #2c1408;
+  font-size:clamp(24px,7.5vw,37px);line-height:1;letter-spacing:0;
+}
+#makar-premium-teams.premium-team .team-info{
+  display:flex;align-items:center;flex-wrap:nowrap;gap:8px;min-height:0;margin-block:0 7px;
+  border:8px solid transparent;border-image:url('../premium-rating/author-v1/ui/button-wood.webp') 53 79 fill / 8px 12px stretch;
+  border-radius:14px;background:none;box-shadow:none;padding:4px 9px;
+}
+#makar-premium-teams.premium-team .team-crest{
+  width:clamp(64px,23vw,102px);height:auto;aspect-ratio:493/414;flex:none;
+  background:url('./author-v1/ui/team-crest.webp') center/contain no-repeat;border-radius:0;
+}
+#makar-premium-teams.premium-team .team-name{flex:1;min-width:0;padding:4px 0 4px 9px;border-left:2px solid #c58c33}
+#makar-premium-teams.premium-team .team-name h3{
+  font-size:clamp(17px,5.3vw,25px);line-height:1.13;color:#fff0d2;text-shadow:0 2px 1px #51210e;overflow-wrap:normal;
+}
+#makar-premium-teams.premium-team .team-name p{
+  font:700 clamp(11px,3.1vw,14px)/1.25 var(--makar-reading-font,system-ui);
+  margin:5px 0;color:#ffe1ae;
+}
+#makar-premium-teams.premium-team .team-capacity{background:#5d3116;border:1px solid #d5a65e;color:#ffe0a3}
+#makar-premium-teams.premium-team .team-tabs{
+  display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,.65fr) minmax(0,1.47fr) minmax(0,1fr);
+  gap:4px;margin-block:7px 9px;padding:0;
+}
+#makar-premium-teams.premium-team :is(.team-tab,.team-button){
+  --team-button-art:url('../premium-rating/author-v1/ui/button-wood.webp');
+  border:7px solid transparent;border-image:var(--team-button-art) 53 79 fill / 8px 12px stretch;
+  background:none;border-radius:12px;box-shadow:none;color:#fff3dc;
+  text-shadow:0 1.6px 0 #45200d,0 2px 1px #321608;line-height:1.12;
+  min-height:44px;min-width:0;max-width:100%;padding:3px 0;white-space:normal;overflow-wrap:normal;hyphens:none;transform:none;
+  font-size:clamp(12px,3.8vw,17px);
+}
+#makar-premium-teams.premium-team .team-tab{
+  border-width:6px;font-size:clamp(10px,3.0vw,14px);padding-inline:0;
+}
+#makar-premium-teams.premium-team .team-tab:nth-child(3){font-size:clamp(9px,2.78vw,13px)}
+#makar-premium-teams.premium-team :is(.team-tab[aria-pressed=true],.team-button.gold){
+  --team-button-art:url('../premium-rating/author-v1/ui/button-gold.webp');color:#4e250b;text-shadow:0 1px #fff0ab;
+}
+#makar-premium-teams.premium-team .team-button.green{color:#24520c;background:linear-gradient(#a9e95e,#55ad14);border-radius:12px;text-shadow:0 1px #dcefb1}
+#makar-premium-teams.premium-team .team-button.danger{color:#fff2d4;background:linear-gradient(#b75030,#892c13)}
+#makar-premium-teams.premium-team :is(.team-tab,.team-button):disabled{opacity:.6;filter:saturate(.6);cursor:default}
+#makar-premium-teams.premium-team :is(.team-tab,.team-button):focus-visible{outline:2px solid #fff5d4;outline-offset:1px}
+#makar-premium-teams.premium-team .team-status{color:#fff2d6!important;text-shadow:0 1px 2px #40230e}
+#makar-premium-teams.premium-team .team-status:empty{display:none}
+#makar-premium-teams.premium-team .team-card{
+  width:100%;min-height:0;margin-block:0 9px;padding:9px 11px 13px;
+  border:8px solid transparent;border-image:url('../premium-rating/author-v1/ui/player-row.webp') 48 64 fill / 9px 13px stretch;
+  border-radius:16px;background:none;box-shadow:none;color:var(--team-ink);
+}
+#makar-premium-teams.premium-team .team-card h3{
+  color:#5a2b10;font-size:clamp(17px,5.2vw,25px);line-height:1.18;text-shadow:0 1px #ffefc9;margin:0 0 4px;
+}
+#makar-premium-teams.premium-team .team-card p{
+  color:#54311b;font:700 clamp(12px,3.5vw,15px)/1.35 var(--makar-reading-font,system-ui);
+  margin:6px 0 0;overflow-wrap:anywhere;
+}
+#makar-premium-teams.premium-team .team-empty{
+  display:flex;flex-direction:column;justify-content:flex-start;align-items:center;text-align:center;
+}
+#makar-premium-teams.premium-team .team-empty-art {
+  order:-1;width:100%;height:auto;aspect-ratio:1672/941;max-height:224px;
+  border-radius:13px;margin:0 auto 10px;flex:none;
+  background:url('./author-v1/expedition-camp.jpg') center/cover no-repeat;
+}
+/* The existing tab's aria-pressed state selects decoration only. It never unlocks anything. */
+#makar-premium-teams.premium-team:has(.team-tab:nth-child(4)[aria-pressed=true]) .team-empty-art{
+  width:min(66%,205px);aspect-ratio:659/437;background:url('./author-v1/ui/rewards-emblem.webp') center/contain no-repeat;border-radius:0;
+}
+#makar-premium-teams.premium-team .team-duel{text-align:center}
+#makar-premium-teams.premium-team .team-duel::before{
+  content:'';display:block;width:min(64%,210px);aspect-ratio:683/445;margin:0 auto 9px;
+  background:url('./author-v1/ui/duel-emblem.webp') center/contain no-repeat;
+}
+#makar-premium-teams.premium-team .team-field{color:#58311d}
+#makar-premium-teams.premium-team .team-field input{
+  background:#fff2d6;color:#452009;border-color:#ab7342;
+}
+#makar-premium-teams.premium-team :is(.team-member,.team-directory-row,.team-life-row,.team-message){
+  border:7px solid transparent;border-image:url('../premium-rating/author-v1/ui/player-row.webp') 48 64 fill / 7px 11px stretch;
+  background:none;color:var(--team-ink);box-shadow:none;min-width:0;
+}
+#makar-premium-teams.premium-team .team-member.own{outline:2px solid #84ca46;outline-offset:-3px}
+#makar-premium-teams.premium-team .team-rank{color:#63320f}
+#makar-premium-teams.premium-team .team-avatar{
+ border-radius:50%;border:0;background:#58b2ba url('../atlantis-j-review/assets/Author_UI_2_1/A06_avatar_frame.webp') center/100% 100% no-repeat;color:#fff5d7;
+}
+#makar-premium-teams.premium-team .team-member-name small,
+#makar-premium-teams.premium-team .team-message strong{color:#6a3a1a}
+#makar-premium-teams.premium-team .team-role{border-color:#a46d3d;background:#f2d196}
+#makar-premium-teams.premium-team .team-controls{
+  display:grid;grid-template-columns:1fr;width:min(64%,260px);margin-block:7px 0;padding:0;
+}
+#makar-premium-teams.premium-team .team-controls .team-button:first-child{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+#makar-premium-teams.premium-team .team-controls .team-button:first-child::before{
+  content:'';display:inline-block;width:24px;height:24px;flex:none;
+  background:url('../premium-rating/author-v1/ui/refresh.webp') center/contain no-repeat;
+}
+@media(max-width:350px){
+ #makar-premium-teams.premium-team .team-tabs{gap:2px}
+ #makar-premium-teams.premium-team .team-tab{font-size:10px;border-image-width:7px 8px}
+ #makar-premium-teams.premium-team .team-tab:nth-child(3){font-size:9px}
+ #makar-premium-teams.premium-team .team-info{gap:5px;padding:3px 7px}
+ #makar-premium-teams.premium-team .team-name{padding-left:7px}
+ #makar-premium-teams.premium-team .team-card{padding:7px 8px 10px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ #makar-premium-teams.makar-category.premium-team{background-size:min(100%,600px) auto!important}
+ #makar-premium-teams.premium-team .team-header{height:116px}
+ #makar-premium-teams.premium-team .team-sr{width:min(78%,267px);padding-top:38px}
+}
