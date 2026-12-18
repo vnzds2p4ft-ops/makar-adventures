@@ -484,3 +484,6 @@ await import('./premium-matte-gameplay.mjs');
 
 /* Premium Matte launch v3: app icon and startup-only loading UI. */
 await import('./premium-matte-launch.mjs');
+
+/* Mobile bonus VFX: apply after all approved overlays. */
+await import('./mobile-bonus-vfx.mjs');
