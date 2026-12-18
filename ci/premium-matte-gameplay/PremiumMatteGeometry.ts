@@ -59,3 +59,13 @@ export function matteGameplayLayout(width: number, height: number, boardWidth: n
     const boardScale=Math.min((sceneWidth-25.5*hudScale)/(boardWidth+Math.max(1,padding?.horizontal??0)),Math.max(1,bottom-top)/(boardHeight+Math.max(1,padding?.vertical??0)),2);
     return {hudScale,wide,sceneWidth,centerX,top,bottom,boardScale,boardY:(top+bottom)/2,toolsY:height-61*hudScale,meterY:165*hudScale};
 }
+
+/** Footer overrides only visual positions after the legacy HUD layout completes. */
+export function matteFooterLayout(x:number,width:number,height:number,scale:number,boardHeight:number,boardY:number,boardScale:number) {
+    const bottom=boardHeight>0?boardY+boardHeight/2+14*boardScale:height-84*scale;
+    const horizontalFit=Math.max(.1,(Math.min(x,width-x)-3*scale)/174);
+    const footerScale=Math.min(1.06*scale,horizontalFit,Math.max(.1,(height-bottom-8*scale)/94));
+    const footerY=Math.min(height-47*footerScale-3*scale,Math.max(bottom+47*footerScale+3*scale,height-61*scale));
+    const hintY=footerY-47*footerScale-10*scale;
+    return {footerScale,footerY,hintY};
+}

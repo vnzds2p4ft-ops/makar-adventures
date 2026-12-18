@@ -31,8 +31,8 @@ edit('ui/Shelf.ts',s=>{
 });
 edit('ui/PremiumHud.ts',s=>{
  assert.match(s,/const activeTools = \[0, 1, 2, 3\] as const;/,'existing action and inventory IDs 0–3');
- s=mark(s,"import { MatteToolArt, matteFit, matteGameplayEnabled, matteKey, matteSprite } from './PremiumMatteGameplay';");
- s=one(s,/class PremiumHud extends Container\s*\{/,m=>m+"\n    private readonly matteTools: MatteToolArt[] = [];",'independent ability artwork');
+ s=mark(s,"import { MatteToolArt, matteFit, matteGameplayEnabled, matteKey, matteSprite } from './PremiumMatteGameplay';\nimport { matteFooterLayout } from './PremiumMatteGeometry';");
+ s=one(s,/class PremiumHud extends Container\s*\{/,m=>m+["","    private readonly matteTools: MatteToolArt[] = [];","    public layoutMatteFooter(x:number,width:number,height:number,scale:number,boardHeight:number,boardY:number,boardScale:number) {","        if(!matteGameplayEnabled()) return;","        const {footerScale,footerY,hintY}=matteFooterLayout(x,width,height,scale,boardHeight,boardY,boardScale);","        this.quickTools.pivot.set(0,0);this.quickTools.position.set(x,footerY);this.quickTools.scale.set(footerScale);","        const right=x+145.4*footerScale;this.gear.position.set(right,footerY);this.gear.scale.set(footerScale);","        this.settings.position.set(right,footerY);this.hint.position.set(x,hintY);","    }"].join('\n'),'independent ability artwork and footer layout');
  s=one(s,/this\.gear\.addChild\(gearBase,\s*gearArt,\s*this\.gearCancel\);/,m=>m+[
   '',
   '        if(matteGameplayEnabled()) {',
@@ -55,8 +55,6 @@ edit('ui/PremiumHud.ts',s=>{
   '                button.addChild(matteArt,count);this.matteTools.push(matteArt);',
   '            }'
  ].join('\n'),'slot');
- s=one(s,/const footerScale\s*=\s*([^;]+);/,(_m,old)=>'const footerScale = matteGameplayEnabled() ? Math.min(1.06*scale,Math.max(.1,(Math.min(x,width-x)-3*scale)/174),Math.max(.1,(height-(boardHeight>0?boardY+boardHeight/2+14*boardScale:height-84*scale)-8*scale)/94)) : ('+old+');','footer responsive scale');
- s=one(s,/const footerY\s*=\s*([^;]+);/,(_m,old)=>'const footerY = matteGameplayEnabled() ? Math.min(height-47*footerScale-3*scale,Math.max((boardHeight>0?boardY+boardHeight/2+14*boardScale:height-84*scale)+47*footerScale+3*scale,height-61*scale)) : ('+old+');','footer reference baseline');
  s=one(s,/private refreshAbilityCounter\(slot: number\)\s*\{\s*const value\s*=\s*this\.inventory\[activeTools\[slot\]\];/,m=>m+"\n        this.matteTools[slot]?.sync(value<=0,this.selected===activeTools[slot]);",'locked and selected states');
  s=one(s,/this\.hint\.text\s*=\s*index < 0 \? ''[^;]+;/,m=>m+[
   '',
@@ -84,7 +82,8 @@ edit('screens/GameScreen.ts',s=>{
  s=one(s,/premiumGameplayLayout\(width,\s*height,\s*boardWidth,\s*boardHeight,\s*this\.shelf\.framePadding(?:,\s*true)?\)/,m=>'matteGameplayEnabled() ? matteGameplayLayout(width,height,boardWidth,boardHeight,this.shelf.framePadding) : '+m,'responsive game board allocation');
  s=one(s,/this\.premium\.layout\(centerX,\s*meterY,\s*toolsY,\s*hudScale,\s*width,\s*height,\s*boardWidth\s*\*\s*boardScale,\s*boardHeight\s*\*\s*boardScale,\s*boardY,\s*boardScale\);/,m=>[
  '        if(matteGameplayEnabled()) this.layoutMatte(width,height,sceneWidth,hudScale);',
- '        '+m
+ '        '+m,
+ '        if(matteGameplayEnabled()) this.premium.layoutMatteFooter(centerX,width,height,hudScale,boardHeight*boardScale,boardY,boardScale);'
  ].join('\n'),'live HUD registration');
  s=one(s,/public (?:async )?show\(\)\s*\{/,m=>[
  'private layoutMatte(width:number,height:number,sceneWidth:number,hudScale:number) {',
