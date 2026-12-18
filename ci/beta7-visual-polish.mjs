@@ -497,3 +497,6 @@ await import('./mobile-cascade-stability.mjs');
 
 /* Visual Harmony Home: approved final character sprite only. */
 await import('./visual-harmony-home-v3.mjs');
+
+/* Visual Harmony: Home avatar portrait only. */
+await import('./visual-harmony-avatar-v1.mjs');
