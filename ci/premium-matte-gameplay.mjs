@@ -1,0 +1,124 @@
+// Makar's Adventures — staged Premium Matte gameplay overlay.
+// Runs strictly AFTER existing build overlays. No Match3 engine, Home, economy or save edits.
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+const root=path.resolve('puzzling-potions'), source=path.join(root,'src');
+const support=path.resolve('ci/premium-matte-gameplay');
+const art=path.join(root,'public/premium-matte-gameplay');
+const manifest=JSON.parse(fs.readFileSync(path.join(art,'manifest.json'),'utf8'));
+const hash=b=>createHash('sha256').update(b).digest('hex');
+assert.equal(manifest.assets.length,26,'complete approved asset set');
+for(const a of manifest.assets) assert.equal(hash(fs.readFileSync(path.join(art,a.file))),a.sha256,'runtime sprite '+a.file);
+const files=new Map();
+function load(f){return fs.readFileSync(path.join(source,f),'utf8');}
+function one(s,a,b,label){
+ if(typeof a==='string'){assert.equal(s.split(a).length,2,'Matte source mismatch: '+label);return s.replace(a,()=>b);}
+ const hits=[...s.matchAll(new RegExp(a.source,a.flags.replace('g','')+'g'))];
+ assert.equal(hits.length,1,'Matte source mismatch: '+label+' ('+hits.length+')');
+ return s.replace(a,b);
+}
+const edit=(f,fn)=>{const prev=load(f);assert.ok(!prev.includes('PREMIUM_MATTE_GAMEPLAY_V1'),'already installed: '+f);files.set(f,fn(prev));};
+const mark=(s,imp)=>'// PREMIUM_MATTE_GAMEPLAY_V1\n'+imp+'\n'+s;
+edit('utils/assets.ts',s=>{
+ s=mark(s,"import { matteGameplayAssets } from '../ui/PremiumMatteGameplay';");
+ return one(s,/await Assets\.loadBundle\(name\);/,m=>m+"\n            if(name==='game' && typeof document!=='undefined' && typeof document.baseURI==='string' && typeof Assets.load==='function') await Assets.load(matteGameplayAssets());",'game bundle preloading');
+});
+edit('ui/Shelf.ts',s=>{
+ s=mark(s,"import { matteGameplayEnabled, setupMatteShelf } from './PremiumMatteGameplay';");
+ return one(s,/public setup\(options:[\s\S]*?\{\s*this\.reset\(\);/,m=>m+"\n        if (matteGameplayEnabled()) { this.framePadding = setupMatteShelf(this.base, options); return; }",'shelf setup');
+});
+edit('ui/PremiumHud.ts',s=>{
+ s=mark(s,"import { MatteToolArt, matteFit, matteGameplayEnabled, matteKey, matteSprite } from './PremiumMatteGameplay';");
+ s=one(s,/class PremiumHud extends Container\s*\{/,m=>m+"\n    private readonly matteTools: MatteToolArt[] = [];",'independent ability artwork');
+ s=one(s,/this\.gear\.addChild\(gearBase,\s*gearArt,\s*this\.gearCancel\);/,m=>m+[
+  '',
+  '        if(matteGameplayEnabled()) {',
+  '            if(gearBase instanceof Sprite) { gearBase.texture=Texture.from(matteKey(18)); matteFit(gearBase,43,43); }',
+  '            gearArt.texture=Texture.from(matteKey(19)); matteFit(gearArt,25,25);',
+  '        }'
+ ].join('\n'),'gear');
+ s=one(s,/this\.quickTools\.addChild\(tray\);/,m=>m+[
+  '',
+  '        if(matteGameplayEnabled()) {',
+  '            tray.visible=false;',
+  '            const matte=matteSprite(16); matte.anchor.set(.5);matteFit(matte,344.08,86);matte.position.set(1.1,.44);matte.eventMode="none";this.quickTools.addChild(matte);',
+  '        }'
+ ].join('\n'),'tray');
+ s=one(s,/button\.addChild\(base,\s*plate,\s*count\);/,m=>m+[
+  '',
+  '            if(matteGameplayEnabled()) {',
+  '                base.visible=false;plate.visible=false;',
+  '                const art=new MatteToolArt(i);art.position.set(1.1,1.54);',
+  '                button.addChild(art,count);this.matteTools.push(art);',
+  '            }'
+ ].join('\n'),'slot');
+ s=one(s,/private refreshAbilityCounter\(slot: number\)\s*\{\s*const value\s*=\s*this\.inventory\[activeTools\[slot\]\];/,m=>m+"\n        this.matteTools[slot]?.sync(value<=0,this.selected===activeTools[slot]);",'locked and selected states');
+ s=one(s,/this\.hint\.text\s*=\s*index < 0 \? ''[^;]+;/,m=>m+[
+  '',
+  '        if(matteGameplayEnabled()) {',
+  "            this.hint.text = index===4 ? 'Кирка: выбери клетку' : index===5 ? 'Духовая трубка: выбери ряд' : index===6 ? 'Обелиск энергии: выбери столбец' : index===7 ? 'Порталы: выбери две фишки' : '';",
+  '        }'
+ ].join('\n'),'new tool instructions');
+ return s;
+});
+edit('screens/GameScreen.ts',s=>{
+ s=mark(s,"import { MattePortrait, MatteSceneLayers, matteFit, matteGameplayEnabled, matteKey, matteSprite } from '../ui/PremiumMatteGameplay';\nimport { matteGameplayLayout, matteToolAction } from '../ui/PremiumMatteGeometry';");
+ s=one(s,/class GameScreen extends Container\s*\{/,m=>m+"\n    private matteScene?: MatteSceneLayers;\n    private mattePortrait?: MattePortrait;\n    private matteCrest?: Sprite;",'new scene fields');
+ s=one(s,/this\.addChild\(this\.sceneBackground,\s*this\.shade,\s*this\.scene,\s*this\.sceneMask,\s*this\.sceneShade,\s*this\.atmosphere\);/,m=>m+"\n        if(matteGameplayEnabled()) {this.matteScene=new MatteSceneLayers();this.addChild(this.matteScene);}",'foreground layers');
+ s=one(s,/this\.hud\.addChild\(this\.portrait\);/,m=>m+[
+  '',
+  '        if(matteGameplayEnabled()) {',
+  '            this.mattePortrait=new MattePortrait();this.portrait.addChild(this.mattePortrait);',
+  '            this.matteCrest=matteSprite(5);this.matteCrest.anchor.set(.5);this.matteCrest.eventMode="none";this.hud.addChildAt(this.matteCrest,0);',
+  '        }'
+ ].join('\n'),'portrait frame and world crest');
+ s=one(s,/if\s*\(this\.selectedTool\s*===\s*4\s*\|\|\s*this\.selectedTool\s*===\s*5\)\s*this\.handleToolTarget\(\{\s*row:\s*-1,\s*column:\s*-1\s*\}\);/,m=>m.replace(/if\s*\(/,'if (!matteGameplayEnabled() && (').replace(/\)\s*this\.handleToolTarget/, ')) this.handleToolTarget'),'targeted action (no instant +5 or shuffle)');
+ s=one(s,/this\.match3\.actions\.useTool\(tool,\s*from,\s*to\)/,'this.match3.actions.useTool(matteGameplayEnabled() ? matteToolAction(tool) : tool, from, to)','confirmed gameplay tool map');
+ s=one(s,/feedback\(`tool\$\{tool\}` as import\('\.\.\/utils\/premiumCues'\)\.Cue\);/,m=>m.replace('tool}','matteGameplayEnabled() ? matteToolAction(tool) : tool}'),'correct tool sound');
+ s=one(s,/const texture = this\.sceneBackground\.texture;/,m=>[
+  "        if(matteGameplayEnabled()) {this.sceneBackground.texture=Texture.from(this.world==='atlantis'?matteKey(6):'premium64-world-'+this.world);this.scene.texture=this.sceneBackground.texture;}",
+  '        '+m
+ ].join('\n'),'use world backdrop after existing temporary skin');
+ s=one(s,/premiumGameplayLayout\(width,\s*height,\s*boardWidth,\s*boardHeight,\s*this\.shelf\.framePadding(?:,\s*true)?\)/,m=>'matteGameplayEnabled() ? matteGameplayLayout(width,height,boardWidth,boardHeight,this.shelf.framePadding) : '+m,'responsive game board allocation');
+ s=one(s,/this\.premium\.layout\(centerX,\s*meterY,\s*toolsY,\s*hudScale,\s*width,\s*height,\s*boardWidth\s*\*\s*boardScale,\s*boardHeight\s*\*\s*boardScale,\s*boardY,\s*boardScale\);/,m=>[
+ '        if(matteGameplayEnabled()) this.layoutMatte(width,height,sceneWidth,hudScale);',
+ '        '+m
+ ].join('\n'),'live HUD registration');
+ s=one(s,/public (?:async )?show\(\)\s*\{/,m=>[
+ 'private layoutMatte(width:number,height:number,sceneWidth:number,hudScale:number) {',
+ '        const atlantis=this.world==="atlantis";',
+ '        this.sceneBackground.tint=0xffffff;this.scene.tint=0xffffff;',
+ '        this.shade.visible=!atlantis;this.sceneShade.visible=!atlantis;this.atmosphere.visible=!atlantis;',
+ '        if(this.matteScene){this.matteScene.visible=atlantis;if(atlantis)this.matteScene.layout(width,height,sceneWidth,this.scene);}',
+ '        this.hud.position.set(width/2,0);this.hud.scale.set(hudScale);',
+ '        this.brand.visible=false;this.levelTitle.visible=false;',
+ '        this.movesPanel.texture=Texture.from(matteKey(1));this.goalsPanel.texture=Texture.from(matteKey(2));',
+ '        matteFit(this.movesPanel,86,86);this.movesPanel.position.set(-143,119);',
+ '        matteFit(this.goalsPanel,177,83);this.goalsPanel.position.set(-15,119);',
+ '        if(this.matteCrest){this.matteCrest.visible=atlantis;matteFit(this.matteCrest,169,44);this.matteCrest.position.set(-15,69);}',
+ '        this.movesTitle.position.set(-143,95);this.movesTitle.style.fontSize=15;',
+ '        this.movesLabel.position.set(-143,128);this.movesLabel.style.fontSize=34;',
+ '        this.goalsTitle.position.set(-15,95);this.goalsTitle.style.fontSize=15;',
+ '        for(const label of [this.movesTitle,this.movesLabel,this.goalsTitle,...this.goalLabels]) label.style.stroke={color:0x4d2815,width:2.1,join:"round"};',
+ '        const n=Math.max(1,this.level.spec.goals.length),step=Math.min(55,154/n),size=Math.min(36,step-3);',
+ '        this.goalIcons.forEach((icon,i)=>{const a=-15+(i-(n-1)/2)*step;icon.position.set(a-3,132);matteFit(icon,size,size);});',
+ '        this.goalMarks.forEach((mark,i)=>mark.position.set(-18+(i-(n-1)/2)*step,132));',
+ '        this.goalLabels.forEach((label,i)=>{label.position.set(-15+(i-(n-1)/2)*step+15,143);label.anchor.set(1,.5);label.style.fontSize=18;});',
+ '        this.portrait.position.set(127,117);this.portrait.scale.set(1);',
+ '        this.portrait.hitArea=new Rectangle(-57,-64,114,128);',
+ '        this.portraitArt.visible=false;if(this.mattePortrait)this.mattePortrait.visible=true;',
+ '    }',
+ '',
+ '    '+m
+ ].join('\n'),'matte HUD layout helper');
+ return s;
+});
+// Validate all sources before writing. Preserve exact hashes of current game logic.
+const frozen=['match3/Match3Actions.ts','match3/Match3Board.ts','match3/Economy.ts','match3/Campaign.ts'].filter(f=>fs.existsSync(path.join(source,f)));
+const hashes=frozen.map(f=>hash(fs.readFileSync(path.join(source,f))));
+for(const f of ['PremiumMatteGameplay.ts','PremiumMatteGeometry.ts']) fs.copyFileSync(path.join(support,f),path.join(source,'ui',f));
+for(const [f,s] of files) fs.writeFileSync(path.join(source,f),s);
+for(let i=0;i<frozen.length;i++)assert.equal(hash(fs.readFileSync(path.join(source,frozen[i]))),hashes[i],'game logic unchanged '+frozen[i]);
+console.log('Premium Matte gameplay: installed 26 verified textures, modular board, live counters, targeted tools, existing Home and saves preserved.');

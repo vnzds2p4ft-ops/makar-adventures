@@ -478,3 +478,6 @@ if(fs.existsSync('makar-bomb-vfx-final.zip')){
     const {execFileSync}=await import('node:child_process');
     execFileSync(process.execPath,['ci/atlantis-j-integration.mjs','--apply-on-build-checkout'],{stdio:'inherit'});
 }
+
+/* Premium Matte gameplay: install the approved modular UI last. */
+await import('./premium-matte-gameplay.mjs');

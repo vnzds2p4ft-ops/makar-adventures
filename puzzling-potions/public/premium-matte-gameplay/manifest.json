@@ -1,0 +1,239 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "id": 1,
+      "alias": "gp-01",
+      "file": "gp-01.webp",
+      "original": "Gameplay_01_Moves_Panel.png",
+      "width": 418,
+      "height": 420,
+      "sha256": "4be190c95204a124628a1d721d70576f4dfda627552900cc19df4dfda17145a6"
+    },
+    {
+      "id": 2,
+      "alias": "gp-02",
+      "file": "gp-02.webp",
+      "original": "Gameplay_02_Goals_Panel.png",
+      "width": 640,
+      "height": 290,
+      "sha256": "734f30c377d1b36d4d4c000a3c868b94e43df94932334abbc73dbbd557a65e2c"
+    },
+    {
+      "id": 3,
+      "alias": "gp-03",
+      "file": "gp-03.webp",
+      "original": "Gameplay_03_Makar_Gold_Frame.png",
+      "width": 398,
+      "height": 450,
+      "sha256": "ae9c31107cc8ba9343a741dedd3c7142cdacbcd12c9f6d395093cbaa7e140b9e"
+    },
+    {
+      "id": 4,
+      "alias": "gp-04",
+      "file": "gp-04.webp",
+      "original": "Gameplay_04_Makar_Portrait.png",
+      "width": 315,
+      "height": 450,
+      "sha256": "495c5057814ec65821e85cbc3e726f1f6700990e2d92b8cb7683d6651a2a4dc0"
+    },
+    {
+      "id": 5,
+      "alias": "gp-05",
+      "file": "gp-05.webp",
+      "original": "Gameplay_05_Atlantis_Trident_Crest.png",
+      "width": 700,
+      "height": 173,
+      "sha256": "b0fa0fe4c6118f8b08bf60f995ebb60088b629fd5320f7536c8d89c09e245f03"
+    },
+    {
+      "id": 6,
+      "alias": "gp-06",
+      "file": "gp-06.webp",
+      "original": "Gameplay_06_Atlantis_Background.png",
+      "width": 852,
+      "height": 1846,
+      "sha256": "504a966b4795e7ffb35e4138e07c6697c303b4d174051ba731b73ff0af71e8ca"
+    },
+    {
+      "id": 7,
+      "alias": "gp-07",
+      "file": "gp-07.webp",
+      "original": "Gameplay_07_Foreground_Foliage.png",
+      "width": 646,
+      "height": 1400,
+      "sha256": "65b21f411aadc91fe48fb73d01b9471198a4129be70c0d4f0a58663c56fccfc6"
+    },
+    {
+      "id": 8,
+      "alias": "gp-08",
+      "file": "gp-08.webp",
+      "original": "Gameplay_08_Foreground_Rocks.png",
+      "width": 700,
+      "height": 286,
+      "sha256": "45024d3fd6c601b8299a2d90a80dc2a1120693c8f801657376d6c3135f023ef5"
+    },
+    {
+      "id": 9,
+      "alias": "gp-09",
+      "file": "gp-09.webp",
+      "original": "Gameplay_09_Water_Animation_Layer.png",
+      "width": 900,
+      "height": 400,
+      "sha256": "3babbb5299c28f5a7ac7eca8ff986b38bccb0047fb4d2176cad7bbd76e6a348f"
+    },
+    {
+      "id": 10,
+      "alias": "gp-10",
+      "file": "gp-10.webp",
+      "original": "Gameplay_10_Cell_Normal.png",
+      "width": 352,
+      "height": 352,
+      "sha256": "2f3da4377f6e300ad96830308629371432454faf112347b03a57324d71f5981b"
+    },
+    {
+      "id": 11,
+      "alias": "gp-11",
+      "file": "gp-11.webp",
+      "original": "Gameplay_11_Cell_Dark.png",
+      "width": 352,
+      "height": 352,
+      "sha256": "233302bee709ad99e7b41954091a0442a1acca162027dcc972432b937ce34edc"
+    },
+    {
+      "id": 12,
+      "alias": "gp-12",
+      "file": "gp-12.webp",
+      "original": "Gameplay_12_Border_Horizontal.png",
+      "width": 352,
+      "height": 74,
+      "sha256": "6f5e707422ac8dea801000f240f6e3405ecf0e41d6c05c19d0ccf9f4f955b551"
+    },
+    {
+      "id": 13,
+      "alias": "gp-13",
+      "file": "gp-13.webp",
+      "original": "Gameplay_13_Border_Vertical.png",
+      "width": 74,
+      "height": 352,
+      "sha256": "8598a4c17f65044e9a95a550822ff2379365ca79082c4ef361f4df8233522f01"
+    },
+    {
+      "id": 14,
+      "alias": "gp-14",
+      "file": "gp-14.webp",
+      "original": "Gameplay_14_Border_Outer_Corner.png",
+      "width": 148,
+      "height": 148,
+      "sha256": "81760e5a6635d53289036d3c82c0f6acb0210bc0fa574fe10e48d873cc08f952"
+    },
+    {
+      "id": 15,
+      "alias": "gp-15",
+      "file": "gp-15.webp",
+      "original": "Gameplay_15_Border_Inner_Corner.png",
+      "width": 148,
+      "height": 148,
+      "sha256": "001664c4195767bc7f909c59696e136a46bec03f30106116d6d9cab4b516081f"
+    },
+    {
+      "id": 16,
+      "alias": "gp-16",
+      "file": "gp-16.webp",
+      "original": "Gameplay_16_Toolbar_Stone_Frame.png",
+      "width": 1100,
+      "height": 274,
+      "sha256": "1d707f2a96ecbda37548a35a719a567ee05dee0205f501414ffe534cadaca380"
+    },
+    {
+      "id": 17,
+      "alias": "gp-17",
+      "file": "gp-17.webp",
+      "original": "Gameplay_17_Universal_Tool_Tile.png",
+      "width": 340,
+      "height": 288,
+      "sha256": "a79dcd7765cbb2f8bf8a583a37b1c01b626b6f994ea1ea43535178ab0bf173da"
+    },
+    {
+      "id": 18,
+      "alias": "gp-18",
+      "file": "gp-18.webp",
+      "original": "Gameplay_18_Settings_Button_Base.png",
+      "width": 282,
+      "height": 290,
+      "sha256": "7010f04923cbc02201d7ace9f896d6843158950f7faae1df01dc57d2ee460742"
+    },
+    {
+      "id": 19,
+      "alias": "gp-19",
+      "file": "gp-19.webp",
+      "original": "Gameplay_19_Settings_Gear.png",
+      "width": 179,
+      "height": 180,
+      "sha256": "dcf94027a44e41069ff8abca6d4a169746dc111202f3ea0f981f0f5ae4269597"
+    },
+    {
+      "id": 20,
+      "alias": "gp-20",
+      "file": "gp-20.webp",
+      "original": "Gameplay_20_Red_Count_Badge.png",
+      "width": 173,
+      "height": 180,
+      "sha256": "1f8115368c66ef305df96031cbc2d55811c4cfbe7ff139e35d6963e875c48d88"
+    },
+    {
+      "id": 21,
+      "alias": "gp-21",
+      "file": "gp-21.webp",
+      "original": "Gameplay_21_Tool_Selected_Highlight.png",
+      "width": 340,
+      "height": 288,
+      "sha256": "07df2d7d9d4086b1dce717ce26351ac5a37421d53c0abb71821baf4f2dd7f54d"
+    },
+    {
+      "id": 22,
+      "alias": "gp-22",
+      "file": "gp-22.webp",
+      "original": "Gameplay_22_Tool_Locked_State.png",
+      "width": 340,
+      "height": 288,
+      "sha256": "850cc00960a97dff2013cd79529c6518173f2bb1f92d65f216f3dd6d232b5b38"
+    },
+    {
+      "id": 23,
+      "alias": "gp-23",
+      "file": "gp-23.webp",
+      "original": "Gameplay_23_Pickaxe.png",
+      "width": 346,
+      "height": 360,
+      "sha256": "7a3da5165d301d54d398d8bc83acfbf50b0b4c6c342b69d7f487de9576049073"
+    },
+    {
+      "id": 24,
+      "alias": "gp-24",
+      "file": "gp-24.webp",
+      "original": "Gameplay_24_Blowpipe.png",
+      "width": 344,
+      "height": 360,
+      "sha256": "0208ae3f1176fafb555c49cfd191b3e69ff0eef2f3741bd8f8e85e04f2dea3ca"
+    },
+    {
+      "id": 25,
+      "alias": "gp-25",
+      "file": "gp-25.webp",
+      "original": "Gameplay_25_Energy_Obelisk.png",
+      "width": 255,
+      "height": 360,
+      "sha256": "a3b921abb406b68e7759db18111919660ced79a4911a7d5b6fd143ee4ecdba47"
+    },
+    {
+      "id": 26,
+      "alias": "gp-26",
+      "file": "gp-26.webp",
+      "original": "Gameplay_26_Swap_Portals.png",
+      "width": 360,
+      "height": 325,
+      "sha256": "2234a40e9b56f11b58e51b1818045558ae23160e7f5008c44a8104a433bcac09"
+    }
+  ]
+}
