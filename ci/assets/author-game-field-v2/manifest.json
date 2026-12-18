@@ -1,0 +1,232 @@
+{
+  "version": "author-game-field-2.0",
+  "stage": "separate assets only; actual game integration not performed",
+  "assets": [
+    {
+      "file": "ui/moves-plaque.webp",
+      "width": 339,
+      "height": 298,
+      "bytes": 34062,
+      "sha256": "54da4bd1c97f276afe81d475f3a2394c31cc63c8c83372ff19199677f73b8936",
+      "role": "Moves panel; dynamic label and count",
+      "alpha": true
+    },
+    {
+      "file": "ui/goals-plaque.webp",
+      "width": 443,
+      "height": 199,
+      "bytes": 28602,
+      "sha256": "20f25e2fde8b1801ed21f2e2887bf919d502e1ea1816a1b430489b3949e5b8e9",
+      "role": "Goals panel; dynamic icons and counts",
+      "alpha": true
+    },
+    {
+      "file": "ui/goals-title.webp",
+      "width": 426,
+      "height": 115,
+      "bytes": 19478,
+      "sha256": "a5ebf395137953f9e2c2e7a8666db432523850a378755e2d4ba5a4fcda58fef2",
+      "role": "Independent blank wood title",
+      "alpha": true
+    },
+    {
+      "file": "portrait/compass-ring.webp",
+      "width": 369,
+      "height": 371,
+      "bytes": 43594,
+      "sha256": "9d59ee2298c778eab94b74d9c5fc0fa86873fb0f1030f7a92745c9a87d7ee2fd",
+      "role": "Compass ring with transparent opening; character goes in front of top and behind lower rim",
+      "alpha": true
+    },
+    {
+      "file": "portrait/teal-inset.webp",
+      "width": 324,
+      "height": 329,
+      "bytes": 15542,
+      "sha256": "9a86ada4cbf43a5c1d941e7af67f2afd33bac3490b4872a53231b06e7bcde8ea",
+      "role": "Independent circular backplate",
+      "alpha": true
+    },
+    {
+      "file": "board/tile-cell.webp",
+      "width": 256,
+      "height": 255,
+      "bytes": 8820,
+      "sha256": "60b4f25c6d0433c6df9a7c3280b33d74b8dd24165df6b2733e58cd812c73565e",
+      "role": "Dark teal inset cell",
+      "alpha": true
+    },
+    {
+      "file": "board/stone-trim-straight.webp",
+      "width": 421,
+      "height": 52,
+      "bytes": 11666,
+      "sha256": "2709e8af094efeb7c25a7541b9af3331634e5a2697a80a7d88735abb246dffdf",
+      "role": "Modular straight frame run",
+      "alpha": true
+    },
+    {
+      "file": "board/stone-trim-corner.webp",
+      "width": 300,
+      "height": 233,
+      "bytes": 15276,
+      "sha256": "89f8fa330144ac16634ed8d3c85534e6fbb9587fa6a195a5e20cef8da4a1489a",
+      "role": "Rounded top-left rim corner; rotate for other corners at runtime",
+      "alpha": true
+    },
+    {
+      "file": "ui/counter-badge.webp",
+      "width": 158,
+      "height": 160,
+      "bytes": 10352,
+      "sha256": "cacf16f504ca4611738a4f34e099c8edd32e81fa424e4e93341fa09cfd11394a",
+      "role": "Counter backing; dynamic number",
+      "alpha": true
+    },
+    {
+      "file": "tiles/crystal-cyan.webp",
+      "width": 252,
+      "height": 256,
+      "bytes": 13644,
+      "sha256": "0660b3af93037623bb0f10bc6100ba663b22989c6c3094349c545e03be90f14f",
+      "role": "Original cyan rhombus",
+      "alpha": true
+    },
+    {
+      "file": "tiles/leaf-green.webp",
+      "width": 256,
+      "height": 235,
+      "bytes": 16968,
+      "sha256": "8ba21dfda7fa82e6f1bf8df62d50f980005fd99d8b7e00139de3888de5e308c8",
+      "role": "Original broad leaf",
+      "alpha": true
+    },
+    {
+      "file": "tiles/banana-yellow.webp",
+      "width": 256,
+      "height": 237,
+      "bytes": 17364,
+      "sha256": "1672d98cb2502fe83375d151a50424a055abaa3769d83880891083f586161ace",
+      "role": "Original curved banana",
+      "alpha": true
+    },
+    {
+      "file": "tiles/strawberry-red.webp",
+      "width": 244,
+      "height": 256,
+      "bytes": 18784,
+      "sha256": "7f7009eb40f6ce5f347a5bd1ddf22d8e635a5f10a171911f49c0019ea52f3788",
+      "role": "Original red strawberry",
+      "alpha": true
+    },
+    {
+      "file": "boosters/pickaxe.webp",
+      "width": 320,
+      "height": 298,
+      "bytes": 27326,
+      "sha256": "ad428b669b8eb465335877f723948aee0e68ca2367b57e8484d79c4cb83585f2",
+      "role": "Pickaxe",
+      "alpha": true
+    },
+    {
+      "file": "boosters/telescope.webp",
+      "width": 320,
+      "height": 298,
+      "bytes": 28048,
+      "sha256": "a755cb44b0725434dd6e92c8dfd70e294d100e7200fb5aa7192eaf487875c41d",
+      "role": "Telescope",
+      "alpha": true
+    },
+    {
+      "file": "boosters/obelisk.webp",
+      "width": 267,
+      "height": 320,
+      "bytes": 29062,
+      "sha256": "daa9fdab716d4aeba326053feb459d0a4f73f4e042489f40a09656472e61f517",
+      "role": "Obelisk",
+      "alpha": true
+    },
+    {
+      "file": "boosters/portals.webp",
+      "width": 320,
+      "height": 243,
+      "bytes": 30988,
+      "sha256": "d8744aa2cc4ab9587a7620b6ad3b884d51de550502c8d901abde11c73f133750",
+      "role": "Pair of portals",
+      "alpha": true
+    },
+    {
+      "file": "portrait/makar-observe.webp",
+      "width": 494,
+      "height": 640,
+      "bytes": 88552,
+      "sha256": "af4497aa355eb7333e27f23659340fa8dfdc186dbcc1537e72000f56e1f12535",
+      "role": "Static observing character; new animation frames to be made later",
+      "alpha": true
+    },
+    {
+      "file": "ui/toolbar-base.webp",
+      "width": 1150,
+      "height": 228,
+      "bytes": 62734,
+      "sha256": "c351903072524c23381bc404ff624a64aaef945d7c85140aed0005cc63b1cd38",
+      "role": "Bottom booster bar; blank shared base",
+      "alpha": true
+    },
+    {
+      "file": "ui/booster-slot.webp",
+      "width": 320,
+      "height": 315,
+      "bytes": 24578,
+      "sha256": "1159e14ff8c3606502e0c22400f2965dd4657857110b470141e2b0e85db41733",
+      "role": "Independent blank wood slot",
+      "alpha": true
+    },
+    {
+      "file": "ui/settings-button.webp",
+      "width": 251,
+      "height": 256,
+      "bytes": 21748,
+      "sha256": "bbadc43d647aac9021e0781adb4abc1b158d684f110cb016db70484fca6b91a7",
+      "role": "Gear button",
+      "alpha": true
+    },
+    {
+      "file": "ui/trident-crest.webp",
+      "width": 172,
+      "height": 240,
+      "bytes": 17508,
+      "sha256": "d49448915febd8aaea83634c767c2ae4467ce50fd02e338710d98066f7e54fed",
+      "role": "Separate upper Atlantis ornament",
+      "alpha": true
+    },
+    {
+      "file": "ui/goal-complete.webp",
+      "width": 128,
+      "height": 112,
+      "bytes": 6370,
+      "sha256": "2ca721d5062ae9278e034345ebb1f807d24bae502e294be139f6a8e1e0aad56c",
+      "role": "Completed goal checkmark",
+      "alpha": true
+    },
+    {
+      "file": "scene/atlantis-game-background.webp",
+      "width": 852,
+      "height": 1846,
+      "bytes": 446466,
+      "sha256": "0d0a9931866eb4ba1f0ee7684e96eba8ad3fd0849a3d7cfa179d3abbbe8eb284",
+      "role": "Full scene without interface or character",
+      "alpha": false
+    }
+  ],
+  "total_bytes": 1037532,
+  "style": "Approved bright golden sandstone, brown wood and turquoise water; new cinematic adventure style, no matte-only aesthetic.",
+  "notes": [
+    "Reference playfield is 7 columns by 9 rows; all campaign level masks, game rules and runtime counters remain authoritative. Do not force a fixed 7x9 board on other levels.",
+    "Render rim as modular runs/corners using existing mask geometry; validate seam and lighting in runtime.",
+    "Character layering: teal inset, back ring, Makar bust above and in front of upper ring, lower ring clipped into an overlay above his torso. Static observe sprite is not an animation; later expression and eye tracking assets required.",
+    "Existing tile ids and booster actions must be mapped against previous art before integration; do not swap colors or mechanics. All text and badge values dynamic.",
+    "No deployment requested.",
+    "Pending navigation consistency: use Home as canonical dock size and bottom anchor on map/rating/team/shop; eliminate old blue-purple art showing through rounded corners; scroll content should extend behind dock with safe bottom padding. Validate all five screens."
+  ]
+}

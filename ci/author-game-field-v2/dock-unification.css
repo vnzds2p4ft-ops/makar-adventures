@@ -1,0 +1,55 @@
+/* Author UI 2.8 — apply the approved compact Home geometry to every main tab.
+   Preserve routes, art, slots, selection and hidden gameplay dock behavior. */
+@media (orientation:portrait) {
+ html.golden-immersive {
+   --author-shared-dock-height:min(23vw,124px,20dvh);
+ }
+ html.golden-immersive #makar-shared-dock:not([data-active="2"]),
+ html.golden-immersive.golden-native-clipped #makar-shared-dock:not([data-active="2"]),
+ html.golden-immersive.golden-viewport-restored #makar-shared-dock:not([data-active="2"]) {
+   --atlantis-restored-dock-height:var(--author-shared-dock-height);
+   --dock-base:var(--author-shared-dock-height)!important;
+   --dock-safe:0px!important;
+   height:var(--author-shared-dock-height)!important;
+   padding:0!important;bottom:0!important;top:auto!important;
+   border:0!important;box-shadow:none!important;overflow:visible!important;
+   background:transparent!important;pointer-events:none!important;
+ }
+ html.golden-immersive #makar-shared-dock:not([data-active="2"]) .makar-dock-inner,
+ html.golden-immersive.golden-native-clipped #makar-shared-dock:not([data-active="2"]) .makar-dock-inner,
+ html.golden-immersive.golden-viewport-restored #makar-shared-dock:not([data-active="2"]) .makar-dock-inner {
+   --frame-safe:0px!important;
+   height:var(--author-shared-dock-height)!important;
+   width:min(100%,540px)!important;
+   background:none!important;border:0!important;box-shadow:none!important;
+ }
+ html.golden-immersive #makar-shared-dock:not([data-active="2"]) .makar-dock-inner::before,
+ html.golden-immersive.golden-native-clipped #makar-shared-dock:not([data-active="2"]) .makar-dock-inner::before,
+ html.golden-immersive.golden-viewport-restored #makar-shared-dock:not([data-active="2"]) .makar-dock-inner::before {
+   bottom:0!important;filter:none!important;
+ }
+ /* Category surfaces remain opaque behind the dock's transparent corners.
+    Scroll content can always be brought completely above the dock. */
+ html.golden-immersive #makar-premium-rankings.makar-category.premium-rating,
+ html.golden-immersive #makar-premium-teams.makar-category.premium-team,
+ html.golden-immersive #makar-premium-shop.makar-category {
+   bottom:0!important;
+   padding-bottom:calc(var(--author-shared-dock-height) + max(30px,var(--makar-dock-clearance,24px)))!important;
+   scroll-padding-bottom:calc(var(--author-shared-dock-height) + max(30px,var(--makar-dock-clearance,24px)))!important;
+ }
+ /* Keep the interactive map viewport above dock, with its own turquoise
+    surface beneath the dock rather than old canvas art. */
+ html.golden-immersive #makar-premium-map.makar-category {
+   bottom:0!important;
+   background:#166a78!important;
+ }
+ html.golden-immersive #makar-premium-map.makar-category iframe {
+   height:calc(100% - var(--author-shared-dock-height))!important;
+   display:block!important;
+ }
+ /* Old Sapphire underlay and its glow must never appear on switched tabs. */
+ html.golden-immersive:has(#makar-shared-dock:not([hidden])[data-active]:not([data-active="2"])) #makar-viewport-backdrop,
+ html.golden-immersive:has(#makar-shared-dock:not([hidden])[data-active]:not([data-active="2"])) #golden-screen-recover {
+   visibility:hidden!important;
+ }
+}
