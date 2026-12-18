@@ -515,3 +515,6 @@ await import('./obstacle-audit-v1.mjs');
 
 /* Atlantis provisional level balance. */
 await import('./atlantis-balance-v1.mjs');
+
+/* Home resource lifetime and redundant dock asset loading. */
+await import('./mobile-performance-v1.mjs');
