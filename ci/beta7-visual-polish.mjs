@@ -530,3 +530,6 @@ await import('./author-ui-upper-hud-v2.mjs');
 
 /* Author UI 2.6: final Home artwork and validated WebP assets. */
 await import('./author-ui-home-final.mjs');
+
+/* Validate final Home resources in the production build output. */
+await import('./author-ui-home-audit-fix.mjs');
