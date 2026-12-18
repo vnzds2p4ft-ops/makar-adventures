@@ -1,0 +1,58 @@
+{
+  "A03_coins_plaque.png": [
+    316,
+    84
+  ],
+  "A04_lives_plaque.png": [
+    206,
+    84
+  ],
+  "A05_gems_plaque.png": [
+    258,
+    84
+  ],
+  "J1_A10_coin_M.png": [
+    104,
+    106
+  ],
+  "J1_A11_heart_empty.png": [
+    132,
+    120
+  ],
+  "J1_A12_purple_diamond.png": [
+    116,
+    100
+  ],
+  "J1_A13_green_plus.png": [
+    78,
+    80
+  ],
+  "A07_settings_base.png": [
+    132,
+    134
+  ],
+  "A08_settings_gear.png": [
+    60,
+    60
+  ],
+  "A06_avatar_frame.png": [
+    252,
+    252
+  ],
+  "B01_R2_world_title_plaque.png": [
+    704,
+    116
+  ],
+  "B02_R2_progress_outer_frame.png": [
+    730,
+    108
+  ],
+  "B05_progress_gold_star.png": [
+    70,
+    66
+  ],
+  "B04_progress_green_fill.png": [
+    388,
+    40
+  ]
+}
