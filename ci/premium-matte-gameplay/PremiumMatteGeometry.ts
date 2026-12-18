@@ -22,7 +22,7 @@ export function matteContours(rows: number, columns: number, mask?: readonly str
         if(start.used) continue;
         const path: Edge[]=[];
         let edge=start;
-        while(true) {
+        do {
             if(edge.used) throw Error('Invalid matte contour');
             edge.used=true; path.push(edge);
             const candidates=starts.get(edge.ex+','+edge.ey) ?? [];
@@ -32,9 +32,8 @@ export function matteContours(rows: number, columns: number, mask?: readonly str
                 if(next) break;
             }
             if(!next) throw Error('Open matte contour');
-            if(next===start) break;
             edge=next;
-        }
+        } while(edge!==start);
         const corners=path.filter((e,i)=>e.d!==path[(i+path.length-1)%path.length].d);
         paths.push(corners.map((e,i)=>{
             const incoming=corners[(i+corners.length-1)%corners.length].d,turn=(e.d-incoming+4)%4;
