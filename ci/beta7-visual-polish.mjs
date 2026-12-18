@@ -539,3 +539,6 @@ await import('./author-ui-dock-compact-v1.mjs');
 
 /* Author Map 1.0: interactive Atlantis with read-only campaign state. */
 await import('./author-map-v1-install.mjs');
+
+/* Author Rating 1.0: approved Atlantis leaderboard presentation, no ranking-state changes. */
+await import('./author-rating-v1-install.mjs');

@@ -1,0 +1,159 @@
+/* Author Rating 1.0 — approved sunny Atlantis; presentation only. */
+#makar-premium-rankings.makar-category.premium-rating {
+  --rating-paper:#ffe4ad;
+  --rating-ink:#48200c;
+  --rating-width:min(100%, 510px);
+  background: #59351c url('./author-v1/background.jpg') center top / min(100%, 600px) 100% no-repeat !important;
+  color:#fff3d6 !important;
+  padding: var(--makar-safe-top,env(safe-area-inset-top,0px)) max(12px,3.1vw,env(safe-area-inset-right,0px)) max(30px,var(--makar-dock-clearance,24px)) max(12px,3.1vw,env(safe-area-inset-left,0px)) !important;
+  overflow-y:auto;overflow-x:hidden;scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;scroll-padding-bottom:32px;
+}
+#makar-premium-rankings.premium-rating::-webkit-scrollbar{display:none}
+#makar-premium-rankings.premium-rating > * {width:var(--rating-width);max-width:100%;margin-inline:auto;box-sizing:border-box}
+#makar-premium-rankings.premium-rating [hidden]{display:none!important}
+#makar-premium-rankings.premium-rating .rating-header {
+  height:clamp(116px,19dvh,172px);min-height:0;display:flex;align-items:flex-end;justify-content:center;
+  background:none;border:0;border-radius:0;padding:0 0 3px;overflow:visible;
+}
+#makar-premium-rankings.premium-rating .rating-hero{display:none}
+#makar-premium-rankings.premium-rating .rating-title {
+  width:min(88%,345px);height:auto;aspect-ratio:745/290;display:flex;align-items:center;justify-content:center;
+  padding:13% 9% 0;margin:0;box-sizing:border-box;
+  background:url('./author-v1/ui/title-plaque.webp') center/100% 100% no-repeat;
+  border:0;border-radius:0;box-shadow:none;
+  font-size:clamp(24px,7.8vw,38px);line-height:1;letter-spacing:0;
+  color:#fff1d3;-webkit-text-stroke:.6px #53260d;paint-order:stroke fill;
+  text-shadow:0 2px 0 #53260d,0 3px 1px #2c1408;
+}
+#makar-premium-rankings.premium-rating .rating-tabs,
+#makar-premium-rankings.premium-rating .rating-filters,
+#makar-premium-rankings.premium-rating .rating-modes,
+#makar-premium-rankings.premium-rating .rating-controls {
+  display:grid;gap:4px;margin-block:5px 7px;padding:0;border:0;border-radius:0;box-shadow:none;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+}
+#makar-premium-rankings.premium-rating .rating-filters {grid-template-columns:repeat(3,minmax(0,1fr))}
+#makar-premium-rankings.premium-rating :is(.rating-modes,.rating-controls){grid-template-columns:repeat(2,minmax(0,1fr))}
+#makar-premium-rankings.premium-rating .rating-modes{width:min(90%,460px);margin-block:7px}
+#makar-premium-rankings.premium-rating :is(.rating-tab,.rating-button) {
+  --button-art:url('./author-v1/ui/button-wood.webp');
+  border:7px solid transparent;border-image:var(--button-art) 53 79 fill / 8px 12px stretch;
+  background:none;border-radius:12px;box-shadow:none;
+  color:#fff3dc;font-size:clamp(12px,3.8vw,17px);line-height:1.12;
+  text-shadow:0 1.6px 0 #45200d,0 2px 1px #321608;
+  min-height:44px;min-width:0;max-width:100%;padding:3px 0;white-space:normal;
+  overflow-wrap:normal;hyphens:none;transform:none;touch-action:manipulation;
+}
+#makar-premium-rankings.premium-rating .rating-tab {
+  font-size:clamp(10px,3.2vw,14px);padding-inline:0;border-width:6px;
+}
+#makar-premium-rankings.premium-rating :is(.rating-tab,.rating-button)[aria-pressed=true] {
+  --button-art:url('./author-v1/ui/button-gold.webp');color:#4e250b;
+  text-shadow:0 1px 0 #fff0ab;box-shadow:none;transform:none;
+}
+#makar-premium-rankings.premium-rating :is(.rating-tab,.rating-button):disabled{opacity:.58;filter:saturate(.6);cursor:default}
+#makar-premium-rankings.premium-rating :is(.rating-tab,.rating-button):focus-visible{outline:2px solid #fff5d4;outline-offset:1px}
+#makar-premium-rankings.premium-rating .rating-filters .rating-button:not([aria-pressed=true]){
+  --button-art:url('./author-v1/ui/player-row.webp');color:#582b10;text-shadow:0 1px #fff1cb;
+}
+#makar-premium-rankings.premium-rating .rating-modes .rating-button{
+  font-size:clamp(11px,3.4vw,15px);min-height:44px;
+}
+#makar-premium-rankings.premium-rating .rating-banner{
+  min-height:0;height:clamp(99px,28vw,139px);padding:5px 26%;
+  margin-block:7px 9px;max-width:510px;
+  background:url('./author-v1/ui/tournament-banner.webp') center/100% 100% no-repeat;
+  border:0;border-radius:0;box-shadow:none;overflow:visible;gap:3px;
+}
+#makar-premium-rankings.premium-rating .rating-banner::before,
+#makar-premium-rankings.premium-rating .rating-banner::after{content:none}
+#makar-premium-rankings.premium-rating .rating-banner h3{
+  color:#fff3d7;font-size:clamp(15px,4.6vw,23px);line-height:1.05;
+  text-shadow:0 2px 0 #53260e;max-width:100%;overflow-wrap:normal;
+}
+#makar-premium-rankings.premium-rating .rating-timer{
+  font:800 clamp(10px,2.85vw,13px)/1.16 var(--makar-reading-font,system-ui);
+  padding:0;border:0;border-radius:0;background:none;color:#ffdb9a;
+  margin:0!important;overflow-wrap:normal;
+}
+#makar-premium-rankings.premium-rating .rating-status{color:#fff3da;text-shadow:0 1px 2px #351c0d}
+#makar-premium-rankings.premium-rating .rating-status:empty{display:none}
+#makar-premium-rankings.premium-rating .rating-body{gap:6px;min-height:0}
+#makar-premium-rankings.premium-rating :is(.rating-empty,.rating-form){
+  width:100%;padding:10px 13px 12px;border:8px solid transparent;
+  border-image:url('./author-v1/ui/player-row.webp') 48 64 fill / 9px 13px stretch;
+  border-radius:16px;background:none;box-shadow:none;color:var(--rating-ink);
+}
+#makar-premium-rankings.premium-rating .rating-empty-icon {
+  width:clamp(68px,20vw,94px);height:auto;aspect-ratio:487/357;
+  margin:0 auto 6px;background:url('./author-v1/ui/treasure-chest.webp') center/contain no-repeat;border-radius:0;
+}
+#makar-premium-rankings.premium-rating :is(.rating-empty,.rating-form) h3{
+  color:#592c10;font-size:clamp(17px,5vw,24px);line-height:1.16;text-shadow:0 1px #fff0c8;
+}
+#makar-premium-rankings.premium-rating :is(.rating-empty,.rating-form) p,
+#makar-premium-rankings.premium-rating .rating-note{
+  color:#54311b;font:700 clamp(12px,3.5vw,15px)/1.36 var(--makar-reading-font,system-ui);
+  margin:6px 0 0!important;overflow-wrap:anywhere;
+}
+#makar-premium-rankings.premium-rating .rating-form input{
+  background:#fff2d2;border:1px solid #9a663e;color:#48200c;
+}
+#makar-premium-rankings.premium-rating .rating-row,
+#makar-premium-rankings.premium-rating .rating-row:is(.rank-1,.rank-2,.rank-3,.own){
+  min-height:clamp(61px,18vw,83px);grid-template-columns:clamp(38px,12vw,57px) clamp(35px,11vw,53px) minmax(0,1fr) minmax(54px,auto);
+  gap:5px;padding:3px 5px;border:7px solid transparent;
+  background:none;border-image:url('./author-v1/ui/player-row.webp') 48 64 fill / 7px 11px stretch;
+  box-shadow:none;color:var(--rating-ink);border-radius:12px;
+}
+#makar-premium-rankings.premium-rating .rating-row.own{outline:2px solid #8dd449;outline-offset:-3px}
+#makar-premium-rankings.premium-rating .rating-place{
+  --rank-art:url('./author-v1/ui/rank-stone.webp');
+  background:var(--rank-art) center/contain no-repeat;border:0;border-radius:0;aspect-ratio:1;
+  font-size:clamp(16px,5.2vw,25px);color:#592b0b;text-shadow:0 1px #ffe9b0;
+}
+#makar-premium-rankings.premium-rating .rank-1 .rating-place{--rank-art:url('./author-v1/ui/medal-gold.webp')}
+#makar-premium-rankings.premium-rating .rank-2 .rating-place{--rank-art:url('./author-v1/ui/medal-silver.webp');color:#39332e;text-shadow:0 1px #eee}
+#makar-premium-rankings.premium-rating .rank-3 .rating-place{--rank-art:url('./author-v1/ui/medal-bronze.webp');color:#59280d}
+#makar-premium-rankings.premium-rating .rating-avatar{
+  border:0;border-radius:50%;background:#58b2ba url('../atlantis-j-review/assets/Author_UI_2_1/A06_avatar_frame.webp') center/100% 100% no-repeat;overflow:hidden;color:#fff3db;text-shadow:none;
+}
+#makar-premium-rankings.premium-rating .rating-avatar img{width:100%;height:100%;object-fit:cover}
+#makar-premium-rankings.premium-rating .rating-name{font-size:clamp(12px,3.8vw,17px);color:var(--rating-ink)}
+#makar-premium-rankings.premium-rating .rating-row small{color:#6b452c}
+#makar-premium-rankings.premium-rating .rating-score{
+  max-width:132px;min-height:29px;padding:4px 8px 4px 23px;position:relative;
+  background:url('./author-v1/ui/score-pill.webp') center/100% 100% no-repeat;
+  color:#fff3d8;text-align:right;overflow-wrap:anywhere;
+}
+#makar-premium-rankings.premium-rating .rating-score::before{
+  content:'';position:absolute;left:4px;top:50%;width:18px;height:18px;transform:translateY(-50%);
+  background:url('../atlantis-j-review/assets/Author_UI_2_1/B05_progress_gold_star.webp') center/contain no-repeat;
+}
+#makar-premium-rankings.premium-rating .rating-score strong{color:#fff3dc;text-shadow:0 1px #54260d;font-size:clamp(12px,4vw,17px)}
+#makar-premium-rankings.premium-rating .rating-controls{
+  width:min(90%,460px);gap:7px;margin-block:9px 0;
+}
+#makar-premium-rankings.premium-rating .rating-controls .rating-button:first-child{
+  display:flex;align-items:center;justify-content:center;gap:5px;
+}
+#makar-premium-rankings.premium-rating .rating-controls .rating-button:first-child::before{
+  content:'';display:inline-block;width:25px;height:25px;flex:none;
+  background:url('./author-v1/ui/refresh.webp') center/contain no-repeat;
+}
+@media(max-width:350px){
+ #makar-premium-rankings.premium-rating .rating-tabs{gap:2px}
+ #makar-premium-rankings.premium-rating .rating-tab{font-size:10px;border-image-width:7px 9px}
+ #makar-premium-rankings.premium-rating .rating-banner{padding-inline:24%;height:100px}
+ #makar-premium-rankings.premium-rating .rating-timer{font-size:10px}
+ #makar-premium-rankings.premium-rating .rating-controls .rating-button:first-child::before{width:20px;height:20px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ #makar-premium-rankings.makar-category.premium-rating{background-size:min(100%,600px) auto!important}
+ #makar-premium-rankings.premium-rating .rating-header{height:116px}
+ #makar-premium-rankings.premium-rating .rating-title{padding-top:44px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ #makar-premium-rankings.premium-rating .rating-title{width:min(78%,276px);padding-top:36px}
+}

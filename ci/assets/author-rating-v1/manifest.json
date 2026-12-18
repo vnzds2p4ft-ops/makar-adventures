@@ -1,0 +1,115 @@
+{
+  "version": "author-rating-1.0",
+  "design": "approved rating-concept.png; richly detailed sunny Atlantis, gold, carved wood, sandstone; no matte or purple",
+  "stage": "optimized production assets; no fictional data",
+  "assets": [
+    {
+      "file": "background.jpg",
+      "width": 852,
+      "height": 1846,
+      "bytes": 973041,
+      "sha256": "40f7146d252b61dc26ee63efb965783a946f187c0849dc47c2e0c5aa038c666c"
+    },
+    {
+      "file": "ui/title-plaque.webp",
+      "width": 745,
+      "height": 290,
+      "bytes": 207696,
+      "sha256": "69cd34d071038e31ad068027218871fec884685725e21a01c5e27b45db5006d3"
+    },
+    {
+      "file": "ui/button-wood.webp",
+      "width": 709,
+      "height": 200,
+      "bytes": 130792,
+      "sha256": "69b9e7cd99a9bbdd18de2497399a86500946060292cc9b04f2b9c1cbf42642f7"
+    },
+    {
+      "file": "ui/button-gold.webp",
+      "width": 713,
+      "height": 206,
+      "bytes": 127704,
+      "sha256": "8ea69f4b0788b0aae1906ceb9a3eca4704efb685637a5456cfff3e5e845fa255"
+    },
+    {
+      "file": "ui/player-row.webp",
+      "width": 721,
+      "height": 195,
+      "bytes": 175074,
+      "sha256": "9387b4cc7c12605aae35d9138e85da47755418299e362de57eeca9658ee48b74"
+    },
+    {
+      "file": "ui/tournament-banner.webp",
+      "width": 779,
+      "height": 226,
+      "bytes": 195942,
+      "sha256": "3506a04d1a9e35c7917e8bd608e9838165c761b7190eab09b9c4d647444c89f8"
+    },
+    {
+      "file": "ui/score-pill.webp",
+      "width": 420,
+      "height": 114,
+      "bytes": 42356,
+      "sha256": "64bae607ded456d16fc822cc6db76f737847ceecce2f003c1603f96e305b61c8"
+    },
+    {
+      "file": "ui/medal-gold.webp",
+      "width": 240,
+      "height": 214,
+      "bytes": 64290,
+      "sha256": "08f8321a811a851151cbfc93f7bf3565a851e785a5c14324434a93c82fa888d1"
+    },
+    {
+      "file": "ui/medal-silver.webp",
+      "width": 240,
+      "height": 213,
+      "bytes": 51194,
+      "sha256": "00c2fb55034e2854877783f568c6cf02b76f6f7bd3c1e8f9809f0298cfe91bc2"
+    },
+    {
+      "file": "ui/medal-bronze.webp",
+      "width": 240,
+      "height": 216,
+      "bytes": 66640,
+      "sha256": "fc589b0587ef92897f170d5ba63560d25d881acb295a08e4f7b3febe3937d33e"
+    },
+    {
+      "file": "ui/rank-stone.webp",
+      "width": 233,
+      "height": 240,
+      "bytes": 63740,
+      "sha256": "94b753cceca91882889137e2903a32f3dc9384ace9ae02de963748350e7bce5f"
+    },
+    {
+      "file": "ui/refresh.webp",
+      "width": 234,
+      "height": 240,
+      "bytes": 70876,
+      "sha256": "9f5d39e0363b99247523f0846e45464ddba5e6810acbd660bdcd7bce926b236d"
+    },
+    {
+      "file": "ui/treasure-chest.webp",
+      "width": 320,
+      "height": 235,
+      "bytes": 92896,
+      "sha256": "5937557ae4eccbd6055c7707d3b78f850f5920534da0b2c2603645199f71f831"
+    }
+  ],
+  "reuse": [
+    "existing shared dock and icons",
+    "existing avatar frame and player avatar system",
+    "existing gold star icon"
+  ],
+  "runtime_only": [
+    "all translated text",
+    "rank number",
+    "actual name and avatar",
+    "actual score",
+    "category selection",
+    "mode and filters",
+    "connection status and empty states",
+    "timer",
+    "refresh and close actions"
+  ],
+  "total_bytes": 2262241
+}
