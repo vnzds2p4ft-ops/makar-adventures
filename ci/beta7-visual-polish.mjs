@@ -509,3 +509,6 @@ await import('./visual-harmony-victory-window.mjs');
 
 /* Functional audit: bonus pairs and sequential sphere transformations. */
 await import('./bonus-audit-v1.mjs');
+
+/* Functional audit: obstacle turn boundaries and level definitions. */
+await import('./obstacle-audit-v1.mjs');
