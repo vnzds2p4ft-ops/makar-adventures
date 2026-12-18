@@ -545,3 +545,6 @@ await import('./author-rating-v1-install.mjs');
 
 /* Author Team 1.0: original team presentation, shared Rating artwork, preserve state. */
 await import('./author-team-v1-install.mjs');
+
+/* Author Shop 1.0: original shop presentation; existing economy retained. */
+await import('./author-shop-v1-install.mjs');

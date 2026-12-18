@@ -1,0 +1,107 @@
+{
+  "version": "author-shop-1.0",
+  "stage": "optimized production resources; shared artwork reused",
+  "assets": [
+    {
+      "file": "ui/title-plaque.webp",
+      "width": 726,
+      "height": 339,
+      "bytes": 255980,
+      "sha256": "c8bbd1d6ecd71c31f33ca48685a120163d1f36cac39eaf4cbad417b9ecf6dcbe"
+    },
+    {
+      "file": "ui/featured-chest.webp",
+      "width": 420,
+      "height": 330,
+      "bytes": 199174,
+      "sha256": "3b8ab87a8d18c7547f4b15ec91c36db2eb2ea9220c515fed7044aceadd967689"
+    },
+    {
+      "file": "ui/standard-chest.webp",
+      "width": 360,
+      "height": 229,
+      "bytes": 106552,
+      "sha256": "618a2c69d4c4a77565e6a85713ac316658cb47e688827ed782e39b82483fc3ab"
+    },
+    {
+      "file": "ui/super-chest.webp",
+      "width": 380,
+      "height": 216,
+      "bytes": 111214,
+      "sha256": "f009fec46231e0794ebd92fbd2ba59ff07e8f464bc7ca2a4ff9847d4083873fb"
+    },
+    {
+      "file": "ui/epic-chest.webp",
+      "width": 380,
+      "height": 217,
+      "bytes": 120524,
+      "sha256": "e454f8cf93daa6797408bcf8d5e315a63c95cb43529538e04e837f4bfe4f95af"
+    },
+    {
+      "file": "ui/legendary-chest.webp",
+      "width": 380,
+      "height": 237,
+      "bytes": 132922,
+      "sha256": "d889d948f7675578a970fee3b2a8e95efd87fb883d832eaf426a9ddaaf7f9eb2"
+    },
+    {
+      "file": "ui/gift.webp",
+      "width": 270,
+      "height": 259,
+      "bytes": 82414,
+      "sha256": "85ca56f95f2f5b44a0c737194fe18e3234b694a1f4fc99d881de50a1df8c1b45"
+    },
+    {
+      "file": "ui/coin-stack.webp",
+      "width": 270,
+      "height": 216,
+      "bytes": 68060,
+      "sha256": "a94b4980393f443a3a85d43f001fc3dddc09cc22b8893f8ce01a607c35325085"
+    },
+    {
+      "file": "ui/crystal-cluster.webp",
+      "width": 270,
+      "height": 250,
+      "bytes": 68974,
+      "sha256": "0a6c63b7f0c494ec5f263f5260fabe1d92051a9816a1c0a044d1020814a66875"
+    },
+    {
+      "file": "ui/category-chest.webp",
+      "width": 180,
+      "height": 145,
+      "bytes": 39732,
+      "sha256": "a19f33d1892536a60eb0f65b18d721e6e34acd9e9e1f8147b461e930b55a95cc"
+    }
+  ],
+  "total_bytes": 1185546,
+  "shared_resources": {
+    "rating_base": "premium-rating/author-v1",
+    "rating_files": [
+      "background.jpg",
+      "ui/button-wood.webp",
+      "ui/button-gold.webp",
+      "ui/player-row.webp"
+    ],
+    "home_base": "atlantis-j-review/assets/Author_UI_2_1",
+    "home_files": [
+      "J1_A10_coin_M.webp",
+      "J1_A11_heart_empty.webp",
+      "J1_A12_purple_diamond.webp",
+      "B05_progress_gold_star.webp",
+      "B01_R2_world_title_plaque.webp"
+    ],
+    "dock": "approved existing five-tab dock"
+  },
+  "runtime_only": [
+    "localized labels",
+    "wallet balances",
+    "single-number life count or infinity",
+    "item prices",
+    "availability",
+    "purchase confirmation",
+    "claim status",
+    "daily streaks",
+    "real offer and reward amounts",
+    "navigation and category state"
+  ]
+}
