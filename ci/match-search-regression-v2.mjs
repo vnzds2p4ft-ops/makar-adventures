@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {stripTypeScriptTypes} from 'node:module';
-const compile = source => new Function(stripTypeScriptTypes(source.replace(/^export /gm,''),{mode:'transform'})+';return {match3GetGroups,match3GetMatches,match3FilterUniquePositions,match3HasLocalPattern,match3ApplyGravity,match3FillUp};')();
+const compile = source => new Function(stripTypeScriptTypes(source.replace(/^export /gm,''),{mode:'transform'})+';return {match3GetGroups,match3GetMatches,match3FilterUniquePositions,match3ApplyGravity,match3FillUp};')();
 export function verifyMatchSearch(before,after) {
     const old=compile(before), next=compile(after);
     let seed=0x45f6a981;
