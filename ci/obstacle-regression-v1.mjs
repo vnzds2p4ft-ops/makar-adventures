@@ -7,28 +7,28 @@ const source=name=>fs.readFileSync(path.join(root,'src',name),'utf8');
 const make=(file,names,bindings={})=>new Function(...Object.keys(bindings),
     stripTypeScriptTypes(source(file).replace(/^import[\s\S]*?;\s*$/gm,'').replace(/^export /gm,''),{mode:'transform'})+';return {'+names.join(',')+'}')(...Object.values(bindings));
 const devices=make('match3/BoardDevices.ts',['isBoardDevice','planDevices','planPlatforms']);
-const {ObstacleState,obstacleAcceptsHit}=make('match3/ObstacleState.ts',['ObstacleState','obstacleAcceptsHit'],devices);
+const {ObstacleState,obstacleAcceptsHit,stagedObstacleHp,isSolidObstacle}=make('match3/ObstacleState.ts',['ObstacleState','obstacleAcceptsHit','stagedObstacleHp','isSolidObstacle'],devices);
 const {FreezeZone}=make('match3/FreezeZone.ts',['FreezeZone']);
 const util=make('match3/Match3Utility.ts',['match3ForEach','match3GetPieceType','match3GetGroups','match3SwapPieces','match3CloneGrid','match3GetMatches','match3IncludesPosition','match3SetPieceType']);
 const cfg=make('match3/Match3Config.ts',['campaignTileNames']);
 const shapes=make('match3/BoardShape.ts',['boardShapes','validBoardMask']);
-const {campaignLevel,validateLevel,campaignSize,obstacleKinds}=make('match3/Campaign.ts',['campaignLevel','validateLevel','campaignSize','obstacleKinds'],{...cfg,...shapes,...devices,ECONOMY_KEY:'test'});
+const {campaignLevel,validateLevel,campaignSize,obstacleKinds}=make('match3/Campaign.ts',['campaignLevel','validateLevel','campaignSize','obstacleKinds'],{...cfg,...shapes,...devices,stagedObstacleHp,isSolidObstacle,ECONOMY_KEY:'test'});
 let assertions=0;
-const eq=(a,b)=>{assert.deepEqual(a,b);assertions++};
+const eq=(a,b,context)=>{assert.deepEqual(a,b,context);assertions++};
 const cell=(row,column)=>({row,column});
 const o=(kind,row,column,hp=1,color)=>({kind,row,column,hp,...(color?{color}:{})});
 const rules={
- ice:[0],hidden:[0],storyItem:[0],layered:[0],key:[0],chain:[0],ball:[0],honey:[0],
- vine:[0,1],flower:[0,1],gear:[0,1],crate:[0,1],vegetation:[0,1],
+ ice:[0,1],hidden:[0],storyItem:[0],layered:[0],key:[0],chain:[0],ball:[0],honey:[0],
+ vine:[0,1],flower:[0,1],gear:[0],crate:[0,1],vegetation:[0,1],
  stone:[0],shell:[0],platform:[0],idol:[0],chest:[1],lock:[],colorLock:[],portal:[],generator:[],fountain:[]
 };
 const specialOnly=new Set(['stone','shell','platform','idol']);
-const specialAdjacent=new Set(['vine','flower','gear']);
+// Approved BETA 8.2.8.4: specials hit explicit cells only; chest direct for specials.
 for(const kind of obstacleKinds)for(const special of [false,true])for(const distance of [0,1,2,3]){
     let expected=rules[kind].includes(distance);
     if(specialOnly.has(kind)&&!special)expected=false;
-    if(specialAdjacent.has(kind)&&distance===1&&!special)expected=false;
-    eq(obstacleAcceptsHit(kind,distance,special),expected);
+    if(special)expected=distance===0&&([...rules[kind],...(kind==='chest'?[0]:[])].includes(0));
+    eq(obstacleAcceptsHit(kind,distance,special),expected,kind+' / distance ' +distance+' / special ' +special);
     const state=new ObstacleState();state.reset([o(kind,2,2,2,kind==='colorLock'?'red':undefined)]);
     const result=state.hit(cell(2,2+distance),special);
     eq(result.damaged.length,expected?1:0);
