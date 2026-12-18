@@ -65,7 +65,7 @@ edit('ui/PremiumHud.ts',s=>{
  return s;
 });
 edit('screens/GameScreen.ts',s=>{
- s=mark(s,"import { MattePortrait, MatteSceneLayers, matteFit, matteGameplayEnabled, matteKey, matteSprite } from '../ui/PremiumMatteGameplay';\nimport { matteGameplayLayout } from '../ui/PremiumMatteGeometry';");
+ s=mark(s,"import { MattePortrait, MatteSceneLayers, matteFit, matteGameplayEnabled, matteKey, matteSprite, matteTexture } from '../ui/PremiumMatteGameplay';\nimport { matteGameplayLayout } from '../ui/PremiumMatteGeometry';");
  s=one(s,/class GameScreen extends Container\s*\{/,m=>m+"\n    private matteScene?: MatteSceneLayers;\n    private mattePortrait?: MattePortrait;\n    private matteCrest?: Sprite;",'new scene fields');
  s=one(s,/this\.addChild\(this\.sceneBackground,\s*this\.shade,\s*this\.scene,\s*this\.sceneMask,\s*this\.sceneShade,\s*this\.atmosphere\);/,m=>m+"\n        if(matteGameplayEnabled()) {this.matteScene=new MatteSceneLayers();this.addChild(this.matteScene);}",'foreground layers');
  s=one(s,/this\.hud\.addChild\(this\.portrait\);/,m=>m+[
@@ -93,7 +93,7 @@ edit('screens/GameScreen.ts',s=>{
  '        if(this.matteScene){this.matteScene.visible=atlantis;if(atlantis)this.matteScene.layout(width,height,sceneWidth);}',
  '        this.hud.position.set(width/2,0);this.hud.scale.set(hudScale);',
  '        this.brand.visible=false;this.levelTitle.visible=false;',
- '        this.movesPanel.texture=Texture.from(matteKey(1));this.goalsPanel.texture=Texture.from(matteKey(2));',
+ '        this.movesPanel.texture=Texture.from(matteKey(1));this.goalsPanel.texture=matteTexture(2);',
  '        matteFit(this.movesPanel,86,86);this.movesPanel.position.set(-137,123);',
  '        matteFit(this.goalsPanel,177,83);this.goalsPanel.position.set(-14,123);',
  '        if(this.matteCrest){this.matteCrest.visible=atlantis;matteFit(this.matteCrest,169,44);this.matteCrest.position.set(-14,73);}',
@@ -120,4 +120,4 @@ const hashes=frozen.map(f=>hash(fs.readFileSync(path.join(source,f))));
 for(const f of ['PremiumMatteGameplay.ts','PremiumMatteGeometry.ts']) fs.copyFileSync(path.join(support,f),path.join(source,'ui',f));
 for(const [f,s] of files) fs.writeFileSync(path.join(source,f),s);
 for(let i=0;i<frozen.length;i++)assert.equal(hash(fs.readFileSync(path.join(source,frozen[i]))),hashes[i],'game logic unchanged '+frozen[i]);
-console.log('Premium Matte gameplay polish 2: 26 verified textures, reference-aligned board, footer, HUD and registered foliage, existing game logic preserved.');
+console.log('Premium Matte gameplay polish 3: unchanged geometry and 26 verified textures; sand-toned goals, deeper stone relief and tool contact shadows; existing game logic preserved.');

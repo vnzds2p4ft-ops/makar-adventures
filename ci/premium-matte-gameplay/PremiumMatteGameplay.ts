@@ -7,7 +7,75 @@ export const matteGameplayAssets = () => Array.from({length:26},(_,i)=>{
     const alias=matteKey(i+1);
     return {alias,src:new URL('premium-matte-gameplay/'+alias+'.webp',document.baseURI).href};
 });
-export const matteSprite = (id: number) => Sprite.from(matteKey(id));
+/** Non-destructive, one-time material grading. Exact alpha and dimensions,
+ *  no per-frame filters, new network requests or changes to master textures. */
+const polishedMaterial = (id:number) => id===2 || (id>=12&&id<=15) || (id>=23&&id<=26);
+export function gradeMattePixels(id:number,pixels:Uint8ClampedArray,width=0,height=0) {
+    if(!polishedMaterial(id)) return pixels;
+    const clamp=(x:number)=>Math.max(0,Math.min(255,Math.round(x*255)));
+    const stone=id>=12&&id<=15,goal=id===2;
+    const source=stone&&width*height*4===pixels.length?pixels.slice():null;
+    const luminance=(p:Uint8ClampedArray,k:number)=>(.2126*p[k]+.7152*p[k+1]+.0722*p[k+2])/255;
+    // Protect the original brightest pixels instead of clipping enhanced highlights.
+    const highlight=(previous:number,value:number)=>value<=previous?value:Math.min(Math.max(previous,.992),previous+(value-previous)*Math.min(1,(1-previous)/.14));
+    for(let i=0;i<pixels.length;i+=4) {
+        if(pixels[i+3]===0) continue;
+        const r=pixels[i]/255,g=pixels[i+1]/255,b=pixels[i+2]/255;
+        const y=.2126*r+.7152*g+.0722*b,mid=4*y*(1-y);
+        // Sandstone: warmer neutral sand, preserve original bevel and surface detail.
+        // Identical pointwise curve for every orbital port makes modular joins seamless.
+        const sat=goal?.76:stone?.94:1.06;
+        const delta=goal?.048*mid:stone?.23*(y-.58)*mid:.13*(y-.43)*mid+.021*mid;
+        let relief=0;
+        if(source&&pixels[i+3]>245) {
+            const x=(i/4)%width,v=Math.floor(i/4/width);
+            // Protect all edge ports. Only enhance existing texture inside opaque stone,
+            // never draw new cracks or modify alpha. Avoid amplification at cutouts.
+            if(x>=6&&x<width-6&&v>=6&&v<height-6) {
+                const neighbors=[i-12,i+12,i-12*width,i+12*width];
+                if(neighbors.every(k=>source[k+3]>245)) {
+                    const mean=neighbors.reduce((n,k)=>n+luminance(source,k),0)/4;
+                    relief=Math.max(-.022,Math.min(.022,(y-mean)*.28));
+                }
+            }
+        }
+        const base=y+delta+relief;
+        pixels[i]=clamp(highlight(r,base+(r-y)*sat));
+        pixels[i+1]=clamp(highlight(g,base+(g-y)*sat+(goal?.012*mid:0)));
+        pixels[i+2]=clamp(highlight(b,base+(b-y)*sat+(goal?.021*mid:stone?.003*mid:0)));
+    }
+    return pixels;
+}
+const gradedTextures=new Map<number,Texture>();
+export function matteTexture(id:number) {
+    const original=Texture.from(matteKey(id));
+    if(!polishedMaterial(id)||typeof document==='undefined') return original;
+    const cached=gradedTextures.get(id);
+    if(cached) return cached;
+    // Game art is served from our same-origin WebP directory. If Canvas2D is
+    // unavailable, gracefully retain approved source art, including on old Safari.
+    try {
+        const canvas=document.createElement('canvas');
+        canvas.width=original.width;canvas.height=original.height;
+        const ctx=canvas.getContext('2d',{willReadFrequently:true});
+        if(!ctx || !canvas.width || !canvas.height) return original;
+        ctx.drawImage(original.source.resource as CanvasImageSource,0,0,canvas.width,canvas.height);
+        const image=ctx.getImageData(0,0,canvas.width,canvas.height);
+        gradeMattePixels(id,image.data,canvas.width,canvas.height);
+        ctx.putImageData(image,0,0);
+        const result=Texture.from(canvas);
+        gradedTextures.set(id,result);
+        return result;
+    } catch {
+        gradedTextures.set(id,original);
+        return original;
+    }
+}
+export const matteSprite = (id: number) => {
+    const sprite=Sprite.from(matteKey(id));
+    if(polishedMaterial(id)) sprite.texture=matteTexture(id);
+    return sprite;
+};
 export function matteFit(sprite: Sprite, width: number, height: number) {
     const k=Math.min(width/Math.max(1,sprite.texture.width),height/Math.max(1,sprite.texture.height));
     sprite.scale.set(k);
@@ -49,18 +117,23 @@ export class MatteToolArt extends Container {
     private readonly lock=matteSprite(22);
     private readonly selected=matteSprite(21);
     private readonly icon: Sprite;
+    private readonly contact: Sprite;
     public constructor(slot: number) {
         super(); this.eventMode='none';
         this.icon=matteSprite(23+slot);
         for(const s of [this.tile,this.lock,this.selected]) {s.anchor.set(.5);s.width=68;s.height=64.5;}
         this.icon.anchor.set(.5);matteFit(this.icon,54,54);this.icon.y=-5.5;
+        // Subtle registered contact shadow contained inside the brown tool plinth.
+        this.contact=matteSprite(23+slot);this.contact.anchor.set(.5);
+        this.contact.scale.set(this.icon.scale.x);this.contact.position.set(.9,-3.3);
+        this.contact.tint=0x311708;this.contact.alpha=.21;this.contact.eventMode='none';
         const badge=matteSprite(20);badge.anchor.set(.5);matteFit(badge,25,25);
         badge.position.set(slot===3?22.44:22.88,22);
-        this.addChild(this.tile,this.selected,this.lock,this.icon,badge);
+        this.addChild(this.tile,this.selected,this.lock,this.contact,this.icon,badge);
         this.sync(false,false);
     }
     public sync(locked: boolean, selected: boolean) {
-        this.lock.visible=locked;this.tile.visible=!locked;this.icon.visible=!locked;this.selected.visible=selected&&!locked;
+        this.lock.visible=locked;this.tile.visible=!locked;this.icon.visible=!locked;this.contact.visible=!locked;this.selected.visible=selected&&!locked;
     }
 }
 /** Individual registered foliage islands retain their original aspect ratios.
