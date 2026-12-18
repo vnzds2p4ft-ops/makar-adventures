@@ -36,25 +36,27 @@ edit('ui/PremiumHud.ts',s=>{
  s=one(s,/this\.gear\.addChild\(gearBase,\s*gearArt,\s*this\.gearCancel\);/,m=>m+[
   '',
   '        if(matteGameplayEnabled()) {',
-  '            if(gearBase instanceof Sprite) { gearBase.texture=Texture.from(matteKey(18)); matteFit(gearBase,43,43); }',
-  '            gearArt.texture=Texture.from(matteKey(19)); matteFit(gearArt,25,25);',
+  '            if(gearBase instanceof Sprite) { gearBase.texture=Texture.from(matteKey(18)); matteFit(gearBase,45,45); }',
+  '            gearArt.texture=Texture.from(matteKey(19)); matteFit(gearArt,26,26);',
   '        }'
  ].join('\n'),'gear');
  s=one(s,/this\.quickTools\.addChild\(tray\);/,m=>m+[
   '',
   '        if(matteGameplayEnabled()) {',
   '            tray.visible=false;',
-  '            const matte=matteSprite(16); matte.anchor.set(.5);matteFit(matte,344.08,86);matte.position.set(1.1,.44);matte.eventMode="none";this.quickTools.addChild(matte);',
+  '            const matte=matteSprite(16); matte.anchor.set(.5);matte.width=344.08;matte.height=92.5;matte.position.set(1.1,.44);matte.eventMode="none";this.quickTools.addChild(matte);',
   '        }'
  ].join('\n'),'tray');
  s=one(s,/button\.addChild\(base,\s*art,\s*plate,\s*badge,\s*count\);/,m=>m+[
   '',
   '            if(matteGameplayEnabled()) {',
   '                base.visible=false;art.visible=false;plate.visible=false;badge.visible=false;',
-  '                const matteArt=new MatteToolArt(i);matteArt.position.set(1.1,1.54);',
+  '                const matteArt=new MatteToolArt(i);matteArt.position.set(0,0);',
   '                button.addChild(matteArt,count);this.matteTools.push(matteArt);',
   '            }'
  ].join('\n'),'slot');
+ s=one(s,/const footerScale=Math\.min\(scale,horizontalFit, Math\.max\(\.1,\(height-boardBottom-8\*scale\)\/86\)\);/,m=>m.replace('Math.min(scale,horizontalFit, Math.max(.1,(height-boardBottom-8*scale)/86))','Math.min(matteGameplayEnabled()?1.06*scale:scale,horizontalFit, Math.max(.1,(height-boardBottom-8*scale)/(matteGameplayEnabled()?94:86)))'),'footer responsive scale');
+ s=one(s,/const footerY=Math\.min\(height-43\*footerScale-3\*scale,Math\.max\(boardBottom\+43\*footerScale\+3\*scale,height-69\*scale\)\);/,m=>m.replaceAll('43*footerScale','(matteGameplayEnabled()?47:43)*footerScale').replace('height-69*scale','height-(matteGameplayEnabled()?61:69)*scale'),'footer reference baseline');
  s=one(s,/private refreshAbilityCounter\(slot: number\)\s*\{\s*const value\s*=\s*this\.inventory\[activeTools\[slot\]\];/,m=>m+"\n        this.matteTools[slot]?.sync(value<=0,this.selected===activeTools[slot]);",'locked and selected states');
  s=one(s,/this\.hint\.text\s*=\s*index < 0 \? ''[^;]+;/,m=>m+[
   '',
@@ -89,22 +91,22 @@ edit('screens/GameScreen.ts',s=>{
  '        const atlantis=this.world==="atlantis";',
  '        this.sceneBackground.tint=0xffffff;this.scene.tint=0xffffff;',
  '        this.shade.visible=!atlantis;this.sceneShade.visible=!atlantis;this.atmosphere.visible=!atlantis;',
- '        if(this.matteScene){this.matteScene.visible=atlantis;if(atlantis)this.matteScene.layout(width,height,sceneWidth,this.scene);}',
+ '        if(this.matteScene){this.matteScene.visible=atlantis;if(atlantis)this.matteScene.layout(width,height,sceneWidth);}',
  '        this.hud.position.set(width/2,0);this.hud.scale.set(hudScale);',
  '        this.brand.visible=false;this.levelTitle.visible=false;',
  '        this.movesPanel.texture=Texture.from(matteKey(1));this.goalsPanel.texture=Texture.from(matteKey(2));',
- '        matteFit(this.movesPanel,86,86);this.movesPanel.position.set(-143,119);',
- '        matteFit(this.goalsPanel,177,83);this.goalsPanel.position.set(-15,119);',
- '        if(this.matteCrest){this.matteCrest.visible=atlantis;matteFit(this.matteCrest,169,44);this.matteCrest.position.set(-15,69);}',
- '        this.movesTitle.position.set(-143,95);this.movesTitle.style.fontSize=15;',
- '        this.movesLabel.position.set(-143,128);this.movesLabel.style.fontSize=34;',
- '        this.goalsTitle.position.set(-15,95);this.goalsTitle.style.fontSize=15;',
- '        for(const label of [this.movesTitle,this.movesLabel,this.goalsTitle,...this.goalLabels]) label.style.stroke={color:0x4d2815,width:2.1,join:"round"};',
- '        const n=Math.max(1,this.level.spec.goals.length),step=Math.min(55,154/n),size=Math.min(36,step-3);',
- '        this.goalIcons.forEach((icon,i)=>{const a=-15+(i-(n-1)/2)*step;icon.position.set(a-3,132);matteFit(icon,size,size);});',
- '        this.goalMarks.forEach((mark,i)=>mark.position.set(-18+(i-(n-1)/2)*step,132));',
- '        this.goalLabels.forEach((label,i)=>{label.position.set(-15+(i-(n-1)/2)*step+15,143);label.anchor.set(1,.5);label.style.fontSize=18;});',
- '        this.portrait.position.set(127,117);this.portrait.scale.set(1);',
+ '        matteFit(this.movesPanel,86,86);this.movesPanel.position.set(-137,123);',
+ '        matteFit(this.goalsPanel,177,83);this.goalsPanel.position.set(-14,123);',
+ '        if(this.matteCrest){this.matteCrest.visible=atlantis;matteFit(this.matteCrest,169,44);this.matteCrest.position.set(-14,73);}',
+ '        this.movesTitle.position.set(-137,99);this.movesTitle.style.fontSize=16;',
+ '        this.movesLabel.position.set(-137,131);this.movesLabel.style.fontSize=36;',
+ '        this.goalsTitle.position.set(-14,99);this.goalsTitle.style.fontSize=16;',
+ '        for(const label of [this.movesTitle,this.movesLabel,this.goalsTitle,...this.goalLabels]) {label.style.stroke={color:0x4d2815,width:2.2,join:"round"};label.style.fill=0xffedbd;} this.movesLabel.style.fill=this.level.moves<=5?0xff8b82:0xffedbd;',
+ '        const n=Math.max(1,this.level.spec.goals.length),step=Math.min(57,154/n),size=Math.min(42,step-3);',
+ '        this.goalIcons.forEach((icon,i)=>{const a=-14+(i-(n-1)/2)*step;icon.position.set(a-3,133);matteFit(icon,size,size);});',
+ '        this.goalMarks.forEach((mark,i)=>mark.position.set(-17+(i-(n-1)/2)*step,133));',
+ '        this.goalLabels.forEach((label,i)=>{label.position.set(-14+(i-(n-1)/2)*step+17,146);label.anchor.set(1,.5);label.style.fontSize=19;});',
+ '        this.portrait.position.set(122,119);this.portrait.scale.set(1);',
  '        this.portrait.hitArea=new Rectangle(-57,-64,114,128);',
  '        this.portraitArt.visible=false;if(this.mattePortrait)this.mattePortrait.visible=true;',
  '    }',
@@ -119,4 +121,4 @@ const hashes=frozen.map(f=>hash(fs.readFileSync(path.join(source,f))));
 for(const f of ['PremiumMatteGameplay.ts','PremiumMatteGeometry.ts']) fs.copyFileSync(path.join(support,f),path.join(source,'ui',f));
 for(const [f,s] of files) fs.writeFileSync(path.join(source,f),s);
 for(let i=0;i<frozen.length;i++)assert.equal(hash(fs.readFileSync(path.join(source,frozen[i]))),hashes[i],'game logic unchanged '+frozen[i]);
-console.log('Premium Matte gameplay: installed 26 verified textures, modular board, live counters, targeted tools, existing Home and saves preserved.');
+console.log('Premium Matte gameplay polish 2: 26 verified textures, reference-aligned board, footer, HUD and registered foliage, existing game logic preserved.');

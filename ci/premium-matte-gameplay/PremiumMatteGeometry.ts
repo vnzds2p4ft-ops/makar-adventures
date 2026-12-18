@@ -47,13 +47,15 @@ export function matteToolAction(index: number): number {
     // Preserve the live tool action and inventory IDs 0, 1, 2 and 3.
     return index;
 }
+/** Preserve short one-cell channels: two concave trims must fit one cell. */
+export const matteBorderRatio = .245;
 export function matteGameplayLayout(width: number, height: number, boardWidth: number, boardHeight: number, padding?: {horizontal: number; vertical: number}) {
     const wide=width/height>.85;
     const hudScale=Math.min(width/375,height/650,1.45);
     const sceneWidth=wide?Math.min(width,375*hudScale):width;
     const centerX=width/2;
-    const top=179*hudScale;
-    const bottom=height-105*hudScale;
-    const boardScale=Math.min((sceneWidth-12*hudScale)/(boardWidth+Math.max(1,padding?.horizontal??0)),Math.max(1,bottom-top)/(boardHeight+Math.max(1,padding?.vertical??0)),2);
-    return {hudScale,wide,sceneWidth,centerX,top,bottom,boardScale,boardY:(top+bottom)/2,toolsY:height-45*hudScale,meterY:165*hudScale};
+    const top=190*hudScale;
+    const bottom=height-172*hudScale;
+    const boardScale=Math.min((sceneWidth-25.5*hudScale)/(boardWidth+Math.max(1,padding?.horizontal??0)),Math.max(1,bottom-top)/(boardHeight+Math.max(1,padding?.vertical??0)),2);
+    return {hudScale,wide,sceneWidth,centerX,top,bottom,boardScale,boardY:(top+bottom)/2,toolsY:height-61*hudScale,meterY:165*hudScale};
 }

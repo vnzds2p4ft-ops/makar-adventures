@@ -1,5 +1,5 @@
-import { Cache, Container, Graphics, Sprite } from 'pixi.js';
-import { matteContours, matteDirections } from './PremiumMatteGeometry';
+import { Cache, Container, Graphics, Rectangle, Sprite, Texture } from 'pixi.js';
+import { matteBorderRatio, matteContours, matteDirections } from './PremiumMatteGeometry';
 
 export const matteKey = (id: number) => 'gp-'+String(id).padStart(2,'0');
 export const matteGameplayEnabled = () => typeof Cache !== 'undefined' && typeof Cache.has === 'function' && Cache.has(matteKey(26));
@@ -19,7 +19,7 @@ function stamp(parent: Container,id: number,x: number,y: number,w: number,h: num
 }
 export function setupMatteShelf(base: Container, opts: {rows: number;columns: number;tileSize: number;mask?: readonly string[]}) {
     const {rows,columns,tileSize:s,mask}=opts;
-    const x=-columns*s/2,y=-rows*s/2,B=s*148/704,R=2*B;
+    const x=-columns*s/2,y=-rows*s/2,B=s*matteBorderRatio,R=2*B;
     const {active,paths}=matteContours(rows,columns,mask);
     const backing=new Graphics();
     for(let r=0;r<rows;r++) for(let c=0;c<columns;c++) if(active(r,c)) backing.rect(x+c*s,y+r*s,s,s).fill(0x183633);
@@ -52,8 +52,8 @@ export class MatteToolArt extends Container {
     public constructor(slot: number) {
         super(); this.eventMode='none';
         this.icon=matteSprite(23+slot);
-        for(const s of [this.tile,this.lock,this.selected]) {s.anchor.set(.5);s.width=68;s.height=57.5;}
-        this.icon.anchor.set(.5);matteFit(this.icon,47,47);this.icon.y=-3.8;
+        for(const s of [this.tile,this.lock,this.selected]) {s.anchor.set(.5);s.width=68;s.height=64.5;}
+        this.icon.anchor.set(.5);matteFit(this.icon,54,54);this.icon.y=-5.5;
         const badge=matteSprite(20);badge.anchor.set(.5);matteFit(badge,25,25);
         badge.position.set(slot===3?22.44:22.88,22);
         this.addChild(this.tile,this.selected,this.lock,this.icon,badge);
@@ -63,20 +63,37 @@ export class MatteToolArt extends Container {
         this.lock.visible=locked;this.tile.visible=!locked;this.icon.visible=!locked;this.selected.visible=selected&&!locked;
     }
 }
+/** Individual registered foliage islands retain their original aspect ratios.
+ *  The shared source was optimized independently of the background. */
+export const matteFoliageIslands = [
+    { x:0, y:0, w:253, h:103, right:false, bottom:false, fy:0 },
+    { x:402, y:0, w:244, h:123, right:true, bottom:false, fy:0 },
+    { x:0, y:1098, w:138, h:121, right:false, bottom:false, fy:.785 },
+    { x:559, y:1100, w:87, h:124, right:true, bottom:false, fy:.786 },
+    { x:565, y:1351, w:81, h:49, right:true, bottom:true, fy:1 },
+] as const;
 export class MatteSceneLayers extends Container {
     private readonly water=matteSprite(9);
     private readonly rocks=matteSprite(8);
-    private readonly foliage=matteSprite(7);
+    private readonly foliage=matteFoliageIslands.map((island)=>{
+        const original=Texture.from(matteKey(7));
+        return new Sprite(new Texture({source:original.source,frame:new Rectangle(island.x,island.y,island.w,island.h)}));
+    });
     public constructor() {
         super();this.eventMode='none';
-        for(const s of [this.water,this.rocks,this.foliage])s.anchor.set(.5);
+        for(const s of [this.water,this.rocks])s.anchor.set(.5);
         this.water.alpha=.17;
-        this.addChild(this.water,this.rocks,this.foliage);
+        for(const s of this.foliage)s.eventMode='none';
+        this.addChild(this.water,this.rocks,...this.foliage);
     }
-    public layout(width:number,height:number,sceneWidth:number,background:Sprite) {
+    public layout(width:number,height:number,sceneWidth:number) {
         this.water.width=sceneWidth;this.water.scale.y=this.water.scale.x;this.water.position.set(width/2,height*.81);
-        this.rocks.width=sceneWidth*.40;this.rocks.scale.y=this.rocks.scale.x;this.rocks.position.set(width/2+sceneWidth*.33,height*.84);
-        this.foliage.scale.set(background.scale.x,background.scale.y);this.foliage.position.set(width/2,height/2);
+        this.rocks.width=sceneWidth*.38;this.rocks.scale.y=this.rocks.scale.x;this.rocks.position.set(width/2+sceneWidth*.32,height*.835);
+        const left=(width-sceneWidth)/2,right=left+sceneWidth,k=sceneWidth/646;
+        this.foliage.forEach((s,i)=>{
+            const island=matteFoliageIslands[i];s.scale.set(k);
+            s.position.set(island.right?right-island.w*k:left,island.bottom?height-island.h*k:height*island.fy);
+        });
     }
 }
 export class MattePortrait extends Container {
