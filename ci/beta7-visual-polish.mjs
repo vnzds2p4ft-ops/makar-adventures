@@ -492,4 +492,5 @@ await import('./mobile-bonus-vfx.mjs');
 await import('./mobile-cascade-stability.mjs');
 
 /* Gameplay Final: match-search and private resource optimization. */
-await import('./gameplay-final.mjs');
+// Gameplay Final optimization deferred until its patches are validated against the complete Render build.
+// The previously live mobile cascade stability and the Visual Harmony launch v4 remain enabled.
