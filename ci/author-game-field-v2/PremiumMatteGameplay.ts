@@ -93,7 +93,7 @@ function stamp(parent: Container,id: number,x: number,y: number,w: number,h: num
 }
 export function setupMatteShelf(base: Container, opts: {rows: number;columns: number;tileSize: number;mask?: readonly string[]}) {
     const {rows,columns,tileSize:s,mask}=opts;
-    const x=-columns*s/2,y=-rows*s/2,B=s*matteBorderRatio,R=2*B;
+    const x=-columns*s/2,y=-rows*s/2,B=s*matteBorderRatio;
     const {active,paths}=matteContours(rows,columns,mask);
     const backing=new Graphics();
     for(let r=0;r<rows;r++) for(let c=0;c<columns;c++) if(active(r,c)) backing.rect(x+c*s,y+r*s,s,s).fill(0x183633);
