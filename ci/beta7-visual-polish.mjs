@@ -533,3 +533,6 @@ await import('./author-ui-home-final.mjs');
 
 /* Validate final Home resources in the production build output. */
 await import('./author-ui-home-audit-fix.mjs');
+
+/* Author UI 2.7: compact shared portrait navigation. */
+await import('./author-ui-dock-compact-v1.mjs');
