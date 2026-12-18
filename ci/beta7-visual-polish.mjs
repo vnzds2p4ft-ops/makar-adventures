@@ -494,3 +494,6 @@ await import('./mobile-cascade-stability.mjs');
 /* Gameplay Final: match-search and private resource optimization. */
 // Gameplay Final optimization deferred until its patches are validated against the complete Render build.
 // The previously live mobile cascade stability and the Visual Harmony launch v4 remain enabled.
+
+/* Visual Harmony Home: approved final character sprite only. */
+await import('./visual-harmony-home-v3.mjs');
