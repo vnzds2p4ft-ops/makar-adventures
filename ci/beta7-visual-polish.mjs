@@ -536,3 +536,6 @@ await import('./author-ui-home-audit-fix.mjs');
 
 /* Author UI 2.7: compact shared portrait navigation. */
 await import('./author-ui-dock-compact-v1.mjs');
+
+/* Author Map 1.0: interactive Atlantis with read-only campaign state. */
+await import('./author-map-v1-install.mjs');
