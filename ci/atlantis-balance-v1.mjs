@@ -1,0 +1,33 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import {stripTypeScriptTypes} from 'node:module';
+const root=process.argv[2]||'puzzling-potions';
+const file=path.join(root,'src/match3/Campaign.ts');
+const original=fs.readFileSync(file,'utf8');
+const match=original.match(/const premiumMoveLimits = \[([\s\S]*?)\];/);
+assert.ok(match,'campaign move limits anchor');
+const old=match[1].match(/\d+/g).map(Number);
+assert.equal(old.length,100);
+const changes={17:[22,34],20:[41,51],25:[18,22],27:[16,30]};
+for(const [id,[before,after]] of Object.entries(changes))assert.ok([before,after].includes(old[Number(id)-1]),'unexpected move limit for '+id);
+let index=0;
+const adjusted=match[1].replace(/\d+/g,m=>String(changes[++index]?.[1]??Number(m)));
+const next=original.replace(match[0],()=>match[0].replace(match[1],()=>adjusted));
+const make=(file,names,bindings={})=>new Function(...Object.keys(bindings),stripTypeScriptTypes(file.replace(/^import[\s\S]*?;\s*$/gm,'').replace(/^export /gm,''),{mode:'transform'})+';return {'+names.join(',')+'}')(...Object.values(bindings));
+const source=n=>fs.readFileSync(path.join(root,'src/match3',n+'.ts'),'utf8');
+const devices=make(source('BoardDevices'),['isBoardDevice']);
+const state=make(source('ObstacleState'),['stagedObstacleHp','isSolidObstacle'],devices);
+const cfg=make(source('Match3Config'),['campaignTileNames']);
+const shapes=make(source('BoardShape'),['boardShapes','validBoardMask']);
+const bindings={...devices,...state,...cfg,...shapes};
+const load=s=>make(s,['campaignLevel','validateLevel','campaignSize'],bindings);
+const a=load(original),b=load(next);
+assert.equal(a.campaignSize,100);assert.equal(b.campaignSize,a.campaignSize);
+for(let id=1;id<=a.campaignSize;id++){
+ const before=a.campaignLevel(id),after=b.campaignLevel(id);
+ b.validateLevel(after);
+ assert.deepEqual(after,{...before,moves:changes[id]?.[1]??before.moves},'unrelated level change '+id);
+}
+fs.writeFileSync(file,next);
+console.log('Atlantis balance V1: levels 17,20,25,27 move limits adjusted; 100 live definitions validated, goals, shapes, layers and all remaining levels unchanged.');

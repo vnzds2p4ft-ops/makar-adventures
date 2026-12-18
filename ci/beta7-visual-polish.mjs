@@ -512,3 +512,6 @@ await import('./bonus-audit-v1.mjs');
 
 /* Functional audit: obstacle turn boundaries and level definitions. */
 await import('./obstacle-audit-v1.mjs');
+
+/* Atlantis provisional level balance. */
+await import('./atlantis-balance-v1.mjs');
