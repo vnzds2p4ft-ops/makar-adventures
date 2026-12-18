@@ -521,3 +521,6 @@ await import('./mobile-performance-v1.mjs');
 
 /* Mobile performance V2: reduce matching allocations and index overlapping groups. */
 await import('./mobile-match-search-v2.mjs');
+
+/* Author UI geometry V1: preserve artwork and align Home components. */
+await import('./author-ui-geometry-v1.mjs');
