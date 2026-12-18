@@ -1,0 +1,192 @@
+{
+  "version": "author-popups-1.0",
+  "stage": "separate assets only; not integrated",
+  "assets": [
+    {
+      "file": "ui/dialog-frame.webp",
+      "width": 693,
+      "height": 980,
+      "bytes": 232210,
+      "sha256": "40800acb6c5289acc6d7326f2e7ed0558efc8d260c81420865e49c7fa82e9b23",
+      "role": "Resizable stone and parchment frame",
+      "alpha": true
+    },
+    {
+      "file": "ui/header-leaf.webp",
+      "width": 668,
+      "height": 170,
+      "bytes": 46738,
+      "sha256": "fb3c28732e1b49f8fcee67e9493119f76db305ccf47c883977406676ebd18813",
+      "role": "Text-free wood title plaque",
+      "alpha": true
+    },
+    {
+      "file": "ui/button-green.webp",
+      "width": 544,
+      "height": 132,
+      "bytes": 24712,
+      "sha256": "25fee82486a3b285d98f8becb244b89a069665c0a5df79f69e66800a304a51c4",
+      "role": "Primary action",
+      "alpha": true
+    },
+    {
+      "file": "ui/button-wood.webp",
+      "width": 533,
+      "height": 112,
+      "bytes": 23144,
+      "sha256": "cdd392e83e9b2baee4aaca0419d5296fb0249f921027c669201c902158d13773",
+      "role": "Secondary action",
+      "alpha": true
+    },
+    {
+      "file": "ui/button-gold.webp",
+      "width": 542,
+      "height": 116,
+      "bytes": 21110,
+      "sha256": "2813b64a7b766631186996110ba3065f0b2f89b4c15b50febef88f8185e34ba2",
+      "role": "Selected or highlighted",
+      "alpha": true
+    },
+    {
+      "file": "ui/button-disabled.webp",
+      "width": 534,
+      "height": 111,
+      "bytes": 21104,
+      "sha256": "6a284ec6f7ca032b90d858d5d06ffd05ad23d1aac4e4485577bd8abf2d6ec410",
+      "role": "Unavailable action",
+      "alpha": true
+    },
+    {
+      "file": "ui/round-close.webp",
+      "width": 136,
+      "height": 134,
+      "bytes": 11766,
+      "sha256": "6946589f2c45ac397f7c6d5d6750469970a6c4c97087c54e64fea6ac1d8268fc",
+      "role": "Close control, X only",
+      "alpha": true
+    },
+    {
+      "file": "ui/reward-pill.webp",
+      "width": 524,
+      "height": 128,
+      "bytes": 25206,
+      "sha256": "588eafbb84a3d5b9fe7b887d8c78c08f5092f7cb821e099da28ba4b6626d72b9",
+      "role": "Text-free reward display",
+      "alpha": true
+    },
+    {
+      "file": "ui/extra-moves.webp",
+      "width": 420,
+      "height": 240,
+      "bytes": 38062,
+      "sha256": "427307172f66f30fe62bfb00958361338ad24b9fc6924c0b0f29523573229f10",
+      "role": "Extra moves emblem",
+      "alpha": true
+    },
+    {
+      "file": "ui/exit-map.webp",
+      "width": 420,
+      "height": 237,
+      "bytes": 44116,
+      "sha256": "814c54dffbfd9a38ae357ec8b31c5967496f09bb1d43ecef88bfbdcebff5d6c4",
+      "role": "Return or exit emblem",
+      "alpha": true
+    },
+    {
+      "file": "ui/slider-knob.webp",
+      "width": 111,
+      "height": 112,
+      "bytes": 6440,
+      "sha256": "e4417204be881b57ec3c0fed735496ef71cf310e535ca827843e2019159ed6a6",
+      "role": "Volume slider handle",
+      "alpha": true
+    },
+    {
+      "file": "ui/slider-track.webp",
+      "width": 424,
+      "height": 114,
+      "bytes": 18146,
+      "sha256": "bd5229865773371498959a420d38b0e0f3343fa4057e713fbeee56d68d6e989f",
+      "role": "Empty volume slider track",
+      "alpha": true
+    },
+    {
+      "file": "ui/slider-fill.webp",
+      "width": 397,
+      "height": 67,
+      "bytes": 11150,
+      "sha256": "6003403612a473aa6762cfa882d58bcabd061778667683dad3c31b0637dcae44",
+      "role": "Independent green volume fill",
+      "alpha": true
+    },
+    {
+      "file": "ui/switch-knob.webp",
+      "width": 111,
+      "height": 112,
+      "bytes": 5756,
+      "sha256": "a46d7ad7eef68a4eea762a2b0ae666a2c777c2b39a19bf5cf3180c43e641f292",
+      "role": "Independent toggle handle",
+      "alpha": true
+    },
+    {
+      "file": "ui/switch-on-track.webp",
+      "width": 398,
+      "height": 174,
+      "bytes": 27014,
+      "sha256": "98d8efdc3c892f4a5d4c67c3574a542671c31baa3e106f3b7adf28cf6cae8e2a",
+      "role": "Toggle ON track",
+      "alpha": true
+    },
+    {
+      "file": "ui/switch-off-track.webp",
+      "width": 397,
+      "height": 175,
+      "bytes": 25936,
+      "sha256": "edc0efdbc0b45a2db1cd253736c8b95ccfb53683fe383fb67937611917724045",
+      "role": "Toggle OFF track",
+      "alpha": true
+    },
+    {
+      "file": "ui/reward-star.webp",
+      "width": 244,
+      "height": 229,
+      "bytes": 19050,
+      "sha256": "f705982e5a218093d8517a4c202a5f2fc9b4ba07f969fb75199a2ff727b7aac2",
+      "role": "Independently animatable celebration star",
+      "alpha": true
+    }
+  ],
+  "total_bytes": 601660,
+  "frame_resize": {
+    "asset": "ui/dialog-frame.webp",
+    "source_insets_px_provisional": {
+      "left": 206,
+      "right": 206,
+      "top": 202,
+      "bottom": 214
+    },
+    "notes": "Exact cap insets and corner sizing to be tested at integration; decorative leaves must not be distorted. May use independent frame corner layers for short modals."
+  },
+  "existing_resources_to_reuse": {
+    "character_win": "visual-harmony-result-win",
+    "character_loss": "visual-harmony-result-loss",
+    "currency_coin_M": "atlantis-j-review/assets/Author_UI_2_1/J1_A10_coin_M.webp",
+    "currency_crystal": "atlantis-j-review/assets/Author_UI_2_1/J1_A12_purple_diamond.webp",
+    "currency_heart": "atlantis-j-review/assets/Author_UI_2_1/J1_A11_heart_empty.webp",
+    "progress_star": "atlantis-j-review/assets/Author_UI_2_1/B05_progress_gold_star.webp",
+    "chest": "premium-shop/author-v1/ui/epic-chest.webp"
+  },
+  "runtime_layers": [
+    "retained underlying match-3 board",
+    "translucent input-blocking veil",
+    "frame",
+    "header",
+    "localized title",
+    "independent Makar animation layer",
+    "independent reward stars",
+    "coin M and dynamic reward count",
+    "confirm and secondary actions",
+    "dynamic controls"
+  ],
+  "notes": "All text, prices, coin counts, settings values and button state belong to runtime; existing economy and actions are not changed."
+}

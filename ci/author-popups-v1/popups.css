@@ -1,0 +1,27 @@
+/* Author Popups 1.0 — only auxiliary account/event modals; not full-screen categories. */
+dialog:is(#makar-social-account,#makar-online-events):not(.makar-category){
+ border:18px solid #c68c3d!important;
+ border-image:url('./premium-popups/author-v1/ui/dialog-frame.webp') 202 206 214 206 fill / 58px 24px 48px 24px stretch!important;
+ border-radius:28px!important;
+ background:#f6dfa9!important;
+ padding:18px 12px 22px!important;
+ color:#58321d!important;
+ font-family:"Makar Adventure Ultra Puffy","Makar Sapphire Soft",system-ui,sans-serif!important;
+ box-shadow:0 12px 34px #14282799!important;
+}
+dialog:is(#makar-social-account,#makar-online-events):not(.makar-category)::backdrop{background:#102f367a!important}
+dialog:is(#makar-social-account,#makar-online-events):not(.makar-category) h2{
+ background:url('./premium-popups/author-v1/ui/header-leaf.webp') center/100% 100% no-repeat;
+ color:#fff2d5!important;padding:13px 18px;margin:0 0 10px!important;min-height:46px;box-sizing:border-box;text-align:center;display:flex;align-items:center;justify-content:center;text-shadow:0 1px 2px #603719!important
+}
+dialog:is(#makar-social-account,#makar-online-events):not(.makar-category) :is(h1,h3){color:#673d24!important;text-shadow:none!important}
+dialog:is(#makar-social-account,#makar-online-events):not(.makar-category) [role=status]:not(:empty){background:#ffe8b8!important;color:#56321b!important;border:1px solid #d6a24b!important}
+dialog:is(#makar-social-account,#makar-online-events):not(.makar-category) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:#fff3d5!important;color:#56321b!important;border-color:#c38a3e!important}
+dialog:is(#makar-social-account,#makar-online-events):not(.makar-category) button{
+ border:0!important;padding:11px 16px!important;line-height:1.2!important;color:#fff6df!important;
+ background:transparent url('./premium-popups/author-v1/ui/button-wood.webp') center/100% 100% no-repeat!important;
+ text-shadow:0 1px 2px #55341d!important;box-shadow:none!important;
+}
+dialog:is(#makar-social-account,#makar-online-events):not(.makar-category) button[type=submit]{background-image:url('./premium-popups/author-v1/ui/button-green.webp')!important}
+dialog:is(#makar-social-account,#makar-online-events):not(.makar-category) button:disabled{background-image:url('./premium-popups/author-v1/ui/button-disabled.webp')!important}
+dialog:is(#makar-social-account,#makar-online-events):not(.makar-category) :is(button,input,select,textarea):focus-visible{outline:2px solid #a56b2c;outline-offset:2px}

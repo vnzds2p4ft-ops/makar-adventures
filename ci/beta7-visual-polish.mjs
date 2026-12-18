@@ -548,3 +548,6 @@ await import('./author-team-v1-install.mjs');
 
 /* Author Shop 1.0: original shop presentation; existing economy retained. */
 await import('./author-shop-v1-install.mjs');
+
+/* Author Popups 1.0: shared approved Atlantis artwork and independent animated layers. */
+await import('./author-popups-v1-install.mjs');
