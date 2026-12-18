@@ -500,3 +500,6 @@ await import('./visual-harmony-home-v3.mjs');
 
 /* Visual Harmony: Home avatar portrait only. */
 await import('./visual-harmony-avatar-v1.mjs');
+
+/* Visual Harmony 1.6: approved Atlantis end-of-level emotions. */
+await import('./visual-harmony-emotions-v2.mjs');
