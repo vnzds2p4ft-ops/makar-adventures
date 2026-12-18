@@ -19,7 +19,7 @@ function patch(file,marker,edits){
 // containing that point. Gold extensions belong to a line, as do 2x3/3x2
 // rectangles. This cheap predicate never determines bonus type or ranking.
 patch('src/match3/Match3Utility.ts','export function match3HasLocalPattern(',[
- ['export function match3GetMatches(grid: Match3Grid, filter?: Match3Position[], matchSize = 3, commonTypes?: Match3Type[]) {',`/** Exact existence check for a common match containing one cell. */
+ ['export function match3GetMatches(',`/** Exact existence check for a common match containing one cell. */
 export function match3HasLocalPattern(grid: Match3Grid, p: Match3Position, commonTypes: Match3Type[]): boolean {
     const r=p.row, c=p.column, t=grid[r]?.[c];
     if (!t || t < 0 || !commonTypes.includes(t)) return false;
@@ -35,7 +35,7 @@ export function match3HasLocalPattern(grid: Match3Grid, p: Match3Position, commo
     return false;
 }
 
-export function match3GetMatches(grid: Match3Grid, filter?: Match3Position[], matchSize = 3, commonTypes?: Match3Type[]) {`]
+export function match3GetMatches(`]
 ]);
 patch('src/match3/BoardRecovery.ts','const valid = match3HasLocalPattern(',[
  ['match3GetMatches, match3SwapPieces, type Match3Grid','match3GetMatches, match3HasLocalPattern, match3SwapPieces, type Match3Grid'],
