@@ -34,7 +34,7 @@ const css=`
  left:50%;transform:translateX(-50%);width:min(74vw,340px);
  padding:8px 10px 5px;
  background:linear-gradient(180deg,rgba(34,26,14,.10),rgba(30,25,14,.38));
- border-radius:22px;
+ border-radius:22px;text-align:center!important;z-index:1;
 }
 :is(#startup-loading,#makar-launch-cover) .launch-track {
  box-sizing:border-box; position:relative;height:clamp(18px,3.2vw,26px);padding:3px;
@@ -54,8 +54,26 @@ const css=`
 #makar-launch-cover:has(#makar-launch-recovery:not([hidden])) .launch-progress{visibility:hidden}
 @keyframes launch-v3-shimmer{to{transform:translateX(100%)}}
 :is(#startup-loading,#makar-launch-cover) .launch-label{
- margin:7px 0 0;font-size:clamp(13px,3.5vw,17px);font-weight:800;line-height:1.2;
+ display:block;box-sizing:border-box;width:100%;margin:7px 0 0;text-align:center!important;
+ font-size:clamp(13px,3.5vw,17px);font-weight:800;line-height:1.2;
  color:#fff3d7;text-shadow:0 1px 2px #301b08,0 0 5px #301b08;
+}
+/* Native iOS status-bar blur is not a CSS filter. Leave only artwork in that zone.
+   Shift the unscaled approved splash down a small safe-area-aware amount; crop
+   only water at the bottom. Non-iOS and the actual game UI are unchanged. */
+@media (orientation: portrait) and (max-aspect-ratio: 3/4){
+ html.golden-ios-standalone :is(#startup-loading,#makar-launch-cover){
+  --launch-safe-shift:clamp(36px,calc(env(safe-area-inset-top,0px) - 1px),50px);
+  background-size:190% auto!important;background-position:center top!important;
+ }
+ html.golden-ios-standalone :is(#startup-loading,#makar-launch-cover)::before{
+  content:'';position:absolute;pointer-events:none;z-index:0;
+  top:var(--launch-safe-shift);left:0;right:0;bottom:calc(-1 * var(--launch-safe-shift));
+  background:url('./launch-v3/splash.webp') center center/cover no-repeat;
+  -webkit-mask-image:linear-gradient(to bottom, transparent 0,#000 12px);
+  mask-image:linear-gradient(to bottom, transparent 0,#000 12px);
+ }
+ html.golden-ios-standalone #makar-launch-recovery{z-index:2}
 }
 @media (min-aspect-ratio: 3/4){#startup-loading,#makar-launch-cover{background-size:contain;background-color:#164f53}}
 @media (prefers-reduced-motion:reduce){:is(#startup-loading,#makar-launch-cover) .launch-fill{transition:none}:is(#startup-loading,#makar-launch-cover) .launch-fill::after{animation:none}}
