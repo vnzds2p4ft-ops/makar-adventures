@@ -518,3 +518,6 @@ await import('./atlantis-balance-v1.mjs');
 
 /* Home resource lifetime and redundant dock asset loading. */
 await import('./mobile-performance-v1.mjs');
+
+/* Mobile performance V2: reduce matching allocations and index overlapping groups. */
+await import('./mobile-match-search-v2.mjs');
