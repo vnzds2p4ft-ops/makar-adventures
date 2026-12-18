@@ -487,3 +487,6 @@ await import('./premium-matte-launch.mjs');
 
 /* Mobile bonus VFX: apply after all approved overlays. */
 await import('./mobile-bonus-vfx.mjs');
+
+/* Protect active cascades and bonus chains across level resets. */
+await import('./mobile-cascade-stability.mjs');
