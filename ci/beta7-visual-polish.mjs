@@ -503,3 +503,6 @@ await import('./visual-harmony-avatar-v1.mjs');
 
 /* Visual Harmony 1.6: approved Atlantis end-of-level emotions. */
 await import('./visual-harmony-emotions-v2.mjs');
+
+/* Visual Harmony 1.7: victory popup over retained board. */
+await import('./visual-harmony-victory-window.mjs');
