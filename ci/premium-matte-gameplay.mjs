@@ -55,8 +55,8 @@ edit('ui/PremiumHud.ts',s=>{
   '                button.addChild(matteArt,count);this.matteTools.push(matteArt);',
   '            }'
  ].join('\n'),'slot');
- s=one(s,/const footerScale=Math\.min\(scale,horizontalFit, Math\.max\(\.1,\(height-boardBottom-8\*scale\)\/86\)\);/,m=>m.replace('Math.min(scale,horizontalFit, Math.max(.1,(height-boardBottom-8*scale)/86))','Math.min(matteGameplayEnabled()?1.06*scale:scale,horizontalFit, Math.max(.1,(height-boardBottom-8*scale)/(matteGameplayEnabled()?94:86)))'),'footer responsive scale');
- s=one(s,/const footerY=Math\.min\(height-43\*footerScale-3\*scale,Math\.max\(boardBottom\+43\*footerScale\+3\*scale,height-69\*scale\)\);/,m=>m.replaceAll('43*footerScale','(matteGameplayEnabled()?47:43)*footerScale').replace('height-69*scale','height-(matteGameplayEnabled()?61:69)*scale'),'footer reference baseline');
+ s=one(s,/const footerScale\s*=\s*([^;]+);/,(_m,old)=>'const footerScale = matteGameplayEnabled() ? Math.min(1.06*scale,Math.max(.1,(Math.min(x,width-x)-3*scale)/174),Math.max(.1,(height-(boardHeight>0?boardY+boardHeight/2+14*boardScale:height-84*scale)-8*scale)/94)) : ('+old+');','footer responsive scale');
+ s=one(s,/const footerY\s*=\s*([^;]+);/,(_m,old)=>'const footerY = matteGameplayEnabled() ? Math.min(height-47*footerScale-3*scale,Math.max((boardHeight>0?boardY+boardHeight/2+14*boardScale:height-84*scale)+47*footerScale+3*scale,height-61*scale)) : ('+old+');','footer reference baseline');
  s=one(s,/private refreshAbilityCounter\(slot: number\)\s*\{\s*const value\s*=\s*this\.inventory\[activeTools\[slot\]\];/,m=>m+"\n        this.matteTools[slot]?.sync(value<=0,this.selected===activeTools[slot]);",'locked and selected states');
  s=one(s,/this\.hint\.text\s*=\s*index < 0 \? ''[^;]+;/,m=>m+[
   '',
