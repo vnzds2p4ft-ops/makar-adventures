@@ -1,0 +1,348 @@
+{
+  "version": "author-map-1.0",
+  "world": "atlantis",
+  "layout": "portrait; bottom-to-top; distinct sections; final scroll seams subject to integration",
+  "segments": [
+    {
+      "first": 1,
+      "last": 10,
+      "file": "atlantis/atlantis-01.jpg",
+      "centers": [
+        [
+          0.56,
+          0.94
+        ],
+        [
+          0.54,
+          0.85
+        ],
+        [
+          0.37,
+          0.76
+        ],
+        [
+          0.29,
+          0.67
+        ],
+        [
+          0.5,
+          0.58
+        ],
+        [
+          0.57,
+          0.49
+        ],
+        [
+          0.36,
+          0.4
+        ],
+        [
+          0.39,
+          0.31
+        ],
+        [
+          0.67,
+          0.21
+        ],
+        [
+          0.68,
+          0.105
+        ]
+      ]
+    },
+    {
+      "first": 11,
+      "last": 20,
+      "file": "atlantis/atlantis-02.jpg",
+      "centers": [
+        [
+          0.52,
+          0.94
+        ],
+        [
+          0.46,
+          0.85
+        ],
+        [
+          0.48,
+          0.76
+        ],
+        [
+          0.68,
+          0.67
+        ],
+        [
+          0.66,
+          0.58
+        ],
+        [
+          0.46,
+          0.49
+        ],
+        [
+          0.25,
+          0.4
+        ],
+        [
+          0.29,
+          0.31
+        ],
+        [
+          0.68,
+          0.21
+        ],
+        [
+          0.64,
+          0.105
+        ]
+      ]
+    },
+    {
+      "first": 21,
+      "last": 30,
+      "file": "atlantis/atlantis-03.jpg",
+      "centers": [
+        [
+          0.49,
+          0.95
+        ],
+        [
+          0.5,
+          0.87
+        ],
+        [
+          0.62,
+          0.79
+        ],
+        [
+          0.68,
+          0.71
+        ],
+        [
+          0.55,
+          0.63
+        ],
+        [
+          0.29,
+          0.55
+        ],
+        [
+          0.33,
+          0.47
+        ],
+        [
+          0.68,
+          0.39
+        ],
+        [
+          0.77,
+          0.31
+        ],
+        [
+          0.65,
+          0.245
+        ]
+      ]
+    }
+  ],
+  "records": [
+    {
+      "file": "atlantis/atlantis-01.jpg",
+      "width": 887,
+      "height": 1774,
+      "bytes": 1388670,
+      "sha256": "c1f60d7e5aa5e395c382656b7cbf487435a0c9f0ef18bcafe36c94b78092b452",
+      "alpha": false,
+      "source": "atlantis-01.png",
+      "psnr_db": 40.89,
+      "source_bytes": 3226673
+    },
+    {
+      "file": "atlantis/atlantis-02.jpg",
+      "width": 887,
+      "height": 1774,
+      "bytes": 1515259,
+      "sha256": "437221df852036c3adfc7ffda55ada0be2dfba3cf314171dc2b442aaff74c0a3",
+      "alpha": false,
+      "source": "atlantis-02.png",
+      "psnr_db": 40.52,
+      "source_bytes": 3298920
+    },
+    {
+      "file": "atlantis/atlantis-03.jpg",
+      "width": 887,
+      "height": 1774,
+      "bytes": 1430662,
+      "sha256": "137a27c85eb5e9efa5fd643173a6409b3e7b652f62d9db9534615c32ce0484e7",
+      "alpha": false,
+      "source": "atlantis-03.png",
+      "psnr_db": 40.9,
+      "source_bytes": 3115342
+    },
+    {
+      "file": "ui/level-easy.webp",
+      "width": 317,
+      "height": 253,
+      "bytes": 96948,
+      "sha256": "d297c7e66316985242645a43f5226dc2ec173236ad9fc5a55abafbe2468be66e",
+      "alpha": true,
+      "source": "map-ui-atlas.png",
+      "atlas_cell": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "ui/level-medium.webp",
+      "width": 316,
+      "height": 253,
+      "bytes": 94078,
+      "sha256": "0f392a4ae23205304b0d843f6678e658dbe8ffcbb24a3143207351a31f4b5c78",
+      "alpha": true,
+      "source": "map-ui-atlas.png",
+      "atlas_cell": [
+        0,
+        1
+      ]
+    },
+    {
+      "file": "ui/level-hard.webp",
+      "width": 316,
+      "height": 253,
+      "bytes": 95858,
+      "sha256": "0992adf99600f6ed0aa873e43e293e9ac92d2b84eec9785cbdb078f219e8c87e",
+      "alpha": true,
+      "source": "map-ui-atlas.png",
+      "atlas_cell": [
+        0,
+        2
+      ]
+    },
+    {
+      "file": "ui/level-locked.webp",
+      "width": 316,
+      "height": 252,
+      "bytes": 93810,
+      "sha256": "99b0a16646ce6d963582679a440895bd5576563285984a898b6fd0beb3c1bed8",
+      "alpha": true,
+      "source": "map-ui-atlas.png",
+      "atlas_cell": [
+        1,
+        0
+      ]
+    },
+    {
+      "file": "ui/current-ring.webp",
+      "width": 316,
+      "height": 300,
+      "bytes": 77700,
+      "sha256": "de8124c4cc6c20555c9cf3356575ea29c50ef0042ae0b3a6434832d47ac646a1",
+      "alpha": true,
+      "source": "map-ui-atlas.png",
+      "atlas_cell": [
+        1,
+        1
+      ]
+    },
+    {
+      "file": "ui/current-pointer.webp",
+      "width": 162,
+      "height": 222,
+      "bytes": 26808,
+      "sha256": "dbb5ea0771c51be0bd089c2f0b1431c8eb9e14e59528cde8b4272d44517084c2",
+      "alpha": true,
+      "source": "map-ui-atlas.png",
+      "atlas_cell": [
+        1,
+        2
+      ]
+    },
+    {
+      "file": "ui/star-filled.webp",
+      "width": 264,
+      "height": 254,
+      "bytes": 53968,
+      "sha256": "5c6eacd647b4223134d1b09294350a3662a062c7cbd879b39a77009c7e412473",
+      "alpha": true,
+      "source": "map-ui-atlas.png",
+      "atlas_cell": [
+        2,
+        0
+      ]
+    },
+    {
+      "file": "ui/star-empty.webp",
+      "width": 265,
+      "height": 255,
+      "bytes": 54510,
+      "sha256": "e4deb4d0526e7cdaa6ee25437663ed243af215b43bec6145120c5ea9cf3fbaf9",
+      "alpha": true,
+      "source": "map-ui-atlas.png",
+      "atlas_cell": [
+        2,
+        1
+      ]
+    },
+    {
+      "file": "ui/lock.webp",
+      "width": 216,
+      "height": 257,
+      "bytes": 65414,
+      "sha256": "71c18e0106a0d998d9db24dcc372e417d8292469f59e08e10db83fd0ec62e5c8",
+      "alpha": true,
+      "source": "map-ui-atlas.png",
+      "atlas_cell": [
+        2,
+        2
+      ]
+    },
+    {
+      "file": "ui/button-worlds.webp",
+      "width": 303,
+      "height": 312,
+      "bytes": 122810,
+      "sha256": "d1818aa98c04047624ae155b725cfba96bcd6aca11cb104b50f6b3d1e5eb13c8",
+      "alpha": true,
+      "source": "map-ui-atlas.png",
+      "atlas_cell": [
+        3,
+        0
+      ]
+    },
+    {
+      "file": "ui/button-rewards.webp",
+      "width": 304,
+      "height": 306,
+      "bytes": 116440,
+      "sha256": "fa813362594311a07a43d2748dc3977689330a2cbfb687a406de6dedf4432f36",
+      "alpha": true,
+      "source": "map-ui-atlas.png",
+      "atlas_cell": [
+        3,
+        1
+      ]
+    },
+    {
+      "file": "ui/button-diary.webp",
+      "width": 305,
+      "height": 306,
+      "bytes": 113526,
+      "sha256": "eb937870931ded6eac0dd96c6d2bd639bea10f4e8fc760d4150e745e132d1bc2",
+      "alpha": true,
+      "source": "map-ui-atlas.png",
+      "atlas_cell": [
+        3,
+        2
+      ]
+    }
+  ],
+  "runtimeOnly": [
+    "level numbers",
+    "difficulty",
+    "unlock state",
+    "earned stars",
+    "current level",
+    "links",
+    "progress"
+  ]
+}
