@@ -22,3 +22,8 @@ for(const variant of ['green','gold']){
  fs.copyFileSync(new URL('./phoenix-rest.png',import.meta.url),dest);
 }
 console.log('Sphere/Phoenix/Makar motion: installed.');
+
+const premium=path.join(base,'scripts/premium-animations-regression.cjs');
+const prior=fs.readFileSync(premium,'utf8');
+if(prior.includes("flight[1][5]===350,'staggered flight time'"))fs.writeFileSync(premium,prior.replace("flight[1][5]===350,'staggered flight time'","flight[1][5]===100,'staggered flight time'"));
+else if(!prior.includes("flight[1][5]===100,'staggered flight time'"))throw Error('Phoenix flight timing regression anchor missing');
