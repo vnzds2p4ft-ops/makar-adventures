@@ -50,10 +50,18 @@ jobs:
 
       - name: Model regressions
         run: |
-          set -e
+          set -euo pipefail
+          failed=()
           for test in scripts/*-regression.cjs scripts/*-regression.mjs scripts/regression.cjs; do
-            node "$test"
+            if ! node "$test"; then
+              failed+=("$test")
+              echo "::error file=$test::Regression failed"
+            fi
           done
+          if (( ${#failed[@]} )); then
+            printf 'Failed regressions: %s\n' "${failed[@]}"
+            exit 1
+          fi
 
       - name: Server tests
         run: python3 -m unittest discover -s server -p 'test_*.py'

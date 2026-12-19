@@ -34,3 +34,26 @@ replaceChecked(
     'terminal loss');
 fs.writeFileSync(defeatPath,defeat);
 console.log('RC Fix 1.1: defeat regression now verifies deferred debit, continues, persistence and idempotency.');
+
+/* The old sphere test predates immediate per-beam bonus conversion.
+ * Double sphere still marks/unmarks; mixed sphere converts per beam and
+ * releases a single batch after all conversions. Cancellation may retain
+ * conversions that completed before the epoch change, but cannot release them.
+ */
+const discoPath=path.join(path.dirname(pkgPath),'scripts','disco-combo-regression.cjs');
+let disco=fs.readFileSync(discoPath,'utf8');
+const discoReplace=(before,after,label)=>{
+    if(disco.split(after).length===2&&!disco.includes(before))return;
+    if(disco.split(before).length!==2)throw Error('RC Fix 1.1: unexpected sphere regression anchor: '+label);
+    disco=disco.replace(before,()=>after);
+};
+discoReplace(
+    "  check(names.lastIndexOf('special-colour-mark')<names.indexOf('batch'),'marks before batch');\n  check(f.events.find(e=>e[0]==='batch')[1].length===hits,'all marked targets released');\n  check(names.at(-1)==='special-colour-unmark','cleanup');\n  if(b<11){check(names.indexOf('spawn')>names.lastIndexOf('special-colour-mark'),'no premature transform');check(names.lastIndexOf('spawn')<names.indexOf('batch'),'all transforms before release');}\n  else check(!names.includes('spawn'),'double sphere clears without transformation');",
+    "  check(f.events.find(e=>e[0]==='batch')[1].length===hits,'all selected targets released');\n  check(names.indexOf('special-colour-release')<names.indexOf('batch')&&names.includes('special-colour-release'),'release visual precedes batch');\n  if(b<11){\n    check(!names.includes('special-colour-mark')&&!names.includes('special-colour-unmark'),'mixed sphere uses no temporary marker');\n    const beamIndices=names.map((name,i)=>name==='special-colour-hit'?i:-1).filter(i=>i>=0);\n    const spawnIndices=names.map((name,i)=>name==='spawn'?i:-1).filter(i=>i>=0);\n    check(spawnIndices.length===hits,'one conversion per beam');\n    for(let i=0;i<hits;i++)check(beamIndices[i]<spawnIndices[i]&&spawnIndices[i]<(beamIndices[i+1]??names.indexOf('special-colour-release')),'bonus appears immediately before next beam');\n    check(names.lastIndexOf('spawn')<names.indexOf('batch'),'all transforms before release');\n  }else{\n    check(names.filter(x=>x==='special-colour-mark').length===hits,'double sphere marks every target');\n    check(names.lastIndexOf('special-colour-mark')<names.indexOf('batch'),'marks before batch');\n    check(names.at(-1)==='special-colour-unmark','double sphere cleanup');\n    check(!names.includes('spawn'),'double sphere clears without transformation');\n  }",
+    'sphere visual sequence');
+discoReplace(
+    "check(!f.events.some(e=>['spawn','batch'].includes(e[0])),'cancel prevents mutations');",
+    "check(!f.events.some(e=>e[0]==='batch'||e[0]==='special-colour-release'),'cancel prevents release');check(f.events.filter(e=>e[0]==='spawn').length===(b===11?0:1),'cancel prevents any subsequent conversion');",
+    'epoch cancellation');
+fs.writeFileSync(discoPath,disco);
+console.log('RC Fix 1.1: sphere regression verifies immediate transforms, double-sphere cleanup and epoch cancellation.');
