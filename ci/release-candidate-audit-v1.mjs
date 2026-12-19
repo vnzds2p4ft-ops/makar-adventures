@@ -81,3 +81,5 @@ await import('./phoenix-v4.mjs');
 await import('./iphone-feedback-v1.mjs');
 
 await import('./phoenix-hunt-v1.mjs');
+
+await import('./bonus-harmony-v1.mjs');
