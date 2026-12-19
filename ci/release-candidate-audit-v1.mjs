@@ -87,3 +87,6 @@ await import('./bonus-harmony-v1.mjs');
 await import('./vfx-harmony-v2.mjs');
 await import('./gameplay-vfx-21.mjs');
 await import('./gameplay-vfx-22.mjs');
+
+/* Gameplay VFX 2.3 and continuous Atlantis map seams. */
+await import('./gameplay-vfx-23.mjs');
