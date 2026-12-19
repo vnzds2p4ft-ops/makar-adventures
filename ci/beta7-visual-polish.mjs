@@ -572,3 +572,6 @@ await import('./author-world-transition-v1-install.mjs');
 
 /* Author Collection: six-world native gallery and matching read-only map diary. */
 await import('./author-collection-v2-install.mjs');
+
+/* Reward Animation 2.0: actual credited deltas, authored resource flights. */
+await import('./author-reward-motion-v2-install.mjs');

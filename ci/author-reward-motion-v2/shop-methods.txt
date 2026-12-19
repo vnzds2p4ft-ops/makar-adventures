@@ -1,0 +1,16 @@
+    const rewardFlight=new RewardFlight();
+    let rewardOrigin={x:innerWidth/2,y:innerHeight*.5};
+    function playShopRewards(){
+        if(!rewardQueue.has('shop'))return;
+        try{
+            const names=['coins','crystals','lives','stars'] as const;
+            const targets=Object.fromEntries(counters.map((counter,i)=>{
+                const icon=counter.parentElement?.querySelector('img'),r=icon?.getBoundingClientRect();
+                // No forced scroll: if the wallet is out of view, a short local
+                // reward flourish acknowledges the claim instead of flying offscreen.
+                const visible=!!r&&r.width>0&&r.bottom>0&&r.top>=0&&r.bottom<=d.getBoundingClientRect().bottom;
+                return [names[i],visible&&r?{x:r.left+r.width/2,y:r.top+r.height/2}:{x:rewardOrigin.x,y:Math.max(34,rewardOrigin.y-48)}];
+            }));
+            rewardFlight.play(rewardQueue.take('shop'),rewardOrigin,targets,d,()=>d.open&&d.isConnected&&!disposed);
+        }catch(error){rewardFlight.stop();rewardQueue.clear('shop');console.warn('[Reward Animation] shop fallback',error);}
+    }

@@ -1,0 +1,31 @@
+    private readonly rewardFlight=new RewardFlight();
+    private homeRewardTimer=0;
+    private clearHomeRewardTimer(){window.clearTimeout(this.homeRewardTimer);this.homeRewardTimer=0;}
+    private scheduleHomeReward(){
+        if(this.homeRewardTimer||!rewardQueue.has("home"))return;
+        this.homeRewardTimer=window.setTimeout(()=>{
+            this.homeRewardTimer=0;
+            if(!this.homeRewardVisible())return;
+            if(this.puzzleFlight||this.pictureCelebration||this.rewardFlight.active){this.scheduleHomeReward();return;}
+            this.tryShowHomeReward();
+        },160);
+    }
+    private rewardHud?:{scale:number;topShift:number};
+    private homeRewardVisible(){
+        return this.visible&&!!this.parent&&!!this.parent.parent&&this.parent.visible&&
+            !navigation.currentPopup&&!document.querySelector('dialog[open]')&&!document.hidden;
+    }
+    private tryShowHomeReward(){
+        if(!rewardQueue.has('home')||this.rewardFlight.active||!this.rewardHud||this.puzzleFlight||this.pictureCelebration||!this.homeRewardVisible())return;
+        try{
+            const {scale,topShift}=this.rewardHud,w=this.puzzleViewW,h=this.puzzleViewH;
+            const canvas=document.querySelector('canvas'),rect=canvas?.getBoundingClientRect();
+            const left=rect?.left??0,top=rect?.top??0,sx=(rect?.width||innerWidth)/w,sy=(rect?.height||innerHeight)/h;
+            const pos=(x:number,y:number)=>({x:left+x*scale*sx,y:top+(y+topShift)*scale*sy});
+            // Existing Home sprites: actual coin, crystal, heart, and the profile
+            // (total earned stars live in the profile, not the chapter-level bar).
+            const targets={coins:pos(163,199),crystals:pos(490,199),lives:pos(339,199),stars:pos(73,199)};
+            const delta=rewardQueue.take('home');
+            this.rewardFlight.play(delta,{x:left+w*sx*.5,y:top+h*sy*.43},targets,document.body,()=>this.homeRewardVisible());
+        }catch(error){this.rewardFlight.stop();console.warn('[Reward Animation] visual fallback',error);}
+    }
