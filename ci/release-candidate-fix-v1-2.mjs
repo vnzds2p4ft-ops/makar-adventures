@@ -36,12 +36,12 @@ const patches={
   },
   "scripts/premium643-regression.cjs": {
     "before": "24cfa26e35fc58f3c9697ffd815e6c7c15e66439c764dfd34b4aa4d698e3f41e",
-    "after": "f100522c002bacee8fa3a73d4d7335f43ffaf44698604d94fbdda34790c8362f",
+    "after": "7b7860e7536b6951be8eb9d03bc30ccde04008fc920b5b8805e330c3f075065a",
     "edits": [
       [
-        9,
-        1,
-        "const report=JSON.parse(fs.readFileSync(path.join(__dirname,'campaign-simulation-results.json')));check(report.levels.length===100);check(report.seedOffset===731000&&report.trials===5);for(const [i,level] of report.levels.entries()){check(level.id===i+1&&Number.isInteger(level.moves)&&level.moves>0);check(level.win===report.trials);} // Historical report, not evidence for current balance.\n"
+        8,
+        2,
+        "for(const asset of JSON.parse(fs.readFileSync(path.join(__dirname,'premium643-assets.json')))){const bytes=fs.readFileSync(path.join(__dirname,'..',asset));const size=/-fragment-[0-5]\\.png$/.test(asset)?150:224;assert.ok(bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])),asset+' PNG signature');assert.equal(bytes.readUInt32BE(16),size,asset+' width');assert.equal(bytes.readUInt32BE(20),size,asset+' height');n+=3;}\nconst report=JSON.parse(fs.readFileSync(path.join(__dirname,'campaign-simulation-results.json')));check(report.levels.length===100);check(report.seedOffset===731000&&report.trials===5);for(const [i,level] of report.levels.entries()){check(level.id===i+1&&Number.isInteger(level.moves)&&level.moves>0);check(level.win===report.trials);} // Historical report, not evidence for current balance.\n"
       ]
     ]
   },
@@ -68,12 +68,17 @@ const patches={
   },
   "scripts/premium646-regression.cjs": {
     "before": "b8a7398301773626d14cf3215c74f97adb9e6f1ddb422324be96cfef99d9a353",
-    "after": "5bbce57b07f7801de0bc57adff0961d68a9e61b4eb3da754a50d769dd3718575",
+    "after": "9c0e870c10c79152d25502ac570dbc385ad6352c18ebe68f3622fa7b7b107b01",
     "edits": [
       [
         15,
         1,
-        "global.window={matchMedia:()=>({matches:reduce}),location:{href:''},alert(){}};global.document={documentElement:{classList:{add(){},remove(){}},style:{setProperty(){},removeProperty(){}}},baseURI:'https://example.com/',createElement:()=>({style:{},remove(){}}),body:{append(){}}};global.innerWidth=390;global.innerHeight=844;global.getComputedStyle=()=>({paddingTop:'0',paddingBottom:'0',paddingLeft:'0',paddingRight:'0'});\n"
+        "const rootClasses=new Set();const classList={add(name){rootClasses.add(name);},remove(name){rootClasses.delete(name);},contains(name){return rootClasses.has(name);},toggle(name,force=!rootClasses.has(name)){if(force)rootClasses.add(name);else rootClasses.delete(name);return force;}};\nglobal.window={matchMedia:()=>({matches:reduce}),location:{href:''},alert(){}};global.document={documentElement:{classList,style:{setProperty(){},removeProperty(){}}},baseURI:'https://example.com/',createElement:()=>({style:{},remove(){}}),body:{append(){}}};global.innerWidth=390;global.innerHeight=844;global.getComputedStyle=()=>({paddingTop:'0',paddingBottom:'0',paddingLeft:'0',paddingRight:'0'});\n"
+      ],
+      [
+        27,
+        2,
+        "home.navHits[2].emit('pointertap');await Promise.all([home.startLevel(),home.startLevel()]);check(chosen===1&&nav.launches===1,'launch once');await home.hide();check(!home.ready&&!classList.contains('atlantis-live-home'),'hidden and viewport class cleared');\nlevel=31;reduce=true;await home.show();check(home.background.texture.name==='jungle.png'&&home.banner.texture.name==='banner_jungle.png','jungle assets');check(home.play.texture.name==='play_medium.png','medium');home.navHits[0].emit('pointertap');home.update();check(!classList.contains('atlantis-live-home'),'legacy fallback keeps standard viewport');check(home.currentRaise[0]===1&&home.currentRaise[2]===0&&home.subpage.alpha===1,'reduced motion');\n"
       ]
     ]
   },
