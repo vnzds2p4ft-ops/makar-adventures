@@ -71,3 +71,5 @@ await import('./tile-flow-v2.mjs');
 await import('./gameplay-tempo-v1.mjs');
 
 await import('./spear-flow-v1.mjs');
+
+await import('./radial-regression-v1.mjs');
