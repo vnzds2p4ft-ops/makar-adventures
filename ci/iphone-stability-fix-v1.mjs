@@ -55,12 +55,12 @@ const patches={
   },
   "src/screens/HomeScreen.ts": {
     "before": "f50435bada60f5c76ab14ec2f1a919c27b48fcbfe54726fdd88b8f1878fd9cd5",
-    "after": "bca6820cf5c4186f6abe20f0ae974dc4f15d945c1f849176133e3e8a62d213b4",
+    "after": "5496fb00908e6a86bfae5cfa6aaf20b496bcde82b787bb697b8f946776c5c832",
     "edits": [
       [
         190,
         0,
-        "        let overlay: typeof this.referenceHome;\n        let expired=false, timer:ReturnType<typeof setTimeout>|undefined;\n"
+        "        let overlay: ReferenceHome | AtlantisLiveHome | GoldenReferenceHome | undefined;\n        let expired=false, timer:ReturnType<typeof setTimeout>|undefined;\n"
       ],
       [
         191,
