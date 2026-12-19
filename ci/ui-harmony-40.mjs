@@ -46,7 +46,13 @@ s=replace(s,"export async function createAtlantisHome(",`export const harmonyAct
 export async function createAtlantisHome(`);
 s=replace(s,"const images=new Map();",`const images=new Map();
  const harmonyHero=externalDock?await getImage(new URL('../author-ui-harmony/makar-buddy.webp',import.meta.url)).catch(()=>null):null;
- const harmonyChest=harmonyHero?await getImage(new URL('../premium-shop/author-v1/ui/standard-chest.webp',import.meta.url)).catch(()=>null):null;`);
+ const harmonyChest=harmonyHero?await getImage(new URL('../premium-shop/author-v1/ui/standard-chest.webp',import.meta.url)).catch(()=>null):null;
+ // The optimized manifest omits the three original icon sprites because the
+ // legacy buttons are pre-composited. Harmony draws them separately.
+ if(harmonyHero)await Promise.all(manifest.main.filter(e=>/F0[123]_(tasks_parchment|tournament_trophy|events_balloon)\\.png$/.test(assetKey(e.asset))).map(async e=>{
+   try{images.set(e.asset,await getImage(resolveAsset?resolveAsset(e.asset):assetURL(assetsBase,e.asset)));}
+   catch(error){console.warn('[UI Harmony] optional button icon unavailable',e.asset,error);}
+ }));`);
 s=replace(s,"for(const e of manifest.foreground){","for(const e of manifest.foreground){\n   if(harmonyHero&&(e===charEntry||e===rockEntry||e===rippleEntry))continue;");
 s=replace(s,"// J.13: three original separate scenery decorations at marked coordinates.","if(harmonyHero)ctx.drawImage(harmonyHero,88,440,533,533);\n // J.13: three original separate scenery decorations at marked coordinates.");
 s=replace(s,"const topIDs=new Set(",`function harmonyPanel(c,x,y,w,h,r,top,bottom,edge){
@@ -66,7 +72,7 @@ s=replace(s,"const topIDs=new Set(",`function harmonyPanel(c,x,y,w,h,r,top,botto
      if(name==='play'){const colors=[['#1aa79a','#076861'],['#efbe53','#a86b13'],['#ed9a46','#a84f20']][variant];harmonyPanel(c,x,y,w,h,45,...colors,'#fbd57b');harmonyCaption(c,'▶  '+names.play,x+w/2,y+h/2,w-35,42,'#fff4d6');continue;}
      harmonyPanel(c,x,y,w,h,19,'#fff1d4','#ecc58a','#bd8e47');
      if(name==='treasure'&&harmonyChest){const ratio=harmonyChest.width/harmonyChest.height,iw=Math.min(94,64*ratio),ih=iw/ratio;c.drawImage(harmonyChest,x+(w-iw)/2,y+5+(64-ih)/2,iw,ih);}
-     else if(suffix[name]){const e=manifest.main.find(e=>assetKey(e.asset).endsWith('/'+suffix[name]));if(e){const ratio=e.width/Math.max(1,e.height),a=Math.min(65,72/ratio),b=a*ratio;drawEntry(c,{...e,x:x+(w-b)/2,y:y+5,width:b,height:a});}}
+     else if(suffix[name]){const e=manifest.main.find(e=>assetKey(e.asset).endsWith('/'+suffix[name]));if(e&&images.has(e.asset)){const ratio=e.width/Math.max(1,e.height),a=Math.min(65,72/ratio),b=a*ratio;drawEntry(c,{...e,x:x+(w-b)/2,y:y+5,width:b,height:a});}else harmonyCaption(c,({tasks:'▤',tournament:'★',events:'◆'})[name],x+w/2,y+34,60,43,'#966121');}
      else harmonyCaption(c,'★',x+w/2,y+34,60,43,'#966121');
      harmonyCaption(c,name==='treasure'?treasure:names[name],x+w/2,y+88,w-9,22,'#623519');
    }
@@ -84,7 +90,7 @@ console.log('UI Harmony 4.0 installed: all five tabs, original buttons, genuine 
 const test=path.join(base,'scripts/ui-harmony-40-regression.mjs');
 fs.writeFileSync(test,`import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {harmonyActionRects,geometry} from '../public/atlantis-j-review/atlantis-home.mjs';
+import {harmonyActionRects,geometry,createAtlantisHome} from '../public/atlantis-j-review/atlantis-home.mjs';
 assert.equal(new Set(harmonyActionRects.map(x=>x.name)).size,5);
 for(const size of [[320,568],[375,667],[390,844],[430,932],[414,736]]){
  const g=geometry(...size),k=g.sceneScale;
@@ -100,6 +106,40 @@ for(let i=0;i<harmonyActionRects.length;i++)for(let j=i+1;j<harmonyActionRects.l
 }
 assert.equal(fs.readFileSync('public/author-ui-harmony/makar-buddy.webp').subarray(8,12).toString(),'WEBP');
 for(const file of ['public/golden-home-polish.css','public/author-map-v1/map.css','src/utils/socialAccount.ts','src/ui/AtlantisLiveHome.ts','src/ui/PremiumShop.ts'])assert.ok(fs.readFileSync(file,'utf8').includes('AUTHOR_UI_HARMONY_40'),file);
+
+ // Exercise the actual rendering path with a strict 2D canvas double. Unlike
+ // a layout-only test, this fails if drawImage receives an unloaded texture.
+ const manifest=JSON.parse(fs.readFileSync('public/atlantis-j-review/layout.json','utf8'));
+ const nop=()=>{};const gradient=()=>({addColorStop:(p,c)=>{assert.ok(Number.isFinite(p));assert.equal(typeof c,'string');}});
+ const drawn=new Set(),loaded=new Set();
+ function canvas(){
+   const c={width:709,height:1536,style:{}};
+   const imageData=(w,h)=>({data:new Uint8ClampedArray(w*h*4),width:w,height:h});
+   const ctx=new Proxy({canvas:c,getImageData:(x,y,w,h)=>imageData(w,h),createImageData:imageData,createLinearGradient:gradient,createRadialGradient:gradient,
+   measureText:()=>({actualBoundingBoxLeft:0,actualBoundingBoxRight:1,actualBoundingBoxAscent:1,actualBoundingBoxDescent:1}),
+   drawImage:(im,...a)=>{assert.ok(im,'drawImage called with unloaded sprite');assert.ok(a.every(Number.isFinite),'finite geometry');if(im.url)drawn.add(im.url);},
+   fillText:(t,...a)=>{assert.notEqual(t,undefined);assert.ok(a.every(Number.isFinite));}
+   },{get(o,k){return k in o?o[k]:nop;}});
+   c.getContext=()=>ctx;return c;
+ }
+ globalThis.document={createElement:canvas,fonts:{add:nop,ready:Promise.resolve()}};
+ globalThis.window={devicePixelRatio:3};
+ globalThis.cancelAnimationFrame=nop;globalThis.requestAnimationFrame=()=>1;
+ globalThis.FontFace=class{status='loaded';load(){return Promise.resolve(this);}};
+ let failIcon=false;
+ globalThis.Image=class{width=1000;height=1000;set src(s){this.url=String(s);queueMicrotask(()=>{if(failIcon&&this.url.includes('F01_tasks_parchment'))this.onerror();else {loaded.add(this.url);this.onload();}});}};
+ for(const missing of [false,true]){
+   failIcon=missing;
+   const home=await createAtlantisHome({canvas:canvas(),manifestData:manifest,fontUrl:'fake',externalDock:true});
+   home.resize(390,844,{top:47,bottom:34});home.setState({coins:3790,lives:5,gems:2,progress:23,revealed:Array.from({length:23},(_,i)=>i+1),difficulty:'yellow'});
+   assert.ok(home.hitBoxes().some(h=>h.name==='treasure'),'Harmony layout active');
+   home.destroy();
+ }
+ for(const name of ['F01_tasks_parchment','F02_tournament_trophy','F03_events_balloon']){
+   assert.ok([...loaded].some(url=>url.includes(name)),'loaded '+name);
+   assert.ok([...drawn].some(url=>url.includes(name)),'rendered '+name);
+ }
+ console.log('UI Harmony 4.0: actual Home render at level 24 and optional icon failure both passed.');
 console.log('UI Harmony 4.0: five non-overlapping buttons across five iPhone sizes, asset and installation verified.');
 `);
 const pkgPath=path.join(base,'package.json'),pkg=JSON.parse(fs.readFileSync(pkgPath,'utf8'));
