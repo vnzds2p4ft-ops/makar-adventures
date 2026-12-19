@@ -65,3 +65,5 @@ await import('./iphone-stability-fix-v1.mjs');
 await import('./bonus-merge-engine-v1.mjs');
 
 await import('./bonus-birth-v1.mjs');
+
+await import('./tile-flow-v2.mjs');
