@@ -90,3 +90,5 @@ await import('./gameplay-vfx-22.mjs');
 
 /* Gameplay VFX 2.3 and continuous Atlantis map seams. */
 await import('./gameplay-vfx-23.mjs');
+
+await import('./gameplay-vfx-24.mjs');
