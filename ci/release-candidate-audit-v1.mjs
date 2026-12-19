@@ -75,3 +75,5 @@ await import('./spear-flow-v1.mjs');
 await import('./radial-regression-v1.mjs');
 
 await import('./sphere-phoenix-v1.mjs');
+
+await import('./phoenix-v4.mjs');
