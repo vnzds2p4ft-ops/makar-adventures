@@ -20,3 +20,10 @@ const files={'special-snitch-green':'rest','special-snitch-gold':'rest','phoenix
 const dir=path.join(base,'raw-assets/game{m}/game-atlas{tps}');
 for(const [dest,src] of Object.entries(files))fs.copyFileSync(new URL('./phoenix-v4-art/'+src+'.png',import.meta.url),path.join(dir,dest+'.png'));
 console.log('Phoenix V4: eight textures, directed flight and cinematic VFX.');
+
+const effectFile=path.join(base,'src/ui/GameEffects.ts');
+const oldEffects=fs.readFileSync(effectFile,'utf8');
+const from="else this.spheres.end(p,epoch);\n        };";
+const to="else this.spheres.end(p,epoch);\n            return undefined;\n        };";
+if(oldEffects.includes(from))fs.writeFileSync(effectFile,oldEffects.replace(from,to));
+else if(!oldEffects.includes(to))throw Error('Sphere callback return anchor not found');
