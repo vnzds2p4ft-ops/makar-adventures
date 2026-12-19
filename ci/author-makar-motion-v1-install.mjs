@@ -37,7 +37,7 @@ export function patchGame(s){
  assert.ok(s.includes('AUTHOR_GAME_FIELD_V2'),'new game field required');
  s='// '+marker+'\n'+s;
  s=oneRegex(s,/this\.living\.reset\(\);/,m=>m+'\n        this.mattePortrait?.resetMotion();','reset on level start');
- s=oneRegex(s,/this\.living\.tick\(dt,\s*!this\.finished\s*&&\s*!this\.match3\.process\.isProcessing\(\)\);/,m=>m+'\n            this.mattePortrait?.advanceMotion(dt,this.lookTarget,this.living.clip,this.living.active,reducedEffects());','existing living clock and gaze');
+ s=oneRegex(s,/this\.living\.tick\(dt,\s*!this\.finished\s*&&\s*!this\.match3\.process\.isProcessing\(\)(?:\s*&&\s*!reducedEffects\(\))?\);/,m=>m+'\n            this.mattePortrait?.advanceMotion(dt,this.lookTarget,this.living.clip,this.living.active,reducedEffects());','existing living clock and gaze');
  // Keep the previous lookTarget property for sound and reaction timing, but
  // calculate its range from actual level columns, not an assumed 7-column board.
  s=oneRegex(s,/this\.lookTarget\s*=\s*Math\.max\(-1,\s*Math\.min\(1,\s*\(data\.to\.column\s*-\s*3\)\s*\/\s*3\)\);/,'this.lookTarget = Math.max(-1,Math.min(1,2*data.to.column/Math.max(1,this.match3.config.columns-1)-1));','mask-aware gaze target');

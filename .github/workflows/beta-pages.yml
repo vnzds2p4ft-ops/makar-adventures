@@ -48,6 +48,8 @@ jobs:
           retention-days: 3
 
   deploy:
+    # Keep push builds as CI only; publishing requires an explicit manual run.
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/beta-6-test'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
