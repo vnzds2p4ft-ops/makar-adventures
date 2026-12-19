@@ -1,60 +1,60 @@
 {
-  "version": "author-victory-motion-1.0",
+  "version": "author-victory-motion-2.0",
   "art": {
     "file": "makar-victory-atlas.webp",
     "width": 900,
     "height": 1176,
-    "bytes": 356578,
-    "sha256": "daf771879f70cfac60e24819ae872a894f16bcec2dde53e966fb5264e73f7924"
+    "bytes": 321946,
+    "sha256": "ded22566eb0d5eeefe4ecd325bd5ef1943608d3fbcf17aff6a5c53f27f6d5807"
   },
   "frameWidth": 300,
   "frameHeight": 392,
   "frames": [
     {
-      "name": "stride-a",
+      "name": "front-stride-a",
       "x": 0,
       "y": 0
     },
     {
-      "name": "contact-a",
+      "name": "front-contact-a",
       "x": 300,
       "y": 0
     },
     {
-      "name": "lift-a",
+      "name": "front-lift-a",
       "x": 600,
       "y": 0
     },
     {
-      "name": "stride-b",
+      "name": "front-stride-b",
       "x": 0,
       "y": 392
     },
     {
-      "name": "contact-b",
+      "name": "front-contact-b",
       "x": 300,
       "y": 392
     },
     {
-      "name": "lift-b",
+      "name": "front-lift-b",
       "x": 600,
       "y": 392
     },
     {
-      "name": "brake",
+      "name": "takeoff-ready",
       "x": 0,
       "y": 784
     },
     {
-      "name": "jump",
+      "name": "airborne-ascending",
       "x": 300,
       "y": 784
     },
     {
-      "name": "cheer",
+      "name": "airborne-freeze",
       "x": 600,
       "y": 784
     }
   ],
-  "source": "Original Makar character. Independent run phases, deceleration, jump and cheer."
+  "source": "Approved original Makar; six front-facing alternating run phases, anticipation, rising jump and airborne triumph."
 }

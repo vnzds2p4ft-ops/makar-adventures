@@ -1,4 +1,4 @@
-// Author Victory Motion 1.0 — runs after approved portal/portrait overlays.
+// Author Victory Motion 2.0 — runs after approved portal/portrait overlays.
 import fs from 'node:fs';import path from 'node:path';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import {fileURLToPath} from 'node:url';
 const root=path.resolve(process.argv[2]||'puzzling-potions');
 const runtime=process.env.VICTORY_MOTION_RUNTIME||fileURLToPath(new URL('./author-victory-motion-v1/',import.meta.url));
@@ -35,7 +35,7 @@ export function patchGame(s){
     s=once(s,before,after,'exact existing victory pose');
     s=once(s,`        this.victorySparks.clear();
         if (!reduce && t < 1800)`,`        this.victorySparks.clear();
-        if (motionTexture) this.victorySparks.ellipse(pose.x, 83, 25 * pose.shadow, 3.4 * pose.shadow).fill({color:0x77512a,alpha:.15 * pose.alpha});
+        if (motionTexture) this.victorySparks.ellipse(pose.x, pose.shadowY, 25 * pose.shadow, 3.4 * pose.shadow).fill({color:0x77512a,alpha:.15 * pose.alpha * pose.shadowAlpha});
         if (!reduce && t < 1800)`,'soft registered contact shadow behind hero');
     // The existing generation/epoch guards, continue action and reward accounting
     // are intentionally untouched. Existing elapsed resets replay on each win.
@@ -65,4 +65,4 @@ fs.writeFileSync(g,game);fs.writeFileSync(a,assets);
 if(!pkg.scripts['test:build-output'].includes('author-victory-motion-live-output.mjs')){pkg.scripts['test:build-output']+=' && node scripts/author-victory-motion-live-output.mjs';fs.writeFileSync(p,JSON.stringify(pkg,null,2)+'\n')}
 fs.mkdirSync(path.join(root,'scripts'),{recursive:true});fs.writeFileSync(path.join(root,'scripts/author-victory-motion-live-output.mjs'),audit);
 assert.deepEqual(frozen.map(x=>sha(fs.readFileSync(path.join(root,x)))),before,'mechanics/home unchanged');
-console.log('Author Victory Motion: nine registered frames, one optional atlas, retained modal/reward/continue lifecycle.');
+console.log('Author Victory Motion: nine camera-facing frames, airborne freeze, one optional atlas, retained modal/reward/continue lifecycle.');
