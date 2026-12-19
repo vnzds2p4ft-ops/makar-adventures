@@ -1,0 +1,32 @@
+/* UI Harmony 4.1 map: compact heading, unobstructed artwork, unchanged map geometry. */
+body.author-map-active .author-map-shell .author-map-head{
+ background:#f4d7a4 url('../author-ui-harmony/parchment-41.webp') center 0/100% auto no-repeat!important;
+ padding-inline:8px!important;padding-bottom:6px!important;gap:3px!important;
+ box-shadow:0 2px 4px #582c1833!important;
+}
+body.author-map-active .author-map-shell .author-map-hud{
+ height:46px!important;grid-template-columns:38px 1.12fr .82fr 1fr!important;gap:3px!important;padding:3px 5px!important;
+ border:1px solid #e9c37a!important;border-radius:23px!important;background:linear-gradient(#83512d,#512811)!important;box-shadow:0 2px 3px #683e2c45!important;
+}
+body.author-map-active .author-map-shell .author-map-resource{
+ height:31px!important;gap:3px!important;border:1px solid #b18c4f!important;border-radius:16px!important;background:linear-gradient(#704018,#4b2510)!important;padding:1px 3px!important;
+}
+body.author-map-active .author-map-shell .author-resource-value{font-size:clamp(11px,3.5vw,16px)!important;}
+body.author-map-active .author-map-shell .author-resource-icon{width:clamp(18px,5.5vw,25px)!important;height:clamp(18px,5.5vw,25px)!important;}
+body.author-map-active .author-map-shell .author-resource-plus{width:13px!important}
+body.author-map-active .author-map-shell .author-map-worldbar{gap:5px;padding:0 4px}
+body.author-map-active .author-map-shell h1.author-map-title{
+ position:relative;margin:0 7px!important;min-height:0!important;height:33px!important;
+ background:linear-gradient(#fff0cc,#e7bf7c)!important;border:1px solid #bf8846!important;border-radius:7px!important;color:#553019!important;
+ box-shadow:0 2px 1px #97612e55,inset 0 1px #fff5db!important;font-size:clamp(17px,5vw,23px)!important;
+}
+body.author-map-active .author-map-shell h1.author-map-title::before,body.author-map-active .author-map-shell h1.author-map-title::after{
+ content:'';position:absolute;top:5px;bottom:4px;width:9px;background:#c79754;clip-path:polygon(0 0,100% 12%,100% 88%,0 100%,37% 50%);z-index:-1;
+}
+body.author-map-active .author-map-shell h1.author-map-title::before{left:-8px}
+body.author-map-active .author-map-shell h1.author-map-title::after{right:-8px;transform:scaleX(-1)}
+body.author-map-active .author-map-shell .author-map-meter{height:25px!important}
+body.author-map-active .author-map-shell .author-map-world-button{width:44px!important}
+body.author-map-active .author-map-shell .author-map-jump{left:50%!important;right:auto!important;transform:translateX(-50%);width:max-content;max-width:96%;min-width:154px;min-height:44px!important;bottom:9px!important;
+ border:2px solid #f3c76d!important;border-radius:22px!important;box-shadow:0 3px 3px #194d4588,inset 0 1px #a2e7d6!important;font-size:13px!important;}
+body.author-map-active .author-map-shell .author-map-level{width:clamp(43px,13vw,65px)!important;height:clamp(42px,12vw,57px)!important;font-size:clamp(16px,4.9vw,25px)!important}

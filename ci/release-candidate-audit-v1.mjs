@@ -100,3 +100,5 @@ await import('./map-continuous-25.mjs');
 await import('./ui-harmony-40.mjs');
 
 await import('./gameplay-visual-40.mjs');
+
+await import('./ui-harmony-41.mjs');
