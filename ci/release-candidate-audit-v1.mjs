@@ -63,3 +63,5 @@ await import('./release-candidate-fix-v1-2.mjs');
 await import('./iphone-stability-fix-v1.mjs');
 
 await import('./bonus-merge-engine-v1.mjs');
+
+await import('./bonus-birth-v1.mjs');
