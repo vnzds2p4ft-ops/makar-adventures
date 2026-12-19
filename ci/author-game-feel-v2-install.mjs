@@ -12,7 +12,13 @@ function patchPiece(s){
  s=once(s,"        await gsap.to(this, { x, y, duration, ease: 'sine.inOut' });\n        if (version === this.animationVersion) this.unlock();","        await gsap.to(this, { x, y, duration, ease: 'sine.inOut' });\n        this.finishFeel(feelToken);\n        if (version === this.animationVersion) this.unlock();",'swap settlement unchanged');
  s=once(s,'        const duration = fallDuration(y - this.y, this.shadowSize, reduced);','        const duration = fallDuration(y - this.y, this.shadowSize, reduced);\n        const falling=Math.abs(y-this.y)>.5;\n        const feelToken=this.beginFeel("fall",falling?duration*1000:0);','fall visual');
  s=once(s,'        if (version !== this.animationVersion || fallId !== this.fallAnimationId) return;','        if (version !== this.animationVersion || fallId !== this.fallAnimationId) return;\n        this.finishFeel(feelToken,falling);','landing after actual fall');
- for(const name of ['animateCharge','animatePop','animateSpawn'])s=once(s,'    public async '+name+'() {','    public async '+name+'() {\n        this.resetFeel();',name+' isolate cosmetic scale');
+ for(const name of ['animateCharge','animatePop','animateSpawn']){
+  // Production pop/spawn methods may carry optional timing arguments. Preserve
+  // the actual signature and only insert the visual reset inside the method.
+  const r=new RegExp('^([ \\t]*public async '+name+'\\([^{}\\n]*\\)(?:\\s*:\\s*Promise<void>)?\\s*\\{)','m');
+  const matches=s.match(new RegExp(r.source,'gm'));assert.equal(matches?.length,1,name+' unique cosmetic reset');
+  s=s.replace(r,m=>m+'\n        this.resetFeel();');
+ }
  for(const name of ['cancelAnimations','pause'])s=once(s,'    public '+name+'() {','    public '+name+'() {\n        this.resetFeel();',name+' lifecycle cleanup');
  s=once(s,'    public renderUpdate() {\n        if (this.paused) return;','    public renderUpdate() {\n        if (this.paused) return;\n        this.tickFeel(app.ticker.deltaMS);','one existing render update');
  return s;
