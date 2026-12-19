@@ -45,6 +45,32 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: RC audit reproducible source snapshot
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED
+          root = Path('.')
+          with ZipFile('../rc-audit-source.zip', 'w', ZIP_DEFLATED) as z:
+              for directory in ('src', 'scripts', 'server'):
+                  for p in Path(directory).rglob('*'):
+                      if p.is_file() and p.suffix in ('.ts', '.js', '.mjs', '.cjs', '.json', '.py', '.txt', '.css', '.html'):
+                          z.write(p, p.as_posix())
+              for p in Path('public').rglob('*'):
+                  if p.is_file() and p.suffix in ('.html', '.mjs', '.js', '.css', '.json'):
+                      z.write(p, p.as_posix())
+              for p in (Path('node_modules/typescript/lib/typescript.js'), Path('package.json')):
+                  z.write(p, p.as_posix())
+          PY
+      - name: Save diagnostic source without publishing
+        uses: actions/upload-artifact@v4
+        with:
+          name: makar-rc-audit-source
+          path: rc-audit-source.zip
+          retention-days: 1
+          if-no-files-found: error
+
       - name: Source asset audit
         run: npm run test:build-assets
 
