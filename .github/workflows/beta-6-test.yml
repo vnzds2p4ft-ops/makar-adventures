@@ -69,7 +69,10 @@ jobs:
           PYTHONPATH: server
 
       - name: Auto format
-        run: npm run format
+        run: |
+          npm run format
+          # Match the production prebuild: AtlantisLiveHome requires a second formatter pass.
+          npx --no-install prettier --write src/ui/AtlantisLiveHome.ts
 
       - name: Format check
         run: npm run format:check
