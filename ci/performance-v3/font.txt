@@ -1,0 +1,7 @@
+// At most one registration of the same authored face per document; retry a failed load.
+const fontRequests=new Map();
+export function loadOriginalFont(url){
+ const key=String(url),old=fontRequests.get(key);if(old)return old;
+ const task=(async()=>{const face=new FontFace(FAMILY,`url(${JSON.stringify(key)})`,{weight:'900',style:'normal'});await face.load();if(face.status!=='loaded')throw Error('Ultra Puffy 2.2 failed to load');document.fonts.add(face);await document.fonts.ready;ready=true;return face;})();
+ fontRequests.set(key,task);void task.catch(()=>{if(fontRequests.get(key)===task)fontRequests.delete(key);});return task;
+}

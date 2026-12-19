@@ -581,3 +581,6 @@ await import('./author-game-feel-v2-install.mjs');
 
 /* Sound & Haptics 2.0: authored cues, device capabilities and non-overlapping legacy fallback. */
 await import('./author-sound-haptics-v2-install.mjs');
+
+/* Performance & Stability 3.0: single-flight routing, bounded font work, deferred warmup and canvas cleanup. */
+await import('./performance-v3-install.mjs');

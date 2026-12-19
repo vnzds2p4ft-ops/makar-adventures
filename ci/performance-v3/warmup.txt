@@ -1,0 +1,16 @@
+let warmupTimer: number | undefined;
+let warmedGame=false;
+function cancelGameWarmup(){
+    if(warmupTimer!==undefined){window.clearTimeout(warmupTimer);warmupTimer=undefined;}
+}
+function scheduleGameWarmup(){
+    if(warmedGame||warmupTimer!==undefined||!startupReady||document.hidden||pageHidden||!(navigation.currentScreen instanceof HomeScreen))return;
+    warmupTimer=window.setTimeout(()=>{
+        warmupTimer=undefined;
+        if(document.hidden||pageHidden||navigation.isScreenTransitioning||navigation.currentPopup||!(navigation.currentScreen instanceof HomeScreen))return;
+        // Yield the first menu frames before starting optional decode/network work.
+        // Real gameplay navigation loads this same bundle on demand regardless.
+        warmedGame=true;
+        void loadBundles('game').catch(error=>{warmedGame=false;console.warn('[Assets] Optional warmup failed; will retry on demand',error);});
+    },1000);
+}

@@ -1,0 +1,18 @@
+// Keep the original quarter-point fitting algorithm and exact returned geometry.
+// Each context owns at most 96 entries; weak keys do not retain retired canvases.
+const fitCaches=new WeakMap();
+const MAX_FIT_CACHE=96;
+export function fitText(ctx,text,box,preferred,style){
+ if(!ready)return measureFit(ctx,text,box,preferred,style);
+ let cache=fitCaches.get(ctx);if(!cache){cache=new Map();fitCaches.set(ctx,cache);}
+ const key=JSON.stringify([text,box,preferred,style.stroke,style.extrude,style.fontFamily,ctx.textAlign,ctx.textBaseline,ctx.direction,ctx.fontKerning,ctx.letterSpacing,ctx.wordSpacing,ctx.fontStretch,ctx.fontVariantCaps,ctx.textRendering]);
+ if(cache.has(key)){
+  const v=cache.get(key);cache.delete(key);cache.set(key,v);
+  // Preserve font side effect and return a copy: drawTypography adjusts the common caption baseline.
+  ctx.font=v.font;return v?.fit===null?null:{...v.fit};
+ }
+ const fit=measureFit(ctx,text,box,preferred,style);
+ cache.set(key,{fit:fit?{...fit}:null,font:ctx.font});
+ if(cache.size>MAX_FIT_CACHE)cache.delete(cache.keys().next().value);
+ return fit;
+}
