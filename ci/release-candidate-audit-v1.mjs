@@ -86,3 +86,4 @@ await import('./bonus-harmony-v1.mjs');
 
 await import('./vfx-harmony-v2.mjs');
 await import('./gameplay-vfx-21.mjs');
+await import('./gameplay-vfx-22.mjs');
