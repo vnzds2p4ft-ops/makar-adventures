@@ -569,3 +569,6 @@ await import('./author-picture-complete-v1-install.mjs');
 
 /* Author World Transition: first completed Atlantis chapter, existing collection reward. */
 await import('./author-world-transition-v1-install.mjs');
+
+/* Author Collection: six-world native gallery and matching read-only map diary. */
+await import('./author-collection-v2-install.mjs');
