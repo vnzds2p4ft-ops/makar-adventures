@@ -77,3 +77,5 @@ await import('./radial-regression-v1.mjs');
 await import('./sphere-phoenix-v1.mjs');
 
 await import('./phoenix-v4.mjs');
+
+await import('./iphone-feedback-v1.mjs');
