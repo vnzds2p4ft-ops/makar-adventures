@@ -566,3 +566,6 @@ await import('./author-puzzle-motion-v1-install.mjs');
 
 /* Author Picture Complete: one-shot celebration after the final Atlantis puzzle placement. */
 await import('./author-picture-complete-v1-install.mjs');
+
+/* Author World Transition: first completed Atlantis chapter, existing collection reward. */
+await import('./author-world-transition-v1-install.mjs');
