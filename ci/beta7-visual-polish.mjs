@@ -575,3 +575,6 @@ await import('./author-collection-v2-install.mjs');
 
 /* Reward Animation 2.0: actual credited deltas, authored resource flights. */
 await import('./author-reward-motion-v2-install.mjs');
+
+/* Game Feel 2.0: cosmetic tile response, cascade clarity and matching textured debris. */
+await import('./author-game-feel-v2-install.mjs');

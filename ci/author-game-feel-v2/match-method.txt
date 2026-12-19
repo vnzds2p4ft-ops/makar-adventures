@@ -1,0 +1,19 @@
+    public async onMatch(data: Match3OnMatchData) {
+        const progress = 0.04;
+        throttle('makar-match-vfx', 75, () => sfx.play('common/sfx-match.wav', { speed: Math.min(1.35, 1 - progress + data.combo * progress), volume: 0.55 }));
+        const profile = feelCascade(data.combo,reducedEffects());
+        if (profile.active) {
+            const board = this.game.match3.board;
+            for (const cell of matchCentres(data.matches, profile.centres)) {
+                const point = board.getViewPositionByGridPosition(cell);
+                this.pulse(point, profile.colour, board.tileSize * profile.radius, profile.strength, profile.life);
+                this.soft(point, profile.accent, board.tileSize * 1.32, profile.life, profile.softOpacity);
+                if(profile.accentRing)this.pulse(point,profile.accent,board.tileSize*.67,.36,profile.life*.8,45);
+                if(!reducedEffects())this.burst(point, profile.colour, profile.sparks, .92);
+            }
+            if(profile.shake){
+                this.shakePower = Math.max(this.shakePower, profile.shake);
+                this.shakeAge = 240;
+            }
+        }
+    }
