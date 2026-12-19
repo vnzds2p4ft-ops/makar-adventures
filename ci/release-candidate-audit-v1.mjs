@@ -57,3 +57,5 @@ discoReplace(
     'epoch cancellation');
 fs.writeFileSync(discoPath,disco);
 console.log('RC Fix 1.1: sphere regression verifies immediate transforms, double-sphere cleanup and epoch cancellation.');
+
+await import('./release-candidate-fix-v1-2.mjs');
