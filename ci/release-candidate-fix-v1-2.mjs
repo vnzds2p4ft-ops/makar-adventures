@@ -36,12 +36,12 @@ const patches={
   },
   "scripts/premium643-regression.cjs": {
     "before": "24cfa26e35fc58f3c9697ffd815e6c7c15e66439c764dfd34b4aa4d698e3f41e",
-    "after": "7b7860e7536b6951be8eb9d03bc30ccde04008fc920b5b8805e330c3f075065a",
+    "after": "e8facfbaac9368ce24eef217f27f230f1451c98309504c9f5fd5a20ac591bc4d",
     "edits": [
       [
         8,
         2,
-        "for(const asset of JSON.parse(fs.readFileSync(path.join(__dirname,'premium643-assets.json')))){const bytes=fs.readFileSync(path.join(__dirname,'..',asset));const size=/-fragment-[0-5]\\.png$/.test(asset)?150:224;assert.ok(bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])),asset+' PNG signature');assert.equal(bytes.readUInt32BE(16),size,asset+' width');assert.equal(bytes.readUInt32BE(20),size,asset+' height');n+=3;}\nconst report=JSON.parse(fs.readFileSync(path.join(__dirname,'campaign-simulation-results.json')));check(report.levels.length===100);check(report.seedOffset===731000&&report.trials===5);for(const [i,level] of report.levels.entries()){check(level.id===i+1&&Number.isInteger(level.moves)&&level.moves>0);check(level.win===report.trials);} // Historical report, not evidence for current balance.\n"
+        "for(const asset of JSON.parse(fs.readFileSync(path.join(__dirname,'premium643-assets.json')))){const bytes=fs.readFileSync(path.join(__dirname,'..',asset));const size=/\\/piece-(?:dragon|frog|newt|snake)(?:-fragment-[0-5])?\\.png$/.test(asset)?150:224;assert.ok(bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])),asset+' PNG signature');assert.equal(bytes.readUInt32BE(16),size,asset+' width');assert.equal(bytes.readUInt32BE(20),size,asset+' height');n+=3;}\nconst report=JSON.parse(fs.readFileSync(path.join(__dirname,'campaign-simulation-results.json')));check(report.levels.length===100);check(report.seedOffset===731000&&report.trials===5);for(const [i,level] of report.levels.entries()){check(level.id===i+1&&Number.isInteger(level.moves)&&level.moves>0);check(level.win===report.trials);} // Historical report, not evidence for current balance.\n"
       ]
     ]
   },
