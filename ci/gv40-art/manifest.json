@@ -1,0 +1,109 @@
+{
+  "version": "gameplay-visual-4.0",
+  "columns": 8,
+  "tile": 192,
+  "obstacles": [
+    "beta7-device",
+    "beta7-gate",
+    "beta7-stone",
+    "debris-ice-0",
+    "debris-ice-1",
+    "debris-ice-2",
+    "debris-ice-3",
+    "debris-leaf-0",
+    "debris-leaf-1",
+    "debris-leaf-2",
+    "debris-leaf-3",
+    "debris-stone-0",
+    "debris-stone-1",
+    "debris-stone-2",
+    "debris-stone-3",
+    "debris-wood-0",
+    "debris-wood-1",
+    "debris-wood-2",
+    "debris-wood-3",
+    "premium65-obstacle-chains",
+    "premium65-obstacle-chest",
+    "premium65-obstacle-fountain",
+    "premium65-obstacle-gear",
+    "premium65-obstacle-hidden_item",
+    "premium65-obstacle-honey",
+    "premium65-obstacle-idol",
+    "premium65-obstacle-key",
+    "premium65-obstacle-layered_tile",
+    "premium65-obstacle-moving_platform",
+    "premium65-obstacle-orb",
+    "premium65-obstacle-portal",
+    "premium65-obstacle-shell",
+    "premium65-obstacle-story_item",
+    "sapphire-crate-hp1",
+    "sapphire-crate-hp2",
+    "sapphire-crate-hp3",
+    "sapphire-flower-hp1",
+    "sapphire-flower-hp2",
+    "sapphire-flower-hp3",
+    "sapphire-ice-hp1",
+    "sapphire-ice-hp2",
+    "sapphire-vine-hp1",
+    "sapphire-vine-hp2",
+    "sapphire-vine-hp3"
+  ],
+  "files": [
+    {
+      "file": "obstacles.webp",
+      "sha256": "f5778d77b4ded15fa95d6aa3bea28ee88a9faa0dea7c637990ad32ffac832792"
+    },
+    {
+      "file": "tiles/piece-dragon.png",
+      "sha256": "f7322df86874bf90e6eac4186be8a5da08fb3afedd7ecd58e0e580b51d7dab72"
+    },
+    {
+      "file": "tiles/piece-frog.png",
+      "sha256": "9489d54e6382dd532262a1adf323905147e75185dbd3a718d35b6724a6a4eef7"
+    },
+    {
+      "file": "tiles/piece-newt.png",
+      "sha256": "b351f63a7d2be56370a023179db31d1289009d872d3ad6199da35ec2a39202f1"
+    },
+    {
+      "file": "tiles/piece-snake.png",
+      "sha256": "e9d645fb7b30f7da570be0eb0550e617fd4566d411d0f110be7f267f4b947c56"
+    },
+    {
+      "file": "ui/booster-slot.webp",
+      "sha256": "552e9337289d30f6d2c27bf34074663393e7b0c0d8c5ea0179a7517cf0469252"
+    },
+    {
+      "file": "ui/counter-badge.webp",
+      "sha256": "776ede88d7a59102f7ff014ad7681b76a25e051c1407b937fa0bae1dabaa4cc0"
+    },
+    {
+      "file": "ui/goals-plaque.webp",
+      "sha256": "ff2c2c55ba9a3eb56581ed86a7bce06f7b718819f743a16ff37b8996ce78bb56"
+    },
+    {
+      "file": "ui/goals-title.webp",
+      "sha256": "270d69e68b0eed69c218337cf3b6eaf3f79f9f3c44c9f6aa6f8fbf883829bad2"
+    },
+    {
+      "file": "ui/moves-plaque.webp",
+      "sha256": "f6ff6107c745254fd0e77e4e10b5dc7ace202fe60e1acdf1187c7369f1aee8db"
+    },
+    {
+      "file": "ui/settings-button.webp",
+      "sha256": "90afc778611abea67256fe0b8fc6b59085abc894c88d926f0088588ad4be7f06"
+    },
+    {
+      "file": "ui/teal-inset.webp",
+      "sha256": "8058aa4bfa23a106539f5c431c379b0f77107f9d796dfeb297750231b07bffaa"
+    },
+    {
+      "file": "ui/tile-cell.webp",
+      "sha256": "3e71ee675b264b880826521f3b52b33be493044adee7f4c75ce02efc215e7e81"
+    },
+    {
+      "file": "ui/toolbar-base.webp",
+      "sha256": "e98373a04300b50b79517c6efdbf46e2af881ffea15746f88afa5f5034fbdef5"
+    }
+  ]
+}
