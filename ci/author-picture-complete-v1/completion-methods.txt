@@ -1,0 +1,54 @@
+    private pictureCelebration?:{root:Container;badgeTexture:Texture;glowTexture:Texture;raf:number};
+    private stopPictureCompletion(){
+        const f=this.pictureCelebration;if(!f)return;
+        this.pictureCelebration=undefined;
+        cancelAnimationFrame(f.raf);
+        f.root.removeFromParent();
+        f.root.destroy({children:true});
+        f.badgeTexture.destroy(true);f.glowTexture.destroy(true);
+    }
+    private startPictureCompletion(){
+        if(document.hidden||!this.visible||!this.parent)return;
+        this.stopPictureCompletion();
+        try{
+            const art=this.game.completionPictureArt(String(this.latestPuzzleState?.lang??'ru'));
+            if(!art)return;
+            const reduced=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+            const b=art.bounds;
+            const badgeTexture=Texture.from(art.badge),glowTexture=Texture.from(art.glow);
+            const root=new Container(),glow=new Sprite(glowTexture),sparkles=new Graphics(),badge=new Sprite(badgeTexture);
+            root.eventMode='none';glow.eventMode='none';sparkles.eventMode='none';badge.eventMode='none';
+            glow.anchor.set(.5);glow.position.set(b.x+b.width/2,b.y+b.height*.48);
+            glow.width=b.width*1.14;glow.height=b.height*1.09;
+            badge.anchor.set(.5);
+            const bw=Math.min(this.puzzleViewW*.78,350),bh=bw*170/760;
+            // Just below the existing progress rail, clear of Makar and main actions.
+            const by=b.y+bh*.58+8;
+            badge.position.set(this.puzzleViewW/2,by);
+            root.addChild(glow,sparkles,badge);
+            this.addChildAt(root,this.getChildIndex(this.hits));
+            const f={root,badgeTexture,glowTexture,raf:0};
+            this.pictureCelebration=f;
+            const start=performance.now();
+            const step=(now:number)=>{
+                if(this.pictureCelebration!==f)return;
+                if(document.hidden||!this.visible||!this.parent){this.stopPictureCompletion();return;}
+                const elapsed=now-start,p=pictureCompletePose(elapsed,reduced);
+                if(p.done){this.stopPictureCompletion();return;}
+                badge.width=bw*p.scale;badge.height=bh*p.scale;badge.alpha=p.alpha;
+                glow.alpha=p.glow;
+                sparkles.clear();
+                if(!reduced)for(const sp of pictureCompleteSparks(elapsed,b)){
+                    const {x,y,r,angle}=sp;
+                    if(sp.kind===0){
+                        sparkles.moveTo(x,y-r*2).lineTo(x+r*.6,y-r*.55).lineTo(x+r*2,y).lineTo(x+r*.6,y+r*.55).lineTo(x,y+r*2).lineTo(x-r*.6,y+r*.55).lineTo(x-r*2,y).lineTo(x-r*.6,y-r*.55).closePath().fill({color:sp.color,alpha:sp.alpha});
+                    }else{
+                        const dx=Math.cos(angle)*r,dy=Math.sin(angle)*r;
+                        sparkles.moveTo(x+dx,y+dy).lineTo(x-dy*.45,y+dx*.45).lineTo(x-dx,y-dy).lineTo(x+dy*.45,y-dx*.45).closePath().fill({color:sp.color,alpha:sp.alpha});
+                    }
+                }
+                f.raf=requestAnimationFrame(step);
+            };
+            step(start);
+        }catch(error){this.stopPictureCompletion();console.warn('[Picture Complete] visual fallback',error);}
+    }

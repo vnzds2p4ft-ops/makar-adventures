@@ -563,3 +563,6 @@ await import('./author-victory-motion-v1-install.mjs');
 
 /* Author Puzzle Reveal: actual registered mask flight after new Atlantis wins. */
 await import('./author-puzzle-motion-v1-install.mjs');
+
+/* Author Picture Complete: one-shot celebration after the final Atlantis puzzle placement. */
+await import('./author-picture-complete-v1-install.mjs');

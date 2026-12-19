@@ -1,0 +1,26 @@
+// Completion plaque reuses already decoded, approved wood and gold star art.
+// It is a small independent Pixi texture, not another full-screen render.
+ function completionPictureArt(lang){
+   if(disposed||!last)return null;
+   const title=manifest.top.find(e=>assetKey(e.asset).endsWith('/B01_R2_world_title_plaque.png'));
+   const star=manifest.top.find(e=>assetKey(e.asset).endsWith('/B05_progress_gold_star.png'));
+   if(!title||!star)return null;
+   const badge=canvasContext(760,170);
+   drawEntry(badge,{...title,x:0,y:3,width:760,height:164});
+   const iconSize=83;
+   drawEntry(badge,{...star,x:48,y:43,width:iconSize,height:iconSize});
+   drawEntry(badge,{...star,x:629,y:43,width:iconSize,height:iconSize});
+   const copy=lang==='uk'||lang==='ua'?'Картину зібрано!':lang==='en'?'Picture complete!':'Картина собрана!';
+   let size=50;
+   do{badge.font='900 '+size+'px "Makar Adventure Ultra Puffy"';if(badge.measureText(copy).width<=480)break;size--;}while(size>24);
+   badge.textAlign='center';badge.textBaseline='middle';badge.lineJoin='round';
+   badge.strokeStyle='#54240b';badge.lineWidth=6;badge.fillStyle='#fff0c4';
+   badge.strokeText(copy,380,87);badge.fillText(copy,380,84);
+   const glow=canvasContext(320,320);
+   const g=glow.createRadialGradient(160,160,12,160,160,160);
+   g.addColorStop(0,'rgba(255,236,150,.05)');g.addColorStop(.34,'rgba(255,229,132,.28)');g.addColorStop(.66,'rgba(255,210,94,.56)');g.addColorStop(1,'rgba(255,218,100,0)');
+   glow.fillStyle=g;glow.fillRect(0,0,320,320);
+   const ss=last.sceneScale,s=last.scale;
+   const bounds={x:(W*(1-ss)/2+px*ss)*s,y:(345*(1-ss)+py*ss)*s,width:pw*ss*s,height:ph*ss*s};
+   return {badge:badge.canvas,glow:glow.canvas,bounds};
+ }
