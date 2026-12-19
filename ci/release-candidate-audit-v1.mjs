@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-const pkgPath=path.resolve('package.json');
+const pkgPath=path.resolve(process.argv[2]||'puzzling-potions','package.json');
 const pkg=JSON.parse(fs.readFileSync(pkgPath,'utf8'));
 const gate='run-s clean format:check lint assets types';
 const fix='prettier --write src/ui/AtlantisLiveHome.ts && '+gate;
