@@ -5,13 +5,17 @@ const {Economy,ECONOMY_KEY}=require('../src/match3/Economy.ts');
 const {campaignSize}=require('../src/match3/Campaign.ts');
 const {previewCatalog}=require('../src/match3/CampaignPreview.ts');
 class Element{
- constructor(tag='div'){this.tag=tag;this.children=[];this.events={};this.attrs={};this.textContent='';this.className='';this.disabled=false;this.open=false;}
+ constructor(tag='div'){this.tag=tag;this.children=[];this.events={};this.attrs={};this.textContent='';this.className='';this.disabled=false;this.hidden=false;this.open=false;this.classList={add:(...names)=>{this.className=[this.className,...names].filter(Boolean).join(' ');}};}
  append(...children){this.children.push(...children);}
  replaceChildren(...children){this.children=children;}
  setAttribute(k,v){this.attrs[k]=String(v);}
+ removeAttribute(k){delete this.attrs[k];if(k==='src')delete this.src;}
+ querySelector(){return null;}
+ showModal(){this.open=true;}
+ close(){this.open=false;this.fire('close');}
  addEventListener(k,f){(this.events[k]??=[]).push(f);}
  fire(k,e={}){for(const f of this.events[k]??[])f(e);}
- click(){if(!this.disabled)this.fire('click');}
+ click(){if(!this.disabled&&!this.hidden)this.fire('click');}
 }
 (async()=>{
  const t=await import('../public/tutorial-model.mjs');
@@ -31,15 +35,17 @@ class Element{
  const values=new Map([[ECONOMY_KEY,JSON.stringify(initial)]]);
  let writes=0;
  const storage={getItem:k=>values.get(k)??null,setItem:(k,v)=>{writes++;values.set(k,v);},removeItem:k=>{writes++;values.delete(k);}};
- global.document={getElementById:get,createElement:tag=>new Element(tag)};
+ global.document={getElementById:get,createElement:tag=>new Element(tag),body:new Element('body')};
  global.window=new Element('window');window.localStorage=storage;
  await import('../public/tutorial-ui.mjs');
  await import('../public/painting-collection-ui.mjs');
  await import('../public/chapter-rewards-ui.mjs');
  assert.equal(writes,0,'opening actual modules does not write wallet');
- assert.equal(get('painting-collection-summary').textContent,'1 из 6 картин · 30/180 фрагментов');
+ assert.equal(get('painting-collection-summary').textContent,'1 из 6 картин');
  assert.equal(get('chapter-rewards-summary').textContent,'Доступно: 1');
  assert.equal(get('painting-collection-list').children.length,6);
+ const viewer=document.body.children.find(n=>n.className==='collection-fullscreen');assert.ok(viewer,'read-only viewer mounted');
+ const viewerButton=get('painting-collection-list').children[0].children[4];assert.equal(viewerButton.hidden,false);viewerButton.click();assert.equal(viewer.open,true);viewer.children[2].click();assert.equal(viewer.open,false);assert.equal(writes,0,'viewer never writes wallet');
  assert.equal(get('chapter-rewards-list').children.length,6);
  assert.equal(get('tutorial-done').disabled,true);
  const initialWallet=values.get(ECONOMY_KEY);
@@ -81,10 +87,11 @@ class Element{
   const live=readCollection(storage,worlds,activeLimit);
   const rewards=readChapterRewards(storage,worlds,activeLimit);
   assert.equal(live.completed,Math.min(count,100));
-  assert.equal(get('painting-collection-summary').textContent,live.finished+' из 6 картин · '+live.completed+'/180 фрагментов');
+  assert.equal(get('painting-collection-summary').textContent,live.finished+' из 6 картин');
   for(let i=0;i<6;i++){
-   const mosaic=get('painting-collection-list').children[i].children[2];
-   assert.equal(mosaic.children.filter(x=>x.className==='revealed').length,live.paintings[i].revealed);
+   const card=get('painting-collection-list').children[i],meter=card.children[3],view=card.children[4];
+   assert.equal(meter.value,live.paintings[i].revealed);
+   assert.equal(view.hidden,!(i<3&&live.paintings[i].status==='completed'),'only complete and available artwork opens');
    assert.equal(rewards.rows[i].revealed,live.paintings[i].revealed);
    if(i>=3)assert.equal(rewards.rows[i].status,'planned');
   }

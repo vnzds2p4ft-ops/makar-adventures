@@ -584,3 +584,6 @@ await import('./author-sound-haptics-v2-install.mjs');
 
 /* Performance & Stability 3.0: single-flight routing, bounded font work, deferred warmup and canvas cleanup. */
 await import('./performance-v3-install.mjs');
+
+/* RC audit: normalize generated Home source before strict formatting/lint/type gates. */
+await import('./release-candidate-audit-v1.mjs');

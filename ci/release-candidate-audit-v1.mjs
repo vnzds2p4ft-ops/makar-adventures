@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+import path from 'node:path';
+const pkgPath=path.resolve('package.json');
+const pkg=JSON.parse(fs.readFileSync(pkgPath,'utf8'));
+const gate='run-s clean format:check lint assets types';
+const fix='prettier --write src/ui/AtlantisLiveHome.ts && '+gate;
+if (!pkg.scripts.prebuild.includes(gate)) throw Error('RC audit: strict prebuild gate missing');
+if (!pkg.scripts.prebuild.includes(fix)) pkg.scripts.prebuild=pkg.scripts.prebuild.replace(gate,fix);
+fs.writeFileSync(pkgPath,JSON.stringify(pkg,null,2)+'\n');
+console.log('RC audit: generated Home normalization before unchanged strict build checks');
