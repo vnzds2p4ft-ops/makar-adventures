@@ -16,7 +16,15 @@ edit('src/utils/socialAccount.ts',s=>{
  s=replace(s,"d.classList.add('makar-category','premium-team');","d.classList.add('makar-category','premium-team','harmony41');");
  s=replace(s,"const info=el(d,'section','team-info');","const teamScene=el(d,'div','harmony41-team-scene');teamScene.setAttribute('aria-hidden','true');const info=el(d,'section','team-info');");
  s=replace(s,"dialog.append(wallet);","dialog.append(wallet);const avatar=document.createElement('span');avatar.className='harmony41-avatar';avatar.setAttribute('aria-hidden','true');wallet.append(avatar);");
- // Keep existing server-controlled tabs, scope/modes and empty-state logic intact.
+ // Keep existing server-controlled tabs, scope/modes and scores intact. An
+ // empty podium shows structure without inventing players or scores.
+ s=replace(s,"const empty=(title:string,description:string)=>{const card=el(body,'section','rating-empty');",`const empty=(title:string,description:string)=>{
+        if((section==='campaign'||section==='players')&&!body.querySelector('.harmony-podium')){
+           const podium=el(body,'div','harmony-podium harmony41-podium-empty');podium.setAttribute('aria-label','Места пока не присвоены');
+           for(const rank of [2,1,3]){const seat=el(podium,'div','rating-row rank-'+rank);el(seat,'span','rating-avatar','—');el(seat,'strong','rating-place',String(rank));}
+        }
+        const card=el(body,'section','rating-empty');`);
+
  return s;
 });
 edit('src/ui/PremiumShop.ts',s=>{
@@ -57,6 +65,8 @@ edit('public/atlantis-j-review/atlantis-home.mjs',s=>{
     actions:[...['tasks','treasure','tournament','events'].map((name,i)=>({name,box:[28+i*165,quickY,158,quickH]})),{name:'play',box:[83,playY,543,playH]}]};
  }
  export async function createAtlantisHome(`);
+ s=replace(s,'if(harmonyHero)await Promise.all(manifest.main.filter','if(externalDock)await Promise.all(manifest.main.filter');
+ s=replace(s,'const harmonyChest=harmonyHero?','const harmonyChest=externalDock?');
  s=replace(s,'if(harmonyHero)ctx.drawImage(harmonyHero,88,440,533,533);','// Harmony 4.1: hero is drawn in absolute screen geometry at the stone landing below.');
  s=replace(s,' function drawHarmonyActions(c,shift,variant){',` function drawHarmony41Hud(c,lay,d){
    const {top,titleY,progressY}=lay,names=Object.fromEntries(d.slots.map(([id,v])=>[id,v]));
@@ -90,9 +100,11 @@ edit('public/atlantis-j-review/atlantis-home.mjs',s=>{
        harmonyPanel(c,x+7,y+7,w-14,h-14,36,...colors,'#a86f26');
        harmonyCaption(c,'▶  '+names.play,x+w/2,y+h/2,w-45,40,'#fff4d6');continue;
      }
-     const base=manifest.main.find(e=>assetKey(e.asset).endsWith('/D02_tasks_button_base.png'));
-     if(base&&images.has(base.asset))drawEntry(c,{...base,x,y,width:w,height:h});
-     else harmonyPanel(c,x,y,w,h,18,'#986132','#4e2b15','#e3b76a');
+     // The historic button-base textures contain their old icon baked in.
+     // Draw one tactile rim and one separate sprite to avoid a double icon.
+     harmonyPanel(c,x,y+3,w,h,18,'#8b5728','#4e2a10','#a17136');
+     harmonyPanel(c,x,y,w,h,18,'#f1ce82','#b7782b','#f8dd99');
+     harmonyPanel(c,x+5,y+5,w-10,h-10,14,'#8e5428','#4e2b15','#96612d');
      if(name==='treasure'&&harmonyChest){const ratio=harmonyChest.width/harmonyChest.height,iw=Math.min(83,60*ratio),ih=iw/ratio;c.drawImage(harmonyChest,x+(w-iw)/2,y+4+(60-ih)/2,iw,ih);}
      else if(suffix[name]){const e=manifest.main.find(e=>assetKey(e.asset).endsWith('/'+suffix[name]));if(e&&images.has(e.asset)){const ratio=e.width/Math.max(1,e.height),a=Math.min(61,76/ratio),b=a*ratio;drawEntry(c,{...e,x:x+(w-b)/2,y:y+4,width:b,height:a});}else harmonyCaption(c,({tasks:'▤',tournament:'★',events:'◆'})[name],x+w/2,y+31,60,40,'#ffce67');}
      else harmonyCaption(c,'★',x+w/2,y+31,60,40,'#ffce67');
@@ -100,8 +112,8 @@ edit('public/atlantis-j-review/atlantis-home.mjs',s=>{
    }
  }
  function drawHarmonyActions(c,shift,variant){`);
- s=replace(s,'for(const e of manifest.top){if(assetKey(e.asset).endsWith',`const lay41=harmonyHero?harmony41Layout(geo):null;
- if(lay41){
+ s=replace(s,'for(const e of manifest.top){if(assetKey(e.asset).endsWith',`const lay41=externalDock?harmony41Layout(geo):null;
+ if(lay41&&harmonyHero){
    const [hx,hy,hw,hh]=lay41.hero,[lx,ly,lw,lh]=lay41.ledge;
    // Ground the figure on the broad foreground landing, in contact with the actual scene.
    contactShade(W/2,ly+lh-8,W*.48,19,.36,'12,51,48');
@@ -111,15 +123,18 @@ edit('public/atlantis-j-review/atlantis-home.mjs',s=>{
  if(!lay41)for(const e of manifest.top){if(assetKey(e.asset).endsWith`);
  s=replace(s,'if(progressWidth>0){ctx.save();','if(!lay41&&progressWidth>0){ctx.save();');
  s=replace(s,'ctx.save();ctx.translate(W*(1-sceneScale)/2,345*(1-sceneScale));ctx.scale(sceneScale,sceneScale);if(harmonyHero){drawHarmonyActions(ctx,mainShift,variant);}else for(const e of manifest.main)',`if(lay41){drawHarmony41Hud(ctx,lay41,d);drawHarmony41Actions(ctx,lay41,variant);}
- ctx.save();ctx.translate(W*(1-sceneScale)/2,345*(1-sceneScale));ctx.scale(sceneScale,sceneScale);if(!harmonyHero)for(const e of manifest.main)`);
+ ctx.save();ctx.translate(W*(1-sceneScale)/2,345*(1-sceneScale));ctx.scale(sceneScale,sceneScale);if(!lay41)for(const e of manifest.main)`);
  s=replace(s,"if(harmonyHero&&filter('tasks'))continue;","if(lay41&&(filter('tasks')||filter('coins')))continue;");
- s=replace(s,"const safeBottom=h-clamp((last.insets.bottom||0)/last.scale,0,h/5);","const safeBottom=h-clamp((last.insets.bottom||0)/last.scale,0,h/5);if(harmonyHero){const lay=harmony41Layout(last);return [...lay.hud,lay.gallery,...lay.actions];}");
+ s=replace(s,"const safeBottom=h-clamp((last.insets.bottom||0)/last.scale,0,h/5);","const safeBottom=h-clamp((last.insets.bottom||0)/last.scale,0,h/5);if(externalDock){const lay=harmony41Layout(last);return [...lay.hud,lay.gallery,...lay.actions];}");
  // Kill the obsolete arch shadow for this new composition, but keep the original fallback.
- s=replace(s,'ctx.drawImage(archShadow.canvas,0,0);','if(!harmonyHero)ctx.drawImage(archShadow.canvas,0,0);');
+ s=replace(s,'ctx.drawImage(archShadow.canvas,0,0);','if(!externalDock)ctx.drawImage(archShadow.canvas,0,0);');
  return s;
 });
 // Retain existing strict runtime test and test the new screen-specific geometry on all sizes.
 edit('scripts/ui-harmony-40-regression.mjs',s=>{
+ s=replace(s,"let failIcon=false;","let failIcon=false,failHero=false;");
+ s=replace(s,"if(failIcon&&this.url.includes('F01_tasks_parchment'))","if((failIcon&&this.url.includes('F01_tasks_parchment'))||(failHero&&this.url.includes('makar-buddy.webp')))");
+ s=replace(s,"for(const missing of [false,true]){\n   failIcon=missing;","for(const missing of [null,'icon','hero']){\n   failIcon=missing==='icon';failHero=missing==='hero';");
  s=replace(s,"assert.ok(home.hitBoxes().some(h=>h.name==='treasure'),'Harmony layout active');",`assert.ok(home.hitBoxes().some(h=>h.name==='treasure'),'Harmony layout active');
    for(const [w,h,top,bottom] of [[320,568,20,0],[375,667,20,0],[390,844,47,34],[430,932,59,34],[414,736,20,0]]){
      const g=home.resize(w,h,{top,bottom}),hits=home.hitBoxes();assert.equal(hits.length,11);

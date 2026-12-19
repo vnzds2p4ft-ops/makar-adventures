@@ -176,3 +176,9 @@ html body dialog.harmony41.harmony41.makar-category:is(#makar-premium-rankings,#
 }
 html body #makar-premium-teams.harmony41.harmony41.makar-category .team-sr::before{background-image:url('./atlantis-j-review/assets/Author_UI_2_3/nav-team.webp')}
 html body #makar-premium-shop.harmony41.harmony41.makar-category .shop-sr::before{background-image:url('./atlantis-j-review/assets/Author_UI_2_3/nav-shop.webp')}
+html body #makar-premium-rankings.harmony41.harmony41.makar-category .harmony41-podium-empty .rating-row{
+ background:linear-gradient(#f2d0929e,#e0b775c0)!important;opacity:.9!important;border-color:#c19959!important;
+ padding:9px!important;min-height:108px!important;
+}
+html body #makar-premium-rankings.harmony41.harmony41.makar-category .harmony41-podium-empty .rank-1{min-height:131px!important;background:linear-gradient(#f9dda2,#e5af59)!important}
+html body #makar-premium-rankings.harmony41.harmony41.makar-category .harmony41-podium-empty .rating-avatar{border:2px solid #cc9f54!important;background:#f7e4b9!important;color:#8f7048!important;text-shadow:none!important;font-size:22px!important}
