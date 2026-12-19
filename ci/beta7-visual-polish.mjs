@@ -578,3 +578,6 @@ await import('./author-reward-motion-v2-install.mjs');
 
 /* Game Feel 2.0: cosmetic tile response, cascade clarity and matching textured debris. */
 await import('./author-game-feel-v2-install.mjs');
+
+/* Sound & Haptics 2.0: authored cues, device capabilities and non-overlapping legacy fallback. */
+await import('./author-sound-haptics-v2-install.mjs');
