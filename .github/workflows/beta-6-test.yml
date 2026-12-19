@@ -83,11 +83,8 @@ jobs:
       - name: Type check
         run: npm run types
 
-      - name: Asset generation
-        run: npm run clean && npm run assets
-
-      - name: Build
-        run: npx --no-install vite build
+      - name: Production build with prebuild and asset generation
+        run: npm run build
 
       - name: Audit bundled assets
         run: npm run test:build-output
