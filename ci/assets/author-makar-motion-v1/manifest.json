@@ -1,0 +1,63 @@
+{
+  "version": "author-makar-motion-1.0",
+  "assets": [
+    {
+      "file": "portrait/observe.webp",
+      "width": 384,
+      "height": 552,
+      "bytes": 75508,
+      "sha256": "2191bb7ed1e411d373439eef491b439053d20764e504b40e04774d52b602a538",
+      "role": "observe"
+    },
+    {
+      "file": "portrait/blink-half.webp",
+      "width": 384,
+      "height": 552,
+      "bytes": 67890,
+      "sha256": "07f8d99c1b9109f85cf703083bb8d3bd6d519c412adf7f7ff731e897455192d5",
+      "role": "blink-half"
+    },
+    {
+      "file": "portrait/blink-closed.webp",
+      "width": 384,
+      "height": 552,
+      "bytes": 67676,
+      "sha256": "f412ecdbc86b90f3d35b8dc1cb82082aa0747450ff62f7158fcd69a715c6f6fa",
+      "role": "blink-closed"
+    },
+    {
+      "file": "portrait/look-down.webp",
+      "width": 384,
+      "height": 552,
+      "bytes": 69968,
+      "sha256": "832cb3b7ccc4fba9425a74f995044c98c408af69a539069d234ec3eff0ed117d",
+      "role": "look-down"
+    },
+    {
+      "file": "portrait/look-right.webp",
+      "width": 384,
+      "height": 552,
+      "bytes": 69368,
+      "sha256": "5b0a091a55b79cb3f1f6d890d3537924f9332d4f11f972de88e731fe9670ba2d",
+      "role": "look-right"
+    },
+    {
+      "file": "portrait/joy.webp",
+      "width": 384,
+      "height": 552,
+      "bytes": 69552,
+      "sha256": "7da585dd7629f758a0d7bb0d4a92bfe861858229fedb86a9988abbd53de779db",
+      "role": "joy"
+    },
+    {
+      "file": "portrait/worry.webp",
+      "width": 384,
+      "height": 552,
+      "bytes": 69954,
+      "sha256": "eeb63c3b1f46b45e82e1a8619021c9169a8e48137b909ffb06115a6940da1a91",
+      "role": "worry"
+    }
+  ],
+  "total_bytes": 489916,
+  "notes": "Exact generated sprites; initially Atlantis HUD only, no new game actions."
+}

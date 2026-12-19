@@ -554,3 +554,6 @@ await import('./author-popups-v1-install.mjs');
 
 /* Author Game Field 2.0: splash harmonized gameplay and unified dock. */
 await import('./author-game-field-v2-install.mjs');
+
+/* Author Makar Motion: seven-frame animated portrait, no gameplay changes. */
+await import('./author-makar-motion-v1-install.mjs');
