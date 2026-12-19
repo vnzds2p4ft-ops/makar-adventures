@@ -96,3 +96,5 @@ await import('./gameplay-vfx-24.mjs');
 await import('./visual-harmony-30.mjs');
 
 await import('./map-continuous-25.mjs');
+
+await import('./ui-harmony-40.mjs');
