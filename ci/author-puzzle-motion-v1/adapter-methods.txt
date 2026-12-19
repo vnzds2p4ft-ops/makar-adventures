@@ -1,0 +1,63 @@
+    private puzzleFlight?:{id:number;sprite:Sprite;sparkles:Graphics;texture:Texture;target:PieceTarget;start:number;raf:number;placed:boolean};
+    private latestPuzzleState?:Record<string,unknown>;
+    private puzzleViewW=390;
+    private puzzleViewH=844;
+
+    private showPuzzleState(state:Record<string,unknown>){
+        this.game.setState(state);
+        this.texture.source.update();
+    }
+    private finishPuzzleFlight(reveal=true){
+        const f=this.puzzleFlight;
+        if(!f)return;
+        this.puzzleFlight=undefined;
+        cancelAnimationFrame(f.raf);
+        f.sprite.removeFromParent();
+        f.sprite.destroy();
+        f.sparkles.destroy();
+        f.texture.destroy(true);
+        if(reveal&&this.latestPuzzleState)this.showPuzzleState(this.latestPuzzleState);
+    }
+    private startPuzzleFlight(id:number){
+        if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||document.hidden)return false;
+        let art:ReturnType<Runtime['capturePuzzlePiece']>;
+        try{art=this.game.capturePuzzlePiece(id);}catch(error){console.warn('[Puzzle Reveal] static fallback',error);return false;}
+        if(!art)return false;
+        const texture=Texture.from(art.canvas),sprite=new Sprite(texture);
+        sprite.anchor.set(.5);sprite.eventMode='none';
+        const sparkles=new Graphics();sparkles.eventMode='none';
+        this.addChildAt(sparkles,this.getChildIndex(this.hits));
+        this.addChildAt(sprite,this.getChildIndex(this.hits));
+        const target={x:art.x,y:art.y,width:art.width,height:art.height};
+        const f={id,sprite,sparkles,texture,target,start:performance.now()+180,raf:0,placed:false};
+        this.puzzleFlight=f;
+        sprite.alpha=0;
+        const step=(now:number)=>{
+            if(this.puzzleFlight!==f)return;
+            if(document.hidden||!this.visible||!this.parent){this.finishPuzzleFlight();return;}
+            const elapsed=Math.max(0,now-f.start);
+            const p=puzzleRevealPose(elapsed,target,this.puzzleViewW,this.puzzleViewH);
+            sprite.position.set(p.x,p.y);sprite.width=target.width*p.scale;sprite.height=target.height*p.scale;
+            sprite.rotation=p.angle;sprite.alpha=p.alpha;
+            sparkles.clear();
+            const sparkle=elapsed<600?Math.sin(Math.min(1,elapsed/600)*Math.PI):p.placed?Math.sin(Math.min(1,(elapsed-PUZZLE_PLACE_MS)/250)*Math.PI):0;
+            if(sparkle>0){
+                for(let i=0;i<8;i++){
+                    const a=i*Math.PI/4+0.25;
+                    const radius=(p.placed?1+(elapsed-PUZZLE_PLACE_MS)/260:.96)*.59;
+                    const x=p.x+Math.cos(a)*target.width*p.scale*radius;
+                    const y=p.y+Math.sin(a)*target.height*p.scale*radius;
+                    const r=(p.placed?3.5:4.5)*sparkle;
+                    sparkles.moveTo(x,y-r*2).lineTo(x+r*.55,y-r*.55).lineTo(x+r*2,y).lineTo(x+r*.55,y+r*.55).lineTo(x,y+r*2).lineTo(x-r*.55,y+r*.55).lineTo(x-r*2,y).lineTo(x-r*.55,y-r*.55).closePath().fill({color:0xffdf75,alpha:sparkle*.92});
+                }
+            }
+            if(p.placed&&!f.placed){
+                f.placed=true;
+                if(this.latestPuzzleState)this.showPuzzleState(this.latestPuzzleState);
+            }
+            if(p.done){this.finishPuzzleFlight(false);return;}
+            f.raf=requestAnimationFrame(step);
+        };
+        f.raf=requestAnimationFrame(step);
+        return true;
+    }

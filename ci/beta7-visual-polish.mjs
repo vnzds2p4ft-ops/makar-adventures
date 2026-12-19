@@ -560,3 +560,6 @@ await import('./author-makar-motion-v1-install.mjs');
 
 /* Author Victory Motion: registered run, jump and celebration, no gameplay changes. */
 await import('./author-victory-motion-v1-install.mjs');
+
+/* Author Puzzle Reveal: actual registered mask flight after new Atlantis wins. */
+await import('./author-puzzle-motion-v1-install.mjs');
