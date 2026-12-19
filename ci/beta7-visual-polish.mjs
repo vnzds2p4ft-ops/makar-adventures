@@ -557,3 +557,6 @@ await import('./author-game-field-v2-install.mjs');
 
 /* Author Makar Motion: seven-frame animated portrait, no gameplay changes. */
 await import('./author-makar-motion-v1-install.mjs');
+
+/* Author Victory Motion: registered run, jump and celebration, no gameplay changes. */
+await import('./author-victory-motion-v1-install.mjs');

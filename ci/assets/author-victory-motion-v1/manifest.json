@@ -1,0 +1,60 @@
+{
+  "version": "author-victory-motion-1.0",
+  "art": {
+    "file": "makar-victory-atlas.webp",
+    "width": 900,
+    "height": 1176,
+    "bytes": 356578,
+    "sha256": "daf771879f70cfac60e24819ae872a894f16bcec2dde53e966fb5264e73f7924"
+  },
+  "frameWidth": 300,
+  "frameHeight": 392,
+  "frames": [
+    {
+      "name": "stride-a",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "contact-a",
+      "x": 300,
+      "y": 0
+    },
+    {
+      "name": "lift-a",
+      "x": 600,
+      "y": 0
+    },
+    {
+      "name": "stride-b",
+      "x": 0,
+      "y": 392
+    },
+    {
+      "name": "contact-b",
+      "x": 300,
+      "y": 392
+    },
+    {
+      "name": "lift-b",
+      "x": 600,
+      "y": 392
+    },
+    {
+      "name": "brake",
+      "x": 0,
+      "y": 784
+    },
+    {
+      "name": "jump",
+      "x": 300,
+      "y": 784
+    },
+    {
+      "name": "cheer",
+      "x": 600,
+      "y": 784
+    }
+  ],
+  "source": "Original Makar character. Independent run phases, deceleration, jump and cheer."
+}
