@@ -85,6 +85,8 @@ s=replace(s,"metrics.push(...drawTypography(ctx,state,filter));","metrics.push(.
 s=replace(s,"...['tasks','tournament','events','play'].map((name,i)=>({name,box:mainBox([[30,187,335,479][i],1055+mainShift,[150,145,145,205][i],142])})),","...(harmonyHero?harmonyActionRects.map(({name,box:[x,y,w,h]})=>({name,box:mainBox([x,y+mainShift,w,h])})):['tasks','tournament','events','play'].map((name,i)=>({name,box:mainBox([[30,187,335,479][i],1055+mainShift,[150,145,145,205][i],142])}))),");
 return s;
 });
+// Opt-in review uses the exact same modern canvas route without requiring WebGL.
+edit('public/atlantis-j-review/index.html',s=>replace(s,"viewportInsets:inset});resize();","viewportInsets:inset,externalDock:params.get('harmony')==='1',initialState:params.get('harmony')==='1'?{coins:3790,gems:2,lives:5,progress:23,revealed:Array.from({length:23},(_,i)=>i+1),difficulty:'yellow'}:{}});resize();"));
 console.log('UI Harmony 4.0 installed: all five tabs, original buttons, genuine ranking podium and home hero.');
 // Check the exact layout used by the production canvas, without a GPU or browser.
 const test=path.join(base,'scripts/ui-harmony-40-regression.mjs');
