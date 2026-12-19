@@ -73,3 +73,5 @@ await import('./gameplay-tempo-v1.mjs');
 await import('./spear-flow-v1.mjs');
 
 await import('./radial-regression-v1.mjs');
+
+await import('./sphere-phoenix-v1.mjs');
