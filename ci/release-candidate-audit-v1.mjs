@@ -85,3 +85,4 @@ await import('./phoenix-hunt-v1.mjs');
 await import('./bonus-harmony-v1.mjs');
 
 await import('./vfx-harmony-v2.mjs');
+await import('./gameplay-vfx-21.mjs');
