@@ -1,0 +1,97 @@
+export function openPremiumRankings(completed:number,giftWallet?:TestGiftWallet) {
+    if(document.getElementById('makar-premium-rankings')||document.getElementById('makar-social-account'))return;
+    const d=document.createElement('dialog');d.id='makar-premium-rankings';d.classList.add('makar-category','premium-rating','harmony41','harmony42','rating43');d.setAttribute('aria-label','Рейтинг игроков');
+    // The former Campaign and Players tabs share the same verified endpoints.
+    type Section='friends'|'players'|'teams';
+    type RankRow=RankResponse['rows'][number];
+    let section:Section='players',scope:RankScope='global',pilot=false,seq=0,busy=false;
+    const el=(parent:HTMLElement,tag:string,cls='',value='')=>{const e=document.createElement(tag);if(cls)e.className=cls;if(value)e.textContent=value;parent.append(e);return e;};
+    const button=(parent:HTMLElement,title:string,fn:()=>void,cls='rating-button')=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=title;b.onclick=fn;parent.append(b);return b;};
+    mountHarmonyWallet(d,giftWallet);const header=el(d,'header','rating-header');el(header,'h2','rating-title','Рейтинг');
+    const tabBar=el(d,'nav','rating-tabs');tabBar.setAttribute('aria-label','Раздел рейтинга');
+    const sections:Section[]=['friends','players','teams'];const tabNames=['Друзья','Игроки','Команды'];
+    const tabs=sections.map((s,i)=>button(tabBar,tabNames[i],()=>{if(!busy){section=s;void refresh();}},'rating-tab'));
+    const filters=el(d,'div','rating-filters');filters.setAttribute('aria-label','Регион рейтинга');
+    const scopes:RankScope[]=['global','national'];
+    const scopeButtons=scopes.map((s,i)=>button(filters,['Мир','Страна'][i],()=>{if(!busy){scope=s;void refresh();}}));
+    // Retain every real scope and the pilot competition without a third permanent row of controls.
+    const advanced=el(d,'details','rating43-advanced') as HTMLDetailsElement;const advancedSummary=el(advanced,'summary','rating43-advanced-summary','Неделя и лига');
+    const modeBar=el(advanced,'div','rating-modes');const modes=[button(modeBar,'Основная игра',()=>{if(!busy){pilot=false;void refresh();}}),button(modeBar,'Тестовая лига',()=>{if(!busy){pilot=true;void refresh();}})];
+    const weekly=button(advanced,'Неделя',()=>{if(!busy){scope=scope==='weekly'?'global':'weekly';void refresh();}},'rating-button rating43-weekly');
+    const banner=el(advanced,'section','rating-banner');el(banner,'h3','', 'Недельный турнир');const timer=el(banner,'p','rating-timer');
+    const status=el(d,'p','rating-status');status.setAttribute('role','status');
+    const body=el(d,'section','rating-body');const controls=el(d,'div','rating-controls');
+    const close=()=>{seq++;d.close();};const account=()=>{close();openSocialAccount(completed,giftWallet);};
+    button(controls,'Обновить',()=>{if(!busy)void refresh();});button(controls,'Закрыть',close);
+    const run=async(fn:()=>Promise<unknown>)=>{if(busy)return;busy=true;for(const b of Array.from(d.querySelectorAll('button')))b.disabled=true;try{await fn();}catch{if(d.open)status.textContent='Не удалось сохранить участие. Проверь соединение.';return;}finally{busy=false;for(const b of Array.from(d.querySelectorAll('button')))b.disabled=false;}if(d.open)void refresh();};
+    const isValid=(row:RankRow)=>!!row&&Number.isSafeInteger(row.rank)&&row.rank>=1&&Number.isSafeInteger(row.score)&&row.score>=0&&typeof row.alias==='string';
+    function avatar(parent:HTMLElement,row:RankRow|undefined){
+        const a=el(parent,'span','rating-avatar'+(row?.own?' rating43-self-avatar':''),row&&!row.own?(Array.from(row.alias.trim())[0]?.toUpperCase()||'?'):'');
+        a.setAttribute('aria-hidden','true');return a;
+    }
+    function points(parent:HTMLElement,row:RankRow){
+        const score=el(parent,'div','rating-score');score.setAttribute('aria-label','Очки: '+row.score);
+        el(score,'strong','',String(row.score));return score;
+    }
+    function drawPodium(rows:RankRow[]){
+        const podium=el(body,'div','rating43-podium');podium.setAttribute('aria-label','Первые три места');
+        for(const rank of [2,1,3]){
+            const row=rows.find(r=>r.rank===rank);
+            const seat=el(podium,'article','rating43-podium-seat rank-'+rank+(row?.own?' own':'')+(!row?' vacant':''));
+            seat.setAttribute('aria-label',row?rank+' место: '+row.alias+', '+row.score+' очков':rank+' место пока не присвоено');
+            const portrait=el(seat,'div','rating43-portrait');avatar(portrait,row);el(portrait,'span','rating43-wreath').setAttribute('aria-hidden','true');
+            const base=el(seat,'div','rating43-pedestal');base.setAttribute('aria-hidden','true');el(base,'strong','rating43-medal',String(rank));
+            if(row){const caption=el(seat,'div','rating43-podium-caption');el(caption,'strong','rating-name',row.alias);points(caption,row);}
+            else if(rows.some(r=>r.rank<=3))el(seat,'div','rating43-podium-caption').setAttribute('aria-hidden','true');
+        }
+        return podium;
+    }
+    const empty=(title:string,description:string)=>{
+        if(section==='players'&&!body.querySelector('.rating43-podium'))drawPodium([]);
+        const card=el(body,'section','rating-empty');el(card,'div','rating-empty-icon');el(card,'h3','',title);el(card,'p','',description);return card;
+    };
+    function drawRow(row:RankRow,parent:HTMLElement){
+        const r=el(parent,'article','rating-row rank-'+(row.rank<=3?row.rank:'other')+(row.own?' own':''));
+        if(row.own)r.setAttribute('aria-label','Твой результат: '+row.rank+' место, '+row.score+' очков');
+        el(r,'strong','rating-place',String(row.rank));avatar(r,row);
+        const info=el(r,'div','rating-player');el(info,'strong','rating-name',row.alias);if(typeof row.country==='string'&&row.country)el(info,'small','rating43-country',row.country+(row.own?' · Ты':''));
+        points(r,row);return r;
+    }
+    async function refresh(){
+        const id=++seq;body.replaceChildren();status.textContent='';
+        tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(sections[i]===section)));
+        scopeButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(scopes[i]===scope)));
+        modes.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(pilot))));
+        weekly.setAttribute('aria-pressed',String(scope==='weekly'));
+        advancedSummary.textContent=scope==='weekly'||pilot?(scope==='weekly'?'Неделя':'Мир и страна')+' · '+(pilot?'Тестовая лига':'Основная игра'):'Неделя и лига';
+        const supported=section==='players';filters.hidden=!supported;advanced.hidden=!supported;
+        timer.textContent='Онлайн-турнир · отдельная тестовая лига';
+        if(section==='friends'){empty('Друзья','Список друзей и их результаты пока не подключены.');return;}
+        if(section==='teams'){empty('Рейтинг команд','Командные очки пока не подключены. Управление командой — в нижней вкладке «Команда».');return;}
+        if(!cloudBetaEnabled()){empty('Рейтинг скоро откроется','Онлайн-рейтинг доступен в закрытой облачной бете. Локальные победы не считаются результатами рейтинга.');return;}
+        if(!token){const card=empty('Войди в аккаунт','Для участия необходим аккаунт.');button(card,'Войти',account);return;}
+        status.textContent='Загрузка…';
+        try{
+            const data=await request<RankResponse>((pilot?'/rankings/pilot/':'/rankings/v1/')+scope);
+            if(!d.open||id!==seq)return;
+            if(data.mode!==(pilot?'verified-pilot-wins':'verified-first-clears')||data.scope!==scope||!Array.isArray(data.rows))throw Error('invalid ranking');
+            const rows=data.rows.filter(isValid);
+            const own=rows.find(row=>row.own&&row.rank===data.own_rank);
+            status.textContent=own?'':data.own_rank===null?'Место пока не присвоено':'Твоё место: '+data.own_rank;
+            if(typeof data.ends_at==='number'&&Number.isFinite(data.ends_at))timer.textContent='До '+new Date(data.ends_at*1000).toLocaleString();
+            drawPodium(rows);
+            const remainder=rows.filter(row=>row.rank>3&&row!==own);
+            if(remainder.length){const group=el(body,'section','rating43-list');group.setAttribute('aria-label','Результаты игроков');for(const row of remainder)drawRow(row,group);}
+            if(own)drawRow(own,body).classList.add('rating43-own-result');
+            if(!rows.length)empty('Пока нет результатов','Здесь появятся подтверждённые сервером результаты.');
+            if(pilot){button(body,'Играть в тестовой лиге',()=>openPilotChallenge());button(body,'Онлайн-события',()=>openOnlineEvents());}
+            else el(body,'p','rating-note','Подтверждение основной кампании ещё не подключено.');
+            const form=el(body,'section','rating-form');el(form,'h3','',data.participation?'Участие включено':'Участие по желанию');el(form,'p','','Публично видны псевдоним, код страны и подтверждённые очки.');
+            const field=(title:string,value:string,max:number)=>{const l=el(form,'label','',title);const input=document.createElement('input');input.value=value;input.maxLength=max;input.autocomplete='off';l.append(input);return input;};
+            const alias=field('Публичный псевдоним',data.participation?.alias??'',20),country=field('Код страны (например UA)',data.participation?.country??'',2);
+            button(form,data.participation?'Сохранить изменения':'Включить участие',()=>void run(()=>request('/rankings/participation',{enabled:true,alias:alias.value,country:country.value.trim().toUpperCase()})));
+            if(data.participation)button(form,'Скрыть меня из рейтинга',()=>void run(()=>request('/rankings/participation',{enabled:false})));
+        }catch{if(d.open&&id===seq){status.textContent=token?'Рейтинг недоступен.':'Сессия завершена.';const card=empty('Не удалось загрузить рейтинг','Проверь подключение и обнови страницу.');button(card,token?'Повторить':'Войти',token?()=>void refresh():account);}}
+    }
+    d.addEventListener('close',()=>{seq++;d.remove();},{once:true});document.body.append(d);d.show();void refresh();
+}

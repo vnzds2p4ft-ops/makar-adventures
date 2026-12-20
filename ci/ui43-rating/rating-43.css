@@ -1,0 +1,168 @@
+/* Rating Final Polish 4.3 — only the rankings category. */
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating{
+ --rating43-ink:#553019;
+ background:#f4d9a3 url('./author-ui-harmony/parchment-41.webp') center top/100% 100% no-repeat!important;
+ padding-inline:max(11px,3.2vw)!important;
+ padding-bottom:calc(var(--author-shared-dock-height,72px) + max(16px,env(safe-area-inset-bottom,0px)))!important;
+ scroll-padding-bottom:calc(var(--author-shared-dock-height,72px) + 16px)!important;
+ gap:7px!important;color:var(--rating43-ink)!important;
+}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .harmony-wallet{
+ max-width:470px!important;width:100%!important;
+ height:clamp(46px,13vw,61px)!important;min-height:0!important;
+ grid-template-columns:clamp(44px,13.1vw,60px) 1.12fr .82fr 1fr!important;
+ padding:0 9px 0 3px!important;gap:3px!important;
+ background:url('./author-ui-harmony/home43/wallet-43.webp') center/100% 88% no-repeat!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+ margin:0 auto!important;overflow:visible!important;
+}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .harmony41-avatar{width:100%!important;height:100%!important;transform:scale(1.08);z-index:2}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .harmony-wallet>div{
+ height:66%!important;min-height:0!important;border-radius:999px!important;
+ border:1px solid #bb7b3d66!important;background:#371b0c66!important;box-shadow:inset 0 1px 2px #2c130b66!important;
+}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .harmony-wallet>div img{width:clamp(23px,6.3vw,30px)!important;height:clamp(23px,6.3vw,30px)!important}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .harmony-wallet>div strong{font-size:clamp(11px,3.8vw,18px)!important;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating-header{display:flex!important;justify-content:center!important;align-items:center!important;margin:0 auto!important;padding:9px 0 6px!important}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating-title{display:flex!important;align-items:center!important;justify-content:center!important;gap:10px;font-size:clamp(25px,7vw,34px)!important;line-height:1.1!important;text-shadow:0 1px #ffedc3!important}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating-title::before,html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating-title::after{
+ position:static!important;display:block!important;content:''!important;flex:none;width:clamp(27px,8vw,40px)!important;height:clamp(32px,9vw,44px)!important;margin:0!important;
+ background:url('./premium-rating/ui43/laurel.webp') center/contain no-repeat!important;filter:drop-shadow(0 1px 1px #6f491a66);
+}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating-title::after{transform:scaleX(-1)!important}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating :is(.rating-tabs,.rating-filters){
+ display:grid!important;margin:0 auto!important;gap:2px!important;padding:3px!important;
+ border:1px solid #bd8a40!important;border-radius:16px!important;background:linear-gradient(#fbeabf,#dfb371)!important;
+ box-shadow:0 2px 2px #86601d55,inset 0 0 0 1px #fff4cd!important;
+}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating-tabs{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating-filters{width:min(72%,320px)!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;margin-top:4px!important}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating :is(.rating-tabs,.rating-filters,.rating-modes) :is(.rating-tab,.rating-button){
+ min-height:clamp(35px,10vw,44px)!important;padding:3px 3px!important;margin:0!important;border:1px solid #c79046!important;border-radius:12px!important;
+ background:linear-gradient(#fff2d0,#f9dca1)!important;color:#553019!important;text-shadow:0 1px #fff0c3!important;
+ box-shadow:inset 0 1px #fffcef,0 1px 1px #b1833f55!important;transform:none!important;
+ font-size:clamp(12px,3.6vw,17px)!important;font-weight:800;line-height:1.1!important;
+}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating-tabs .rating-tab[aria-pressed=true],html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating-modes .rating-button[aria-pressed=true]{
+ background:linear-gradient(#ffe185,#ffc541 44%,#d89418)!important;border-color:#a96715!important;
+ box-shadow:inset 0 1px #fff6b4,inset 0 -2px #b76d0f,0 2px 2px #95602155!important;
+}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating-filters .rating-button[aria-pressed=true],html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating43-weekly[aria-pressed=true]{
+ background:linear-gradient(#39c5a9,#128d7b 50%,#05675f)!important;border-color:#b78935!important;color:#fff3d9!important;
+ text-shadow:0 1px 2px #23534a!important;box-shadow:inset 0 1px #b3f6d4,inset 0 -2px #054e46,0 1px 2px #6b602d55!important;
+}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating43-advanced{
+ max-width:510px;width:100%;box-sizing:border-box;flex:none;text-align:center;
+ border:0;padding:0;margin:0 auto 1px;background:transparent;box-shadow:none;color:#71451c;
+}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating43-advanced-summary{cursor:pointer;margin:0 auto;min-height:28px;padding:5px 8px;border-radius:9px;font:700 12px/1.35 var(--makar-reading-font,system-ui,sans-serif);color:#70471e;list-style-position:inside}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating43-advanced[open]{padding:0 6px 5px;background:#f9e3b9;border:1px solid #d3aa67;border-radius:12px}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating43-advanced .rating-modes{width:100%!important;gap:4px!important;margin:3px auto 7px!important}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating43-advanced .rating-modes .rating-button{font-size:clamp(10px,3vw,14px)!important}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating43-weekly{min-height:34px!important;min-width:48%!important;border:1px solid #bd8a40!important;border-radius:11px!important;color:#553019!important;background:#f8dfab!important;margin-bottom:4px!important}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating43-advanced .rating-banner{margin:4px auto 0!important;min-height:49px!important;height:auto!important;padding:6px 36px!important}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating43-advanced .rating-banner::before,html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating43-advanced .rating-banner::after{width:27px!important}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating43-advanced .rating-banner h3{font-size:14px!important}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating43-advanced .rating-timer{font-size:11px!important}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating-body{width:100%;gap:9px!important}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating43-podium{
+ display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.13fr) minmax(0,1fr);gap:1px!important;align-items:end!important;
+ width:100%;margin:4px auto 1px!important;max-width:510px;
+}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating43-podium-seat{
+ --frame:url('./premium-rating/ui43/wreath-silver.webp');--stone:url('./premium-rating/ui43/podium-silver.webp');
+ --award-a:#e4e3da;--award-b:#979a99;--award-edge:#777b79;
+ display:flex;flex-direction:column;align-items:center;position:relative;min-width:0;padding:0 0 1px;
+}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating43-podium-seat.rank-1{
+ --frame:url('./premium-rating/ui43/wreath-gold.webp');--stone:url('./premium-rating/ui43/podium-gold.webp');--award-a:#ffe37a;--award-b:#e5a326;--award-edge:#a86b13;
+}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating43-podium-seat.rank-3{
+ --frame:url('./premium-rating/ui43/wreath-bronze.webp');--stone:url('./premium-rating/ui43/podium-bronze.webp');--award-a:#ffd0a0;--award-b:#cd8450;--award-edge:#97603c;
+}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating43-portrait{
+ position:relative;width:93%;max-width:135px;aspect-ratio:1;display:grid;place-items:center;isolation:isolate;z-index:2;margin-bottom:-12%;
+}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating43-podium-seat.rank-1 .rating43-portrait{width:100%;max-width:153px}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating43-wreath{position:absolute;z-index:2;inset:0;background:var(--frame) center/contain no-repeat;pointer-events:none}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating43-portrait .rating-avatar{
+ position:absolute;z-index:1;left:50%;top:45%;transform:translate(-50%,-50%);width:61%!important;height:61%!important;font-size:clamp(22px,8.5vw,36px)!important;
+ border-radius:50%!important;border:1px solid #a67b41!important;color:#7d4c20!important;background:radial-gradient(circle at 46% 28%,#fff1c5,#e1b36b)!important;
+}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating43-podium-seat.vacant .rating-avatar{
+ background:url('./premium-rating/ui43/avatar-default.webp') center/cover no-repeat!important;border:0!important;opacity:.92;
+}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating43-pedestal{
+ position:relative;width:100%;height:auto;aspect-ratio:362/189;z-index:3;background:var(--stone) center bottom/contain no-repeat;filter:drop-shadow(0 2px 2px #77502166);
+}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating43-podium-seat.rank-1 .rating43-pedestal{height:auto;aspect-ratio:379/256}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating43-medal{
+ position:absolute;left:50%;top:0;transform:translate(-50%,-8%);width:clamp(28px,8.5vw,41px);height:clamp(28px,8.5vw,41px);display:grid;place-items:center;
+ border-radius:50%;border:2px solid var(--award-edge);background:linear-gradient(var(--award-a),var(--award-b));
+ box-shadow:inset 0 0 0 2px #ffedcf99,0 2px 2px #50351c88;color:#593319!important;font-size:clamp(17px,5vw,25px)!important;line-height:1;text-shadow:0 1px #fff4d0!important;
+}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating43-podium-caption{display:grid;justify-items:center;padding-top:3px;min-width:0;max-width:100%;width:100%;min-height:39px}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating43-podium-caption .rating-name{
+ font-size:clamp(10px,3vw,14px)!important;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap!important;line-height:1.1!important;
+}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating43-podium-caption .rating-score{font-size:11px!important;margin-top:2px}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating43-podium-caption .rating-score strong{font-size:clamp(11px,3.1vw,14px)!important}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating43-list{
+ display:flex;flex-direction:column;gap:0;border:1px solid #c4914d;border-radius:15px;background:linear-gradient(145deg,#fff2d0,#f8dba5);
+ box-shadow:inset 0 0 0 2px #fff5dc,0 2px 2px #89612f44;padding:3px 8px;margin:0;
+}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating43-list .rating-row{
+ display:grid!important;grid-template-columns:28px clamp(32px,10vw,44px) minmax(0,1fr) minmax(52px,34%)!important;gap:6px!important;min-height:clamp(43px,12vw,56px)!important;
+ padding:4px 2px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;
+}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating43-list .rating-row+.rating-row{border-top:1px solid #c7a069!important}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating-avatar{
+ width:100%;max-width:100%;aspect-ratio:1;display:grid!important;place-items:center;border-radius:50%!important;
+ background:radial-gradient(circle at 45% 30%,#fff0bc,#dfb578)!important;border:2px solid #ba8e4f!important;color:#75491f!important;
+ font-size:clamp(15px,5vw,22px)!important;text-shadow:none!important;box-shadow:0 1px 2px #82532366!important;overflow:hidden;
+}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating-avatar.rating43-self-avatar{
+ background:url('./atlantis-j-review/assets/Author_UI_2_1/A06_avatar_frame.webp') center/100% 100% no-repeat,url('./atlantis-j-review/assets/A_Top_UI/J1_A09_avatar_portrait.png') center/84% 84% no-repeat!important;
+ border:0!important;
+}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating-row .rating-place{
+ width:auto!important;height:auto!important;display:block!important;aspect-ratio:auto!important;padding:0!important;
+ border:0!important;background:none!important;box-shadow:none!important;text-align:center;
+ color:#583018!important;font-size:clamp(13px,4.3vw,19px)!important;text-shadow:none!important;
+}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating-row .rating-name{font-size:clamp(13px,4vw,18px)!important;line-height:1.1!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating43-country{font-size:10px!important;line-height:1.1!important;opacity:.72;margin-top:2px}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating-score{display:flex!important;align-items:center;justify-content:flex-end;gap:4px;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;min-width:0!important;min-height:0!important;max-width:100%;white-space:nowrap;color:#583019!important}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating-score::before{
+ content:''!important;display:block!important;position:static!important;transform:none!important;width:clamp(16px,4.8vw,23px)!important;height:clamp(16px,4.8vw,23px)!important;
+ background:url('./author-map-v1/ui43/star.webp') center/contain no-repeat!important;flex:none;
+}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating-score strong{font-size:clamp(13px,4vw,18px)!important;color:inherit!important;text-shadow:none!important;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating43-own-result{
+ display:grid!important;grid-template-columns:28px clamp(38px,11vw,49px) minmax(0,1fr) minmax(52px,34%)!important;gap:6px!important;
+ min-height:clamp(49px,14vw,62px)!important;padding:5px 8px!important;border:2px solid #e2bb66!important;border-radius:15px!important;
+ background:linear-gradient(#2eb39b,#087569)!important;box-shadow:inset 0 0 0 1px #beedd7,0 2px 2px #795b3555!important;color:#fff4db!important;
+}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating43-own-result :is(.rating-name,.rating-place,.rating-score,.rating-score strong,.rating43-country){color:#fff4db!important;text-shadow:0 1px 1px #17443b!important}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating-empty{
+ display:grid;grid-template-columns:clamp(48px,15vw,70px) minmax(0,1fr);gap:3px 9px;align-items:center;text-align:left!important;padding:10px!important;
+ border:1px solid #c4914d!important;border-radius:15px!important;background:linear-gradient(#fff2d1,#f7dba5)!important;
+ box-shadow:inset 0 0 0 2px #fff5dc,0 2px 2px #89612f33!important;
+}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating-empty-icon{grid-column:1;grid-row:1/span 2;width:100%!important;height:clamp(48px,15vw,70px)!important;margin:0!important;background-size:contain!important}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating-empty h3{grid-column:2;margin:0!important;font-size:clamp(14px,4.2vw,18px)!important}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating-empty p{grid-column:2;margin:0!important;font-size:clamp(11px,3.2vw,14px)!important;line-height:1.3!important}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating-empty button{grid-column:1/-1;margin:5px 0 0!important}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating-form{margin:0!important;padding:10px!important;font-size:13px!important}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating-form input{background:#fff1ce!important;border:1px solid #b98c4f!important;color:#553019!important;min-height:40px}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating-form button{margin:4px 0!important}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating-controls{margin:0 auto 4px!important;gap:5px!important;padding:0!important}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating-controls button{min-height:38px!important;font-size:clamp(12px,3.6vw,15px)!important}
+html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating [hidden]{display:none!important}
+@media(max-width:350px){
+ html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating{padding-inline:9px!important}
+ html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating-title{gap:6px}
+ html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating43-podium-seat .rating43-portrait{margin-bottom:-9%}
+ html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating43-list .rating-row,html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating43-own-result{grid-template-columns:23px 33px minmax(0,1fr) minmax(48px,34%)!important;gap:4px!important}
+ html body dialog#makar-premium-rankings.harmony41.harmony42.rating43.makar-category.premium-rating .rating43-advanced-summary{min-height:24px;padding-block:3px}
+}

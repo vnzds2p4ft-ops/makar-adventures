@@ -34,3 +34,5 @@ pkg.scripts['test:ui-map-43']='node scripts/ui-map-43-regression.mjs';
 const gate='node scripts/ui-map-43-regression.mjs && ';if(!pkg.scripts.prebuild.includes(gate))pkg.scripts.prebuild=gate+pkg.scripts.prebuild;
 fs.writeFileSync(pkgPath,JSON.stringify(pkg,null,2)+'\n');
 console.log('Map Final Polish 4.3: installed with native panorama and saved progress unchanged.');
+
+await import('../ui43-rating/ui-rating-43.mjs');

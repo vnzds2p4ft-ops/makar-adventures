@@ -1,0 +1,47 @@
+[
+  {
+    "name": "avatar-default.webp",
+    "size": 18736,
+    "sha": "90003dd88c8ca44538fbdc8dc00a52dcd0d157b280cf5be2bca04c94f93e16f9"
+  },
+  {
+    "name": "laurel.webp",
+    "size": 16252,
+    "sha": "c0862cdadc9dd1a7685e828eb6b4629391b70f6642e4f4390a753cb1305423ce"
+  },
+  {
+    "name": "podium-bronze.webp",
+    "size": 11138,
+    "sha": "3d162fcc84d24b897059af177b971c8a1e8b59ef164fbd8a2f2d8fd5ba2c97b9"
+  },
+  {
+    "name": "podium-gold.webp",
+    "size": 12630,
+    "sha": "65604a96fa6e005efbb3f14635d4f137d2b0eb5421a28da0c44d0d370b812996"
+  },
+  {
+    "name": "podium-silver.webp",
+    "size": 10570,
+    "sha": "0a738cdb8a9af4ffdc2215fca52f349a4373a5b3abb4e881221d4406edbb9b1b"
+  },
+  {
+    "name": "trophy.webp",
+    "size": 17076,
+    "sha": "212330f7db13b6598dd17191f67064841f3b1634051f241d38b7cffc8fcdafac"
+  },
+  {
+    "name": "wreath-bronze.webp",
+    "size": 19700,
+    "sha": "4692515b929daf7998c0adbd7e453eedd86fa09e8e646cbdeec1df13b389b021"
+  },
+  {
+    "name": "wreath-gold.webp",
+    "size": 19442,
+    "sha": "d144cde637d72233d8e8d190101e24e4eaa0c019ec1cac58c9e05592fee64012"
+  },
+  {
+    "name": "wreath-silver.webp",
+    "size": 17258,
+    "sha": "954f515b1e7c1d7b434f567b88d06cd8e8e50ac56dda819251f8677dfa85e819"
+  }
+]
