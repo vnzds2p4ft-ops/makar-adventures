@@ -87,7 +87,11 @@ edit('public/atlantis-j-review/atlantis-home.mjs',s=>{
  return s;
 });
 edit('src/match3/Match3Piece.ts',s=>replace(s,"this.image.tint = opts.name.startsWith('piece-') ? 0xffffff : phoenixTint(opts.name);","this.image.tint = opts.name.startsWith('piece-') ? 0xf0f0f0 : phoenixTint(opts.name);"));
-edit('src/ui/TilePolish.ts',s=>replace(s,'alpha: Math.min(.46, p.alpha * 1.28), height: Math.min(.24, p.height * 1.04)','alpha: Math.min(.46, p.alpha * 1.34), height: Math.min(.24, p.height * 1.12), y: Math.min(.45, p.y+.025)'));
+// 4.2.1: apply to the actual VFX 2.4 shadow profile, not the obsolete fixture.
+// Preserve stronger bonus shadows and reduce only normal-chip opacity slightly.
+edit('src/ui/TilePolish.ts',s=>replace(s,'return { ...p, alpha: Math.min(.64, p.alpha * (name.startsWith("piece-")?1.82:1.55)), height: Math.min(.27,p.height*1.12) };','return name.startsWith("piece-") ? { ...p, alpha: Math.min(.60, p.alpha * 1.72), height: Math.min(.27,p.height*1.12), y: Math.min(.45,p.y+.025) } : { ...p, alpha: Math.min(.64,p.alpha*1.55), height: Math.min(.27,p.height*1.12) };'));
+edit('scripts/tile-polish-regression.cjs',s=>replace(s,'assert.ok(tileShadowProfile("special-row").alpha>.40,"more visible bonus contact shadow");','assert.ok(tileShadowProfile("special-row").alpha>.40,"more visible bonus contact shadow");\nassert.ok(Math.abs(tileShadowProfile("special-row").alpha-.31*1.55)<1e-9,"4.2.1 preserves approved bonus shadow");\nassert.ok(tileShadowProfile("piece-dragon").alpha>.50&&tileShadowProfile("piece-dragon").alpha<=.60,"4.2.1 keeps normal shadow visible and bounded");'));
+
 edit('src/ui/BoardVisualStyle.ts',s=>replace(s,"if (name.startsWith('piece-')) return 1.055;","if (name.startsWith('piece-')) return 1.025;"));
 edit('scripts/premium673-regression.cjs',s=>replace(s,"pieceArtScale(name)===1.055","pieceArtScale(name)===1.025"));
 put('scripts/ui-harmony-42-regression.mjs',`import assert from 'node:assert/strict';
