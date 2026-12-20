@@ -5,7 +5,7 @@ import {geometry} from '../public/atlantis-j-review/atlantis-home.mjs';
 import {home43Layout,dock48Height} from '../public/atlantis-j-review/home-43-layout.mjs';
 import {hudSkin51,drawTopHud51} from '../public/atlantis-j-review/home-top-51.mjs';
 const dir='public/author-ui-harmony/home43/';
-for(const [f,w,h,hash] of [['wallet-51.png',1130,176,'7643cb4a2b73858f92894a143d888114ef7ac726336e32c6011ebcef382a7c61'],['avatar-frame-51.png',248,248,'d54c335da724d9e6d8d9e93598987622bbbbd5ca21809b956421703cf0eecace'],['settings-51.png',144,144,'0ba9d25f0a8356e1ffd0d54fb47277f533a6a565470f4ce74f7e7ba7f224038d']]){
+for(const [f,w,h,hash] of [['wallet-51.png',1130,176,'d8e8e87b2f3e4e36c058aa5fb2fbeec1ee17ceb53025d52a3c702a719dd53c83'],['avatar-frame-51.png',248,248,'858de2cee9640fd535b329fd9b47e2c077ddbf6f0ff1ede3487f40af63b0b6da'],['settings-51.png',144,144,'70ca54596af88de078afdcc8b3fce4969ee58ba2c85861612e0162c5a1183200']]){
  const b=fs.readFileSync(dir+f);assert.equal(b.subarray(1,4).toString(),'PNG');assert.equal(b.readUInt32BE(16),w);assert.equal(b.readUInt32BE(20),h);assert.equal(b[25],6,'RGBA PNG');assert.equal(createHash('sha256').update(b).digest('hex'),hash);
 }
 for(const [w,h,t,b] of [[320,568,20,0],[375,667,20,0],[377,818,0,0],[390,844,47,34],[430,932,59,34],[393,852,59,34],[390,700,47,34],[414,736,20,0],[320,586,47,34]]){

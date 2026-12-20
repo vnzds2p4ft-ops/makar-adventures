@@ -7,6 +7,7 @@ const dir='public/atlantis-j-review/',artDir='public/author-ui-harmony/home43/',
 function edit(f,fn){const s=read(f);if(s.includes(marker))return;const next=fn(s);if(next===s)throw Error('Home Top 5.1: no changes '+f);write(f,next+'\n'+marker+'\n');}
 function replace(s,a,b){if(!s.includes(a))throw Error('Home Top 5.1: missing anchor '+a.slice(0,120));return s.replace(a,b);}
 function range(s,a,b,repl){const x=s.indexOf(a),y=s.indexOf(b,x+a.length);if(x<0||y<0)throw Error('Home Top 5.1: missing block '+a);return s.slice(0,x)+repl+s.slice(y);}
+fs.copyFileSync(path.join(here,'material-finish-521.mjs'),path.join(base,dir,'material-finish-521.mjs'));
 fs.copyFileSync(path.join(here,'home-top-51.mjs'),path.join(base,dir,'home-top-51.mjs'));
 for(const file of ['wallet-51.png','avatar-frame-51.png','settings-51.png'])fs.copyFileSync(path.join(here,file),path.join(base,artDir,file));
 edit(dir+'home-43-layout.mjs',s=>{
