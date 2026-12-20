@@ -34,3 +34,5 @@ edit('scripts/puzzle-palette-49-regression.mjs',s=>{
 fs.copyFileSync(path.join(here,'puzzle-grid-50-regression.mjs'),path.join(base,'scripts/puzzle-grid-50-regression.mjs'));
 const f='package.json',p=JSON.parse(read(f)),gate='node scripts/puzzle-grid-50-regression.mjs';p.scripts['test:puzzle-grid-50']=gate;if(!p.scripts.prebuild.includes(gate))p.scripts.prebuild=gate+' && '+p.scripts.prebuild;write(f,JSON.stringify(p,null,2)+'\n');
 console.log('Puzzle Grid 5.0: reference tab/profile and direction pattern, low-opacity gold/bronze finish, registered 25/45-cell masks and reward pieces.');
+
+await import('../ui51-home-top/home-top-51-install.mjs');
