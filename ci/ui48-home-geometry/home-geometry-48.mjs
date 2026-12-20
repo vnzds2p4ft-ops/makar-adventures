@@ -91,3 +91,5 @@ edit('scripts/ui-harmony-40-regression.mjs',s=>{
 fs.copyFileSync(path.join(here,'home-geometry-48-regression.mjs'),path.join(base,'scripts/home-geometry-48-regression.mjs'));
 const f='package.json',p=JSON.parse(read(f)),gate='node scripts/home-geometry-48-regression.mjs';p.scripts['test:home-geometry-48']=gate;if(!p.scripts.prebuild.includes(gate))p.scripts.prebuild=gate+' && '+p.scripts.prebuild;write(f,JSON.stringify(p,null,2)+'\n');
 console.log('Home Geometry 4.8: shared wallet, title/progress and actions, common safe-area dock, original chapter assets and mask IDs.');
+
+await import('../ui49-puzzle-palette/puzzle-palette-49-install.mjs');
