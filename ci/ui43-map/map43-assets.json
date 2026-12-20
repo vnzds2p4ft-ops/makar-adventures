@@ -1,0 +1,32 @@
+[
+  {
+    "name": "current.webp",
+    "size": 18898,
+    "sha": "f3c7a8641a800727a5fc675651a913debef30f315fbfa6f79ae8d8935cab7bd5"
+  },
+  {
+    "name": "done.webp",
+    "size": 15944,
+    "sha": "236ecb01b695f38fbb69da03ad8edabfceab8120b5bdc356c90d11db88611e02"
+  },
+  {
+    "name": "lock.webp",
+    "size": 16684,
+    "sha": "71486f47c414aeb4ebe97d9dc133f9bbefed4f75f2b8e5ff038fee6ac9afe9c2"
+  },
+  {
+    "name": "locked.webp",
+    "size": 14660,
+    "sha": "a4846bc6e47d46c0f5a2f9bb59451a7dc51b00d72a42f31716a2981fdcedf0d9"
+  },
+  {
+    "name": "map-active.webp",
+    "size": 21374,
+    "sha": "cfffe863f5c34639764a8d73ba06d850902bf65eb21a0b5113a6b4b6bb9fefb4"
+  },
+  {
+    "name": "star.webp",
+    "size": 14474,
+    "sha": "9758c28ee0e3950dd963044752554f72ef817a4dc9a7647a5280360d64c51ea6"
+  }
+]

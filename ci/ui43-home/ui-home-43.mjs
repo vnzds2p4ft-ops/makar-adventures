@@ -67,3 +67,5 @@ pkg.scripts['test:ui-home-43']='node scripts/ui-home-43-regression.mjs';
 const gate='node scripts/ui-home-43-regression.mjs && ';if(!pkg.scripts.prebuild.includes(gate))pkg.scripts.prebuild=gate+pkg.scripts.prebuild;
 fs.writeFileSync(pkgPath,JSON.stringify(pkg,null,2)+'\n');
 console.log('Home Final Polish 4.3: installed without category, map or gameplay changes.');
+
+await import('../ui43-map/ui-map-43.mjs');
