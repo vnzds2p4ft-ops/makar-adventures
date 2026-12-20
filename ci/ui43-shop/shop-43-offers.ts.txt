@@ -1,0 +1,31 @@
+    function offers(){
+        const featured=el('article','shop-featured shop43-featured',body);
+        picture(featured,'featured-chest');
+        const content=el('div','shop-card-info',featured);
+        el('h3','',content,'Набор сокровищ');
+        button(content,'Предложения',()=>showTab('lives'),'shop-button shop-buy shop43-gold');
+        const quick=el('section','shop43-quick',body);
+        quick.setAttribute('aria-label','Каталог магазина');
+        const items:[ShopTab,string,string][]=[
+            ['chests','Сундуки','shop43-chest'],
+            ['coins','Монеты','shop43-coins'],
+            ['crystals','Кристаллы','shop43-crystals'],
+        ];
+        for(const [id,title,art] of items){
+            const item=el('article','shop43-product',quick);
+            picture(item,art,'shop43-product-art');
+            el('h3','',item,title);
+            const b=button(item,'Смотреть',()=>showTab(id),'shop-button shop-buy');
+            b.setAttribute('aria-label',title+' — смотреть');
+        }
+        el('p','shop43-payment-note',body,'Платные наборы появятся после подключения покупок.');
+        sectionTitle('Наборы');
+        for(const [name,art] of [['Супер-набор','super'],['Эпический набор','epic'],['Легендарный набор','legendary']]){
+            const {info,row}=card(name,art);
+            row.classList.add('harmony41-pack');
+            el('p','shop-muted',info,'Будущее предложение');
+            button(info,'Скоро',()=>{},'shop-button').disabled=true;
+        }
+        daily();
+        lives();
+    }

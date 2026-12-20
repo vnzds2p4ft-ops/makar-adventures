@@ -1,0 +1,115 @@
+/* Shop Final Polish 4.3 — reference shop, no changes to economy rules. */
+html body dialog#makar-premium-shop.harmony41.harmony42.shop43.makar-category.premium-shop{
+ --shop43-ink:#553019;
+ background:#f4d9a3 url('./author-ui-harmony/parchment-41.webp') center top/100% 100% no-repeat!important;
+ color:var(--shop43-ink)!important;gap:6px!important;
+ padding-inline:clamp(10px,3.4vw,18px)!important;
+ padding-bottom:calc(var(--author-shared-dock-height,72px) + max(16px,env(safe-area-inset-bottom,0px)))!important;
+ scroll-padding-bottom:calc(var(--author-shared-dock-height,72px) + 16px)!important;
+ overflow-x:hidden!important;
+}
+html body dialog#makar-premium-shop.harmony41.harmony42.shop43.makar-category.premium-shop>*{width:100%;max-width:510px;margin-inline:auto!important}
+html body dialog#makar-premium-shop.harmony41.harmony42.shop43.makar-category.premium-shop .shop-wallet{
+ max-width:470px!important;width:100%!important;height:clamp(46px,13vw,61px)!important;min-height:0!important;
+ grid-template-columns:clamp(44px,13.1vw,60px) 1.12fr .82fr 1fr!important;
+ padding:0 9px 0 3px!important;gap:3px!important;background:url('./author-ui-harmony/home43/wallet-43.webp') center/100% 88% no-repeat!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;margin:0 auto!important;
+}
+html body dialog#makar-premium-shop.harmony41.harmony42.shop43.makar-category.premium-shop .harmony41-avatar{width:100%!important;height:100%!important;transform:scale(1.08);z-index:2}
+html body dialog#makar-premium-shop.harmony41.harmony42.shop43.makar-category.premium-shop .shop-resource{
+ height:66%!important;min-height:0!important;border-radius:999px!important;border:1px solid #bb7b3d66!important;
+ background:#371b0c66!important;box-shadow:inset 0 1px 2px #2c130b66!important;
+}
+html body dialog#makar-premium-shop.harmony41.harmony42.shop43.makar-category.premium-shop .shop-resource[data-resource=star]{display:none!important}
+html body dialog#makar-premium-shop.harmony41.harmony42.shop43.makar-category.premium-shop .shop-resource-icon{width:clamp(23px,6.3vw,30px)!important;height:clamp(23px,6.3vw,30px)!important}
+html body dialog#makar-premium-shop.harmony41.harmony42.shop43.makar-category.premium-shop .shop-resource strong{font-size:clamp(11px,3.8vw,18px)!important;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+html body dialog#makar-premium-shop.harmony41.harmony42.shop43.makar-category.premium-shop .shop-header{display:flex!important;align-items:center!important;justify-content:center!important;margin:0 auto!important;padding:8px 0 2px!important}
+html body dialog#makar-premium-shop.harmony41.harmony42.shop43.makar-category.premium-shop .shop-sr{
+ display:flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;
+ font-size:clamp(26px,7.8vw,37px)!important;line-height:1.08!important;color:#553019!important;
+}
+html body dialog#makar-premium-shop.harmony41.harmony42.shop43.makar-category.premium-shop .shop-sr::before{
+ position:static!important;display:block!important;content:''!important;flex:none;
+ width:clamp(37px,12vw,54px)!important;height:clamp(40px,12vw,54px)!important;margin:0!important;
+ background:url('./author-ui-harmony/home43/shop-43.webp') center/contain no-repeat!important;
+}
+html body dialog#makar-premium-shop.harmony41.harmony42.shop43.makar-category.premium-shop .shop-sr::after{content:none!important}
+html body dialog#makar-premium-shop.harmony41.harmony42.shop43.makar-category.premium-shop .shop-life-note{
+ color:#71441b!important;text-shadow:none!important;margin:0 auto 2px!important;padding:0!important;font-size:clamp(9px,2.7vw,12px)!important;
+}
+html body dialog#makar-premium-shop.harmony41.harmony42.shop43.makar-category.premium-shop .shop-tabs{
+ display:grid!important;grid-template-columns:minmax(0,.95fr) minmax(0,1fr) minmax(0,1.16fr) minmax(0,.87fr) minmax(0,1fr)!important;
+ gap:1px!important;margin:3px auto 6px!important;padding:3px!important;border:1px solid #d0a05b!important;border-radius:16px!important;
+ background:linear-gradient(#fff2d1,#e7bf80)!important;box-shadow:inset 0 0 0 2px #fff5d8,0 2px 2px #8d612c40!important;
+}
+html body dialog#makar-premium-shop.harmony41.harmony42.shop43.makar-category.premium-shop .shop-tab{
+ display:grid!important;place-items:center!important;min-height:clamp(39px,11vw,51px)!important;
+ padding:3px 1px!important;min-width:0!important;gap:0!important;
+ border:1px solid #c9954d!important;border-image:none!important;border-radius:13px!important;
+ background:linear-gradient(#fff3d6,#f5d7a3)!important;color:#553019!important;
+ box-shadow:inset 0 1px #fff9e2,inset 0 -2px #c99b6650,0 1px 2px #7c4a2d30!important;
+ text-shadow:0 1px #fff5de!important;font-size:clamp(9px,3vw,15px)!important;line-height:1.1!important;
+}
+html body dialog#makar-premium-shop.harmony41.harmony42.shop43.makar-category.premium-shop .shop-tab-icon{display:none!important}
+html body dialog#makar-premium-shop.harmony41.harmony42.shop43.makar-category.premium-shop .shop-tab[aria-pressed=true]{
+ background:linear-gradient(#ffe78b,#ffc538 48%,#e4a022)!important;border:1px solid #bc7815!important;
+ box-shadow:inset 0 0 0 2px #fff0a4,inset 0 -3px #ba790d55,0 1px 3px #99601955!important;
+}
+html body dialog#makar-premium-shop.harmony41.harmony42.shop43.makar-category.premium-shop .shop-content{gap:9px!important;max-width:510px;margin:0 auto!important}
+html body dialog#makar-premium-shop.harmony41.harmony42.shop43.makar-category.premium-shop .shop43-featured{
+ display:flex!important;position:relative!important;align-items:center!important;justify-content:flex-end!important;
+ width:100%!important;aspect-ratio:1.5/1!important;min-height:0!important;height:auto!important;
+ padding:clamp(7px,2.5vw,13px)!important;overflow:hidden!important;
+ border:3px solid #fff0c9!important;border-image:none!important;border-radius:18px!important;
+ background:linear-gradient(90deg,transparent 52%,#07495f25 70%,#063a5145 100%),url('./premium-shop/ui43/hero.webp') center/cover no-repeat!important;
+ box-shadow:0 0 0 1px #bc8d46,0 3px 4px #87592e4d!important;
+}
+html body dialog#makar-premium-shop.harmony41.harmony42.shop43.makar-category.premium-shop .shop43-featured>.shop-card-info{
+ width:48%!important;flex:0 0 48%!important;align-items:center!important;justify-content:space-around!important;align-self:stretch!important;gap:8px!important;padding:5px 0!important;
+}
+html body dialog#makar-premium-shop.harmony41.harmony42.shop43.makar-category.premium-shop .shop43-featured h3{
+ font-size:clamp(19px,6.2vw,31px)!important;color:#fff0c5!important;line-height:1.12!important;
+ text-shadow:0 2px 2px #142f23,0 0 2px #172b23!important;overflow-wrap:normal!important;text-align:center!important;
+}
+html body dialog#makar-premium-shop.harmony41.harmony42.shop43.makar-category.premium-shop .shop43-featured>.shop-art{display:none!important}
+html body dialog#makar-premium-shop.harmony41.harmony42.shop43.makar-category.premium-shop .shop43-quick{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:100%;grid-column:1/-1!important;
+}
+html body dialog#makar-premium-shop.harmony41.harmony42.shop43.makar-category.premium-shop .shop43-product{
+ display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:4px;min-width:0;
+ padding:clamp(5px,1.6vw,9px);background:linear-gradient(145deg,#fff2d0,#f5d9a5);
+ border:1px solid #ca9953;border-radius:17px;box-shadow:inset 0 0 0 2px #fff5dc,0 2px 3px #89612f55;
+ text-align:center;
+}
+html body dialog#makar-premium-shop.harmony41.harmony42.shop43.makar-category.premium-shop .shop43-product-art{
+ width:100%;aspect-ratio:1/1;max-height:clamp(76px,25vw,125px);object-fit:contain;display:block;
+}
+html body dialog#makar-premium-shop.harmony41.harmony42.shop43.makar-category.premium-shop .shop43-product h3{
+ display:grid;place-items:center;min-height:2.1em;margin:0!important;color:#553019!important;
+ font-size:clamp(12px,4vw,19px)!important;line-height:1.12!important;overflow-wrap:anywhere!important;
+}
+html body dialog#makar-premium-shop.harmony41.harmony42.shop43.makar-category.premium-shop .shop43-product .shop-button{
+ width:100%!important;min-height:36px!important;height:auto!important;padding:5px 2px!important;font-size:clamp(10px,3.2vw,14px)!important;
+ border:2px solid #f8d277!important;border-image:none!important;border-radius:17px!important;
+ background:linear-gradient(#28b99d,#087c70 65%,#07584f)!important;color:#fff5dd!important;
+ box-shadow:inset 0 1px #baf2cd,0 2px 2px #88592a45!important;text-shadow:0 1px 2px #1c5348!important;
+}
+html body dialog#makar-premium-shop.harmony41.harmony42.shop43.makar-category.premium-shop .shop43-featured .shop43-gold{
+ width:100%!important;min-height:clamp(40px,12vw,58px)!important;padding:5px 3px!important;
+ border:2px solid #bc7815!important;border-image:none!important;border-radius:22px!important;
+ background:linear-gradient(#ffe98f,#ffc22c 48%,#e7a51e)!important;color:#553019!important;
+ box-shadow:inset 0 0 0 2px #fff0a4,0 3px 3px #5a3c2155!important;
+ text-shadow:0 1px #fff2b4!important;font-size:clamp(12px,4.1vw,20px)!important;
+}
+html body dialog#makar-premium-shop.harmony41.harmony42.shop43.makar-category.premium-shop .shop43-payment-note{
+ font:600 clamp(10px,2.9vw,13px)/1.3 var(--makar-reading-font,system-ui);text-align:center;color:#81552b;max-width:100%;grid-column:1/-1!important;
+}
+html body dialog#makar-premium-shop.harmony41.harmony42.shop43.makar-category.premium-shop .shop-section-title{max-width:100%!important;margin:3px auto 0!important}
+html body dialog#makar-premium-shop.harmony41.harmony42.shop43.makar-category.premium-shop .shop-card{border-radius:15px!important;background:linear-gradient(145deg,#fff2d0,#f5d9a5)!important;border:1px solid #c99550!important;box-shadow:inset 0 0 0 2px #fff5dc,0 2px 2px #89612f44!important}
+html body dialog#makar-premium-shop.harmony41.harmony42.shop43.makar-category.premium-shop :is(.shop-button,.shop-tab):focus-visible{outline:2px solid #0b7269!important;outline-offset:2px!important}
+html body dialog#makar-premium-shop.harmony41.harmony42.shop43.makar-category.premium-shop [hidden]{display:none!important}
+@media(max-width:350px){
+ html body dialog#makar-premium-shop.harmony41.harmony42.shop43.makar-category.premium-shop{padding-inline:9px!important}
+ html body dialog#makar-premium-shop.harmony41.harmony42.shop43.makar-category.premium-shop .shop43-quick{gap:4px}
+ html body dialog#makar-premium-shop.harmony41.harmony42.shop43.makar-category.premium-shop .shop43-product{padding:5px 3px}
+}

@@ -1,0 +1,30 @@
+[
+  {
+    "name": "chest.webp",
+    "size": 25108,
+    "sha": "c08e41c5602650c5b31bfb1829d6509f7f81a1ce7e280f3104ea149f46a68215"
+  },
+  {
+    "name": "coins.webp",
+    "size": 20058,
+    "sha": "f390c30834c3ba37bb8d5d499e9889a9ef83bd1c4ed40ae919afae61e6cdf0d0"
+  },
+  {
+    "name": "crystals.webp",
+    "size": 19230,
+    "sha": "5f794a81a106f19d25aab83d0da221b1de03c6b0eaa365d909c9a120ec1d888e"
+  },
+  {
+    "name": "hero.webp",
+    "size": 195296,
+    "sha": "514f10d50eb888a778612ae80d26047f9001249d184c04a862cc1d6150dd336a",
+    "parts": [
+      "hero-00",
+      "hero-01",
+      "hero-02",
+      "hero-03",
+      "hero-04",
+      "hero-05"
+    ]
+  }
+]

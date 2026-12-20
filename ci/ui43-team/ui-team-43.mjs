@@ -27,3 +27,5 @@ pkg.scripts['test:ui-team-43']='node scripts/ui-team-43-regression.cjs';
 const gate='node scripts/ui-team-43-regression.cjs && ';if(!pkg.scripts.prebuild.includes(gate))pkg.scripts.prebuild=gate+pkg.scripts.prebuild;
 fs.writeFileSync(pkgPath,JSON.stringify(pkg,null,2)+'\n');
 console.log('Team Final Polish 4.3: reference campsite, stable crest defaults and verified team operations.');
+
+await import('../ui43-shop/ui-shop-43.mjs');
