@@ -1,0 +1,7 @@
+/* Internal map return is not a fresh game launch. Keep the existing progress
+   and recovery controls, but don't reload the full-screen illustrated splash. */
+html.makar-map-return :is(#startup-loading,#makar-launch-cover){
+ background:#173c32!important;background-image:none!important;
+}
+html.makar-map-return :is(#startup-loading,#makar-launch-cover)::before{content:none!important;background:none!important}
+html.makar-map-return :is(#startup-loading,#makar-launch-cover) .launch-progress{top:50%!important;bottom:auto!important;transform:translate(-50%,-50%)!important}

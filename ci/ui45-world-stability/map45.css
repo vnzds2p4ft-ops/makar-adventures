@@ -1,0 +1,13 @@
+/* The stand-alone map remains completely functional before and after 30. */
+body.author-map-active .author-map-stage[data-world="jungle"] .author-map-simple{
+ background:linear-gradient(180deg,#113d2d70,#143e33b5),url('../adventure-art/jungle.webp') center top/cover no-repeat!important;
+}
+body.author-map-active .author-map-stage[data-world="safari"] .author-map-simple{
+ background:linear-gradient(180deg,#6f421c60,#4e331db0),url('../author-ui-harmony/world45/safari-bg.png') center top/cover no-repeat!important;
+}
+body.author-map-active .author-map-shell:has(.author-map-stage[data-world="jungle"]){
+ background:#235143 url('../adventure-art/jungle.webp') center top/100% auto no-repeat!important;
+}
+body.author-map-active .author-map-shell:has(.author-map-stage[data-world="safari"]){
+ background:#704a29 url('../author-ui-harmony/world45/safari-bg.png') center top/100% auto no-repeat!important;
+}

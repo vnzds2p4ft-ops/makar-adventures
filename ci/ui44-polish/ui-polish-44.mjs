@@ -65,3 +65,5 @@ pkg.scripts['test:ui-polish-44']=gate;
 if(!pkg.scripts.prebuild.includes(gate))pkg.scripts.prebuild=gate+' && '+pkg.scripts.prebuild;
 fs.writeFileSync(f,JSON.stringify(pkg,null,2)+'\n');
 console.log('UI Polish 4.4: single reference dock, bounded shared surface lighting and existing later-world paintings.');
+
+await import('../ui45-world-stability/world-stability-45.mjs');
