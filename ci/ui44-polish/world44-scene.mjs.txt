@@ -1,0 +1,30 @@
+ function drawWorld44Scene(c,geo,lay){
+   const artTop=lay.progressY+51,artHeight=Math.max(1,lay.sceneEnd-artTop);
+   // A colored foliage header keeps the new title readable; the painting begins
+   // below progress so no wallet or ribbon obscures Makar's face.
+   c.drawImage(worldPainting,0,0,worldPainting.width,worldPainting.height*.105,0,0,W,artTop);
+   const shade=c.createLinearGradient(0,0,0,artTop);shade.addColorStop(0,'#173d3280');shade.addColorStop(1,'#31594336');c.fillStyle=shade;c.fillRect(0,0,W,artTop);
+   // Contain the whole painting, so even on small phones every region can appear.
+   // Extend the edge foliage into the side gutters rather than cropping the painting.
+   const k=Math.min(W/worldPainting.width,artHeight/worldPainting.height);
+   const iw=worldPainting.width*k,ih=worldPainting.height*k,dx=(W-iw)/2,dy=artTop+(artHeight-ih)/2;
+   const crop=cover43Dimensions(worldGray.canvas.width,worldGray.canvas.height,W,artHeight);
+   c.save();c.filter='blur(14px)';c.drawImage(worldGray.canvas,...crop,0,artTop,W,artHeight);c.restore();
+   c.fillStyle='#1c2a2460';c.fillRect(0,artTop,W,artHeight);
+   c.drawImage(worldGray.canvas,dx,dy,iw,ih);
+   const regions=Array.isArray(state.worldRegions)?state.worldRegions:[];
+   c.save();c.beginPath();c.rect(dx,dy,iw,ih);c.clip();c.beginPath();
+   for(const id of regions){
+     const polygon=worldPolygons[id];if(!polygon?.length)continue;
+     polygon.forEach((p,i)=>{const x=dx+p.x*iw,y=dy+p.y*ih;i===0?c.moveTo(x,y):c.lineTo(x,y);});
+     c.closePath();
+   }
+   if(regions.length){c.clip();c.drawImage(worldPainting,dx,dy,iw,ih);}
+   c.restore();
+   const panelH=geo.logicalHeight-lay.panelTop;
+   c.fillStyle='#eecf93';c.fillRect(0,lay.panelTop,W,panelH);
+   if(h43.parchment){
+     const sh=Math.min(h43.parchment.height,panelH*h43.parchment.width/W);
+     c.drawImage(h43.parchment,0,h43.parchment.height-sh,h43.parchment.width,sh,0,lay.panelTop,W,panelH);
+   }
+ }

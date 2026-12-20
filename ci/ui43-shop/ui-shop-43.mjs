@@ -34,3 +34,5 @@ const gate='node scripts/ui-shop-43-regression.cjs && ';if(!pkg.scripts.prebuild
 const outputGate='node scripts/ui-shop-43-live-output.mjs';if(!pkg.scripts['test:build-output'].includes(outputGate))pkg.scripts['test:build-output']+=' && '+outputGate;
 fs.writeFileSync(pkgPath,JSON.stringify(pkg,null,2)+'\n');
 console.log('Shop Final Polish 4.3: Atlantis treasure scene, real catalog shortcuts, preserved economy and transaction safeguards.');
+
+await import('../ui44-polish/ui-polish-44.mjs');
