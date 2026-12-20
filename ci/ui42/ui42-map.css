@@ -1,0 +1,21 @@
+/* One image, one original pixel aspect ratio, no row warp or transition canvas. */
+.author-map-stage > .author-map-panorama-route{
+ position:relative!important;display:block!important;width:100%!important;aspect-ratio:724/4304!important;
+ margin:0!important;padding:0!important;overflow:visible!important;background:#0e787e!important;
+}
+.author-map-stage .author-map-panorama-route > .author-map-panorama{
+ display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ max-width:none!important;max-height:none!important;object-fit:contain!important;border:0!important;filter:none!important;box-shadow:none!important;margin:0!important;pointer-events:none!important;
+}
+body.author-map-active .author-map-shell .author-map-hud{
+ background:url('../atlantis-j-review/assets/Author_UI_2_3/nav-seat.webp') center/100% 100% no-repeat!important;
+ border:0!important;padding:4px 7px!important;box-shadow:0 2px 3px #6337114d!important;
+}
+body.author-map-active .author-map-shell .author-map-resource{background:linear-gradient(#482717c9,#39210fd9)!important;border-color:#d19b55!important}
+body.author-map-active .author-map-shell .author-map-jump{box-shadow:0 3px 2px #214d46aa,inset 0 1px #aaead7,inset 0 -3px #004f5360!important}
+body.author-map-active .author-map-shell h1.author-map-title{
+ background:transparent url('../author-ui-harmony/ribbon-42.webp') center/100% 100% no-repeat!important;
+ border:0!important;box-shadow:none!important;padding:3px 22px!important;
+}
+body.author-map-active .author-map-shell h1.author-map-title::before,
+body.author-map-active .author-map-shell h1.author-map-title::after{display:none!important}

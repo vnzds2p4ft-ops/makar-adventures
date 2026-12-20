@@ -165,3 +165,5 @@ console.log('UI Harmony 4.1: all 11 interactive areas fit five phone sizes; art 
 `);
 const pkgPath=path.join(base,'package.json'),pkg=JSON.parse(fs.readFileSync(pkgPath,'utf8'));pkg.scripts['test:ui-harmony-41']='node scripts/ui-harmony-41-regression.mjs';const gate='node scripts/ui-harmony-41-regression.mjs && ';if(!pkg.scripts.prebuild.includes(gate))pkg.scripts.prebuild=gate+pkg.scripts.prebuild;fs.writeFileSync(pkgPath,JSON.stringify(pkg,null,2)+'\n');
 console.log('UI Harmony 4.1 installed.');
+
+await import('./ui42/ui-harmony-42.mjs');
