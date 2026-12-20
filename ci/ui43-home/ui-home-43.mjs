@@ -42,17 +42,7 @@ edit('public/atlantis-j-review/atlantis-home.mjs',s=>{
  s=replace(s,' if(lay41){drawHarmony41Hud(ctx,lay41,d);drawHarmony41Actions(ctx,lay41,variant);}',' if(lay41){if(home43Ready){harmony43Wallet(ctx,lay41,d);harmony43Actions(ctx,lay41,variant);}else{drawHarmony41Hud(ctx,lay41,d);drawHarmony41Actions(ctx,lay41,variant);}}');
  return s;
 });
-edit('src/ui/AtlantisLiveHome.ts',s=>{
- s=replace(s,'private rewardHud?:{scale:number;topShift:number};','private rewardHud?:{scale:number;topShift:number;hits:Hit[]};');
- s=replace(s,'const {scale,topShift}=this.rewardHud,w=this.puzzleViewW,h=this.puzzleViewH;','const {scale,topShift,hits}=this.rewardHud,w=this.puzzleViewW,h=this.puzzleViewH;');
- s=replace(s,'const targets={coins:pos(163,199),crystals:pos(490,199),lives:pos(339,199),stars:pos(73,199)};',`const hudPoint=(name:string,x:number,y:number)=>{const hit=hits.find(item=>item.name===name);if(!hit)return pos(x,y);const [bx,by,bw,bh]=hit.box;return {x:left+(bx+(name==='avatar'?bw*.5:Math.min(32,bw*.5)))*scale*sx,y:top+(by+bh*.5)*scale*sy};};
-            const targets={coins:hudPoint('coins',163,199),crystals:hudPoint('gems',490,199),lives:hudPoint('lives',339,199),stars:hudPoint('avatar',73,199)};`);
- s=replace(s,'this.rewardHud={scale:geometry.scale,topShift:geometry.topShift};','this.rewardHud={scale:geometry.scale,topShift:geometry.topShift,hits:this.game.hitBoxes()};');
- // Early versions added a duplicate hit target at legacy coordinates.
- const old="boxes.push({name:'gallery',box:[172,241+geometry.topShift,365,109]});";
- if(!s.includes("if(!boxes.some(hit=>hit.name==='gallery'))")&&s.includes(old))s=replace(s,old,"if(!boxes.some(hit=>hit.name==='gallery'))"+old);
- return s;
-});
+// UI 4.1 already derives reward endpoints and gallery hitboxes from the live layout. Keep it unchanged.
 edit('scripts/ui-harmony-40-regression.mjs',s=>{
  // Exercise new calendar as well as the old optional icon when the new art fails.
  s=replace(s,'let failIcon=false;','let failIcon=false,failScene=false;');
