@@ -1,0 +1,35 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),ts=require(process.env.TYPESCRIPT_PATH||'typescript');
+require.extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,f);
+let location=new URL('https://makar-adventures-beta-6.onrender.com/?qaLevel=151&qaPlay=1');
+global.location=location;global.history={state:null,replaceState(_a,_b,u){global.location=new URL(u);}};
+const real=new Map([['makar.chapter1.unlocked','2'],['makar.chapter1.completed','[1]'],['makar.campaign.completed.v2','[1]'],['makar.economy.v1',JSON.stringify({coins:6320,lives:5,crystals:2,bestStars:{1:3}})]]);
+global.localStorage={getItem:key=>real.get(key)??null,setItem:(key,v)=>real.set(key,v)};
+const before=JSON.stringify([...real]);
+const D=require('../src/match3/DevelopmentPlaytest.ts'),P=require('../src/match3/PaintingAdventure.ts'),C=require('../src/match3/Campaign.ts'),{Economy,ECONOMY_KEY}=require('../src/match3/Economy.ts');
+assert(D.playtestActive());assert.equal(D.playtestLevel(),151);assert.equal(D.playtestMax,200);
+assert.deepEqual(D.playtestChapters.map(c=>[c.first,c.last]),[[1,30],[31,60],[61,90],[91,120],[121,150],[151,200]]);
+assert.equal(D.consumePlaytestStart(),true);assert(!global.location.searchParams.has('qaPlay'));
+assert.equal(D.previewCompletedCount(C.completedCount()),150);assert.equal(P.paintingState(D.previewCompletedCount(C.completedCount())).chapter,5);
+assert.equal(C.completedCount(),1);assert.equal(C.unlockedLevel(),2);
+for(let n=1;n<=200;n++){
+ assert.equal(D.validPlaytestLevel(n),n);C.chooseLevel(n);const spec=C.selectedLevel();
+ assert.equal(spec.id,n);assert(spec.moves>0);assert(spec.goals.length===2);
+ if(n<=C.campaignSize)assert.deepEqual(spec,C.campaignLevel(n));
+}
+for(const v of [0,201,1.5,'',null,'1e2','NaN',Infinity])assert.equal(D.validPlaytestLevel(v),undefined);
+const wallet=new Economy(D.isolatedWallet(global.localStorage,ECONOMY_KEY),()=>12345678);
+assert.equal(wallet.snapshot().coins,6320);
+const a=wallet.begin(0);assert(a.practice&&!a.reserved);assert(wallet.buyContinue(a,1));
+assert.equal(wallet.finish(a,true,{difficulty:'hard',first:true,stars:3,chapter:false}),undefined);
+assert.equal(wallet.snapshot().coins,6320);assert.equal(wallet.snapshot().lives,5);
+const b=wallet.begin(0);wallet.finish(b,false);assert.equal(wallet.snapshot().lives,5);
+assert(wallet.buy('unlimited15'));assert.equal(wallet.snapshot().coins,6070);assert.equal(JSON.stringify([...real]),before);
+C.unlockAfter(2);assert.equal(C.completedCount(),1);assert.equal(JSON.stringify([...real]),before);
+assert(D.advancePlaytest(151));assert.equal(D.playtestLevel(),152);assert.equal(D.previewCompletedCount(1),151);assert.equal(global.location.searchParams.get('qaLevel'),'152');
+assert.equal(D.advancePlaytest(150),false);
+const clean=D.playtestUrl('https://makar-adventures-beta-6.onrender.com/?game&qaLevel=152&practice=1&qaPlay=1',undefined);assert.equal(clean.search,'');
+const jump=D.playtestUrl(clean.href,30,true);assert.equal(jump.searchParams.get('qaLevel'),'30');assert.equal(jump.searchParams.get('qaPlay'),'1');
+global.location=new URL('https://example.com/?qaLevel=200');
+delete require.cache[require.resolve('../src/match3/DevelopmentPlaytest.ts')];
+const prod=require('../src/match3/DevelopmentPlaytest.ts');assert(!prod.playtestAvailable());assert(!prod.playtestActive());assert.equal(prod.previewCompletedCount(6),6);
+console.log('Development Playtest 5.2.2: all 200 addresses, six chapters, 100 exact levels, isolated wallet/boosters and campaign, safe normal-mode route.');

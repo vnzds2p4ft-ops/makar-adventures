@@ -27,3 +27,4 @@ edit('scripts/ui-harmony-40-regression.mjs',s=>replace(s,"'calendar-43.webp','wa
 fs.copyFileSync(path.join(here,'chapter-progress-52-regression.mjs'),path.join(base,'scripts/chapter-progress-52-regression.mjs'));
 const f='package.json',p=JSON.parse(read(f)),gate='node scripts/chapter-progress-52-regression.mjs';p.scripts['test:chapter-progress-52']=gate;if(!p.scripts.prebuild.includes(gate))p.scripts.prebuild=gate+' && '+p.scripts.prebuild;write(f,JSON.stringify(p,null,2)+'\n');
 console.log('Chapter Progress 5.2: short/long names safely fitted, parchment ribbon, single recessed green progress capsule.');
+await import('../qa522-playtest/playtest-522-install.mjs');
