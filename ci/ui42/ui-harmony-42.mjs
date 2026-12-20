@@ -113,3 +113,6 @@ console.log('UI Harmony 4.2: 30 route markers, intact panorama aspect, exact art
 `);
 const pkgPath=path.join(base,'package.json'),pkg=JSON.parse(fs.readFileSync(pkgPath,'utf8'));pkg.scripts['test:ui-harmony-42']='node scripts/ui-harmony-42-regression.mjs';const gate='node scripts/ui-harmony-42-regression.mjs && ';if(!pkg.scripts.prebuild.includes(gate))pkg.scripts.prebuild=gate+pkg.scripts.prebuild;fs.writeFileSync(pkgPath,JSON.stringify(pkg,null,2)+'\n');
 console.log('UI Harmony 4.2 installed.');
+
+// Home-only 4.3: manual deployment remains disabled.
+await import('../ui43-home/ui-home-43.mjs');

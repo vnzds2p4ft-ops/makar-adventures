@@ -1,0 +1,46 @@
+/* Home only: the reference uses a single walnut strip, small sculpted gold icons
+   and an enlarged, illuminated active Home seat. Other tabs are untouched. */
+@media(orientation:portrait){
+ html.golden-immersive:has(#makar-shared-dock[data-active="2"]:not([hidden])){background:#266a8e!important}
+ html.golden-immersive:has(#makar-shared-dock[data-active="2"]:not([hidden])) #makar-viewport-backdrop{
+   background:#266a8e url('./author-ui-harmony/home43/scene-43.webp') center top/cover no-repeat!important;
+ }
+ html body #makar-shared-dock.harmony41-dock.harmony41-dock.harmony42-dock[data-active="2"]{
+   background:linear-gradient(#895130,#542b15)!important;
+   box-shadow:0 -1px 0 #edbd73!important;
+ }
+ html body #makar-shared-dock.harmony41-dock.harmony41-dock.harmony42-dock[data-active="2"] .makar-dock-inner::before{
+   content:""!important;background:linear-gradient(180deg,#9a6038 0%,#804522 11%,#653419 64%,#45220e 100%)!important;
+   border:0!important;border-top:2px solid #ecc27c!important;border-radius:0!important;box-shadow:inset 0 1px #b67643!important;
+ }
+ html body #makar-shared-dock.harmony41-dock.harmony41-dock.harmony42-dock[data-active="2"] .makar-dock-slots{
+   inset:5px 6px 8px!important;background:none!important;box-shadow:none!important;
+ }
+ html body #makar-shared-dock.harmony41-dock.harmony41-dock.harmony42-dock[data-active="2"] .makar-dock-slots .makar-dock-selection{
+   top:-4px!important;bottom:0!important;height:auto!important;border:2px solid #ffda77!important;border-radius:15px!important;
+   background:linear-gradient(155deg,#fff0a4,#fbd15a 22%,#eaa22e 68%,#b87514)!important;
+   box-shadow:inset 0 0 0 2px #fff0af,inset 0 -4px 5px #b06a18,0 0 9px #ffd56e,0 2px 4px #412008!important;filter:none!important;
+ }
+ html body #makar-shared-dock.harmony41-dock.harmony41-dock.harmony42-dock[data-active="2"] .makar-dock-slots .makar-dock-tab{
+   min-height:0!important;border:0!important;background:transparent!important;box-shadow:none!important;
+ }
+ html body #makar-shared-dock.harmony41-dock.harmony41-dock.harmony42-dock[data-active="2"] .makar-dock-slots .makar-dock-tab .makar-dock-icon{
+   top:3px!important;bottom:auto!important;width:min(60%,36px)!important;height:clamp(22px,7.6vw,34px)!important;
+   background-size:contain!important;transform:translateX(-50%)!important;filter:drop-shadow(0 2px 1px #391a0c88)!important;
+ }
+ html body #makar-shared-dock.harmony41-dock.harmony41-dock.harmony42-dock[data-active="2"] .makar-dock-slots .makar-dock-tab[aria-current=page] .makar-dock-icon{
+   top:0!important;width:min(67%,41px)!important;height:clamp(27px,8.8vw,38px)!important;
+ }
+ html body #makar-shared-dock.harmony41-dock.harmony41-dock.harmony42-dock[data-active="2"] .makar-dock-slots .makar-dock-tab .makar-dock-label{
+   bottom:5px!important;font-size:clamp(8px,2.45vw,12px)!important;color:#fff0d2!important;
+   text-shadow:0 1px 2px #3e210a!important;line-height:1.06!important;-webkit-text-stroke:0!important;
+ }
+ html body #makar-shared-dock.harmony41-dock.harmony41-dock.harmony42-dock[data-active="2"] .makar-dock-slots .makar-dock-tab[aria-current=page] .makar-dock-label{
+   color:#59300e!important;text-shadow:0 1px #ffe6a0!important;
+ }
+ html body #makar-shared-dock.harmony41-dock.harmony41-dock.harmony42-dock[data-active="2"] .makar-dock-tab[data-tab="map"] .makar-dock-icon{background-image:url('./author-ui-harmony/home43/map-43.webp')!important;}
+ html body #makar-shared-dock.harmony41-dock.harmony41-dock.harmony42-dock[data-active="2"] .makar-dock-tab[data-tab="rating"] .makar-dock-icon{background-image:url('./author-ui-harmony/home43/rating-43.webp')!important;}
+ html body #makar-shared-dock.harmony41-dock.harmony41-dock.harmony42-dock[data-active="2"] .makar-dock-tab[data-tab="home"] .makar-dock-icon{background-image:url('./author-ui-harmony/home43/home-43.webp')!important;}
+ html body #makar-shared-dock.harmony41-dock.harmony41-dock.harmony42-dock[data-active="2"] .makar-dock-tab[data-tab="team"] .makar-dock-icon{background-image:url('./author-ui-harmony/home43/team-43.webp')!important;}
+ html body #makar-shared-dock.harmony41-dock.harmony41-dock.harmony42-dock[data-active="2"] .makar-dock-tab[data-tab="shop"] .makar-dock-icon{background-image:url('./author-ui-harmony/home43/shop-43.webp')!important;}
+}

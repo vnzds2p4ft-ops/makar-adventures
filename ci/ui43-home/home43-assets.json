@@ -1,0 +1,111 @@
+[
+  {
+    "name": "action-43.webp",
+    "size": 22372,
+    "sha": "1bc4662cc9888f345d09c8d9dabbdc3222564388b0d974730344f6b2805f8c43",
+    "parts": [
+      "action-43.webp.00"
+    ]
+  },
+  {
+    "name": "banner-43.webp",
+    "size": 80572,
+    "sha": "34e29e0eb0ab8460328190d4254d9eda274b6e9be196b2ff609f22ad7dc72db4",
+    "parts": [
+      "banner-43.webp.00",
+      "banner-43.webp.01"
+    ]
+  },
+  {
+    "name": "calendar-43.webp",
+    "size": 11104,
+    "sha": "94b780ff26e3b24e4406ad51d2a2d23c94eeb76aa8f6fae7199ac6bfa08d1a0f",
+    "parts": [
+      "calendar-43.webp.00"
+    ]
+  },
+  {
+    "name": "hero-43.webp",
+    "size": 191288,
+    "sha": "db05dcac63cd30bcc947b7575e42d140104ffec56153ce6d342d537a4aa410bd",
+    "parts": [
+      "hero-43.webp.00",
+      "hero-43.webp.01",
+      "hero-43.webp.02",
+      "hero-43.webp.03",
+      "hero-43.webp.04"
+    ]
+  },
+  {
+    "name": "home-43.webp",
+    "size": 9834,
+    "sha": "ac3c5d4c3658f19d763976971cdb36b69268d85d2ee77c88d1f0371abff546a6",
+    "parts": [
+      "home-43.webp.00"
+    ]
+  },
+  {
+    "name": "map-43.webp",
+    "size": 13194,
+    "sha": "c2fe5a27a6375b4eba05aa187e7cbac8e7e53e83d3d85366d75d1ad55856b546",
+    "parts": [
+      "map-43.webp.00"
+    ]
+  },
+  {
+    "name": "play-43.webp",
+    "size": 59646,
+    "sha": "93819eabce6cf911a1546b8a7e8ec030cebefe63de6c07326c98946439e03814",
+    "parts": [
+      "play-43.webp.00",
+      "play-43.webp.01"
+    ]
+  },
+  {
+    "name": "rating-43.webp",
+    "size": 14210,
+    "sha": "de4e825f6ebc834a8dc07cbd68c0cb6e4baba66ca40bc6017189aa93a67f269e",
+    "parts": [
+      "rating-43.webp.00"
+    ]
+  },
+  {
+    "name": "scene-43.webp",
+    "size": 286766,
+    "sha": "fc2ae2d7a90bce194a79eefb9df07bf50b2c7934ddc2374d20e00b4eedf97fa0",
+    "parts": [
+      "scene-43.webp.00",
+      "scene-43.webp.01",
+      "scene-43.webp.02",
+      "scene-43.webp.03",
+      "scene-43.webp.04",
+      "scene-43.webp.05",
+      "scene-43.webp.06"
+    ]
+  },
+  {
+    "name": "shop-43.webp",
+    "size": 10456,
+    "sha": "896ca0a39202298b22c1141c7bbb066f479af766f449f6a894848450e888419a",
+    "parts": [
+      "shop-43.webp.00"
+    ]
+  },
+  {
+    "name": "team-43.webp",
+    "size": 11464,
+    "sha": "e1cfa5195203d93bd77f5a7156a059f4e47bdd7a5fc5d98b5778df33edca5177",
+    "parts": [
+      "team-43.webp.00"
+    ]
+  },
+  {
+    "name": "wallet-43.webp",
+    "size": 63634,
+    "sha": "5ac6dc07ba057e48c432f51f591482fede3001fb6267f8b6cfd6a104f2329522",
+    "parts": [
+      "wallet-43.webp.00",
+      "wallet-43.webp.01"
+    ]
+  }
+]

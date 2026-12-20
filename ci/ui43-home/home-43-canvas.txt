@@ -1,0 +1,132 @@
+ function harmony43Image(c,im,x,y,w,h){
+   if(!im||w<=0||h<=0)return false;c.drawImage(im,x,y,w,h);return true;
+ }
+ function harmony43Fit(c,im,x,y,w,h,anchor='center'){
+   if(!im||w<=0||h<=0)return false;
+   const k=Math.min(w/im.width,h/im.height),iw=im.width*k,ih=im.height*k;
+   c.drawImage(im,x+(w-iw)/2,anchor==='bottom'?y+h-ih:y+(h-ih)/2,iw,ih);return true;
+ }
+ function harmony43Text(c,value,x,y,w,size,color,depth=false){
+   c.save();c.font='900 '+size+'px "Makar Adventure Ultra Puffy",system-ui';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
+   if(depth){c.strokeStyle='#53270e';c.lineWidth=Math.max(1.1,size*.055);c.strokeText(value,x,y+1.1,w);}
+   c.fillStyle=color;c.fillText(value,x,y,w);c.restore();
+ }
+ function harmony43Wallet(c,lay,d){
+   const {top,titleY,progressY}=lay,names=Object.fromEntries(d.slots.map(([id,v])=>[id,v]));
+   function fitTop(name,x,y,w,h){const e=manifest.top.find(e=>assetKey(e.asset).endsWith('/'+name+'.png'));if(e&&images.has(e.asset))drawEntry(c,{...e,x,y,width:w,height:h});}
+   // Solid rounded bezel, rather than the old rectangular nav-seat texture.
+   if(!harmony42Strip(c,h43.wallet,48,top+3,649,75))harmonyPanel(c,48,top+3,649,75,35,'#95613a','#4d2916','#e9be7e');
+   fitTop('J1_A09_avatar_portrait',23,top+5,77,77);fitTop('A06_avatar_frame',15,top-5,92,92);
+   const icons={coins:'J1_A10_coin_M',lives:'J1_A11_heart_empty',gems:'J1_A12_purple_diamond'};
+   for(const {name,box:[x,y,w,h]} of lay.hud.filter(a=>icons[a.name])){
+     harmonyPanel(c,x,y+1,w,h-2,27,'#552e1a','#331a0e','#aa713c');
+     fitTop(icons[name],x+9,y+6,47,47);
+     const value=name==='coins'&&Number.isFinite(state.coins)&&state.coins<10000?String(state.coins):names[name];
+     harmony43Text(c,value,x+59+(w-67)/2,y+h/2,w-70,29,'#fff4da',true);
+   }
+   fitTop('A07_settings_base',625,top+11,53,53);fitTop('A08_settings_gear',640,top+26,23,23);
+   if(!harmony43Image(c,h43.banner,93,titleY-7,523,108))harmonyPanel(c,108,titleY,493,90,21,'#fff0cd','#d8ab64','#c09151');
+   harmony43Text(c,names.world,354,titleY+36,425,43,'#573018');
+   // Progress deliberately overlaps the lower edge of the ribbon as in the approved reference.
+   if(!harmony42Strip(c,h43.wallet,145,progressY,419,53))harmonyPanel(c,145,progressY,419,53,25,'#8b572b','#492410','#edc57a');
+   fitTop('B05_progress_gold_star',156,progressY+5,42,42);
+   harmonyPanel(c,204,progressY+12,253,28,14,'#43260e','#2b1a0d','#96602b');
+   if(d.progress>0){const w=249*d.progress/d.pmax;
+     harmonyPanel(c,206,progressY+14,w,24,Math.min(12,w/2),'#c7f85a','#54a817','#9ada38');
+     if(w>8)harmonyPanel(c,209,progressY+17,w-6,6,3,'#dbff8c','#91ce3c','#91ce3c');
+   }
+   harmony43Text(c,names.progress,509,progressY+27,85,28,'#fff4dc',true);
+ }
+ function harmony43Actions(c,lay,variant){
+   const names=Object.fromEntries(labels(state).slots.map(([id,v])=>[id,v]));
+   const treasure=({en:'Treasures',uk:'Скарби',ua:'Скарби'})[state.lang]||'Сокровища';
+   const suffix={tasks:'F01_tasks_parchment.png',tournament:'F02_tournament_trophy.png',events:'F03_events_balloon.png'};
+   function fitEntry(e,x,y,w,h){if(!e||!images.has(e.asset))return false;const r=Math.min(w/e.width,h/e.height),iw=e.width*r,ih=e.height*r;drawEntry(c,{...e,x:x+(w-iw)/2,y:y+(h-ih)/2,width:iw,height:ih});return true;}
+   for(const {name,box:[x,y,w,h]} of lay.actions){
+     if(name==='play'){
+       // Preserve the existing difficulty semantics; green remains the approved turquoise.
+       const fills=[['#39d9ba','#087a6e'],['#ffe49a','#bd851f'],['#ffc66c','#c4631c']][variant];
+       harmonyPanel(c,x+4,y+8,w-8,h-11,49,'#956023','#5d310f','#8d4d11');
+       harmonyPanel(c,x+12,y+13,w-24,h-28,42,...fills,'#f6d685');
+       const grad=c.createLinearGradient(0,y+15,0,y+h-12);grad.addColorStop(0,'#ffffff35');grad.addColorStop(.36,'#ffffff00');grad.addColorStop(1,'#31150925');
+       c.save();c.beginPath();c.roundRect(x+15,y+16,w-30,h-34,38);c.clip();c.fillStyle=grad;c.fillRect(x+15,y+16,w-30,h-34);c.restore();
+       if(!harmony42Strip(c,h43.play,x,y,w,h))harmonyPanel(c,x,y,w,h,51,'#e3b35540','#ae702440','#ffcf65');
+       // A compact sculpted gold arrow, registered to the label; not the old baked
+       // standalone arrow whose transparent padding made it invisible at this scale.
+       const ax=x+147,ay=y+h/2;
+       c.save();c.beginPath();c.moveTo(ax-13,ay-23);c.quadraticCurveTo(ax-17,ay-28,ax-17,ay-18);
+       c.lineTo(ax-17,ay+18);c.quadraticCurveTo(ax-17,ay+28,ax-9,ay+23);
+       c.lineTo(ax+24,ay+4);c.quadraticCurveTo(ax+29,ay,ax+24,ay-4);c.closePath();
+       const arrow=c.createLinearGradient(0,ay-25,0,ay+25);arrow.addColorStop(0,'#fff5ab');arrow.addColorStop(.32,'#ffda63');arrow.addColorStop(1,'#e8a026');
+       c.fillStyle=arrow;c.shadowColor='#49260bcc';c.shadowOffsetY=3;c.shadowBlur=2;c.fill();c.shadowBlur=0;c.shadowOffsetY=0;
+       c.strokeStyle='#af6817';c.lineWidth=2.2;c.stroke();c.restore();
+       harmony43Text(c,names.play,x+w/2+37,y+h/2,280,45,'#fff4df',true);
+       continue;
+     }
+     // The clean alpha rim has no old rectangular backing or baked icon.
+     if(!harmony43Image(c,h43.action,x,y+13,w,h-12))harmonyPanel(c,x,y+13,w,h-12,24,'#92552a','#522b13','#ebc577');
+     const iconX=x+30,iconY=y-2,iconW=w-60,iconH=82;
+     let ok=false;
+     if(name==='treasure')ok=harmony43Fit(c,harmonyChest,iconX-9,iconY,iconW+18,iconH);
+     else if(name==='events')ok=harmony43Fit(c,h43.calendar,iconX,iconY,iconW,iconH);
+     if(!ok&&suffix[name])ok=fitEntry(manifest.main.find(e=>assetKey(e.asset).endsWith('/'+suffix[name])),iconX,iconY,iconW,iconH);
+     if(!ok)harmony43Text(c,({tasks:'▤',treasure:'★',tournament:'★',events:'◆'})[name],x+w/2,y+39,65,40,'#ffda79',true);
+     harmony43Text(c,name==='treasure'?treasure:names[name],x+w/2,y+95,w-29,20,'#fff4dc',true);
+   }
+ }
+ // Paint the backdrop before capturing the exact existing jigsaw shape. The 25
+ // masks and unlock IDs never change. Only the image inside a mask is new art.
+ let home43Locked=null,home43Contours=null,home43LockKey='';
+ function drawHarmony43Scene(c,geo,lay){
+   const crop=cover43Dimensions(h43.scene.width,h43.scene.height,W,lay.sceneEnd);
+   c.drawImage(h43.scene,...crop,0,0,W,lay.sceneEnd);
+   if(requestedPiece)captureRegisteredPiece(geo);
+   rebuildPuzzle();
+   const ss=geo.sceneScale,dx=W*(1-ss)/2+px*ss,dy=345*(1-ss)+py*ss;
+   if(state.revealed.length<25){
+     const k=JSON.stringify([puzzleKey,lay.sceneEnd,ss,canvas.width,canvas.height]);
+     if(!home43Locked){home43Locked=allocate(pw,ph);home43Contours=allocate(pw,ph);}
+     if(k!==home43LockKey){
+       home43Locked.clearRect(0,0,pw,ph);
+       const cx=canvas.width/W,cy=canvas.height/geo.logicalHeight;
+       home43Locked.drawImage(canvas,dx*cx,dy*cy,pw*ss*cx,ph*ss*cy,0,0,pw,ph);
+       const img=home43Locked.getImageData(0,0,pw,ph),a=img.data;
+       for(let i=0;i<a.length;i+=4){const lum=.2126*a[i]+.7152*a[i+1]+.0722*a[i+2];a[i]=lum*.66+a[i]*.27+17;a[i+1]=lum*.68+a[i+1]*.27+17;a[i+2]=lum*.70+a[i+2]*.27+17;}
+       home43Locked.putImageData(img,0,0);
+       home43Locked.save();home43Locked.globalCompositeOperation='destination-in';home43Locked.drawImage(mask.canvas,0,0);home43Locked.restore();
+       home43Contours.clearRect(0,0,pw,ph);home43Contours.drawImage(lines.canvas,0,0,pw,ph);
+       // Blend the perimeter into the panorama. In particular, the puzzle must
+       // never look like a translucent rectangular card across the stone terrace.
+       for(const surface of [home43Locked,home43Contours]){
+         surface.save();surface.globalCompositeOperation='destination-in';
+         const edge=surface.createLinearGradient(0,0,pw,0);
+         edge.addColorStop(0,'#ffffff00');edge.addColorStop(.13,'#ffffff');edge.addColorStop(.87,'#ffffff');edge.addColorStop(1,'#ffffff00');
+         surface.fillStyle=edge;surface.fillRect(0,0,pw,ph);
+         const lower=clamp((lay.sceneEnd*.88-dy)/(ph*ss),.15,1);
+         const vertical=surface.createLinearGradient(0,0,0,ph);
+         vertical.addColorStop(0,'#ffffff00');vertical.addColorStop(.09,'#ffffff');
+         vertical.addColorStop(Math.max(.10,lower-.15),'#ffffff');vertical.addColorStop(lower,'#ffffff00');vertical.addColorStop(1,'#ffffff00');
+         surface.fillStyle=vertical;surface.fillRect(0,0,pw,ph);surface.restore();
+       }
+       home43LockKey=k;
+     }
+     c.save();c.globalAlpha=.56;c.drawImage(home43Locked.canvas,dx,dy,pw*ss,ph*ss);
+     c.globalAlpha=.19;c.drawImage(home43Contours.canvas,dx,dy,pw*ss,ph*ss);c.restore();
+   }
+   // Lower parchment and foliage are the same authored family as the other tabs.
+   const panelH=geo.logicalHeight-lay.panelTop;
+   c.fillStyle='#eecf93';c.fillRect(0,lay.panelTop,W,panelH);
+   if(h43.parchment){
+     const sh=Math.min(h43.parchment.height,panelH*h43.parchment.width/W);
+     c.drawImage(h43.parchment,0,h43.parchment.height-sh,h43.parchment.width,sh,0,lay.panelTop,W,panelH);
+   }
+   // Terra cotta face already belongs to the background; no separate floating rock.
+   const [x,y,w,h]=lay.hero;
+   const k=Math.min(w/h43.hero.width,h/h43.hero.height),iw=h43.hero.width*k,ih=h43.hero.height*k,ix=x+(w-iw)/2,iy=y+h-ih;
+   if(iw>0&&ih>0){
+     function shadow(cx,cy,rx,ry,opacity){c.save();c.translate(cx,cy);c.scale(rx,ry);const g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(53,29,15,'+opacity+')');g.addColorStop(1,'rgba(53,29,15,0)');c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore();}
+     shadow(ix+iw*.39,iy+ih*.987,iw*.27,Math.max(5,ih*.022),.65);
+     shadow(ix+iw*.82,iy+ih*.983,iw*.19,Math.max(4,ih*.017),.60);
+     harmony43Fit(c,h43.hero,x,y,w,h,'bottom');
+   }
+ }
