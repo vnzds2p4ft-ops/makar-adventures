@@ -44,10 +44,18 @@ edit('public/atlantis-j-review/atlantis-home.mjs',s=>{
 });
 // UI 4.1 already derives reward endpoints and gallery hitboxes from the live layout. Keep it unchanged.
 edit('scripts/ui-harmony-40-regression.mjs',s=>{
- // Exercise new calendar as well as the old optional icon when the new art fails.
- s=replace(s,'let failIcon=false;','let failIcon=false,failScene=false;');
- s=replace(s,"if(failIcon&&this.url.includes('F01_tasks_parchment'))this.onerror();","if((failIcon&&this.url.includes('F01_tasks_parchment'))||(failScene&&this.url.includes('scene-43.webp')))this.onerror();");
- s=replace(s,'for(const missing of [false,true]){\n   failIcon=missing;','for(const [missing,sceneMissing] of [[false,false],[true,false],[false,true]]){\n   failIcon=missing;failScene=sceneMissing;');
+ // The full CI already applies 4.1's missing-hero scenario and five-size loop.
+ // Extend that test without removing its checks; the older local fixture remains supported.
+ if(s.includes('let failIcon=false,failHero=false;')){
+   s=replace(s,'let failIcon=false,failHero=false;','let failIcon=false,failHero=false,failScene=false;');
+   s=replace(s,"(failHero&&this.url.includes('makar-buddy.webp'))","(failHero&&(this.url.includes('makar-buddy.webp')||this.url.includes('hero-43.webp')))||(failScene&&this.url.includes('scene-43.webp'))");
+   s=replace(s,"for(const missing of [null,'icon','hero']){","for(const missing of [null,'icon','hero','scene']){");
+   s=replace(s,"failHero=missing==='hero';","failHero=missing==='hero';failScene=missing==='scene';");
+ }else{
+   s=replace(s,'let failIcon=false;','let failIcon=false,failScene=false;');
+   s=replace(s,"if(failIcon&&this.url.includes('F01_tasks_parchment'))this.onerror();","if((failIcon&&this.url.includes('F01_tasks_parchment'))||(failScene&&this.url.includes('scene-43.webp')))this.onerror();");
+   s=replace(s,'for(const missing of [false,true]){\n   failIcon=missing;','for(const [missing,sceneMissing] of [[false,false],[true,false],[false,true]]){\n   failIcon=missing;failScene=sceneMissing;');
+ }
  s=replace(s,"assert.ok(home.hitBoxes().some(h=>h.name==='treasure'),'Harmony layout active');","assert.ok(home.hitBoxes().some(h=>h.name==='treasure'),'Harmony layout active');assert.equal(home.hitBoxes().length,11);");
  s=replace(s,"console.log('UI Harmony 4.0: actual Home render at level 24 and optional icon failure both passed.');","for(const name of ['scene-43.webp','hero-43.webp','calendar-43.webp','wallet-43.webp','banner-43.webp','action-43.webp','play-43.webp'])assert.ok([...drawn].some(url=>url.includes(name)),'Home43 rendered '+name);\n console.log('UI Home 4.3: live render, level 24, optional icon failure and old scene fallback passed.');");
  return s;
