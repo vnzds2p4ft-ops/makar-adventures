@@ -27,3 +27,5 @@ pkg.scripts['test:ui-rating-43']='node scripts/ui-rating-43-regression.cjs';
 const gate='node scripts/ui-rating-43-regression.cjs && ';if(!pkg.scripts.prebuild.includes(gate))pkg.scripts.prebuild=gate+pkg.scripts.prebuild;
 fs.writeFileSync(pkgPath,JSON.stringify(pkg,null,2)+'\n');
 console.log('Rating Final Polish 4.3: reference art and real server standings; no demo players.');
+
+await import('../ui43-team/ui-team-43.mjs');

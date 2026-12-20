@@ -1,0 +1,59 @@
+[
+  {
+    "name": "camp.webp",
+    "size": 160956,
+    "sha": "540e3c07fed0b4ee3f4e1ce5b7688e8e3d9cd1a19f824721f61bbde5547a5597",
+    "parts": [
+      "camp-00",
+      "camp-01",
+      "camp-02",
+      "camp-03",
+      "camp-04"
+    ]
+  },
+  {
+    "name": "crest-compass.webp",
+    "size": 16522,
+    "sha": "8bc9a99396ade6048e63763d1d2c8ad02b04a485e490bece075d1a8daeabea22"
+  },
+  {
+    "name": "crest-default.webp",
+    "size": 18676,
+    "sha": "1540753179a894adcab8fa570e08e656d0ff835e1c288963835a517c7235c97f"
+  },
+  {
+    "name": "crest-lotus.webp",
+    "size": 16518,
+    "sha": "f6e5ff00a550dd46b3337f02f97b72d61a256a348dcc0b7e3ab81756398b3526"
+  },
+  {
+    "name": "crest-temple.webp",
+    "size": 15506,
+    "sha": "8b080dce569aea51380ff7651b85c5a57256a4d10ecf1cc97151071fea252953"
+  },
+  {
+    "name": "crest-wave.webp",
+    "size": 16498,
+    "sha": "a1984d2f3d4ab0bc0dd82517e27c434a41e01ba2971756cd99f68ae97d36105d"
+  },
+  {
+    "name": "group.webp",
+    "size": 14602,
+    "sha": "93fbc0f8c24d98a3ba8366217fe177adf743a4fa3111a27ac5df3bc83c61cdea"
+  },
+  {
+    "name": "person.webp",
+    "size": 12390,
+    "sha": "260f2c00bccbd1e0591329b0536af5f9c8d4e6a7942572fc2fff122070ee9d53"
+  },
+  {
+    "name": "plus.webp",
+    "size": 22006,
+    "sha": "a3aaaa9d63e7feee20d250d2bbc2f687e32558b7902cf1a0abf33ae51134feb7"
+  },
+  {
+    "name": "search.webp",
+    "size": 16304,
+    "sha": "0e937e4713809191863dbb3f1579781d8beaed0ba9ae516f716dc57ddba0ec3d"
+  }
+]

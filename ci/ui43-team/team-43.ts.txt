@@ -1,0 +1,124 @@
+export function openPremiumTeams(completed:number,giftWallet?:TestGiftWallet) {
+    if(document.getElementById('makar-premium-teams')||document.getElementById('makar-social-account'))return;
+    const d=document.createElement('dialog');d.id='makar-premium-teams';d.classList.add('makar-category','premium-team','harmony41','harmony42','team43');d.setAttribute('aria-label','Команда');
+    type Section='members'|'chat'|'duel'|'rewards';
+    let section:Section='members',busy=false,seq=0,notice='';
+    const el=(parent:HTMLElement,tag:string,cls='',value='')=>{const e=document.createElement(tag);if(cls)e.className=cls;if(value)e.textContent=value;parent.append(e);return e;};
+    const button=(parent:HTMLElement,title:string,fn:()=>void,cls='team-button')=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=title;b.onclick=fn;parent.append(b);return b;};
+    const field=(parent:HTMLElement,title:string,max:number)=>{const l=el(parent,'label','team-field',title);const i=document.createElement('input');i.maxLength=max;i.autocomplete='off';l.append(i);return i;};
+    mountHarmonyWallet(d,giftWallet);const header=el(d,'header','team-header');el(header,'h2','team-sr','Команда');
+    const scene=el(d,'div','team43-camp');scene.setAttribute('role','img');scene.setAttribute('aria-label','Лагерь исследователей Атлантиды');
+    const info=el(d,'section','team-info');
+    const commands=el(d,'div','team43-actions');
+    let onSearch=()=>{},onCreate=()=>{};
+    const searchBtn=button(commands,'Найти команду',()=>onSearch(),'team-button green team43-search-btn');
+    const createBtn=button(commands,'Создать',()=>onCreate(),'team-button green team43-create-btn');
+    const tabsBar=el(d,'nav','team-tabs');tabsBar.setAttribute('aria-label','Разделы команды');
+    const sections:Section[]=['members','chat','duel','rewards'];const labels=['Участники','Чат','Соревнования','Награды'];
+    const tabs=sections.map((s,i)=>button(tabsBar,labels[i],()=>{if(!busy){section=s;void refresh();}},'team-tab'));
+    const status=el(d,'p','team-status');status.setAttribute('role','status');
+    const body=el(d,'section','team-body');
+    const controls=el(d,'div','team-controls');button(controls,'Обновить',()=>{if(!busy)void refresh();});
+    const close=()=>{seq++;d.close();};const account=()=>{close();openSocialAccount(completed,giftWallet);};
+    const card=(parent:HTMLElement,title:string,description:string,kind='')=>{const c=el(parent,'section','team-card '+kind);el(c,'h3','',title);if(description)el(c,'p','',description);return c;};
+    const roles={leader:'Лидер',deputy:'Заместитель',member:'Участник'};
+    const act=async(data:object,path='/teams/v1/action')=>{
+        if(busy||!d.open)return;busy=true;for(const b of Array.from(d.querySelectorAll('button')))b.disabled=true;
+        try{const result=await request<{ok:boolean;code?:string}>(path,data);notice=result.code?'Одноразовый код на 24 часа: '+result.code:'Готово.';}
+        catch(e){notice=e instanceof Error?e.message:'Не удалось выполнить действие.';}
+        finally{busy=false;for(const b of Array.from(d.querySelectorAll('button')))b.disabled=false;}
+        if(d.open)void refresh();
+    };
+    const transfer=(data:object)=>void act(data,'/teams/lives/v1/action');
+    // Server currently has no selectable crest; derive a stable decorative default from the real team ID.
+    const CAPACITY=50;
+    function crest(parent:HTMLElement,id?:string){
+        const art=el(parent,'span','team43-crest');art.setAttribute('aria-hidden','true');
+        let index=0;if(id){let hash=0;for(const c of id)hash=(Math.imul(31,hash)+c.charCodeAt(0))>>>0;index=hash%4+1;}
+        art.dataset.crest=String(index);return art;
+    }
+    function capacity(parent:HTMLElement,count:number){
+        const cap=el(parent,'strong','team43-capacity',count+'/'+CAPACITY);cap.setAttribute('aria-label','Участников: '+count+' из '+CAPACITY);
+    }
+    function profile(name:string,detail:string,count?:number,id?:string){
+        info.replaceChildren();
+        const target=id?button(info,'',()=>{if(!busy){section='members';void refresh();}},'team43-profile-open'):el(info,'div','team43-profile-open');
+        if(id)target.setAttribute('aria-label','Открыть участников команды '+name);
+        crest(target,id);const txt=el(target,'div','team-name');el(txt,'h3','',name);if(detail)el(txt,'small','',detail);
+        if(count!==undefined)capacity(target,count);
+        if(id)el(target,'span','team43-chevron').setAttribute('aria-hidden','true');
+    }
+    function unavailable(title:string,detail:string){
+        const c=card(body,title,detail,'team-empty team43-unavailable');return c;
+    }
+    function competition(){card(body,'Командный дуэльный турнир','Соревнования пока не подключены. Здесь появятся реальные соперники, очки и время до завершения.','team-duel');}
+    async function refresh(){
+        const id=++seq;body.replaceChildren();status.textContent='';
+        tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(sections[i]===section)));
+        profile('Моя команда','');commands.hidden=false;searchBtn.disabled=true;createBtn.disabled=true;tabsBar.hidden=true;onSearch=()=>{};onCreate=()=>{};searchBtn.setAttribute('aria-expanded','false');createBtn.setAttribute('aria-expanded','false');
+        if(!cloudBetaEnabled()){
+            if(section==='duel'){competition();return;}
+            if(section==='rewards'){unavailable('Командные награды','Награды появятся после подключения командных соревнований.');return;}
+            unavailable(completed>=19?'Команды скоро откроются':'Команды с 20-го уровня','Команды доступны в закрытой облачной бете. Для вступления необходим подтверждённый сервером 20-й уровень.');return;
+        }
+        if(!token){button(unavailable('Войди в аккаунт','Для команды необходим аккаунт.'),'Войти',account);return;}
+        status.textContent='Загрузка…';
+        try{
+            const s=await request<PremiumTeamState>('/teams/v1/state');
+            if(!d.open||seq!==id)return;
+            if(s.mode!=='verified-teams'||!Array.isArray(s.directory))throw Error('invalid teams');
+            status.textContent=notice||('Подтверждённый уровень: '+s.level);notice='';
+            if(s.team){profile(s.team.name,roles[s.team.role]+' · '+(s.team.open?'Открытая':'Закрытая'),s.team.members.length,s.team.id);commands.hidden=true;tabsBar.hidden=false;}else{section='members';tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(sections[i]===section)));profile('Моя команда','Ты пока не в команде');}
+            if(!s.eligible){unavailable('Команды с 20-го уровня','Локальный прогресс пока не подтверждается игровым сервером.');return;}
+            if(section==='duel'){competition();return;}
+            if(section==='rewards'){unavailable('Командные награды','Командные награды пока не подключены.');return;}
+            if(!s.team){
+                // A directory of actual server teams; the controls reveal compact actionable forms.
+                searchBtn.disabled=false;createBtn.disabled=false;
+                const searchBox=el(body,'section','team43-searchbox');searchBox.hidden=true;
+                const search=field(searchBox,'Поиск по названию',30);
+                const create=card(body,'Создать команду','','team43-createbox');create.hidden=true;
+                const name=field(create,'Название новой команды',30);button(create,'Создать команду',()=>void act({action:'create',name:name.value}),'team-button green');
+                const list=el(body,'section','team43-directory');list.setAttribute('aria-label','Доступные команды');
+                const renderList=()=>{
+                    list.replaceChildren();const q=search.value.trim().toLocaleLowerCase();
+                    const rows=s.directory.filter(t=>t&&typeof t.id==='string'&&typeof t.name==='string'&&Number.isSafeInteger(t.members)&&t.members>=0&&t.name.toLocaleLowerCase().includes(q));
+                    if(!rows.length)el(list,'p','team43-no-teams',q?'Нет подходящих команд.':'Пока нет доступных команд.');
+                    for(const t of rows){
+                        const row=el(list,'details','team43-directory-entry') as HTMLDetailsElement;
+                        const summary=el(row,'summary','team43-directory-row');
+                        crest(summary,t.id);el(summary,'strong','team43-directory-name',t.name);capacity(summary,t.members);el(summary,'span','team43-chevron').setAttribute('aria-hidden','true');
+                        const join=button(row,t.members>=CAPACITY?'Команда заполнена':'Вступить',()=>void act({action:'join',team:t.id}),'team-button green');
+                        join.disabled=t.members>=CAPACITY;
+                    }
+                };
+                onSearch=()=>{if(busy)return;searchBox.hidden=!searchBox.hidden;searchBtn.setAttribute('aria-expanded',String(!searchBox.hidden));if(searchBox.hidden){search.value='';renderList();}else search.focus();};
+                onCreate=()=>{if(busy)return;create.hidden=!create.hidden;createBtn.setAttribute('aria-expanded',String(!create.hidden));if(!create.hidden)name.focus();};
+                search.oninput=renderList;renderList();
+                const invite=el(body,'details','team43-invite');el(invite,'summary','','Есть код приглашения?');const code=field(invite,'Код приглашения',128);button(invite,'Вступить по коду',()=>void act({action:'redeem',code:code.value.trim()}),'team-button green');return;
+            }
+            const t=s.team;
+            if(section==='members'){
+                const list=card(body,'Участники ('+t.members.length+'/50)','');const search=field(list,'Поиск участника',30),rows=el(list,'div','team-roster');
+                const sorted=[...t.members].sort((a,b)=>b.level-a.level);
+                const render=()=>{rows.replaceChildren();const q=search.value.trim().toLocaleLowerCase();sorted.forEach((m,index)=>{if(!m.name.toLocaleLowerCase().includes(q))return;const row=el(rows,'article','team-member rank-'+Math.min(index+1,4)+(m.own?' own':''));el(row,'strong','team-rank',String(index+1));el(row,'span','team-avatar'+(m.own?' team43-self-avatar':''),m.own?'':(Array.from(m.name.trim())[0]?.toUpperCase()||'?'));const text=el(row,'div','team-member-name');el(text,'strong','',m.name);el(text,'small','','Уровень '+m.level);el(row,'span','team-role',roles[m.role]+(m.own?' · Ты':''));
+                    if(!m.own&&m.role!=='leader'&&(t.role==='leader'||(t.role==='deputy'&&m.role==='member'))){const details=document.createElement('details');details.className='team-member-actions';el(details,'summary','','Управление');row.append(details);if(t.role==='leader'){button(details,m.role==='deputy'?'Снять заместителя':'Назначить заместителем',()=>void act({action:'deputy',player:m.id,enabled:m.role!=='deputy'}));button(details,'Передать лидерство',()=>{if(confirm('Передать лидерство?'))void act({action:'transfer',player:m.id});});}button(details,'Исключить',()=>{if(confirm('Исключить участника?'))void act({action:'kick',player:m.id});},'team-button danger');}
+                });};search.oninput=render;render();
+                const settings=card(body,'Управление командой','');if(t.role!=='member')button(settings,'Создать приглашение',()=>void act({action:'invite'}),'team-button gold');if(t.role==='leader')button(settings,t.open?'Закрыть свободный вход':'Открыть свободный вход',()=>void act({action:'open',open:!t.open}));button(settings,'Покинуть команду',()=>{if(confirm('Покинуть команду?'))void act({action:'leave'});},'team-button danger');
+                button(body,'Чат и запросы жизней',()=>{section='chat';void refresh();},'team-button green');return;
+            }
+            const life=card(body,'Запросы жизней','Обмен использует отдельный облачный кошелёк.');
+            const chat=card(body,'Командный чат','');const messages=el(chat,'section','team-messages');const msg=field(chat,'Сообщение',300);button(chat,'Отправить',()=>void act({action:'chat',body:msg.value}),'team-button green');
+            const [lr,cr]=await Promise.allSettled([request<{mode:string;wallet:{lives:number};requests:{id:string;name:string;target:number;received:number;own:boolean;sent:boolean}[];donations_left:number;request_ready:boolean}>('/teams/lives/v1'),request<{messages:{id:number;name:string;body:string;can_delete:boolean}[]}>('/teams/v1/chat')]);
+            if(!d.open||seq!==id)return;
+            if(cr.status==='fulfilled'){for(const m of cr.value.messages){const row=el(messages,'article','team-message');el(row,'strong','',m.name);el(row,'p','',m.body);if(m.can_delete)button(row,'Удалить',()=>void act({action:'delete',id:m.id}));}if(!cr.value.messages.length)el(messages,'p','','Сообщений пока нет.');}else el(messages,'p','','Чат недоступен.');
+            if(lr.status==='fulfilled'&&lr.value.mode==='cloud-wallet-life-transfer-v1'){
+                const l=lr.value;el(life,'p','','Серверные жизни: '+l.wallet.lives+'/5 · Можно подарить: '+l.donations_left);
+                if(l.request_ready)button(life,'Попросить жизни',()=>transfer({action:'request'}),'team-button green');
+                for(const q of l.requests){const row=el(life,'article','team-life-row');el(row,'strong','',q.name+(q.own?' · Ты':''));const progress=document.createElement('progress');progress.max=Math.max(1,q.target);progress.value=q.received;row.append(progress);el(row,'span','',q.received+'/'+q.target);if(q.own)button(row,'Закрыть запрос',()=>transfer({action:'cancel',id:q.id}));else if(!q.sent&&l.wallet.lives>0&&l.donations_left>0)button(row,'Помочь',()=>{if(confirm('Передать одну серверную жизнь?'))transfer({action:'donate',id:q.id});},'team-button green');}
+                if(!l.requests.length)el(life,'p','','Нет активных запросов.');
+            }else el(life,'p','','Обмен жизнями недоступен.');
+        }catch{if(d.open&&seq===id){status.textContent=token?'Команды недоступны.':'Сессия завершена.';const c=unavailable('Не удалось загрузить команду','Проверь подключение.');button(c,token?'Повторить':'Войти',token?()=>void refresh():account);}}
+    }
+    d.addEventListener('close',()=>{seq++;d.remove();},{once:true});document.body.append(d);d.show();void refresh();
+}
