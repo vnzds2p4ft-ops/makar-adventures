@@ -75,3 +75,5 @@ const gate='node scripts/world-stability-45-regression.mjs';pkg.scripts['test:wo
 if(!pkg.scripts.prebuild.includes(gate))pkg.scripts.prebuild=gate+' && '+pkg.scripts.prebuild;
 fs.writeFileSync(p,JSON.stringify(pkg,null,2)+'\n');
 console.log('World Stability 4.5: direct map route, on-demand iOS gameplay, lightweight illustrated worlds with 30 true interlocking puzzle masks.');
+
+await import("../ui46-world-art/world-art-46.mjs");
