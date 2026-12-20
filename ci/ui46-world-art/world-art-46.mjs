@@ -23,3 +23,5 @@ const ts=records.filter(a=>a.path.endsWith('.ts')).map(a=>a.path).join(' ');
 if(!pkg.scripts.prebuild.includes(gate))pkg.scripts.prebuild=gate+' && '+pkg.scripts.prebuild.replace(' && run-s clean', ' && prettier --write '+ts+' && run-s clean');
 fs.writeFileSync(f,JSON.stringify(pkg,null,2)+'\n');
 console.log('World Art 4.6: approved portraits, 25/45 puzzle pieces, 200 planned levels, 100 active. Existing Atlantis masks and reward authority untouched.');
+
+await import("../ui47-puzzle-harmony/puzzle-harmony-47.mjs");
