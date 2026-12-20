@@ -76,6 +76,18 @@ for(const name of ['ui-home-43-regression.mjs','ui-harmony-41-regression.mjs']){
    }return s;
  });
 }
+// The legacy render regression must test the calendar preference and its original
+// balloon fallback independently now that the same widgets render over either backdrop.
+edit('scripts/ui-harmony-40-regression.mjs',s=>{
+ s=replace(s,"import fs from 'node:fs';","import fs from 'node:fs';\nimport {dock48Height} from '../public/atlantis-j-review/home-43-layout.mjs';");
+ s=replace(s,'measureText:()=>({actualBoundingBoxLeft:0','measureText:t=>({width:String(t).length*15,actualBoundingBoxLeft:0');
+ s=replace(s,'let failIcon=false,failHero=false,failScene=false;','let failIcon=false,failHero=false,failScene=false,failCalendar=false;');
+ s=replace(s,"||(failScene&&this.url.includes('scene-43.webp')))","||(failScene&&this.url.includes('scene-43.webp'))||(failCalendar&&this.url.includes('calendar-43.webp')))");
+ s=replace(s,"[null,'icon','hero','scene']","[null,'icon','hero','scene','calendar']");
+ s=replace(s,"failScene=missing==='scene';","failScene=missing==='scene';failCalendar=missing==='calendar';");
+ s=replace(s,'(y+bh)*g.scale<=h-Math.min(.18*w,90,.18*h)','(y+bh)*g.scale<=h-dock48Height(g)');
+ return s;
+});
 fs.copyFileSync(path.join(here,'home-geometry-48-regression.mjs'),path.join(base,'scripts/home-geometry-48-regression.mjs'));
 const f='package.json',p=JSON.parse(read(f)),gate='node scripts/home-geometry-48-regression.mjs';p.scripts['test:home-geometry-48']=gate;if(!p.scripts.prebuild.includes(gate))p.scripts.prebuild=gate+' && '+p.scripts.prebuild;write(f,JSON.stringify(p,null,2)+'\n');
 console.log('Home Geometry 4.8: shared wallet, title/progress and actions, common safe-area dock, original chapter assets and mask IDs.');
