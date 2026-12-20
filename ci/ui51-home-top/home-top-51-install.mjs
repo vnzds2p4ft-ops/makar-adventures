@@ -42,3 +42,4 @@ edit(dir+'world-home-45.mjs',s=>{
 fs.copyFileSync(path.join(here,'home-top-51-regression.mjs'),path.join(base,'scripts/home-top-51-regression.mjs'));
 const f='package.json',p=JSON.parse(read(f)),gate='node scripts/home-top-51-regression.mjs';p.scripts['test:home-top-51']=gate;if(!p.scripts.prebuild.includes(gate))p.scripts.prebuild=gate+' && '+p.scripts.prebuild;write(f,JSON.stringify(p,null,2)+'\n');
 console.log('Home Top 5.1: one molded 3-well wallet, cohesive circular portrait, clean rounded numbers, safe-area clearance, settings moved beside the scene.');
+await import('../ui52-chapter-progress/chapter-progress-52-install.mjs');
