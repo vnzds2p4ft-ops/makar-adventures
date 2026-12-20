@@ -21,3 +21,5 @@ p.scripts['test:puzzle-harmony-47']=gate;
 if(!p.scripts.prebuild.includes(gate))p.scripts.prebuild=gate+' && '+p.scripts.prebuild;
 fs.writeFileSync(file,JSON.stringify(p,null,2)+'\n');
 console.log('Puzzle Harmony 4.7: whisper-soft contours, one seam per locked pair, feathered perimeter, no outer metallic frame.');
+
+await import('../ui48-home-geometry/home-geometry-48.mjs');
