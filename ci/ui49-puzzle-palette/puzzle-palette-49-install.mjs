@@ -30,3 +30,5 @@ edit('scripts/puzzle-harmony-47-regression.mjs',s=>{
 fs.copyFileSync(path.join(here,'puzzle-palette-49-regression.mjs'),path.join(base,'scripts/puzzle-palette-49-regression.mjs'));
 const f='package.json',p=JSON.parse(read(f)),gate='node scripts/puzzle-palette-49-regression.mjs';p.scripts['test:puzzle-palette-49']=gate;if(!p.scripts.prebuild.includes(gate))p.scripts.prebuild=gate+' && '+p.scripts.prebuild;write(f,JSON.stringify(p,null,2)+'\n');
 console.log('Puzzle Palette 4.9: faint sand tint, original RGB retained, restrained interlocking grid, clean completed picture, original art and level progress unchanged.');
+
+await import('../ui50-puzzle-grid/puzzle-grid-50-install.mjs');
