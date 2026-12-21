@@ -313,3 +313,16 @@ for(const f of ac215Files){
  fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,bytes);
 }
 console.log('AC.20.15: '+ac215Files.length+' verified bonus motion and art files.');
+
+// AC.20.16: approved bonus energy effects and non-overlapping phoenix targeting.
+const ac216Package=Buffer.concat(["ac216-part-01.bin", "ac216-part-02.bin", "ac216-part-03.bin", "ac216-part-04.bin", "ac216-part-05.bin"].map(n=>fs.readFileSync(path.join(here,n))));
+if(digest(ac216Package)!=='b36cab0c6d87e0243fc6a7eacfd9b9d7449ff720bde6161a67635c729b44c156')throw Error('Damaged AC.20.16 bonus energy package');
+const ac216Files=JSON.parse(gunzipSync(ac216Package).toString('utf8'));
+for(const f of ac216Files){
+ const dest=path.join(base,f.name),bytes=Buffer.from(f.content,f.binary?'base64':'utf8');
+ const input=fs.existsSync(dest)?digest(fs.readFileSync(dest)):null;
+ if(input!==f.before)throw Error('Unexpected AC.20.16 base '+f.name+' '+input);
+ if(digest(bytes)!==f.after)throw Error('AC.20.16 digest mismatch '+f.name);
+ fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,bytes);
+}
+console.log('AC.20.16: '+ac216Files.length+' verified bonus energy and target files.');
