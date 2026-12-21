@@ -280,9 +280,12 @@ console.log('AC.20.13: historical and current simulation evidence retained.');
 const ac214Payload=Buffer.concat(["ac214-part-000.bin", "ac214-part-001.bin", "ac214-part-002.bin", "ac214-part-003.bin", "ac214-part-004.bin", "ac214-part-005.bin"].map(p=>fs.readFileSync(path.join(here,p))));
 if(digest(ac214Payload)!=='24b6895d50d1edc447a0e8a9c1ea86b22ee504799f01d449aae13a9cbb0fa9cd')throw Error('Damaged AC.20.14 payload');
 const ac214Files=JSON.parse(gunzipSync(ac214Payload).toString('utf8'));
+// Three original unformatted source files, verified byte-for-byte and against Prettier output.
+const ac214RawBefore={"src/match3/DevelopmentPlaytest.ts":"2f284a0bc74dd15290615f7fbc0336391fbf923aa4bdfaa1913208179b54bf4c","src/ui/PhoenixFlightArt.ts":"5ce80610cf2ef5ae457b1626bfc4ae9995108baf095a666a5b71c47128bc6247","src/ui/BoardVisualStyle.ts":"b27bf6a9e59e0d09074b7366a73b55a4dcb345a5600c91f282b98bf932b9a1aa"};
 for(const f of ac214Files){
  const dest=path.join(base,f.name),bytes=Buffer.from(f.content,f.binary?'base64':'utf8');
- if(f.before===null?fs.existsSync(dest):digest(fs.readFileSync(dest))!==f.before)throw Error('Unexpected AC.20.14 base '+f.name);
+ const actual=fs.existsSync(dest)?digest(fs.readFileSync(dest)):null;
+ if(actual!==f.before && !(Object.hasOwn(ac214RawBefore,f.name)&&actual===ac214RawBefore[f.name]))throw Error('Unexpected AC.20.14 base '+f.name+' '+actual);
  if(digest(bytes)!==f.after)throw Error('AC.20.14 replacement mismatch '+f.name);
  fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,bytes);
 }
