@@ -596,3 +596,6 @@ await import('./ac19-adventure-crafted/ac219-install.mjs');
 
 /* AC.20.20: first verified iPhone acceptance polish, staged without deployment. */
 await import('./ac19-adventure-crafted/ac220-install.mjs');
+
+/* AC.20.21: original bonus depth and Phoenix open-wing hunting flight. */
+await import('./ac19-adventure-crafted/ac221-install.mjs');
