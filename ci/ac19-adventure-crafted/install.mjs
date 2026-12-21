@@ -275,3 +275,15 @@ for(const f of ac213EvidenceFiles){
  fs.writeFileSync(dest,bytes);
 }
 console.log('AC.20.13: historical and current simulation evidence retained.');
+
+// AC.20.14 — approved bonus atlas, obstacle registration and isolated QA map.
+const ac214Payload=Buffer.concat(["ac214-part-000.bin", "ac214-part-001.bin", "ac214-part-002.bin", "ac214-part-003.bin", "ac214-part-004.bin", "ac214-part-005.bin"].map(p=>fs.readFileSync(path.join(here,p))));
+if(digest(ac214Payload)!=='24b6895d50d1edc447a0e8a9c1ea86b22ee504799f01d449aae13a9cbb0fa9cd')throw Error('Damaged AC.20.14 payload');
+const ac214Files=JSON.parse(gunzipSync(ac214Payload).toString('utf8'));
+for(const f of ac214Files){
+ const dest=path.join(base,f.name),bytes=Buffer.from(f.content,f.binary?'base64':'utf8');
+ if(f.before===null?fs.existsSync(dest):digest(fs.readFileSync(dest))!==f.before)throw Error('Unexpected AC.20.14 base '+f.name);
+ if(digest(bytes)!==f.after)throw Error('AC.20.14 replacement mismatch '+f.name);
+ fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,bytes);
+}
+console.log('AC.20.14: '+ac214Files.length+' verified files.');
