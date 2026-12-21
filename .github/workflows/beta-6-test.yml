@@ -50,6 +50,12 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/ac-native" --no-save --package-lock=false @napi-rs/canvas@0.1.100
           echo "AC_CANVAS_MODULE=$RUNNER_TEMP/ac-native/node_modules/@napi-rs/canvas" >> "$GITHUB_ENV"
 
+      - name: Normalize generated source before regressions
+        run: |
+          npm run format
+          # Match the production prebuild: AtlantisLiveHome requires a second formatter pass.
+          npx --no-install prettier --write src/ui/AtlantisLiveHome.ts
+
       - name: Source asset audit
         run: npm run test:build-assets
 
@@ -72,12 +78,6 @@ jobs:
         run: python3 -m unittest discover -s server -p 'test_*.py'
         env:
           PYTHONPATH: server
-
-      - name: Auto format
-        run: |
-          npm run format
-          # Match the production prebuild: AtlantisLiveHome requires a second formatter pass.
-          npx --no-install prettier --write src/ui/AtlantisLiveHome.ts
 
       - name: Format check
         run: npm run format:check
