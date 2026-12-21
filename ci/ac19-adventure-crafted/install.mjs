@@ -340,3 +340,17 @@ for(const f of ac217Files){
  fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,bytes);
 }
 console.log('AC.20.17: '+ac217Files.length+' verified fixed balance and test files.');
+
+// AC.20.18: region-scoped independent player actions and first-safe-column refill.
+const ac218Package=Buffer.concat(["ac218-part-01.bin"].map(n=>fs.readFileSync(path.join(here,n))));
+if(digest(ac218Package)!=='57c6f3b6224970e8301d9fd0c353f2751c244b1eaeee24ef21e73db1fbaedbfe')throw Error('Damaged AC.20.18 regional flow package');
+const ac218Files=JSON.parse(gunzipSync(ac218Package).toString('utf8'));
+for(const f of ac218Files){
+ if(!f.name||path.isAbsolute(f.name)||f.name.split('/').includes('..'))throw Error('Invalid AC.20.18 patch path');
+ const dest=path.join(base,f.name),bytes=Buffer.from(f.content,'utf8');
+ const input=fs.existsSync(dest)?digest(fs.readFileSync(dest)):null;
+ if(input!==f.before)throw Error('Unexpected AC.20.18 base '+f.name+' '+input);
+ if(digest(bytes)!==f.after)throw Error('AC.20.18 digest mismatch '+f.name);
+ fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,bytes);
+}
+console.log('AC.20.18: '+ac218Files.length+' verified regional flow and test files.');
