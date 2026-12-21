@@ -593,3 +593,6 @@ await import("./ac19-adventure-crafted/install.mjs");
 
 /* AC.20.19: verified performance and stability overlay, after AC.20.18. */
 await import('./ac19-adventure-crafted/ac219-install.mjs');
+
+/* AC.20.20: first verified iPhone acceptance polish, staged without deployment. */
+await import('./ac19-adventure-crafted/ac220-install.mjs');
