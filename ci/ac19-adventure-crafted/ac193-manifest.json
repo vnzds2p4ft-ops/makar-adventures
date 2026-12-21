@@ -1,0 +1,164 @@
+{
+  "release": "AC.19.3",
+  "archiveSha256": "c4cb29d091a35d21271e82be02c9d8b319c2ee8caeed5393feefa6255aa9973a",
+  "archiveBytes": 5047580,
+  "parts": [
+    {
+      "name": "ac193-part-000.bin",
+      "sha256": "bb91073d09d1c1ff1680d6ca628d6bb652369a7e4f6cefd90c3fe054d14850fb",
+      "bytes": 2000000
+    },
+    {
+      "name": "ac193-part-001.bin",
+      "sha256": "a00f72919203b5798831537ea300493c713cea4567492939a93cc05f868fe776",
+      "bytes": 2000000
+    },
+    {
+      "name": "ac193-part-002.bin",
+      "sha256": "0665982ed59c86b969aa68bcd75cd7f3ff0bb41550580d572ed7eb695c348786",
+      "bytes": 1047580
+    }
+  ],
+  "files": [
+    {
+      "name": "ADVENTURE-CRAFTED-19.3-RU.md",
+      "before": null,
+      "sha256": "63236b968b59672cedf36ef9c769156e531a59f16828092b5eff145690b58124"
+    },
+    {
+      "name": "index.html",
+      "before": "f093dd4a97612d97e05d8e1894abb93282ee44bbec0fb87847ddcf726e8d7685",
+      "sha256": "fbc16fc8683f1280888d81d3a657504c65c8d07c85cb55c4812bdc4710e18134"
+    },
+    {
+      "name": "public/adventure-crafted/chapter/chapter.mjs",
+      "before": "c8bfa5b2c8d9511515e63d00c4da71202b6c9d72de594a48a395869f620295ce",
+      "sha256": "b77e5fed2ae519ff027db3381b4b5284db5797276646a1848d02aab05555db2d"
+    },
+    {
+      "name": "public/adventure-crafted/controls/controls.mjs",
+      "before": "810d5d95d9c77eb931be1d6245fb73371132d27f8cc0d04dd21a2a88369b299a",
+      "sha256": "d7de116bbfd19936ac654aee4e99df3c51b5566d356aa02e6955644cb95ea046"
+    },
+    {
+      "name": "public/adventure-crafted/controls/dock-art.mjs",
+      "before": null,
+      "sha256": "4bed7d15e52e564d55f0935d7e02c787d6a8a7def78dc75dab106e037500fd04"
+    },
+    {
+      "name": "public/adventure-crafted/home.mjs",
+      "before": "e789c74db68758763ef2a8fab6609f6cbf9cb39a934d1658509f024883768c9a",
+      "sha256": "7af47854ea514e416262cd7336a56d33180a51967bfa63b1bd256601c8a54d42"
+    },
+    {
+      "name": "public/adventure-crafted/interface-motion.css",
+      "before": "0ae1579fd314950d1a9abdc1ac7e5aefc3bd41c167db8d0fa24b0df7c282d7b1",
+      "sha256": "357fb82057c5d42d11f3ec8312cb39d0c8856a4f19b634ac0f925fd48cafe46f"
+    },
+    {
+      "name": "public/adventure-crafted/map/live-map.mjs",
+      "before": "448ee848edd5ee2e52e5bada37bc0e6e9035191a79a129bf9df236e3fc7e7dd6",
+      "sha256": "aaa4f46f772567baa78d583785d09c3e5b25515a7ab097a88f71f5802f836608"
+    },
+    {
+      "name": "public/adventure-crafted/release.json",
+      "before": "45e721ce9f2f256bdcad0f4490666dc4b03895be8d41aac9302ee127b996e510",
+      "sha256": "a771c09ca5b91fb4e0952e3ebba952522cedbd3f843c04978a7c593e3254c264"
+    },
+    {
+      "name": "public/adventure-crafted/scene/engraving.mjs",
+      "before": "6838f7ce4f23f17fe9cd021b662cea9dd064ceaff89fa49a9e7efdce345f7c24",
+      "sha256": "7de02455aabe4cf92eaa93304477a17734a9463a2cbc8299e6627371d7657597"
+    },
+    {
+      "name": "public/adventure-crafted/scene/scene.mjs",
+      "before": "8bb9bb7265b31c87b96e4df58a4c6ee2f0cb290249f0ecddac83ecb913f2d5b0",
+      "sha256": "d720855c09d2c94c9eaf31e2efef9f07e46855a517a5dd3e685211746865ef77"
+    },
+    {
+      "name": "public/campaign.html",
+      "before": "b9a110d658831a67904abe18ea14fca80db6edbf16a4e47df2edcc1b62f4f2e6",
+      "sha256": "5a578c7a49f6ee4f58c698d3f7e536661e2f800c19dbd79b9aa0adec42d5dabf"
+    },
+    {
+      "name": "public/launch-v3/splash-ac193-1170x2532.png",
+      "before": null,
+      "sha256": "f3afbc96b7ecb2ddae85f1b27b11b0c7ab586401c398e792d565a45c06678c99"
+    },
+    {
+      "name": "public/launch-v3/splash-ac193.webp",
+      "before": null,
+      "sha256": "129ec8aa559fdbb248051bf2ac0aed7265365bf4073b30efb64ad461225dd017"
+    },
+    {
+      "name": "public/shared-dock.js",
+      "before": "f783912e34f22bd28a52bb13765b4feecdf0eef222ec6c9632f184f85c9367f3",
+      "sha256": "757a15991b275d60016c460a9029595dae808c3052fc5f845c2e79086aef87aa"
+    },
+    {
+      "name": "scripts/adventure-crafted-051-regression.mjs",
+      "before": "e294e7755bd4fcc680c68c8d40f1b8b0ad5beb02a4423ded92e9c56dc5f3dfa8",
+      "sha256": "eeef6b04e3f5d11cdb97c19e6d09efb27a105dc8c3b572f72bc5b7b715b93502"
+    },
+    {
+      "name": "scripts/adventure-crafted-064-live-regression.mjs",
+      "before": "7711461026ad5df7897ddcc084429abf6222409ff2724e19af684d4830d4a732",
+      "sha256": "9a840ede24b5baa053958bde8cce029ede7dd7fe55d758661f3ed8f9841b3226"
+    },
+    {
+      "name": "scripts/adventure-crafted-15-harmony-regression.mjs",
+      "before": "692b55b2e266d016d923ba5066c52ab49e98c1a3ecc228e8be3abc487296ff25",
+      "sha256": "3afc91c8b1c1933482f5bfad5e1e174cc2b09a85587aaaf639b16bb1eef28f92"
+    },
+    {
+      "name": "scripts/adventure-crafted-19-output.mjs",
+      "before": "dbf35a13c460f5c4086f9f3d8fafaeb2ad5ebbd390c253659c2d43191324f96e",
+      "sha256": "4f621dd737785fa35278dbe422cb3bb4c3a0070afb627592fa33adfba98aee5e"
+    },
+    {
+      "name": "src/match3/Match3Piece.ts",
+      "before": "90dfdba8a06ccb558ccc77da9096c1505811c11b420f8c07da31f43647353fa9",
+      "sha256": "00d39bbd0d0acfaa70037710855211f72565f2d81c1be7c4fdbc593e55fa4a9d"
+    },
+    {
+      "name": "src/popups/PaintingGalleryPopup.ts",
+      "before": "88dcba82098ec31d352b73db1dd04bf7ff3e6446c43dbc84f77eb89280c1bf9d",
+      "sha256": "d8ec049e42e73bc2ac2413c84fa16a0f31f5c9980e9e6a138404c4ea67967592"
+    },
+    {
+      "name": "src/popups/PausePopup.ts",
+      "before": "bbe3ffd25da79b607fb390d7508672193d7294f7a7276ff1649e7ca112965528",
+      "sha256": "f4f659ad98666c71da44c7496a448710c27844edcbbd81117e696f587f2d0822"
+    },
+    {
+      "name": "src/popups/SettingsPopup.ts",
+      "before": "1767fb0f7070a27504794b24564d2516ea2476e64ee4afd773b429666e3df73a",
+      "sha256": "8c388361de0de103b46e51536f9092018b810513a1639c7398a0b0df80cb4ecd"
+    },
+    {
+      "name": "src/screens/GameScreen.ts",
+      "before": "90b5afdfcd9f26d38d8973c41fbb229fbfdf46507898732633d3d6031e026198",
+      "sha256": "bfedfc390db5536aca2be5c03c6fd7ad1ba5454c5b7a58441a6797825beeb42a"
+    },
+    {
+      "name": "src/ui/AdventureCraftedField.ts",
+      "before": "5e7a47c022ca7bdb95a2e39efb86cb355678bf7d6a2c9078e6ea23f3817479e4",
+      "sha256": "1f53b0b16d7c10cd84f5ea84bbeeb049df66bed89c2c1dd1da16b2e7555d942c"
+    },
+    {
+      "name": "src/ui/CraftedPaintingArt.ts",
+      "before": null,
+      "sha256": "8168f2864827d44f8983f559b5f5c9c0336a4735748f654ca5bbddc629f18043"
+    },
+    {
+      "name": "src/ui/PremiumMatteGameplay.ts",
+      "before": "e67506a5b847cd78310e3de754309abf6d56d860be61347b6954033858d4780f",
+      "sha256": "1a4829fe8c84d993e92841e9f672ad34ece57d437aa731a6fdcc1a08dbad6573"
+    },
+    {
+      "name": "src/ui/SurfaceLighting44.ts",
+      "before": "d518f40b9ebb59136737f44d08e385b8ba4367b369d95a867a1672081318398b",
+      "sha256": "2988ded11130f8b70ab9f82eb0ebd89221d4510fcb43f1563d58ae97d904a051"
+    }
+  ]
+}
