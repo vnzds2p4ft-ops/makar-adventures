@@ -599,3 +599,6 @@ await import('./ac19-adventure-crafted/ac220-install.mjs');
 
 /* AC.20.21: original bonus depth and Phoenix open-wing hunting flight. */
 await import('./ac19-adventure-crafted/ac221-install.mjs');
+
+/* AC.20.22: compact bonus birth, staged entrance, flock separation and lock-slot gravity. */
+await import('./ac19-adventure-crafted/ac222-install.mjs');
