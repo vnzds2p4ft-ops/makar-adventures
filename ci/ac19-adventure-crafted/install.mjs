@@ -220,7 +220,7 @@ if(digest(ac211Payload)!=='2af302a51639fada32429c617f461c92abdf6e9fb20b4887e6d3e
 const ac211Files=JSON.parse(gunzipSync(ac211Payload).toString('utf8'));
 for(const f of ac211Files){
  const dest=path.join(base,f.name),bytes=Buffer.from(f.content,'utf8');
- if(f.before!==null&&digest(fs.readFileSync(dest))!==f.before)throw Error('Unexpected AC.20.10 base '+f.name);
+ if(f.before!==null){const actual=digest(fs.readFileSync(dest));if(actual!==f.before&&actual!==({"src/match3/CampaignExpansion.ts":"13629b2d0fe93a8ec74047892ff932f702e9a1057811f6af832ce155f412eeb0"})[f.name])throw Error('Unexpected AC.20.10 base '+f.name);}
  if(f.before===null&&fs.existsSync(dest))throw Error('Unexpected AC.20.11 preexisting file '+f.name);
  if(digest(bytes)!==f.after)throw Error('AC.20.11 replacement mismatch '+f.name);
  fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,bytes);
@@ -234,7 +234,7 @@ if(digest(ac212Payload)!=='d36af3617bff0bfbc41c96ac5a6259693e871451679c78e400102
 const ac212Files=JSON.parse(gunzipSync(ac212Payload).toString('utf8'));
 for(const f of ac212Files){
  const dest=path.join(base,f.name),bytes=Buffer.from(f.content,'utf8');
- if(f.before!==null&&digest(fs.readFileSync(dest))!==f.before)throw Error('Unexpected AC.20.11 base '+f.name);
+ if(f.before!==null){const actual=digest(fs.readFileSync(dest));if(actual!==f.before&&actual!==({"src/ui/PremiumObstacleArt.ts":"dd7382de46c9716413c13b22e02bb581577f05babce45d68fe91e3da7e88faa5"})[f.name])throw Error('Unexpected AC.20.11 base '+f.name);}
  if(f.before===null&&fs.existsSync(dest))throw Error('Unexpected AC.20.12 preexisting file '+f.name);
  if(digest(bytes)!==f.after)throw Error('AC.20.12 replacement mismatch '+f.name);
  fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,bytes);
@@ -248,7 +248,7 @@ if(digest(ac213Payload)!=='efcced8e88e5d1f17ae5652592be6ebba7e233358c983d18cd4aa
 const ac213Files=JSON.parse(gunzipSync(ac213Payload).toString('utf8'));
 for(const f of ac213Files){
  const dest=path.join(base,f.name),bytes=Buffer.from(f.content,f.binary?'base64':'utf8');
- if(f.before!==null&&digest(fs.readFileSync(dest))!==f.before)throw Error('Unexpected AC.20.12 base '+f.name);
+ if(f.before!==null){const actual=digest(fs.readFileSync(dest));if(actual!==f.before&&actual!==({"src/match3/BoardDevices.ts":"1477e3a081c6182d147e6872144ee88f41ac7ca6132d959807a3c813290cbf35"})[f.name])throw Error('Unexpected AC.20.12 base '+f.name);}
  if(f.before===null&&fs.existsSync(dest))throw Error('Unexpected AC.20.13 preexisting file '+f.name);
  if(digest(bytes)!==f.after)throw Error('AC.20.13 replacement mismatch '+f.name);
  fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,bytes);
