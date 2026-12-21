@@ -326,3 +326,17 @@ for(const f of ac216Files){
  fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,bytes);
 }
 console.log('AC.20.16: '+ac216Files.length+' verified bonus energy and target files.');
+
+// AC.20.17: fixed campaign balance, verified independent comparison data and regression gate.
+const ac217Package=Buffer.concat(["ac217-part-01.bin"].map(n=>fs.readFileSync(path.join(here,n))));
+if(digest(ac217Package)!=='ed4a7188228bf4b975a5efba24208254a89cc1b806161a01355065b22a898c67')throw Error('Damaged AC.20.17 campaign balance package');
+const ac217Files=JSON.parse(gunzipSync(ac217Package).toString('utf8'));
+for(const f of ac217Files){
+ if(!f.name||path.isAbsolute(f.name)||f.name.split('/').includes('..'))throw Error('Invalid AC.20.17 patch path');
+ const dest=path.join(base,f.name),bytes=Buffer.from(f.content,'utf8');
+ const input=fs.existsSync(dest)?digest(fs.readFileSync(dest)):null;
+ if(input!==f.before)throw Error('Unexpected AC.20.17 base '+f.name+' '+input);
+ if(digest(bytes)!==f.after)throw Error('AC.20.17 digest mismatch '+f.name);
+ fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,bytes);
+}
+console.log('AC.20.17: '+ac217Files.length+' verified fixed balance and test files.');
