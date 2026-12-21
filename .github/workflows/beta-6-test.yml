@@ -1,4 +1,4 @@
-name: Makar BETA 7.1 Visual Polish
+name: Makar AC.19.1 — Adventure Crafted
 
 on:
   workflow_dispatch:
@@ -44,6 +44,11 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Native Canvas for actual art and puzzle checks
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ac-native" --no-save --package-lock=false @napi-rs/canvas@0.1.100
+          echo "AC_CANVAS_MODULE=$RUNNER_TEMP/ac-native/node_modules/@napi-rs/canvas" >> "$GITHUB_ENV"
 
       - name: Source asset audit
         run: npm run test:build-assets

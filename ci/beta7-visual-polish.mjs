@@ -587,3 +587,6 @@ await import('./performance-v3-install.mjs');
 
 /* RC audit: normalize generated Home source before strict formatting/lint/type gates. */
 await import('./release-candidate-audit-v1.mjs');
+
+/* AC.19.1: final mandatory approved Adventure Crafted overlay. */
+await import("./ac19-adventure-crafted/install.mjs");
