@@ -605,3 +605,6 @@ await import('./ac19-adventure-crafted/ac222-install.mjs');
 
 /* AC.20.23: ice participates in color matches without moving the covered chip. */
 await import('./ac19-adventure-crafted/ac223-install.mjs');
+
+/* AC.20.24: dead-board recovery, animated goal counters, contact shadows and obstacle fit. */
+await import('./ac19-adventure-crafted/ac224-install.mjs');
