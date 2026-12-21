@@ -590,3 +590,6 @@ await import('./release-candidate-audit-v1.mjs');
 
 /* AC.19.1: final mandatory approved Adventure Crafted overlay. */
 await import("./ac19-adventure-crafted/install.mjs");
+
+/* AC.20.19: verified performance and stability overlay, after AC.20.18. */
+await import('./ac19-adventure-crafted/ac219-install.mjs');
