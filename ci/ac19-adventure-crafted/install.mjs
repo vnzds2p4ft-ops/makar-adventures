@@ -335,7 +335,9 @@ for(const f of ac217Files){
  if(!f.name||path.isAbsolute(f.name)||f.name.split('/').includes('..'))throw Error('Invalid AC.20.17 patch path');
  const dest=path.join(base,f.name),bytes=Buffer.from(f.content,'utf8');
  const input=fs.existsSync(dest)?digest(fs.readFileSync(dest)):null;
- if(input!==f.before)throw Error('Unexpected AC.20.17 base '+f.name+' '+input);
+ // AC.20.13 evidence installer replaces this test before AC.20.17; verify its exact raw digest.
+ const expected=f.name==='scripts/premium643-regression.cjs'&&f.before==='cc1bdb5ffb66855845cbfc6fb1cc98c9968763d6493cee5006aa893b1596a873'?'50d5550323cfdf2771c216bd670df6363b5aef6369eb2001a717aea4d9a4f217':f.before;
+ if(input!==expected)throw Error('Unexpected AC.20.17 base '+f.name+' '+input);
  if(digest(bytes)!==f.after)throw Error('AC.20.17 digest mismatch '+f.name);
  fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,bytes);
 }
