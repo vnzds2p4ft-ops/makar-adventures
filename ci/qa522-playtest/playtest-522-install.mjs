@@ -75,3 +75,5 @@ if(!p.scripts.prebuild.includes(gate))p.scripts.prebuild=gate+' && '+p.scripts.p
 if(!p.scripts.prebuild.includes('prettier --write src/match3/DevelopmentPlaytest.ts'))p.scripts.prebuild=p.scripts.prebuild.replace(' && run-s clean format:check lint assets types',' && prettier --write src/match3/DevelopmentPlaytest.ts src/match3/Campaign.ts src/utils/economy.ts src/popups/SettingsPopup.ts src/utils/socialAccount.ts src/main.ts && run-s clean format:check lint assets types');
 write(f,JSON.stringify(p,null,2)+'\n');
 console.log('Development playtest: six chapters, 200 test addresses, real campaign unchanged, isolated test economy and practice attempts.');
+
+await import('./ac19-regression-compat.mjs');
