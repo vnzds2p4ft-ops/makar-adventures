@@ -300,3 +300,16 @@ for(const f of ac214TestFiles){
  fs.writeFileSync(dest,bytes);
 }
 console.log('AC.20.14: '+ac214TestFiles.length+' legacy test fixtures extended.');
+
+// AC.20.15: continuous bonus formation and approved flight/absorption artwork.
+const ac215Package=fs.readFileSync(path.join(here,'ac215-overlay.bin'));
+if(digest(ac215Package)!=='0f3b1e89b2ca8283a56a5702e94b6d5796d1e68f34069a720d782cee0402330b')throw Error('Damaged AC.20.15 bonus motion package');
+const ac215Files=JSON.parse(gunzipSync(ac215Package).toString('utf8'));
+for(const f of ac215Files){
+ const dest=path.join(base,f.name),bytes=Buffer.from(f.content,f.binary?'base64':'utf8');
+ const input=fs.existsSync(dest)?digest(fs.readFileSync(dest)):null;
+ if(input!==f.before)throw Error('Unexpected AC.20.15 base '+f.name+' '+input);
+ if(digest(bytes)!==f.after)throw Error('AC.20.15 digest mismatch '+f.name);
+ fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,bytes);
+}
+console.log('AC.20.15: '+ac215Files.length+' verified bonus motion and art files.');
