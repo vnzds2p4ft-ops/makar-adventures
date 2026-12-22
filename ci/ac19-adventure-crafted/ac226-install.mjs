@@ -8,7 +8,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const base = path.resolve(here, '../../puzzling-potions');
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const payload = Buffer.from(fs.readFileSync(path.join(here,'ac226-payload.b64'),'utf8').trim(),'base64');
-if (digest(payload) !== 'c2211b107fb89aa8695e930bad23958cde335cbd8782d00d8a122d293c4fa9da') throw Error('Damaged AC.20.26 combo-and-QA package');
+if (digest(payload) !== '23197b6bf89a20463dc2aab6be1bb222a2641ac1ef0e6a60279262ed53a41105') throw Error('Damaged AC.20.26 combo-and-QA package');
 const files = JSON.parse(gunzipSync(payload).toString('utf8'));
 const seen = new Set();
 const writes = files.map(f => {
