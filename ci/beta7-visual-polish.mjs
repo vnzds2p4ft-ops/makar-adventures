@@ -617,3 +617,6 @@ await import('./ac19-adventure-crafted/ac226-install.mjs');
 
 /* AC.20.27: three fast birth turns and two true horizontal depth combination orbits. */
 await import('./ac19-adventure-crafted/ac227-install.mjs');
+
+/* AC.20.28: immediate rocket pairs; heavy accelerating bomb/TNT orbits with upright rockets. */
+await import('./ac19-adventure-crafted/ac228-install.mjs');
