@@ -1,15 +1,10 @@
-// AC.23: run the legacy early-cascade fixture with a deterministic recipe-axis
+// AC.23: run the two legacy early-cascade and live-swap fixtures with a deterministic recipe-axis
 // draw. Production RNG, the model, all old assertions, and the separate tests
 // that exercise both random orientations are unchanged.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../puzzling-potions');
-const file = path.join(root, 'scripts/dynamic-cascade-regression.cjs');
-const original = fs.readFileSync(file, 'utf8');
-if (!original.includes('early rocket') || original.includes('AC23_LEGACY_AXIS_FIXTURE')) {
-    throw Error('Unexpected early-cascade fixture');
-}
 const prelude = `// AC23_LEGACY_AXIS_FIXTURE — choose a reproducible draw for legacy axis-specific expectations.
 {
     const moduleApi = require('node:module');
@@ -28,5 +23,16 @@ const prelude = `// AC23_LEGACY_AXIS_FIXTURE — choose a reproducible draw for 
     };
 }
 `;
-fs.writeFileSync(file, prelude + original);
-console.log('AC.23: legacy early cascade uses deterministic fixture draw; both random outcomes covered by AC.21.02 and swap-bonus regressions.');
+const fixtures = [
+    ['dynamic-cascade-regression.cjs', 'early rocket'],
+    ['live-match-regression.cjs', 'rocket at swapped cell'],
+];
+for (const [filename, expectedAssertion] of fixtures) {
+    const file = path.join(root, 'scripts', filename);
+    const original = fs.readFileSync(file, 'utf8');
+    if (!original.includes(expectedAssertion) || original.includes('AC23_LEGACY_AXIS_FIXTURE')) {
+        throw Error('Unexpected legacy fixture: ' + filename);
+    }
+    fs.writeFileSync(file, prelude + original);
+}
+console.log('AC.23: early cascade and live swap use deterministic fixture draws; original assertions intact, both orientations covered by AC.21.02 and swap-bonus regressions.');
