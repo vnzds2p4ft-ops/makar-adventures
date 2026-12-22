@@ -644,3 +644,6 @@ await import('./ac19-adventure-crafted/ac2105-install.mjs');
 
 /* AC.21.06: original Phoenix flight illumination and predictive matching hint. */
 await import('./ac19-adventure-crafted/ac2106-install.mjs');
+
+/* AC.21.07: parallel same-swipe Phoenix flight and local bonus settling. */
+await import('./ac19-adventure-crafted/ac2107-install.mjs');
