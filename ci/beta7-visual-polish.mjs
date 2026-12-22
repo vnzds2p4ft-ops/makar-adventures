@@ -620,3 +620,6 @@ await import('./ac19-adventure-crafted/ac227-install.mjs');
 
 /* AC.20.28: immediate rocket pairs; heavy accelerating bomb/TNT orbits with upright rockets. */
 await import('./ac19-adventure-crafted/ac228-install.mjs');
+
+/* AC.20.29: independent columns settle and reopen input during unrelated bonus effects. */
+await import('./ac19-adventure-crafted/ac229-install.mjs');
