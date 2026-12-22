@@ -611,3 +611,6 @@ await import('./ac19-adventure-crafted/ac224-install.mjs');
 
 /* AC.20.25: vine-covered chip matches and uninterrupted position-linked bonus rotation. */
 await import('./ac19-adventure-crafted/ac225-install.mjs');
+
+/* AC.20.26: separate TNT, overlapping staggered Phoenix flights, orbit merges, live fuse and QA bonus setup. */
+await import('./ac19-adventure-crafted/ac226-install.mjs');
