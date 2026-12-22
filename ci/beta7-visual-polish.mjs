@@ -647,3 +647,6 @@ await import('./ac19-adventure-crafted/ac2106-install.mjs');
 
 /* AC.21.07: parallel same-swipe Phoenix flight and local bonus settling. */
 await import('./ac19-adventure-crafted/ac2107-install.mjs');
+
+/* AC.21.08: original sphere absorption, concurrent local gravity and bonus cascades. */
+await import('./ac19-adventure-crafted/ac2108-install.mjs');
