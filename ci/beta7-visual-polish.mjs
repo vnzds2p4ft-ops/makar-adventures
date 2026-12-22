@@ -635,3 +635,6 @@ await import('./ac19-adventure-crafted/ac2102-install.mjs');
 
 /* AC.21.03: readable original bonus birth, local cell release and contracted tile breaks. */
 await import('./ac19-adventure-crafted/ac2103-install.mjs');
+
+/* AC.21.04: original vertical spear launch, local match highlights and guarded orientation. */
+await import('./ac19-adventure-crafted/ac2104-install.mjs');
