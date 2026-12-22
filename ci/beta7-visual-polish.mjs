@@ -690,3 +690,6 @@ await import('./ac19-adventure-crafted/ac2408-install.mjs');
 
 /* AC.24.09: primary contact priority, bounded reuse and integrated AC.24 stress audit. */
 await import('./ac19-adventure-crafted/ac2409-install.mjs');
+
+/* AC.24.10: readable bonus birth, solid authored views, raised depth and continuous landing. */
+await import('./ac19-adventure-crafted/ac2410-install.mjs');
