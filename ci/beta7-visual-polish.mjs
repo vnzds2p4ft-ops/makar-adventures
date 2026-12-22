@@ -666,3 +666,6 @@ await import('./ac19-adventure-crafted/ac23-stabilize.mjs');
 
 /* AC.24.01: first iPhone feedback — layered hot fireballs, delayed smoke and bounded flame-front sprites. */
 await import('./ac19-adventure-crafted/ac2401-install.mjs');
+
+/* AC.24.02: common accelerating drop clock, contact suspension and five independently tumbling cuts. */
+await import('./ac19-adventure-crafted/ac2402-install.mjs');
