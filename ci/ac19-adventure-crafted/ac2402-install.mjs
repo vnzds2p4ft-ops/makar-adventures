@@ -8,7 +8,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const base = path.resolve(here, '../../puzzling-potions');
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const payload = Buffer.from(fs.readFileSync(path.join(here,'ac2402-payload.b64'),'utf8').trim(),'base64');
-if (digest(payload) !== 'a550ff109f0060fd0f93d5fecbc711ce82f0dba485b7a97da0c683932f32a044') throw Error('Damaged AC.24.02 presentation package');
+if (digest(payload) !== '281dde321a69d741eb23a4f77c75aae35bac438e38f3f241137e374df32aad22') throw Error('Damaged AC.24.02 presentation package');
 const files = JSON.parse(gunzipSync(payload).toString('utf8'));
 const seen = new Set();
 const writes = files.map(f => {
@@ -28,3 +28,5 @@ for (const {dest,bytes,after} of writes) {
 }
 console.log('AC.24.02: '+writes.length+' verified tile physical motion regression files.');
 
+const legacyTimingFixture = fs.readFileSync(path.join(base,'scripts/premium654-regression.cjs'),'utf8');
+console.log('AC.24.02 legacy timing contract: '+legacyTimingFixture.split('\n').find(line=>line.includes('distance based motion')));
