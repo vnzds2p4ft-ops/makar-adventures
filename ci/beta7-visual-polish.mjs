@@ -675,3 +675,6 @@ await import('./ac19-adventure-crafted/ac2403-install.mjs');
 
 /* AC.24.04: coherent combined blasts, radial hit clocks, elastic absorption and focused attacks. */
 await import('./ac19-adventure-crafted/ac2404-install.mjs');
+
+/* AC.24.05: material-specific obstacle fractures, registered stage handoff and bounded effect cleanup. */
+await import('./ac19-adventure-crafted/ac2405-install.mjs');
