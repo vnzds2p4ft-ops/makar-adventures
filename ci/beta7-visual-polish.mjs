@@ -623,3 +623,6 @@ await import('./ac19-adventure-crafted/ac228-install.mjs');
 
 /* AC.20.29: independent columns settle and reopen input during unrelated bonus effects. */
 await import('./ac19-adventure-crafted/ac229-install.mjs');
+
+/* AC.20.30: original bonus presentation, safe teleport, motion and combination regression. */
+await import('./ac19-adventure-crafted/ac230-install.mjs');
