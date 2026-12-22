@@ -608,3 +608,6 @@ await import('./ac19-adventure-crafted/ac223-install.mjs');
 
 /* AC.20.24: dead-board recovery, animated goal counters, contact shadows and obstacle fit. */
 await import('./ac19-adventure-crafted/ac224-install.mjs');
+
+/* AC.20.25: vine-covered chip matches and uninterrupted position-linked bonus rotation. */
+await import('./ac19-adventure-crafted/ac225-install.mjs');
