@@ -650,3 +650,6 @@ await import('./ac19-adventure-crafted/ac2107-install.mjs');
 
 /* AC.21.08: original sphere absorption, concurrent local gravity and bonus cascades. */
 await import('./ac19-adventure-crafted/ac2108-install.mjs');
+
+/* AC.22.01–05: Core Physics — original field physics, independent columns, lighting and shock response. */
+await import('./ac19-adventure-crafted/ac2205-install.mjs');
