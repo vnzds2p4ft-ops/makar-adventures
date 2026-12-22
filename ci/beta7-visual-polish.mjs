@@ -653,3 +653,6 @@ await import('./ac19-adventure-crafted/ac2108-install.mjs');
 
 /* AC.22.01–05: Core Physics — original field physics, independent columns, lighting and shock response. */
 await import('./ac19-adventure-crafted/ac2205-install.mjs');
+
+/* AC.22.06–09: Game Feel 4.0 — continuous formation, original Phoenix flight, contextual hints and combination presentation. */
+await import('./ac19-adventure-crafted/ac2209-install.mjs');
