@@ -662,3 +662,4 @@ await import('./ac19-adventure-crafted/ac2212-install.mjs');
 
 /* AC.23: Game Feel 4.0 integrated audit — failure isolation, sprite lifecycle, current regression contracts. */
 await import('./ac19-adventure-crafted/ac23-install.mjs');
+await import('./ac19-adventure-crafted/ac23-stabilize.mjs');
