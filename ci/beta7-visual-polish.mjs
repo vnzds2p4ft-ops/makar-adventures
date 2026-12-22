@@ -626,3 +626,6 @@ await import('./ac19-adventure-crafted/ac229-install.mjs');
 
 /* AC.20.30: original bonus presentation, safe teleport, motion and combination regression. */
 await import('./ac19-adventure-crafted/ac230-install.mjs');
+
+/* AC.21.01: original single horizontal spear activation; formation review pending. */
+await import('./ac19-adventure-crafted/ac2101-install.mjs');
