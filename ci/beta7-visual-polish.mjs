@@ -672,3 +672,6 @@ await import('./ac19-adventure-crafted/ac2402-install.mjs');
 
 /* AC.24.03: continuous angular momentum, tight depth-layered wind and readable bonus birth. */
 await import('./ac19-adventure-crafted/ac2403-install.mjs');
+
+/* AC.24.04: coherent combined blasts, radial hit clocks, elastic absorption and focused attacks. */
+await import('./ac19-adventure-crafted/ac2404-install.mjs');
