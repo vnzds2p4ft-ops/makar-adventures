@@ -659,3 +659,13 @@ await import('./ac19-adventure-crafted/ac2209-install.mjs');
 
 /* AC.22.10–12: Game Feel 4.0 — readable portrait reactions, guarded result transitions, coalesced HUD and effect performance. */
 await import('./ac19-adventure-crafted/ac2212-install.mjs');
+
+/* AC.23: CI-only regression diagnostic snapshot. No deployment or runtime changes. */
+if (process.env.GITHUB_ACTIONS === 'true') {
+  const { readFileSync, existsSync } = await import('node:fs');
+  const { gzipSync } = await import('node:zlib');
+  for (const name of ["scripts/adventure-crafted-102-field-regression.cjs","scripts/adventure-crafted-194-regression.cjs","scripts/grand-finale-regression.cjs","scripts/premium643-regression.cjs","scripts/premium648-regression.cjs","scripts/spear-flow-regression.cjs","scripts/startup-flow-regression.cjs","scripts/swap-bonus-regression.cjs","scripts/tile-flow-regression.cjs","scripts/ac19-code-assertions.cjs","src/ui/PremiumEffects.ts","src/ui/GrandFinale.ts","src/ui/PremiumBonusArt.ts","src/match3/BoardShape.ts","tsconfig.json"]) {
+    const path = 'puzzling-potions/' + name;
+    if (existsSync(path)) console.log('AC23_DIAG ' + name + ' ' + gzipSync(readFileSync(path)).toString('base64'));
+  }
+}
