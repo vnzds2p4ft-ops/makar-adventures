@@ -638,3 +638,6 @@ await import('./ac19-adventure-crafted/ac2103-install.mjs');
 
 /* AC.21.04: original vertical spear launch, local match highlights and guarded orientation. */
 await import('./ac19-adventure-crafted/ac2104-install.mjs');
+
+/* AC.21.05: original standalone bomb and TNT shockfront, living fuse, retained combo damage. */
+await import('./ac19-adventure-crafted/ac2105-install.mjs');
