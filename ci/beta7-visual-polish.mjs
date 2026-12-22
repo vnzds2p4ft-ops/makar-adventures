@@ -629,3 +629,6 @@ await import('./ac19-adventure-crafted/ac230-install.mjs');
 
 /* AC.21.01: original single horizontal spear activation; formation review pending. */
 await import('./ac19-adventure-crafted/ac2101-install.mjs');
+
+/* AC.21.02: randomize the real spear reward once, not during match prediction. */
+await import('./ac19-adventure-crafted/ac2102-install.mjs');
