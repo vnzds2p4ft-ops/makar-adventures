@@ -1,4 +1,4 @@
-// AC.24.05 — material-specific obstacle response, stage handoff and bounded destruction; strictly after AC.24.04.
+// AC.24.05 — material-specific obstacle response, stage handoff and bounded destruction; strictly after AC.24.04; preserves the existing matchable-cover contract.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,7 +8,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const base = path.resolve(here, '../../puzzling-potions');
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const payload = Buffer.from(fs.readFileSync(path.join(here,'ac2405-payload.b64'),'utf8').trim(),'base64');
-if (digest(payload) !== '6c5aba33831008200cf760698d18a787a2e29fc4b8fa016feb8c4cb4d1930b07') throw Error('Damaged AC.24.05 presentation package');
+if (digest(payload) !== '4ecd0c2cdfc6f8720e0f99e53ee37cd5bb6a7bd9009dd9db80118277067c4de0') throw Error('Damaged AC.24.05 presentation package');
 const files = JSON.parse(gunzipSync(payload).toString('utf8'));
 const seen = new Set();
 const writes = files.map(f => {
