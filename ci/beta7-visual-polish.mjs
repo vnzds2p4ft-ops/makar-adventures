@@ -669,3 +669,6 @@ await import('./ac19-adventure-crafted/ac2401-install.mjs');
 
 /* AC.24.02: common accelerating drop clock, contact suspension and five independently tumbling cuts. */
 await import('./ac19-adventure-crafted/ac2402-install.mjs');
+
+/* AC.24.03: continuous angular momentum, tight depth-layered wind and readable bonus birth. */
+await import('./ac19-adventure-crafted/ac2403-install.mjs');
