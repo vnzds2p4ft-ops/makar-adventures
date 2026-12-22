@@ -684,3 +684,6 @@ await import('./ac19-adventure-crafted/ac2406-install.mjs');
 
 /* AC.24.07: registered double-sphere charge, synchronized radial destruction and distinct small-field Phoenix carriers. */
 await import('./ac19-adventure-crafted/ac2407-install.mjs');
+
+/* AC.24.08: harmonized secondary atmosphere, cross-family visual load, full-strength primary impacts. */
+await import('./ac19-adventure-crafted/ac2408-install.mjs');
