@@ -678,3 +678,6 @@ await import('./ac19-adventure-crafted/ac2404-install.mjs');
 
 /* AC.24.05: material-specific obstacle fractures, registered stage handoff and bounded effect cleanup. */
 await import('./ac19-adventure-crafted/ac2405-install.mjs');
+
+/* AC.24.06: confirmed chromatic absorption, complete plasma return and continuous anchored collapse. */
+await import('./ac19-adventure-crafted/ac2406-install.mjs');

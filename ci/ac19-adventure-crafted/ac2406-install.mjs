@@ -1,0 +1,30 @@
+// AC.24.06 — confirmed cosmic absorption, coloured energy return and continuous core collapse; strictly after AC.24.05.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
+import { gunzipSync } from 'node:zlib';
+const here = path.dirname(fileURLToPath(import.meta.url));
+const base = path.resolve(here, '../../puzzling-potions');
+const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+const payload = Buffer.from(fs.readFileSync(path.join(here,'ac2406-payload.b64'),'utf8').trim(),'base64');
+if (digest(payload) !== 'b3a7e1b97f30b74e8c4d6bba9694560ce583ad4de250ca37a24f25d15698779d') throw Error('Damaged AC.24.06 presentation package');
+const files = JSON.parse(gunzipSync(payload).toString('utf8'));
+const seen = new Set();
+const writes = files.map(f => {
+    if (!f.name || path.isAbsolute(f.name) || f.name.split('/').includes('..') || seen.has(f.name))
+        throw Error('Invalid AC.24.06 path');
+    seen.add(f.name);
+    const dest = path.join(base,f.name), bytes = Buffer.from(f.content,'utf8');
+    const actual = fs.existsSync(dest) ? digest(fs.readFileSync(dest)) : null;
+    if (actual !== f.before) throw Error('Unexpected AC.24.06 base '+f.name+' '+actual);
+    if (digest(bytes) !== f.after) throw Error('AC.24.06 replacement mismatch '+f.name);
+    return {dest, bytes, after:f.after};
+});
+for (const {dest,bytes,after} of writes) {
+    fs.mkdirSync(path.dirname(dest),{recursive:true});
+    fs.writeFileSync(dest,bytes);
+    if (digest(fs.readFileSync(dest)) !== after) throw Error('AC.24.06 final verification failed '+dest);
+}
+console.log('AC.24.06: '+writes.length+' verified sphere absorption, local flow and lifecycle regression files.');
+
