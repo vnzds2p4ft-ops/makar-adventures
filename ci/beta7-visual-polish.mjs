@@ -641,3 +641,6 @@ await import('./ac19-adventure-crafted/ac2104-install.mjs');
 
 /* AC.21.05: original standalone bomb and TNT shockfront, living fuse, retained combo damage. */
 await import('./ac19-adventure-crafted/ac2105-install.mjs');
+
+/* AC.21.06: original Phoenix flight illumination and predictive matching hint. */
+await import('./ac19-adventure-crafted/ac2106-install.mjs');
