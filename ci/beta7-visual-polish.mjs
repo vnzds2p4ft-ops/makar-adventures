@@ -773,3 +773,6 @@ await import('./ac19-adventure-crafted/ac2519-install.mjs');
 
 /* AC.25.20: settled-turn chameleons and real warned ordinary-chip vortex suction; catalog complete. */
 await import('./ac19-adventure-crafted/ac2520-install.mjs');
+
+/* AC.25.21: combined field audit and prevent same-wave duplicate carrier consumption. */
+await import('./ac19-adventure-crafted/ac2521-install.mjs');
