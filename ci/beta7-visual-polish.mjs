@@ -749,3 +749,6 @@ await import('./ac19-adventure-crafted/ac2511-install.mjs');
 
 /* AC.25.12: bonus traps, frost warnings, sand absorption and pearl shells. */
 await import('./ac19-adventure-crafted/ac2512-install.mjs');
+
+/* AC.25.13: color-fed parrots, growing seeds, segmented statues and three independent Atlantis runes. */
+await import('./ac19-adventure-crafted/ac2513-install.mjs');

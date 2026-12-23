@@ -1,0 +1,327 @@
+import {
+    ObstacleField2508,
+    fieldColorForChip,
+    fieldRay,
+    hazardCells,
+    type FieldDirection,
+    type FieldColor,
+    type FieldCell,
+    type FieldChange,
+    type FieldObstacle,
+    type FieldObstacleKind,
+} from './ObstacleField2508';
+
+export const obstaclePreviewModes = [
+    'crate',
+    'water',
+    'moss',
+    'ice',
+    'altar',
+    'mixed',
+    'chest',
+    'amphora',
+    'crystal',
+    'sand',
+    'mixed2',
+    'idol',
+    'egg',
+    'turtle',
+    'coconut',
+    'mixed3',
+    'trap',
+    'frost',
+    'vortex',
+    'pearl',
+    'mixed4',
+    'parrot',
+    'seeds',
+    'statue',
+    'heart',
+    'mixed5',
+] as const;
+export type ObstaclePreviewMode = (typeof obstaclePreviewModes)[number];
+export const obstaclePreviewLabels: Record<ObstaclePreviewMode, string> = {
+    crate: 'Ящики',
+    water: 'Волшебная вода',
+    moss: 'Мох',
+    ice: 'Лёд',
+    altar: 'Алтарь',
+    mixed: 'Смешанное поле',
+    chest: 'Сундуки с самоцветами',
+    amphora: 'Запечатанные амфоры',
+    crystal: 'Магические кристаллы',
+    sand: 'Песок',
+    mixed2: 'Смешанное поле II',
+    idol: 'Луч древнего идола',
+    egg: 'Яйца динозавров',
+    turtle: 'Черепахи',
+    coconut: 'Кокосы',
+    mixed3: 'Смешанное поле III',
+    trap: 'Магические ловушки',
+    frost: 'Морозные тотемы',
+    vortex: 'Песчаные воронки',
+    pearl: 'Жемчужные раковины',
+    mixed4: 'Смешанное поле IV',
+    parrot: 'Попугаи',
+    seeds: 'Семена',
+    statue: 'Древние статуи',
+    heart: 'Сердце Атлантиды',
+    mixed5: 'Смешанное поле V',
+};
+const key = (p: FieldCell) => p.row + ':' + p.column;
+const object = (
+    kind: FieldObstacleKind,
+    row: number,
+    column: number,
+    value: number,
+    color?: FieldColor,
+    direction?: FieldDirection,
+): FieldObstacle => ({
+    kind,
+    row,
+    column,
+    value,
+    ...(color ? { color } : {}),
+    ...(direction ? { direction } : {}),
+});
+export function validObstaclePreview(value: unknown): ObstaclePreviewMode | undefined {
+    return obstaclePreviewModes.find((mode) => mode === value);
+}
+export const v2Goal = (kind: FieldObstacleKind) => 'obstacle-v2-' + kind;
+export function v2GoalKind(name: string): FieldObstacleKind | undefined {
+    return (
+        [
+            'crate',
+            'magicWater',
+            'moss',
+            'iceV2',
+            'ancientAltar',
+            'gemChest',
+            'sealedAmphora',
+            'magicCrystal',
+            'sand',
+            'rayIdol',
+            'dinoEgg',
+            'turtle',
+            'coconut',
+            'magicTrap',
+            'frostTotem',
+            'sandVortex',
+            'pearlShell',
+            'parrot',
+            'seeds',
+            'ancientStatue',
+            'atlantisHeart',
+        ] as const
+    ).find((kind) => v2Goal(kind) === name);
+}
+export function obstaclePreview(mode: ObstaclePreviewMode) {
+    const crates = [object('crate', 3, 1, 1), object('crate', 5, 1, 2), object('crate', 5, 5, 3)];
+    const water = [object('magicWater', 4, 2, 1), object('magicWater', 4, 3, 1)];
+    const moss = [object('moss', 6, 2, 1), object('moss', 6, 3, 2), object('moss', 6, 4, 2)];
+    const ice = [object('iceV2', 3, 2, 1), object('iceV2', 4, 4, 2), object('iceV2', 5, 2, 2)];
+    const altar = [object('ancientAltar', 2, 3, 0)];
+    const chest = [object('gemChest', 3, 2, 3, 'coral'), object('gemChest', 5, 4, 3, 'aqua')];
+    const amphora = [
+        object('sealedAmphora', 3, 1, 1),
+        object('sealedAmphora', 5, 1, 2),
+        object('sealedAmphora', 5, 5, 3),
+    ];
+    const crystal = [object('magicCrystal', 2, 3, 0, 'leaf'), object('magicCrystal', 6, 3, 0, 'gold')];
+    const sand = [object('sand', 7, 2, 1), object('sand', 7, 3, 2), object('sand', 7, 4, 2)];
+    const idol = [object('rayIdol', 2, 1, 0, undefined, 'right'), object('rayIdol', 5, 5, 0, undefined, 'left')];
+    const egg = [object('dinoEgg', 3, 1, 1), object('dinoEgg', 5, 1, 2), object('dinoEgg', 5, 5, 3)];
+    const turtle = [object('turtle', 3, 2, 3, undefined, 'right'), object('turtle', 6, 4, 2, undefined, 'left')];
+    const coconut = [object('coconut', 3, 1, 1), object('coconut', 5, 1, 2), object('coconut', 5, 5, 3)];
+    const trap = [object('magicTrap', 4, 2, 1), object('magicTrap', 6, 4, 1)];
+    const frost = [object('frostTotem', 3, 3, 2, undefined, 'right'), object('frostTotem', 6, 1, 1, undefined, 'up')];
+    const vortex = [object('sandVortex', 4, 4, 2, undefined, 'left'), object('sandVortex', 7, 2, 1, undefined, 'up')];
+    const pearl = [object('pearlShell', 3, 1, 2), object('pearlShell', 5, 1, 1), object('pearlShell', 5, 5, 2)];
+    const parrot = [object('parrot', 3, 2, 3, 'coral'), object('parrot', 6, 4, 3, 'gold')];
+    const seeds = [object('seeds', 5, 1, 1), object('seeds', 5, 3, 2), object('seeds', 6, 5, 3)];
+    const statue = [object('ancientStatue', 3, 1, 3), object('ancientStatue', 5, 3, 2), object('ancientStatue', 5, 5, 1)];
+    const heart = [object('atlantisHeart', 2, 2, 0), object('atlantisHeart', 6, 4, 0)];
+    const items = {
+        crate: crates,
+        water,
+        moss,
+        ice,
+        altar,
+        chest,
+        amphora,
+        crystal,
+        sand,
+        idol,
+        egg,
+        turtle,
+        coconut,
+        trap,
+        frost,
+        vortex,
+        pearl,
+        parrot,
+        seeds,
+        statue,
+        heart,
+        mixed5: [parrot[1], seeds[0], object('ancientStatue', 7, 1, 3), heart[0]],
+        mixed: [...crates, ...water, ...moss, ...altar],
+        mixed2: [chest[0], crystal[1], amphora[0], amphora[2], ...sand],
+        mixed3: [idol[0], egg[1], turtle[1], coconut[2]],
+        mixed4: [trap[0], object('frostTotem', 2, 3, 2, undefined, 'right'), vortex[1], pearl[2]],
+    }[mode];
+    const kinds = [...new Set(items.map((o) => o.kind))];
+    const goals = kinds.map((kind) => ({
+        name: v2Goal(kind),
+        count:
+            kind === 'magicWater'
+                ? 15
+                : kind === 'ancientAltar'
+                  ? 3
+                  : kind === 'rayIdol'
+                    ? items.filter((o) => o.kind === kind).length * 2
+                    : items.filter((o) => o.kind === kind).length,
+    }));
+    return {
+        items,
+        goals,
+        moves: mode.startsWith('mixed') ? 35 : 28,
+        title: obstaclePreviewLabels[mode],
+    };
+}
+export const hazardPreviewModes: readonly ObstaclePreviewMode[] = ['trap', 'frost', 'vortex', 'pearl', 'mixed4'];
+/** QA-only: put recognizable actual bonuses in advertised target cells, not fake visual chips.
+ * Leave the second trap empty so natural falling/creation can be tested. */
+export function hazardDemoBonuses(mode: ObstaclePreviewMode): { cell: FieldCell; name: string }[] {
+    if (!hazardPreviewModes.includes(mode)) return [];
+    const spec = obstaclePreview(mode);
+    const result: { cell: FieldCell; name: string }[] = [];
+    const firstTrap = spec.items.find((o) => o.kind === 'magicTrap');
+    if (firstTrap) result.push({ cell: { row: firstTrap.row, column: firstTrap.column }, name: 'special-blast' });
+    for (const o of spec.items) {
+        if (o.kind !== 'frostTotem' && o.kind !== 'sandVortex') continue;
+        const cell = hazardCells(o, activeCell).find(
+            (p) => !spec.items.some((s) => key(s) === key(p)) && !result.some((s) => key(s.cell) === key(p)),
+        );
+        if (cell) result.push({ cell, name: o.kind === 'frostTotem' ? 'special-row' : 'special-blast' });
+    }
+    return result;
+}
+export function creditedGoal(change: FieldChange): string | undefined {
+    return change.action === 'spread' ||
+        change.action === 'artifact' ||
+        change.action === 'beam' ||
+        change.action === 'collect' ||
+        (change.action === 'damage' && change.after === 0)
+        ? v2Goal(change.kind)
+        : undefined;
+}
+
+/** Bridge between real grouped match commits and per-cell special impacts.
+ * Water targets are armed by an actual bonus plan and consumed only on confirmed hits. */
+export type IdolRay = Readonly<{ origin: FieldCell; direction: FieldDirection; cells: FieldCell[] }>;
+const activeCell = (p: FieldCell) => p.row >= 0 && p.row < 9 && p.column >= 0 && p.column < 7;
+export class ObstaclePreviewAdapter {
+    public readonly field = new ObstacleField2508(activeCell);
+    private readonly rays: IdolRay[] = [];
+    private turnPending = false;
+    private nextId = 0;
+    private matchBatches = new WeakSet<Set<string>>();
+    private hitBatches = new WeakMap<Set<string>, Set<string>>();
+    private wetTargets = new Map<string, FieldCell>();
+    public mode?: ObstaclePreviewMode;
+    constructor(private readonly changes: (changes: FieldChange[]) => void) {}
+    public reset(mode?: ObstaclePreviewMode) {
+        this.mode = mode;
+        this.nextId = 0;
+        this.matchBatches = new WeakSet();
+        this.hitBatches = new WeakMap();
+        this.wetTargets.clear();
+        this.rays.length = 0;
+        this.turnPending = false;
+        this.field.reset(mode ? obstaclePreview(mode).items : []);
+    }
+    private emit(changes: FieldChange[]) {
+        for (const change of changes)
+            if (change.action === 'beam' && change.direction)
+                this.rays.push({
+                    origin: change.cell,
+                    direction: change.direction,
+                    cells: fieldRay(change.cell, change.direction, activeCell),
+                });
+        this.changes(changes);
+    }
+    public takeRays(): IdolRay[] {
+        return this.rays.splice(0);
+    }
+    public beginTurn() {
+        if (this.mode) this.turnPending = true;
+    }
+    public completeTurn(
+        canEnter: (from: FieldCell, to: FieldCell) => boolean,
+        canAffect: (p: FieldCell) => boolean = () => false,
+    ): boolean {
+        if (!this.mode || !this.turnPending) return false;
+        this.turnPending = false;
+        const changes = [...this.field.advanceTurtles(canEnter), ...this.field.advanceHazards(canAffect)];
+        this.emit(changes);
+        return changes.some((c) => c.action === 'move' || c.action === 'absorb');
+    }
+    public match(cells: readonly FieldCell[], batch: Set<string>, chipName?: string) {
+        if (!this.mode || this.matchBatches.has(batch)) return;
+        this.matchBatches.add(batch);
+        this.emit(
+            this.field.apply({ id: 'm' + ++this.nextId, type: 'match', cells, color: fieldColorForChip(chipName) }),
+        );
+    }
+    public bonusPlan(origin: FieldCell, targets: readonly FieldCell[]) {
+        if (!this.mode || !this.field.snapshot().some((o) => o.kind === 'magicWater' && key(o) === key(origin))) return;
+        for (const target of targets) this.wetTargets.set(key(target), { ...origin });
+    }
+    public hit(p: FieldCell, special: boolean, batch?: Set<string>) {
+        if (!this.mode || (!special && batch && this.matchBatches.has(batch))) return;
+        if (batch) {
+            let seen = this.hitBatches.get(batch);
+            if (!seen) {
+                seen = new Set();
+                this.hitBatches.set(batch, seen);
+            }
+            if (seen.has(key(p))) return;
+            seen.add(key(p));
+        }
+        const origin = special ? this.wetTargets.get(key(p)) : undefined;
+        if (special) this.wetTargets.delete(key(p));
+        // Single direct tool impact must not create a false match footprint.
+        this.emit(this.field.apply({ id: 'h' + ++this.nextId, type: 'bonus', cells: [p], origin }));
+    }
+    public converted(p: FieldCell) {
+        const origin = this.wetTargets.get(key(p));
+        if (!origin || this.field.isBlocked(p)) return;
+        this.wetTargets.delete(key(p));
+        // Converting an exposed chip into a bonus can cover bare ground; it must not
+        // damage an existing ground obstacle unless a later real impact hits it.
+        if (this.field.snapshot().some((o) => key(o) === key(p))) return;
+        this.emit(this.field.apply({ id: 'c' + ++this.nextId, type: 'bonus', cells: [p], origin }));
+    }
+    public finish() {
+        this.wetTargets.clear();
+        this.rays.length = 0;
+        this.turnPending = false;
+    }
+    public priority(p: FieldCell, useful: (kind: FieldObstacleKind) => boolean) {
+        return this.field
+            .snapshot()
+            .some(
+                (o) =>
+                    o.kind !== 'magicWater' &&
+                    o.kind !== 'magicCrystal' &&
+                    o.kind !== 'rayIdol' &&
+                    o.kind !== 'parrot' &&
+                    o.kind !== 'atlantisHeart' &&
+                    (o.kind !== 'seeds' || o.value === 3) &&
+                    key(o) === key(p) &&
+                    useful(o.kind),
+            )
+            ? 150
+            : 0;
+    }
+}
