@@ -1,0 +1,157 @@
+[
+  [
+    "src/match3/Match3Board.ts",
+    "    public onCellHit?: (position: Match3Position, special: boolean, batch?: Set<string>) => void;",
+    "    public onCellHit?: (position: Match3Position, special: boolean, batch?: Set<string>) => void;\n    public onV2Match?: (cells: Match3Position[], batch: Set<string>) => void;\n    public onV2BonusPlan?: (origin: Match3Position, targets: Match3Position[]) => void;\n    public onV2Conversion?: (position: Match3Position) => void;"
+  ],
+  [
+    "src/match3/Match3Board.ts",
+    "    ) {\n        try {\n            this.onSpecialVisual?.(",
+    "    ) {\n        if (!spawning && targets.length && this.onV2BonusPlan)\n            this.onV2BonusPlan(origin, targets.filter((p) => match3IsValidPosition(this.grid, p)));\n        try {\n            this.onSpecialVisual?.("
+  ],
+  [
+    "src/match3/Match3Board.ts",
+    "        const covered = !causedBySpecial ? positions.map((p) => !!this.iceMatchable?.(p)) : [];\n        for (const [index, position] of positions.entries()) {",
+    "        const covered = !causedBySpecial ? positions.map((p) => !!this.iceMatchable?.(p)) : [];\n        if (!causedBySpecial && positions.length) this.onV2Match?.(positions, obstacleBatch);\n        for (const [index, position] of positions.entries()) {"
+  ],
+  [
+    "src/match3/Match3Process.ts",
+    "        const unique = new Map(matches.flat().map((p) => [`${p.row}:${p.column}`, p]));",
+    "        if (this.match3.board.onV2Match) {\n            await Promise.all(matches.map((group) => this.match3.board.popPieces(group)));\n            return;\n        }\n        const unique = new Map(matches.flat().map((p) => [`${p.row}:${p.column}`, p]));"
+  ],
+  [
+    "src/match3/specials/Match3SpecialColour.ts",
+    "        const epoch = board.getAnimationEpoch();\n        this.match3.actions?.openTargetWindow?.(position, positions, epoch);",
+    "        const epoch = board.getAnimationEpoch();\n        board.onV2BonusPlan?.(position, positions);\n        this.match3.actions?.openTargetWindow?.(position, positions, epoch);"
+  ],
+  [
+    "src/match3/specials/Match3SpecialAdvanced.ts",
+    "        const targets = reservation.targets;\n        const stations",
+    "        const targets = reservation.targets;\n        board.onV2BonusPlan?.(origin, targets.map((t) => t.position));\n        const stations"
+  ],
+  [
+    "src/match3/Match3Combo.ts",
+    "            const chosen = reservation.targets.map((t) => t.position);\n            const stations",
+    "            const chosen = reservation.targets.map((t) => t.position);\n            board.onV2BonusPlan?.(origin, chosen);\n            const stations"
+  ],
+  [
+    "src/match3/Match3Combo.ts",
+    "            const targets = cells().filter((p) => outsideLaunch(p.position) && chosen.includes(p.type));",
+    "            const targets = cells().filter((p) => outsideLaunch(p.position) && chosen.includes(p.type));\n            board.onV2BonusPlan?.(origin, targets.map((t) => t.position));"
+  ],
+  [
+    "src/match3/Match3Combo.ts",
+    "                    else await board.spawnPiece(target.position, bonus);",
+    "                    else {\n                        board.onV2Conversion?.(target.position);\n                        await board.spawnPiece(target.position, bonus);\n                    }"
+  ],
+  [
+    "src/match3/DevelopmentPlaytest.ts",
+    "import { ENABLE_QA_BONUS_SETUP, qaBonusOptions, validQaBonuses } from './TestBonusSetup';",
+    "import { ENABLE_QA_BONUS_SETUP, qaBonusOptions, validQaBonuses } from './TestBonusSetup';\nimport { obstaclePreviewModes, obstaclePreviewLabels, validObstaclePreview, type ObstaclePreviewMode } from './ObstaclePreview2509';"
+  ],
+  [
+    "src/match3/DevelopmentPlaytest.ts",
+    "export function playtestUrl(href: string, level: number | undefined, play = false, bonuses: readonly string[] = []) {",
+    "export function playtestUrl(href: string, level: number | undefined, play = false, bonuses: readonly string[] = [], obstacleMode?: ObstaclePreviewMode) {"
+  ],
+  [
+    "src/match3/DevelopmentPlaytest.ts",
+    "'qaLevel', 'qaPlay', 'qaBonuses'])",
+    "'qaLevel', 'qaPlay', 'qaBonuses', 'qaObstacle2'])"
+  ],
+  [
+    "src/match3/DevelopmentPlaytest.ts",
+    "        if (chosen.length) url.searchParams.set('qaBonuses', chosen.join(','));",
+    "        if (chosen.length) url.searchParams.set('qaBonuses', chosen.join(','));\n        const approvedMode = validObstaclePreview(obstacleMode);\n        if (approvedMode) url.searchParams.set('qaObstacle2', approvedMode);"
+  ],
+  [
+    "src/match3/DevelopmentPlaytest.ts",
+    "export function navigatePlaytest(level: number | undefined, play = false, bonuses: readonly string[] = []) {\n    if (!playtestAvailable()) return;\n    window.location.replace(playtestUrl(location.href, level, play, bonuses).href);\n}",
+    "export function playtestObstaclePreview() {\n    return playtestActive() ? validObstaclePreview(new URL(location.href).searchParams.get('qaObstacle2')) : undefined;\n}\nexport function navigatePlaytest(level: number | undefined, play = false, bonuses: readonly string[] = [], obstacleMode?: ObstaclePreviewMode) {\n    if (!playtestAvailable()) return;\n    window.location.replace(playtestUrl(location.href, level, play, bonuses, obstacleMode).href);\n}"
+  ],
+  [
+    "src/match3/DevelopmentPlaytest.ts",
+    "    const picked = () => validQaBonuses(bonusSlots.map((s) => s.value));",
+    "    const preview = document.createElement('select');\n    preview.id = 'qa-obstacle2';\n    preview.style.cssText = controls;\n    const normal = document.createElement('option');\n    normal.value = ''; normal.textContent = 'Обычное поле';\n    preview.append(normal);\n    for (const mode of obstaclePreviewModes) {\n        const option = document.createElement('option');\n        option.value = mode; option.textContent = obstaclePreviewLabels[mode];\n        preview.append(option);\n    }\n    preview.value = playtestObstaclePreview() ?? '';\n    const picked = () => validQaBonuses(bonusSlots.map((s) => s.value));\n    const pickedObstacle = () => validObstaclePreview(preview.value);"
+  ],
+  [
+    "src/match3/DevelopmentPlaytest.ts",
+    "        bonusPanel,\n        btn('Включить тестовый режим', () => navigatePlaytest(selected(), false, picked())),\n        btn('▶  Играть уровень', () => navigatePlaytest(selected(), true, picked()), true),",
+    "        label('Новые препятствия (AC.25.09)', 'qa-obstacle2'),\n        preview,\n        bonusPanel,\n        btn('Включить тестовый режим', () => navigatePlaytest(selected(), false, picked(), pickedObstacle())),\n        btn('▶  Играть уровень', () => navigatePlaytest(selected(), true, picked(), pickedObstacle()), true),"
+  ],
+  [
+    "src/screens/GameScreen.ts",
+    "    playtestBonuses,\n    playtestMax,",
+    "    playtestBonuses,\n    playtestObstaclePreview,\n    playtestMax,"
+  ],
+  [
+    "src/screens/GameScreen.ts",
+    "import { ObstacleLayer } from '../ui/ObstacleLayer';",
+    "import { ObstacleLayer } from '../ui/ObstacleLayer';\nimport { ObstaclePreviewLayer2509 } from '../ui/ObstaclePreviewLayer2509';\nimport { loadV2ObstacleArt, v2GoalTexture } from '../ui/ObstaclePreviewArt2509';\nimport { obstaclePreview, v2Goal, v2GoalKind } from '../match3/ObstaclePreview2509';"
+  ],
+  [
+    "src/screens/GameScreen.ts",
+    "    private readonly obstacles: ObstacleLayer;",
+    "    private readonly obstacles: ObstacleLayer;\n    private readonly obstaclesV2: ObstaclePreviewLayer2509;"
+  ],
+  [
+    "src/screens/GameScreen.ts",
+    "        this.match3.addChild(this.obstacles);\n        this.match3.actions.allowParallelLocal = () => this.obstacles.supportsParallelLocalActions();",
+    "        this.match3.addChild(this.obstacles);\n        this.obstaclesV2 = new ObstaclePreviewLayer2509(this.match3.board);\n        this.match3.addChildAt(this.obstaclesV2.ground, this.match3.getChildIndex(this.match3.board.piecesContainer));\n        this.match3.addChild(this.obstaclesV2);\n        this.obstaclesV2.onGoal = (name, change) => {\n            const index = this.level.collect(name);\n            if (index >= 0) {\n                this.hudDirty = true;\n                this.goalPulseTimes[index] = 280;\n                feedback('obstacle');\n                this.react(this.level.remaining[index] === 0 ? 'goal' : 'obstacle');\n                this.observeBoard(change.cell.row, change.cell.column, 900);\n            }\n        };\n        this.match3.actions.allowParallelLocal = () => !this.obstaclesV2.active && this.obstacles.supportsParallelLocalActions();"
+  ],
+  [
+    "src/screens/GameScreen.ts",
+    "        this.match3.board.canRefillBeforeDevices = () => !this.obstacles.hasGravityDevices();",
+    "        this.match3.board.canRefillBeforeDevices = () => !this.obstaclesV2.active && !this.obstacles.hasGravityDevices();"
+  ],
+  [
+    "src/screens/GameScreen.ts",
+    "        this.match3.board.onCellHit = (position, special, batch) => this.obstacles.hit(position, special, batch);",
+    "        this.match3.board.onCellHit = (position, special, batch) => {\n            this.obstacles.hit(position, special, batch);\n            this.obstaclesV2.adapter.hit(position, special, batch);\n        };"
+  ],
+  [
+    "src/screens/GameScreen.ts",
+    "                    : 0)\n            );\n        };\n        this.match3.onProcessComplete",
+    "                    : 0) +\n                (position && this.obstaclesV2.active ? this.obstaclesV2.adapter.priority(position, kind => {\n                    const i = this.level.spec.goals.findIndex((g) => g.name === v2Goal(kind));\n                    return i >= 0 && this.level.remaining[i] > 0;\n                }) : 0)\n            );\n        };\n        this.match3.onProcessComplete"
+  ],
+  [
+    "src/screens/GameScreen.ts",
+    "        const spec = selectedLevel();\n        this.tutorial.visible = false;",
+    "        const selected = selectedLevel();\n        const modeV2 = playtestObstaclePreview();\n        const preview = modeV2 ? obstaclePreview(modeV2) : undefined;\n        const spec = preview ? { ...selected, mask: undefined, hard: false, moves: preview.moves, obstacles: [], goals: preview.goals } : selected;\n        this.tutorial.visible = false;"
+  ],
+  [
+    "src/screens/GameScreen.ts",
+    "        this.levelTitle.text = spec.id ? 'Уровень ' + spec.id : 'Тестовый уровень';",
+    "        this.levelTitle.text = preview ? 'Тест · ' + preview.title : spec.id ? 'Уровень ' + spec.id : 'Тестовый уровень';"
+  ],
+  [
+    "src/screens/GameScreen.ts",
+    "            icon.texture = Texture.from(alias);\n            this.goalIconFactors[i] = obstacle ? obstacleGoalFactor(kind, alias.startsWith('ac-obstacle:'), color) : 1;",
+    "            const v2Kind = v2GoalKind(goal.name);\n            icon.texture = v2Kind ? v2GoalTexture(v2Kind) : Texture.from(alias);\n            this.goalIconFactors[i] = obstacle ? obstacleGoalFactor(kind, alias.startsWith('ac-obstacle:'), color) : 1;"
+  ],
+  [
+    "src/screens/GameScreen.ts",
+    "        this.obstacles.reset([]);\n        this.match3.board.isFrozen = (p) =>\n            spec.obstacles.some((o) => isSolidObstacle(o.kind) && o.hp > 0 && o.row === p.row && o.column === p.column);\n        this.match3.board.iceMatchable = (p) =>\n            spec.obstacles.some(\n                (o) => isMatchableCover(o.kind) && o.hp > 0 && o.row === p.row && o.column === p.column,\n            );\n        this.match3.setup(config);\n        this.obstacles.reset(spec.obstacles);\n        this.match3.board.isFrozen = (p) => this.obstacles.isFrozen(p);\n        this.match3.board.iceMatchable = (p) => this.obstacles.iceMatchable(p);",
+    "        this.obstacles.reset([]);\n        this.obstaclesV2.reset(modeV2);\n        const board = this.match3.board, v2 = this.obstaclesV2.adapter;\n        board.onV2Match = modeV2 ? (cells, batch) => v2.match(cells, batch) : undefined;\n        board.onV2BonusPlan = modeV2 ? (origin, targets) => v2.bonusPlan(origin, targets) : undefined;\n        board.onV2Conversion = modeV2 ? (position) => v2.converted(position) : undefined;\n        board.isFrozen = (p) => (!!modeV2 && v2.field.isBlocked(p)) ||\n            spec.obstacles.some((o) => isSolidObstacle(o.kind) && o.hp > 0 && o.row === p.row && o.column === p.column);\n        board.iceMatchable = (p) => (!!modeV2 && v2.field.isMatchableCover(p)) ||\n            spec.obstacles.some(\n                (o) => isMatchableCover(o.kind) && o.hp > 0 && o.row === p.row && o.column === p.column,\n            );\n        this.match3.setup(config);\n        this.obstacles.reset(spec.obstacles);\n        this.obstaclesV2.refresh();\n        board.isFrozen = (p) => this.obstacles.isFrozen(p) || (!!modeV2 && v2.field.isBlocked(p));\n        board.iceMatchable = (p) => this.obstacles.iceMatchable(p) || (!!modeV2 && v2.field.isMatchableCover(p));"
+  ],
+  [
+    "src/screens/GameScreen.ts",
+    "        this.obstacles.tick(dt);\n        this.tickCelebration(dt);",
+    "        this.obstacles.tick(dt);\n        this.obstaclesV2.tick(dt);\n        this.tickCelebration(dt);"
+  ],
+  [
+    "src/screens/GameScreen.ts",
+    "    public async show() {\n        setCuePause(false);",
+    "    public async show() {\n        if (this.obstaclesV2.active) {\n            await loadV2ObstacleArt();\n            this.obstaclesV2.refresh();\n            this.level.spec.goals.forEach((goal, i) => {\n                const kind = v2GoalKind(goal.name);\n                if (kind && this.goalIcons[i]) {\n                    this.goalIcons[i].texture = v2GoalTexture(kind);\n                    this.fitGoalIcon(i, goalSlot(i, this.level.spec.goals.length).size * .79);\n                }\n            });\n        }\n        setCuePause(false);"
+  ],
+  [
+    "src/screens/GameScreen.ts",
+    "    private onProcessComplete() {\n        if (this.finished) return;",
+    "    private onProcessComplete() {\n        this.obstaclesV2.adapter.finish();\n        if (this.finished) return;"
+  ],
+  [
+    "src/screens/GameScreen.ts",
+    "        this.obstacles.reset([]);\n        this.match3.reset();",
+    "        this.obstacles.reset([]);\n        this.obstaclesV2.reset();\n        this.match3.board.onV2Match = undefined;\n        this.match3.board.onV2BonusPlan = undefined;\n        this.match3.board.onV2Conversion = undefined;\n        this.match3.reset();"
+  ]
+]

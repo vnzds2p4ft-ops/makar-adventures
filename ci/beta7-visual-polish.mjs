@@ -737,3 +737,6 @@ await import('./ac19-adventure-crafted/ac2506-install.mjs');
 
 /* AC.25.08: shared obstacle layers, legacy compatibility and first-wave V2 field foundation. */
 await import('./ac19-adventure-crafted/ac2508-install.mjs');
+
+/* AC.25.09: isolated first-wave obstacle preview with registered original 3D-derived art. */
+await import('./ac19-adventure-crafted/ac2509-install.mjs');
