@@ -1,0 +1,98 @@
+{
+  "files": [
+    [
+      "ac2512-source/ObstacleRules2508.ts",
+      "src/match3/ObstacleRules2508.ts",
+      "8897590059e8af01efe0090797082737ac08eafca860796165f0e142adf4882a",
+      "aaf7bbc32c691b64d4353762a99a86ee07134b2b69dc8d3cf1b889aa5e637ca1"
+    ],
+    [
+      "ac2512-source/ObstacleField2508.ts",
+      "src/match3/ObstacleField2508.ts",
+      "408c6ed0d7245bf350f97cb5038df71d752c7bfc5b0911c8c7fb5e06f5d0ce80",
+      "069759d75499bcf1085c721a983cb18a904a19af7ba8103ecaa5687b5f50ab3f"
+    ],
+    [
+      "ac2512-source/ObstaclePreview2509.ts",
+      "src/match3/ObstaclePreview2509.ts",
+      "10c516b58a63d3a426e2093619fecc269ec0827ee9faaf99abb7e934251239a0",
+      "e8b1039e510f170e1f31e8d028565679420bb2457dea1189b4580252b4bc9d33"
+    ],
+    [
+      "ac2512-source/ObstaclePreviewArt2509.ts",
+      "src/ui/ObstaclePreviewArt2509.ts",
+      "af3ce0e00d3a1faee184b3b8a9f8e475e62b037a1674d6c1ee4af5bb66aaef02",
+      "df516a47db3e828139db46512efb1034e6e5e19e683c38dd74960335e213aa8e"
+    ],
+    [
+      "ac2512-source/ObstaclePreviewLayer2509.ts",
+      "src/ui/ObstaclePreviewLayer2509.ts",
+      "2809f711f8c33bf9e4565cd12add5975d875da60265e611d2d333525a09e8a47",
+      "fb6d3de8eab541e0e54c6ce2362e12f4b99e41a9b36c0294d2095ad2e609c1b8"
+    ],
+    [
+      "ac2512-source/ac2509-obstacle-preview-regression.cjs",
+      "scripts/ac2509-obstacle-preview-regression.cjs",
+      "c3f0169fdebe7316405f576e595669663cb00299495897d54219ea6e3ee83ad3",
+      "2ff284d7af4ff922de8a1a04a3caff9e83a5bcd00d370107fb004e5df8be2cce"
+    ],
+    [
+      "ac2512-art/atlas.webp",
+      "public/adventure-crafted/obstacles2512/atlas.webp",
+      null,
+      "0545940ac9999d3aa7fad0aa0346659f218e33136b0ee1bfcf4914324b8b4468"
+    ]
+  ],
+  "patches": [
+    [
+      "src/match3/Match3Board.ts",
+      "    public settleV2Turn?: () => Promise<boolean>;",
+      "    public settleV2Turn?: () => Promise<boolean>;\n    public onV2SetupGrid?: () => void;\n    public syncV2Hazards?: () => void;\n    public repeatV2HeldHit?: (position: Match3Position, batch?: Set<string>) => boolean;"
+    ],
+    [
+      "src/match3/Match3Board.ts",
+      "        // Fill up the visual board with piece sprites",
+      "        this.onV2SetupGrid?.();\n        // Fill up the visual board with piece sprites"
+    ],
+    [
+      "src/match3/Match3Board.ts",
+      "        const isSpecial = this.match3.special.isSpecial(type);\n        const combo = this.match3.process.getProcessRound();",
+      "        const isSpecial = this.match3.special.isSpecial(type);\n        if (causedBySpecial && this.repeatV2HeldHit?.(position, obstacleBatch)) return;\n        const combo = this.match3.process.getProcessRound();"
+    ],
+    [
+      "src/match3/Match3Utility.ts",
+      "                match3SwapPieces(grid, position, below);\n                position = below;",
+      "                match3SwapPieces(grid, position, below);\n                position = below;\n                // A new bonus can be caught on the way down by a live trap.\n                if (fixed(position)) break;"
+    ],
+    [
+      "src/match3/Match3Process.ts",
+      "    private async processCheckpoint() {\n        // Check if there are any remaining matches or empty spots",
+      "    private async processCheckpoint() {\n        this.match3.board.syncV2Hazards?.();\n        // Check if there are any remaining matches or empty spots"
+    ],
+    [
+      "src/screens/GameScreen.ts",
+      "import { obstaclePreview, v2Goal, v2GoalKind } from '../match3/ObstaclePreview2509';",
+      "import { obstaclePreview, v2Goal, v2GoalKind, hazardPreviewModes } from '../match3/ObstaclePreview2509';"
+    ],
+    [
+      "src/screens/GameScreen.ts",
+      "        board.settleV2Turn = modeV2 === 'turtle' || modeV2 === 'mixed3'\n            ? () => this.level.outcome() === 'playing' ? this.obstaclesV2.completeTurn() : Promise.resolve(false)\n            : undefined;",
+      "        const hazards = !!modeV2 && hazardPreviewModes.includes(modeV2);\n        board.settleV2Turn = modeV2 === 'turtle' || modeV2 === 'mixed3' || hazards\n            ? () => this.level.outcome() === 'playing' ? this.obstaclesV2.completeTurn() : Promise.resolve(false)\n            : undefined;\n        board.onV2SetupGrid = hazards ? () => this.obstaclesV2.seedHazardBonuses() : undefined;\n        board.syncV2Hazards = hazards ? () => this.obstaclesV2.syncHazards(true) : undefined;\n        board.repeatV2HeldHit = hazards ? (p,batch) => this.obstaclesV2.repeatHeldHit(p,batch) : undefined;"
+    ],
+    [
+      "src/screens/GameScreen.ts",
+      "        board.isFrozen = (p) => (!!modeV2 && v2.field.isBlocked(p)) ||",
+      "        board.isFrozen = (p) => (!!modeV2 && this.obstaclesV2.isFrozen(p)) ||"
+    ],
+    [
+      "src/screens/GameScreen.ts",
+      "board.isFrozen = (p) => this.obstacles.isFrozen(p) || (!!modeV2 && v2.field.isBlocked(p));",
+      "board.isFrozen = (p) => this.obstacles.isFrozen(p) || (!!modeV2 && this.obstaclesV2.isFrozen(p));"
+    ],
+    [
+      "src/screens/GameScreen.ts",
+      "        this.match3.board.settleV2Turn = undefined;",
+      "        this.match3.board.settleV2Turn = undefined;\n        this.match3.board.onV2SetupGrid = undefined;\n        this.match3.board.syncV2Hazards = undefined;\n        this.match3.board.repeatV2HeldHit = undefined;"
+    ]
+  ]
+}

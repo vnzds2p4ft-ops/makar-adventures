@@ -746,3 +746,6 @@ await import('./ac19-adventure-crafted/ac2510-install.mjs');
 
 /* AC.25.11: directional idol rays, settled turtle advances, eggs and coconuts. */
 await import('./ac19-adventure-crafted/ac2511-install.mjs');
+
+/* AC.25.12: bonus traps, frost warnings, sand absorption and pearl shells. */
+await import('./ac19-adventure-crafted/ac2512-install.mjs');
