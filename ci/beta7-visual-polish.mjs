@@ -728,3 +728,6 @@ await import('./ac19-adventure-crafted/ac2504-install.mjs');
 
 /* Balance: double bomb 6x6, shared footprint and safe parallel-action reservation. */
 await import('./ac19-adventure-crafted/bomb-bomb-6x6-install.mjs');
+
+/* AC.25.05: four forward rigid revolutions with real gravity handoff. */
+await import('./ac19-adventure-crafted/ac2505-install.mjs');
