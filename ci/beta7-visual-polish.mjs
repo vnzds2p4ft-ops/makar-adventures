@@ -761,3 +761,6 @@ await import('./ac19-adventure-crafted/ac2515-install.mjs');
 
 /* AC.25.16: fruit vines, sealed sarcophagi, armored golems and warned ice guardians. */
 await import('./ac19-adventure-crafted/ac2516-install.mjs');
+
+/* AC.25.17: paired rune goals, reinforced chains, real sand-worm patrols and marked lightning. */
+await import('./ac19-adventure-crafted/ac2517-install.mjs');
