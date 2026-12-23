@@ -693,3 +693,6 @@ await import('./ac19-adventure-crafted/ac2409-install.mjs');
 
 /* AC.24.10: readable bonus birth, solid authored views, raised depth and continuous landing. */
 await import('./ac19-adventure-crafted/ac2410-install.mjs');
+
+/* AC.24.11: raised emergence, readable side view and controlled front-facing settlement. */
+await import('./ac19-adventure-crafted/ac2411-install.mjs');
