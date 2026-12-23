@@ -1,0 +1,80 @@
+{
+  "strawberry": {
+    "before": {
+      "width": 94,
+      "height": 108,
+      "area": 7019
+    },
+    "after": {
+      "width": 94,
+      "height": 108,
+      "area": 6804
+    },
+    "ratio": 0.969
+  },
+  "diamond": {
+    "before": {
+      "width": 104,
+      "height": 95,
+      "area": 6526
+    },
+    "after": {
+      "width": 104,
+      "height": 95,
+      "area": 6492
+    },
+    "ratio": 0.995
+  },
+  "leaf": {
+    "before": {
+      "width": 94,
+      "height": 100,
+      "area": 7267
+    },
+    "after": {
+      "width": 98,
+      "height": 100,
+      "area": 7730
+    },
+    "ratio": 1.064
+  },
+  "banana": {
+    "before": {
+      "width": 107,
+      "height": 101,
+      "area": 4596
+    },
+    "after": {
+      "width": 107,
+      "height": 103,
+      "area": 5692
+    },
+    "ratio": 1.238
+  },
+  "spear-horizontal": {
+    "before": {
+      "width": 112,
+      "height": 32,
+      "area": 2439
+    },
+    "after": {
+      "width": 112,
+      "height": 46,
+      "area": 3370
+    },
+    "ratio": 1.382
+  },
+  "spear-vertical": {
+    "before": {
+      "width": 28,
+      "height": 106,
+      "area": 2276
+    },
+    "after": {
+      "width": 38,
+      "height": 106,
+      "area": 3123
+    },
+    "ratio": 1.372
+  }
+}
