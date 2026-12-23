@@ -699,3 +699,6 @@ await import('./ac19-adventure-crafted/ac2411-install.mjs');
 
 /* AC.24.12: motion-interpolated emergence and consistent current Phoenix flight art. */
 await import('./ac19-adventure-crafted/ac2412-install.mjs');
+
+/* AC.24.13: complete forward bonus turn and unfolding full golden Phoenix with colored pendant. */
+await import('./ac19-adventure-crafted/ac2413-install.mjs');
