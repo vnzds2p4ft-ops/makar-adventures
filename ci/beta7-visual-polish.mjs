@@ -702,3 +702,6 @@ await import('./ac19-adventure-crafted/ac2412-install.mjs');
 
 /* AC.24.13: complete forward bonus turn and unfolding full golden Phoenix with colored pendant. */
 await import('./ac19-adventure-crafted/ac2413-install.mjs');
+
+/* AC.24.14: continuous 720-degree emergence and Phoenix combination launch cross. */
+await import('./ac19-adventure-crafted/ac2414-install.mjs');
