@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "canvas": 256,
+  "coreWidth": 156,
+  "ringWidth": 202,
+  "maxScale": 1.294871794871795,
+  "idleCompositeMeanAbsoluteDifference": [
+    1.0253753662109375,
+    0.6535186767578125,
+    0.7966156005859375,
+    0.0157318115234375
+  ],
+  "assets": {
+    "sphere-2506-core.png": "82738a7598a47991655fd0a67974fa4dd68f71e868a4ff4af9dbd94c7ab36e43",
+    "sphere-2506-upper.png": "220b6228af56c2868fac487472c6c3da4dd8bddf58a3313c398690c9d00bc36f",
+    "sphere-2506-lower.png": "c2de8a31fc69b24983f0b7ed80536aa855764bd5583264c323ca8cf1cd954e04",
+    "sphere-2506-ring.png": "f38b4a08242d4e9bcb56351feac6fe497feb297d3a1211d8f8bd6c93163bf667",
+    "sphere-2506-ring-back.png": "ff642bfbc2074d643ab7e17ff580495687acf51b164a3a9f4b409af77fb2ad2d",
+    "rigid-sphere-2501b.webp": "7fd395789cd0ecfe51c4a13be98d42d8dc02738fd3cb7f76c4305f83b2d390fa"
+  }
+}
