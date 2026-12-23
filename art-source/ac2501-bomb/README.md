@@ -1,0 +1,6 @@
+# AC.25.01 — Bomb, rigid 3D turntable
+- Original Blender 4.3 scene. Sphere shell, lathed gold equator/socket, faceted ruby, three helical strands around the curved wick. All parts share one Z-axis pivot.
+- Fixed orthographic camera and studio light rig. The front view is the same geometry used in the resting game piece. The 96 views in the WebP are real 3D renders at 3.75° intervals; no frame mirroring, optical flow, or image crossfade.
+- `bomb-model.blend` contains editable geometry and a linear 720° turntable. `bomb_model.py` reconstructs it. `blender -b -t 8 -P bomb_model.py -- orbit OUTPUT_DIR` generates the transparent renders and screen-projected wick coordinates; `pack_bomb_orbit.py OUTPUT_DIR OUTPUT.webp` assembles the 128px angle cells.
+- Runtime is a single 325 KB, 1584×1056 atlas, sampled by the angular pose. A nominal 920ms formation goes from 0 to 2 turns, accelerates once and brakes at contact; the gravity playhead drives the remainder when the piece must descend. The gravity column gate is 430ms instead of 800ms for this bonus only. Other bonus types are unaffected.
+- Asset is baked from the real model rather than running an additional 3D renderer on iPhone. Actual iPhone smoothness still requires a device playtest.

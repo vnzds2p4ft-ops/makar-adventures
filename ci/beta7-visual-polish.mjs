@@ -714,3 +714,6 @@ await import('./ac19-adventure-crafted/ac2414-typefix-install.mjs');
 
 /* AC.24.14: full-regression fixtures validate launch cross, tiny boards and real wave timing. */
 await import('./ac19-adventure-crafted/ac2414-auditfix-install.mjs');
+
+/* AC.25.01: one original rigid 3D bomb model, 96 true angular views and continuous 720-degree landing. */
+await import('./ac19-adventure-crafted/ac2501-install.mjs');
