@@ -8,7 +8,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const base = path.resolve(here, '../../puzzling-potions');
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const payload = Buffer.from(fs.readFileSync(path.join(here,'ac2502-payload.b64'),'utf8').trim(),'base64');
-if (digest(payload) !== '3d0ed6f29bdfb70914b34e7b782616ce262d34975cf35fa8803eb647b773c5da') throw Error('Damaged AC.25.02 presentation package');
+if (digest(payload) !== 'dece66f82db3436aa3ff07f387293fe98264b03a8eacb0d2f06390bd43e245d3') throw Error('Damaged AC.25.02 presentation package');
 const files = JSON.parse(gunzipSync(payload).toString('utf8'));
 const seen = new Set();
 const writes = files.map(f => {
@@ -36,8 +36,25 @@ for (const {dest,bytes,after} of [...writes,...assets]) {
 console.log('AC.25.02: '+writes.length+' verified source/regression files, four original model fronts, 140 rigid poses, 160 sealed cut views and exact contact.');
 
 
+const verifiedChipFronts = {"tile-banana.webp": "841834e72f70ab4f2d995edec4998789fdc128b7b5d51dabd5dfb4f60ea9860b", "tile-diamond.webp": "56fa82fec760246f2fa8f5d7f1c59161c38c6c433ffcf26b76b60f591c418e9e", "tile-leaf.webp": "7c7e09bd6844e90e492ef5cc470b9d613b20b9372744c1343aed98981c124f35", "tile-strawberry.webp": "db7c86ecff0d57930d583f0747d40ebfc7027dd2564dede2aa4a44c62761266a"};
 
 // Preserve every prior test; verify the visual contract and published files.
+// The existing field regression verifies the declared art digests and silhouette.
+const fieldManifest = path.join(base,'public/adventure-crafted/field/manifest.json');
+const field = JSON.parse(fs.readFileSync(fieldManifest,'utf8'));
+for (const {dest,after} of assets) {
+    const file = path.basename(dest);
+    const record = field.assets.find(a => a.file === file);
+    if (file.startsWith('tile-')) {
+        const prior = verifiedChipFronts[file];
+        if (!record || record.sha256 !== prior) throw Error('Unexpected original field manifest '+file);
+        record.sha256 = after;
+    } else {
+        if (record) throw Error('Unexpected preexisting chip atlas '+file);
+        field.assets.push({file,sha256:after});
+    }
+}
+fs.writeFileSync(fieldManifest,JSON.stringify(field,null,2)+'\n');
 const manifest = path.join(base,'package.json');
 if (fs.existsSync(manifest)) {
     const pkg = JSON.parse(fs.readFileSync(manifest,'utf8'));
