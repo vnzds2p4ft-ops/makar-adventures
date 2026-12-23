@@ -1,0 +1,68 @@
+{
+  "files": [
+    [
+      "ac2510-source/ObstacleRules2508.ts",
+      "src/match3/ObstacleRules2508.ts",
+      "340faa0c1eee5264a850a400947fa893c65d1fddf688035518eab2be3dd21236",
+      "b8010a189dd90268c148c6503fa534902175aad3dd3309ab96d3928aeffccb54"
+    ],
+    [
+      "ac2510-source/ObstacleField2508.ts",
+      "src/match3/ObstacleField2508.ts",
+      "1c792ef50d82d6cb12b597968128ca833a0d6e6247aed684e4e3a11de6a660d2",
+      "3da7dbecd94a34cd8875e1dc09a98c8b4731adee8336ac1fef82bbcdce7356c2"
+    ],
+    [
+      "ac2510-source/ObstaclePreview2509.ts",
+      "src/match3/ObstaclePreview2509.ts",
+      "aee8957e977bc445dde3d2547c024972abe20f60e117fbd86780e2de55875bf8",
+      "f930757cbda3ca33e66989438a1ca9b925954b25a3493616cfd48d4a46d23ee1"
+    ],
+    [
+      "ac2510-source/ObstaclePreviewArt2509.ts",
+      "src/ui/ObstaclePreviewArt2509.ts",
+      "34c147bed895a6971d41df6e05c0b546677affc4df7d38fb1ade93805ccec7a2",
+      "fd8da47e8338af4bcfad78342d472d7bfab960925b848a778e2ed2e2b64ac579"
+    ],
+    [
+      "ac2510-source/ObstaclePreviewLayer2509.ts",
+      "src/ui/ObstaclePreviewLayer2509.ts",
+      "e701926dcf4f7c03d47c797465eb6f49e6da188514d329014a555132619f960d",
+      "d61348f6a883e0e444a059199bad0f4c13b0e84dd76cd3b7f8b065c055c1cc54"
+    ],
+    [
+      "ac2510-source/ac2509-obstacle-preview-regression.cjs",
+      "scripts/ac2509-obstacle-preview-regression.cjs",
+      "06c90dec0a6c8dd89863cdb7a4ef2b17dbba36c2a9c8e7bcce497549f102b01d",
+      "6e9ff4d14570ea252e0461ddfa85443fb419fcc1946b7ad4ae824574b7b52baa"
+    ],
+    [
+      "ac2510-art/atlas.webp",
+      "public/adventure-crafted/obstacles2510/atlas.webp",
+      null,
+      "4ccc5ef2e591c0b16b90beb32f1345238d1515166d95d58d4238d5ad35d80d99"
+    ]
+  ],
+  "patches": [
+    [
+      "src/match3/Match3Board.ts",
+      "public onV2Match?: (cells: Match3Position[], batch: Set<string>) => void;",
+      "public onV2Match?: (cells: Match3Position[], batch: Set<string>, chipName?: string) => void;"
+    ],
+    [
+      "src/match3/Match3Board.ts",
+      "if (!causedBySpecial && positions.length) this.onV2Match?.(positions, obstacleBatch);",
+      "if (!causedBySpecial && positions.length) this.onV2Match?.(positions, obstacleBatch, this.typesMap[this.getTypeByPosition(positions[0])]);"
+    ],
+    [
+      "src/screens/GameScreen.ts",
+      "board.onV2Match = modeV2 ? (cells, batch) => v2.match(cells, batch) : undefined;",
+      "board.onV2Match = modeV2 ? (cells, batch, chipName) => v2.match(cells, batch, chipName) : undefined;"
+    ],
+    [
+      "src/screens/GameScreen.ts",
+      "await loadV2ObstacleArt();",
+      "await loadV2ObstacleArt(this.obstaclesV2.adapter.mode);"
+    ]
+  ]
+}

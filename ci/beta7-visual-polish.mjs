@@ -740,3 +740,6 @@ await import('./ac19-adventure-crafted/ac2508-install.mjs');
 
 /* AC.25.09: isolated first-wave obstacle preview with registered original 3D-derived art. */
 await import('./ac19-adventure-crafted/ac2509-install.mjs');
+
+/* AC.25.10: color-gated and layered original obstacles; additional isolated QA boards. */
+await import('./ac19-adventure-crafted/ac2510-install.mjs');
