@@ -717,3 +717,6 @@ await import('./ac19-adventure-crafted/ac2414-auditfix-install.mjs');
 
 /* AC.25.01: one original rigid 3D bomb model, 96 true angular views and continuous 720-degree landing. */
 await import('./ac19-adventure-crafted/ac2501-install.mjs');
+
+/* AC.25.01B: six original rigid bonus turntables; share approved bomb emergence and exact landing. */
+await import('./ac19-adventure-crafted/ac2501b-install.mjs');
