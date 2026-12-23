@@ -723,3 +723,4 @@ await import('./ac19-adventure-crafted/ac2501b-install.mjs');
 
 /* AC.25.02: four original rigid chips, material-specific solid cuts, exact contact. */
 await import('./ac19-adventure-crafted/ac2502-install.mjs');
+await import('./ac19-adventure-crafted/ac2503-install.mjs');
