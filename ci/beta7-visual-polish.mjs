@@ -758,3 +758,6 @@ await import('./ac19-adventure-crafted/ac2514-install.mjs');
 
 /* AC.25.15: seeker birds, confirmed storm strikes, local shock waves and linked treasury keys. */
 await import('./ac19-adventure-crafted/ac2515-install.mjs');
+
+/* AC.25.16: fruit vines, sealed sarcophagi, armored golems and warned ice guardians. */
+await import('./ac19-adventure-crafted/ac2516-install.mjs');
