@@ -708,3 +708,6 @@ await import('./ac19-adventure-crafted/ac2414-install.mjs');
 
 /* AC.24.14: align the legacy Phoenix regression boards with launch damage. */
 await import('./ac19-adventure-crafted/ac2414-buildfix-install.mjs');
+
+/* AC.24.14: strict TypeScript return type on optional flow lookup. */
+await import('./ac19-adventure-crafted/ac2414-typefix-install.mjs');
