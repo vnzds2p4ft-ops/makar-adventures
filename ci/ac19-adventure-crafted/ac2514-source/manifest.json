@@ -1,0 +1,53 @@
+{
+  "files": [
+    [
+      "ac2514-source/ObstacleRules2508.ts",
+      "src/match3/ObstacleRules2508.ts",
+      "462e7deea662e3883fcc13c4598124a4beac3acad55482ed8e6957766615298a",
+      "b289dee952dd80859ac3ff5fb076013892092f832b72364984b8a111701d4fbb"
+    ],
+    [
+      "ac2514-source/ObstacleField2508.ts",
+      "src/match3/ObstacleField2508.ts",
+      "dd50ef6fca118a01b96aab2466786fdfae88b6e8a59deddf881af0946ee2d6c9",
+      "a068e16977ed8eaf736ea42dc1c80abc84b3abbfc44945ce8d4691b36361431c"
+    ],
+    [
+      "ac2514-source/ObstaclePreview2509.ts",
+      "src/match3/ObstaclePreview2509.ts",
+      "c5670a0de7973379223700555b711e69e26b574ffab1ee9e63e21c4c7ca7c27b",
+      "65600ab6b8992fd349195fedef6eca8a5c52b80ca30801090290a8d25500a7cd"
+    ],
+    [
+      "ac2514-source/ObstaclePreviewArt2509.ts",
+      "src/ui/ObstaclePreviewArt2509.ts",
+      "308f42c9c9dee4c82d29f892f1136d88e332fd497dc31b8c220332da7eca9432",
+      "129cd75083f359dc4b76dbe441f0ed8977c48831bad510d72b95d96ef43a1c5a"
+    ],
+    [
+      "ac2514-source/ObstaclePreviewLayer2509.ts",
+      "src/ui/ObstaclePreviewLayer2509.ts",
+      "ea11af7a4aa8d4e41dbd0b87b448bfb0b83a8534116ce1ea855bae0411bdfb9b",
+      "943fce639c29fc82dda52cf93fbc633641fadbccc9a324800a208be04aa0a2aa"
+    ],
+    [
+      "ac2514-source/ac2509-obstacle-preview-regression.cjs",
+      "scripts/ac2509-obstacle-preview-regression.cjs",
+      "8497e2e51a892f465715cbcd6392bf2ab24a6a02b231d8b974f8af29c78382e5",
+      "b0b32ebc0fa09a3ce8e36b7d8714a9d2b503f63c85d650ca2c057e2136f9d5b7"
+    ],
+    [
+      "ac2514-art/atlas.webp",
+      "public/adventure-crafted/obstacles2514/atlas.webp",
+      null,
+      "9d483b84e4ac1e3d7d1d0f8a98784ec08980944a7af9fd55f16c65bb5347aac2"
+    ]
+  ],
+  "patches": [
+    [
+      "src/screens/GameScreen.ts",
+      "        board.resolveV2Rays = modeV2 === 'idol' || modeV2 === 'mixed3' ? () => this.obstaclesV2.resolveRays() : undefined;",
+      "        board.resolveV2Rays = modeV2 === 'idol' || modeV2 === 'mixed3' || modeV2 === 'wind' || modeV2 === 'mixed6' ? () => this.obstaclesV2.resolveRays() : undefined;"
+    ]
+  ]
+}

@@ -752,3 +752,6 @@ await import('./ac19-adventure-crafted/ac2512-install.mjs');
 
 /* AC.25.13: color-fed parrots, growing seeds, segmented statues and three independent Atlantis runes. */
 await import('./ac19-adventure-crafted/ac2513-install.mjs');
+
+/* AC.25.14: quarter-turn discs, glowing ground mushrooms, dinosaur cages and real wind shifts. */
+await import('./ac19-adventure-crafted/ac2514-install.mjs');
