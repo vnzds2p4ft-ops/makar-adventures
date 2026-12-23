@@ -1,0 +1,57 @@
+    public async celebrateVictory(
+        stillCurrent: () => boolean,
+        moves: number,
+        countdown: (left: number) => void,
+        flightOrigin: () => { x: number; y: number },
+        flyOverflow: (charge: FinaleCharge, active: () => boolean) => Promise<void>,
+    ) {
+        const board = this.match3.board;
+        const epoch = board.getAnimationEpoch();
+        const active = () => stillCurrent() && board.getAnimationEpoch() === epoch;
+        board.earlyRefillOrigin = undefined;
+        board.selectedColour = undefined;
+        const isSpecial = (p: Match3Position) => this.match3.special.isSpecial(board.getTypeByPosition(p));
+        const playable = (p: Match3Position) => isSpecial(p) && !board.isFrozen?.(p) &&
+            !board.isProtectedBonus?.(p) && !!board.getPieceByPosition(p);
+        const cells: Match3Position[] = [];
+        for (let row=0; row<board.grid.length; row++) for (let column=0; column<board.grid[row].length; column++) {
+            const p={row,column};
+            if (match3IsValidPosition(board.grid,p)) cells.push(p);
+        }
+        const eligible = cells.filter(p => board.commonTypes.includes(board.getTypeByPosition(p)) &&
+            !board.isFrozen?.(p) && !board.isProtectedBonus?.(p) &&
+            !!board.getPieceByPosition(p) && !board.getPieceByPosition(p)!.isLocked());
+        const charges = planVictoryCharges(moves, eligible, cells, board.typesMap, this.match3.special.specialTypes);
+        await runVictoryFinale26({
+            active,
+            wait: (ms) => board.waitForSpecial(ms,epoch),
+            countdown,
+            launch: async (charge) => {
+                if (!active()) return false;
+                if (charge.virtual) {
+                    await flyOverflow(charge,active);
+                    return false;
+                }
+                try {
+                    await board.spawnPiece(charge.cell,charge.type,false,flightOrigin(),true);
+                } catch (error) {
+                    console.warn('[AC.26] Finale flight fallback',error);
+                }
+                return active() && board.getTypeByPosition(charge.cell)===charge.type;
+            },
+            specials: () => board.pieces.map(p => p.getGridPosition()).filter(isSpecial),
+            playable,
+            activate: (p) => board.popPiece(p),
+            held: (p) => isSpecial(p) && !!board.isFrozen?.(p) && !board.isProtectedBonus?.(p),
+            activateHeld: (p) => board.popFinaleHeldBonus(p),
+            detonate: async (charge) => {
+                if (active()) await this.match3.special.trigger(charge.type,charge.cell);
+            },
+            settle: async () => {
+                if (!active()) return;
+                await this.applyGravity();
+                if (active()) await this.refillGrid();
+            },
+        },moves,charges);
+    }
+

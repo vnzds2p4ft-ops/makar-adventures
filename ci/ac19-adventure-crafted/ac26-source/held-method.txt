@@ -1,0 +1,20 @@
+    /**
+     * Only the already-won finale calls this method. An otherwise inaccessible
+     * bonus still gets its celebration payload exactly once; the obstacle
+     * itself is not cleared or credited just for releasing the bonus.
+     */
+    public async popFinaleHeldBonus(position: Match3Position) {
+        const p = {row:position.row,column:position.column};
+        const type = this.getTypeByPosition(p),piece=this.getPieceByPosition(p);
+        if (!piece || !this.match3.special.isSpecial(type) || !this.isFrozen?.(p) || this.isProtectedBonus(p)) return;
+        const epoch = this.animationEpoch;
+        try { await piece.animateCharge(); }
+        catch (error) { console.warn('[AC.26] Held bonus charge fallback',error); }
+        if (epoch !== this.animationEpoch || this.getPieceByPosition(p)!==piece || this.getTypeByPosition(p)!==type) return;
+        match3SetPieceType(this.grid,p,0);
+        this.disposePiece(piece);
+        // No onCellHit/onPop reward or goal credit for the source blocker.
+        // The genuine payload may affect other cells, as in every other wave.
+        await this.match3.special.trigger(type,p);
+    }
+

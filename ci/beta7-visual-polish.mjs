@@ -776,3 +776,6 @@ await import('./ac19-adventure-crafted/ac2520-install.mjs');
 
 /* AC.25.21: combined field audit and prevent same-wave duplicate carrier consumption. */
 await import('./ac19-adventure-crafted/ac2521-install.mjs');
+
+/* AC.26: remaining-move countdown, real bonus finale and no post-win matches. */
+await import('./ac19-adventure-crafted/ac26-install.mjs');

@@ -16,9 +16,15 @@ patch('src/ui/ObstaclePreviewLayer2509.ts',
 patch('src/ui/ObstaclePreviewLayer2509.ts',
     '        if (this.adapter.field.hasChain(p) || this.adapter.field.hasAmphoraShell(p) || this.adapter.field.isHeld(p, this.bonusAt(p))) {',
     '        // Remember every blocked carrier on its first hit, even if that hit exposes it.\n        if (this.isFrozen(p)) {');
-patch('src/screens/GameScreen.ts',
-    '        board.repeatV2HeldHit = hazards ? (p, batch) => this.obstaclesV2.repeatHeldHit(p, batch) : undefined;',
-    '        board.repeatV2HeldHit = modeV2 ? (p, batch) => this.obstaclesV2.repeatHeldHit(p, batch) : undefined;');
+{
+ const file=path.join(root,'src/screens/GameScreen.ts'),text=fs.readFileSync(file,'utf8');
+ const next='        board.repeatV2HeldHit = modeV2 ? (p, batch) => this.obstaclesV2.repeatHeldHit(p, batch) : undefined;';
+ if(!text.includes(next)){
+  const prior=/        board\.repeatV2HeldHit\s*=\s*hazards\s*\?\s*\(p,\s*batch\)\s*=>\s*this\.obstaclesV2\.repeatHeldHit\(p,\s*batch\)\s*:\s*undefined;/g;
+  if([...text.matchAll(prior)].length!==1)throw Error('AC.25.21 held-hit hook mismatch');
+  fs.writeFileSync(file,text.replace(prior,()=>next));
+ }
+}
 const regression='scripts/ac2521-field-audit.cjs';
 fs.copyFileSync(path.join(here,'ac2521-source/ac2521-field-audit.cjs'),path.join(root,regression));
 const pkg=path.join(root,'package.json'),packageText=fs.readFileSync(pkg,'utf8');

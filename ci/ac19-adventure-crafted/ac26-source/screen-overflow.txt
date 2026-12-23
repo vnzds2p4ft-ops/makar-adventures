@@ -1,0 +1,26 @@
+    /** Overflow is possible on a very crowded board. Show the reserved
+     * charge fly in without replacing a locked or already occupied bonus. */
+    private async flyFinaleOverflow(charge: FinaleCharge, active: () => boolean) {
+        if (!active() || reducedEffects()) return;
+        const board = this.match3.board, epoch = board.getAnimationEpoch();
+        const start = this.toLocal(this.movesLabel.getGlobalPosition());
+        const target = this.toLocal(board.piecesContainer.toGlobal(board.getViewPositionByGridPosition(charge.cell)));
+        const name = board.typesMap[charge.type];
+        const art = Sprite.from(approvedBonusAlias(name) ?? surfaceTile44(name));
+        art.anchor.set(.5);
+        art.eventMode = 'none';
+        const base = Math.max(12,board.tileSize * this.match3.scale.x * .82);
+        art.width=art.height=base*.35;
+        art.position.copyFrom(start);
+        this.addChild(art);
+        try {
+            for (let i=1;i<=10;i++) {
+                if (!active() || !(await board.waitForSpecial(18,epoch)) || !active()) return;
+                const t=i/10, ease=1-(1-t)**2;
+                art.position.set(start.x+(target.x-start.x)*ease,start.y+(target.y-start.y)*ease-24*Math.sin(Math.PI*t));
+                art.width=art.height=base*(.35+.65*ease);
+                art.alpha=i===10?.35:1;
+            }
+        } finally { art.destroy(); }
+    }
+
