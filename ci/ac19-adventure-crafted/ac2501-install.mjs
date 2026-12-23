@@ -17,6 +17,31 @@ const writes = files.map(f => {
     seen.add(f.name);
     const dest = path.join(base,f.name), bytes = Buffer.from(f.content,'utf8');
     const actual = fs.existsSync(dest) ? digest(fs.readFileSync(dest)) : null;
+    // The verified full archive already has a newer SurfaceLighting44
+    // implementation from the approved bonus-art overlay. Preserve every
+    // existing line and add only the model's idle alias. This exact hash was
+    // observed in all three CI jobs on beta-6-test, not guessed.
+    if (f.name === 'src/ui/SurfaceLighting44.ts' &&
+        actual === 'f0559a78aed56e358933567c9d08974eba2be2a8249fb551c0ccee306c5ea6aa') {
+        let source = fs.readFileSync(dest,'utf8');
+        const makeUnique = (before,after) => {
+            if (source.split(before).length !== 2) throw Error('Unexpected AC.25.01 SurfaceLighting anchor '+before);
+            source = source.replace(before, () => after);
+        };
+        // Reuse an existing named import if the newer overlay already
+        // references BonusArt214, rather than adding a duplicate import.
+        const existing = source.match(/import\s*\{([^}]+)\}\s*from\s*['"]\.\/BonusArt214['"];?/);
+        if (existing) {
+            if (!existing[1].includes('bombOrbitAlias')) {
+                const body=existing[1].trim().replace(/,$/,'');
+                makeUnique(existing[0], "import { "+body+", bombOrbitAlias } from './BonusArt214';");
+            }
+        } else source = "import { bombOrbitAlias } from './BonusArt214';\n" + source;
+        const fn = 'export function surfaceTile44(name: string) {';
+        makeUnique(fn, fn + "\n    if (name === 'special-blast') {\n        const bomb = bombOrbitAlias(0);\n        if (bomb) return bomb;\n    }");
+        const patched = Buffer.from(source,'utf8');
+        return {dest,bytes:patched,after:digest(patched)};
+    }
     if (actual !== f.before) throw Error('Unexpected AC.25.01 base '+f.name+' '+actual);
     if (digest(bytes) !== f.after) throw Error('AC.25.01 replacement mismatch '+f.name);
     return {dest, bytes, after:f.after};
