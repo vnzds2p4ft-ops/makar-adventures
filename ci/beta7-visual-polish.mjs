@@ -767,3 +767,6 @@ await import('./ac19-adventure-crafted/ac2517-install.mjs');
 
 /* AC.25.18: ground magma, regeneration by settled turn, shell-to-sand amphora and colored barriers. */
 await import('./ac19-adventure-crafted/ac2518-install.mjs');
+
+/* AC.25.19: moving ground platforms, flooding altars, color-cycling prisms and shielded patrols. */
+await import('./ac19-adventure-crafted/ac2519-install.mjs');
