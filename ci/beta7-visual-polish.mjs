@@ -725,3 +725,6 @@ await import('./ac19-adventure-crafted/ac2501b-install.mjs');
 await import('./ac19-adventure-crafted/ac2502-install.mjs');
 await import('./ac19-adventure-crafted/ac2503-install.mjs');
 await import('./ac19-adventure-crafted/ac2504-install.mjs');
+
+/* Balance: double bomb 6x6, shared footprint and safe parallel-action reservation. */
+await import('./ac19-adventure-crafted/bomb-bomb-6x6-install.mjs');
