@@ -720,3 +720,6 @@ await import('./ac19-adventure-crafted/ac2501-install.mjs');
 
 /* AC.25.01B: six original rigid bonus turntables; share approved bomb emergence and exact landing. */
 await import('./ac19-adventure-crafted/ac2501b-install.mjs');
+
+/* AC.25.02: four original rigid chips, material-specific solid cuts, exact contact. */
+await import('./ac19-adventure-crafted/ac2502-install.mjs');
