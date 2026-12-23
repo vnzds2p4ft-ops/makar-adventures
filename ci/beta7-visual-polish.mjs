@@ -779,3 +779,6 @@ await import('./ac19-adventure-crafted/ac2521-install.mjs');
 
 /* AC.26: remaining-move countdown, real bonus finale and no post-win matches. */
 await import('./ac19-adventure-crafted/ac26-install.mjs');
+
+/* REFERENCE-CHIPS-1: approved reference-matched 3D ordinary tile art. */
+await import('./ac19-adventure-crafted/reference-chip-v1-install.mjs');
