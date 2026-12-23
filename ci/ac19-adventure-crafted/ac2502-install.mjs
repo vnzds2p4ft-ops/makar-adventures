@@ -51,7 +51,7 @@ for (const {dest,after} of assets) {
         record.sha256 = after;
     } else {
         if (record) throw Error('Unexpected preexisting chip atlas '+file);
-        field.assets.push({file,sha256:after});
+        // Independent atlases use their own loader and output gate, not the legacy field list.
     }
 }
 fs.writeFileSync(fieldManifest,JSON.stringify(field,null,2)+'\n');
