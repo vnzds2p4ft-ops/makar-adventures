@@ -1,0 +1,68 @@
+/** One source of truth for cell occupancy, hit acceptance and visible stages. */
+export type ObstacleLayerKind = 'ground' | 'cover' | 'solid' | 'device' | 'free';
+export type HitMode = 'near' | 'direct' | 'bonus' | 'adjacent' | 'none';
+export type ObstacleRule = Readonly<{
+    layer: ObstacleLayerKind;
+    blocks: boolean;
+    showsPiece: boolean;
+    matchesThrough: boolean;
+    hit: HitMode;
+    stages?: number;
+}>;
+const rule = (
+    layer: ObstacleLayerKind,
+    hit: HitMode,
+    stages?: number,
+    matchesThrough = false,
+    showsPiece = layer === 'cover',
+): ObstacleRule => ({ layer, hit, stages, matchesThrough, showsPiece, blocks: layer === 'solid' || layer === 'cover' });
+const fallback = rule('free', 'none');
+const rules: Readonly<Record<string, ObstacleRule>> = {
+    ice: rule('cover', 'near', 2, true),
+    vine: rule('cover', 'near', 3, true),
+    crate: rule('solid', 'near', 3),
+    flower: rule('cover', 'near', 3),
+    vegetation: rule('cover', 'near', 3),
+    stone: rule('solid', 'bonus'),
+    shell: rule('solid', 'bonus'),
+    lock: rule('cover', 'none'),
+    colorLock: rule('cover', 'none'),
+    generator: rule('solid', 'none'),
+    honey: rule('cover', 'near'),
+    chain: rule('cover', 'near'),
+    hidden: rule('free', 'direct'),
+    storyItem: rule('free', 'direct'),
+    layered: rule('free', 'direct'),
+    key: rule('free', 'direct'),
+    ball: rule('free', 'direct'),
+    gear: rule('device', 'direct'),
+    platform: rule('device', 'bonus'),
+    idol: rule('device', 'bonus'),
+    chest: rule('free', 'adjacent'),
+    portal: rule('device', 'none'),
+    fountain: rule('device', 'none'),
+    // V2: independently authored positive ground layers and visible charge.
+    magicWater: rule('ground', 'none'),
+    moss: rule('ground', 'direct', 2, false, true),
+    ancientAltar: rule('solid', 'near', 3),
+    // New ice only chips when the actual covered cell participates.
+    iceV2: rule('cover', 'direct', 2, true),
+};
+export function obstacleRule(kind: string): ObstacleRule {
+    return Object.prototype.hasOwnProperty.call(rules, kind) ? rules[kind] : fallback;
+}
+export function acceptsObstacleImpact(kind: string, distance: number, special: boolean): boolean {
+    if (!Number.isInteger(distance) || distance < 0 || (special && distance !== 0)) return false;
+    switch (obstacleRule(kind).hit) {
+        case 'near':
+            return distance <= 1;
+        case 'direct':
+            return distance === 0;
+        case 'bonus':
+            return special && distance === 0;
+        case 'adjacent':
+            return special ? distance === 0 : distance === 1;
+        default:
+            return false;
+    }
+}

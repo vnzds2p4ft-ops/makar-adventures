@@ -734,3 +734,6 @@ await import('./ac19-adventure-crafted/ac2505-install.mjs');
 
 /* AC.25.06: round 3D-derived galaxy core with a stationary two-part golden orbit. */
 await import('./ac19-adventure-crafted/ac2506-install.mjs');
+
+/* AC.25.08: shared obstacle layers, legacy compatibility and first-wave V2 field foundation. */
+await import('./ac19-adventure-crafted/ac2508-install.mjs');
