@@ -696,3 +696,6 @@ await import('./ac19-adventure-crafted/ac2410-install.mjs');
 
 /* AC.24.11: raised emergence, readable side view and controlled front-facing settlement. */
 await import('./ac19-adventure-crafted/ac2411-install.mjs');
+
+/* AC.24.12: motion-interpolated emergence and consistent current Phoenix flight art. */
+await import('./ac19-adventure-crafted/ac2412-install.mjs');
