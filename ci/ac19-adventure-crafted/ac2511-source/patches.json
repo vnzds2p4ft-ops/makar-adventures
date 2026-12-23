@@ -1,0 +1,32 @@
+[
+  [
+    "src/match3/Match3Board.ts",
+    "    public onV2Conversion?: (position: Match3Position) => void;",
+    "    public onV2Conversion?: (position: Match3Position) => void;\n    public resolveV2Rays?: () => Promise<void>;\n    public settleV2Turn?: () => Promise<boolean>;"
+  ],
+  [
+    "src/match3/Match3Process.ts",
+    "        // Step #4 - Move down remaining pieces in the grid if there are empty spaces in their columns\n        this.queue.add(async () => {\n            // Devices run only once per sequence, before normal gravity/refill.",
+    "        // Step #4 - Move down remaining pieces in the grid if there are empty spaces in their columns\n        this.queue.add(async () => {\n            // Idols resolve real line impacts in every cascade before any gravity.\n            if (this.match3.board.resolveV2Rays) {\n                if (!this.processing || roundEpoch !== this.match3.board.getAnimationEpoch()) return;\n                await this.match3.board.resolveV2Rays();\n                if (!this.processing || roundEpoch !== this.match3.board.getAnimationEpoch()) return;\n            }\n            // Devices run only once per sequence, before normal gravity/refill."
+  ],
+  [
+    "src/match3/Match3Process.ts",
+    "            const epoch = this.match3.board.getAnimationEpoch();\n            await this.match3.board.recoverIfStuck();",
+    "            const epoch = this.match3.board.getAnimationEpoch();\n            // A valid player move may crawl once, only when all normal cascades\n            // and gravity have settled. Any new match is part of that same move.\n            if (this.match3.board.settleV2Turn) {\n                const moved = await this.match3.board.settleV2Turn();\n                if (!this.processing || epoch !== this.match3.board.getAnimationEpoch()) return;\n                if (moved) {\n                    this.runProcessRound();\n                    return;\n                }\n            }\n            await this.match3.board.recoverIfStuck();"
+  ],
+  [
+    "src/screens/GameScreen.ts",
+    "        board.onV2Conversion = modeV2 ? (position) => v2.converted(position) : undefined;",
+    "        board.onV2Conversion = modeV2 ? (position) => v2.converted(position) : undefined;\n        board.resolveV2Rays = modeV2 === 'idol' || modeV2 === 'mixed3' ? () => this.obstaclesV2.resolveRays() : undefined;\n        board.settleV2Turn = modeV2 === 'turtle' || modeV2 === 'mixed3'\n            ? () => this.level.outcome() === 'playing' ? this.obstaclesV2.completeTurn() : Promise.resolve(false)\n            : undefined;"
+  ],
+  [
+    "src/screens/GameScreen.ts",
+    "        this.match3.board.onV2Conversion = undefined;",
+    "        this.match3.board.onV2Conversion = undefined;\n        this.match3.board.resolveV2Rays = undefined;\n        this.match3.board.settleV2Turn = undefined;"
+  ],
+  [
+    "src/screens/GameScreen.ts",
+    "            this.obstacles.markFreezeMove();",
+    "            this.obstacles.markFreezeMove();\n            this.obstaclesV2.adapter.beginTurn();"
+  ]
+]

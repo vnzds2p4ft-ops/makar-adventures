@@ -1,0 +1,78 @@
+{
+  "files": [
+    [
+      "ac2511-source/ObstacleRules2508.ts",
+      "src/match3/ObstacleRules2508.ts",
+      "b8010a189dd90268c148c6503fa534902175aad3dd3309ab96d3928aeffccb54",
+      "8897590059e8af01efe0090797082737ac08eafca860796165f0e142adf4882a"
+    ],
+    [
+      "ac2511-source/ObstacleField2508.ts",
+      "src/match3/ObstacleField2508.ts",
+      "3da7dbecd94a34cd8875e1dc09a98c8b4731adee8336ac1fef82bbcdce7356c2",
+      "408c6ed0d7245bf350f97cb5038df71d752c7bfc5b0911c8c7fb5e06f5d0ce80"
+    ],
+    [
+      "ac2511-source/ObstaclePreview2509.ts",
+      "src/match3/ObstaclePreview2509.ts",
+      "f930757cbda3ca33e66989438a1ca9b925954b25a3493616cfd48d4a46d23ee1",
+      "10c516b58a63d3a426e2093619fecc269ec0827ee9faaf99abb7e934251239a0"
+    ],
+    [
+      "ac2511-source/ObstaclePreviewArt2509.ts",
+      "src/ui/ObstaclePreviewArt2509.ts",
+      "fd8da47e8338af4bcfad78342d472d7bfab960925b848a778e2ed2e2b64ac579",
+      "af3ce0e00d3a1faee184b3b8a9f8e475e62b037a1674d6c1ee4af5bb66aaef02"
+    ],
+    [
+      "ac2511-source/ObstaclePreviewLayer2509.ts",
+      "src/ui/ObstaclePreviewLayer2509.ts",
+      "d61348f6a883e0e444a059199bad0f4c13b0e84dd76cd3b7f8b065c055c1cc54",
+      "2809f711f8c33bf9e4565cd12add5975d875da60265e611d2d333525a09e8a47"
+    ],
+    [
+      "ac2511-source/ac2509-obstacle-preview-regression.cjs",
+      "scripts/ac2509-obstacle-preview-regression.cjs",
+      "6e9ff4d14570ea252e0461ddfa85443fb419fcc1946b7ad4ae824574b7b52baa",
+      "c3f0169fdebe7316405f576e595669663cb00299495897d54219ea6e3ee83ad3"
+    ],
+    [
+      "ac2511-art/atlas.webp",
+      "public/adventure-crafted/obstacles2511/atlas.webp",
+      null,
+      "f95945e862ada3f33e8873409b7fd9f94b95bced07b1203629b62f314c4d412c"
+    ]
+  ],
+  "patches": [
+    [
+      "src/match3/Match3Board.ts",
+      "    public onV2Conversion?: (position: Match3Position) => void;",
+      "    public onV2Conversion?: (position: Match3Position) => void;\n    public resolveV2Rays?: () => Promise<void>;\n    public settleV2Turn?: () => Promise<boolean>;"
+    ],
+    [
+      "src/match3/Match3Process.ts",
+      "        // Step #4 - Move down remaining pieces in the grid if there are empty spaces in their columns\n        this.queue.add(async () => {\n            // Devices run only once per sequence, before normal gravity/refill.",
+      "        // Step #4 - Move down remaining pieces in the grid if there are empty spaces in their columns\n        this.queue.add(async () => {\n            // Idols resolve real line impacts in every cascade before any gravity.\n            if (this.match3.board.resolveV2Rays) {\n                if (!this.processing || roundEpoch !== this.match3.board.getAnimationEpoch()) return;\n                await this.match3.board.resolveV2Rays();\n                if (!this.processing || roundEpoch !== this.match3.board.getAnimationEpoch()) return;\n            }\n            // Devices run only once per sequence, before normal gravity/refill."
+    ],
+    [
+      "src/match3/Match3Process.ts",
+      "            const epoch = this.match3.board.getAnimationEpoch();\n            await this.match3.board.recoverIfStuck();",
+      "            const epoch = this.match3.board.getAnimationEpoch();\n            // A valid player move may crawl once, only when all normal cascades\n            // and gravity have settled. Any new match is part of that same move.\n            if (this.match3.board.settleV2Turn) {\n                const moved = await this.match3.board.settleV2Turn();\n                if (!this.processing || epoch !== this.match3.board.getAnimationEpoch()) return;\n                if (moved) {\n                    this.runProcessRound();\n                    return;\n                }\n            }\n            await this.match3.board.recoverIfStuck();"
+    ],
+    [
+      "src/screens/GameScreen.ts",
+      "        board.onV2Conversion = modeV2 ? (position) => v2.converted(position) : undefined;",
+      "        board.onV2Conversion = modeV2 ? (position) => v2.converted(position) : undefined;\n        board.resolveV2Rays = modeV2 === 'idol' || modeV2 === 'mixed3' ? () => this.obstaclesV2.resolveRays() : undefined;\n        board.settleV2Turn = modeV2 === 'turtle' || modeV2 === 'mixed3'\n            ? () => this.level.outcome() === 'playing' ? this.obstaclesV2.completeTurn() : Promise.resolve(false)\n            : undefined;"
+    ],
+    [
+      "src/screens/GameScreen.ts",
+      "        this.match3.board.onV2Conversion = undefined;",
+      "        this.match3.board.onV2Conversion = undefined;\n        this.match3.board.resolveV2Rays = undefined;\n        this.match3.board.settleV2Turn = undefined;"
+    ],
+    [
+      "src/screens/GameScreen.ts",
+      "            this.obstacles.markFreezeMove();",
+      "            this.obstacles.markFreezeMove();\n            this.obstaclesV2.adapter.beginTurn();"
+    ]
+  ]
+}
