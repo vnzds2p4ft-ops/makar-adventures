@@ -1,0 +1,47 @@
+{
+  "files": [
+    [
+      "ac2518-source/ObstacleRules2508.ts",
+      "src/match3/ObstacleRules2508.ts",
+      "0e8202c16b89a6278c2ddc4798f7d8139ca1cf736e72bc91e18b51957b61e850",
+      "6862aaf895bb90b8583a57c04198974c729ec759a7267f2f266c91c07d968815"
+    ],
+    [
+      "ac2518-source/ObstacleField2508.ts",
+      "src/match3/ObstacleField2508.ts",
+      "471c4aab8d0fbfa29869e712a0011e81aab65834673049e5cd82b660bca7b54a",
+      "2270e0a1aa479ca69cfa1e51be896691e3a685fcfdcad080fbd2ba9363b2627a"
+    ],
+    [
+      "ac2518-source/ObstaclePreview2509.ts",
+      "src/match3/ObstaclePreview2509.ts",
+      "9fd69d3b558ad8df32d915dd8c32bb533195a3d7595a23bffbbf261d497c10e1",
+      "e32f2ea3e4f6c49dd5e1b8a93a29257007f85c2140bdaac6b3f9ae6bb926eae7"
+    ],
+    [
+      "ac2518-source/ObstaclePreviewArt2509.ts",
+      "src/ui/ObstaclePreviewArt2509.ts",
+      "06093f3eae6f4a7a153eabec7f3ce8b627e1a23bcf08bf23697e3c4915fdef74",
+      "ac3cdae5d12ee15e97b074201bbce8467c9034ee07e7e348be0a87ea45e5ce2a"
+    ],
+    [
+      "ac2518-source/ObstaclePreviewLayer2509.ts",
+      "src/ui/ObstaclePreviewLayer2509.ts",
+      "318796cd255e6b87081997d4b2c0473efc626815c64d31aa92b15289de108ae1",
+      "1dc4c2d5d5a8126214fe9fd24af9dab73e194743c49df998c126a5f4442c61ef"
+    ],
+    [
+      "ac2518-source/ac2509-obstacle-preview-regression.cjs",
+      "scripts/ac2509-obstacle-preview-regression.cjs",
+      "f2c3fc8370e3246acd52194732c3d0e7d0206dc714df799142d589b857405782",
+      "e14f66733c820342877c7ab9d18b5a52bc00a5ee582d659310cf8a9f7ee0d73c"
+    ],
+    [
+      "ac2518-art/atlas.webp",
+      "public/adventure-crafted/obstacles2518/atlas.webp",
+      null,
+      "89b4a5fd1016e17b7429b4ba1b77c371ce4032a1fc1b45902b8f1ab38490eb4c"
+    ]
+  ],
+  "patches": []
+}

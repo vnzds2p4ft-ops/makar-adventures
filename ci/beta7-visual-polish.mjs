@@ -764,3 +764,6 @@ await import('./ac19-adventure-crafted/ac2516-install.mjs');
 
 /* AC.25.17: paired rune goals, reinforced chains, real sand-worm patrols and marked lightning. */
 await import('./ac19-adventure-crafted/ac2517-install.mjs');
+
+/* AC.25.18: ground magma, regeneration by settled turn, shell-to-sand amphora and colored barriers. */
+await import('./ac19-adventure-crafted/ac2518-install.mjs');
