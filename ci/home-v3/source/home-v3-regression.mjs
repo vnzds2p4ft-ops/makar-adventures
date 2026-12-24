@@ -3,6 +3,26 @@ import fs from 'node:fs';
 import {resolveAtlantisViewport} from '../src/utils/AtlantisViewport.mjs';
 import {layout,WORLDS,TABS,worldFile,toggleParts,DOCK_BAR_RATIO,DOCK_LENS_RATIO,DOCK_STOPS} from '../public/adventure-crafted/home-v3/layout.mjs';
 import {AVATARS,BANNERS,cleanAppearance,readAppearance,PROFILE_KEY} from '../public/adventure-crafted/home-v3/appearance.mjs';
+import {createHomeSandLayer} from '../public/adventure-crafted/home-v3/runtime.mjs';
+import {prepareAdventureCraftedScene,scenePuzzleGeometry} from '../public/adventure-crafted/scene/scene.mjs';
+// Compare the new independent texture against the former AC.03.2 texture
+// on a deterministic mock canvas; no additional native graphics dependency.
+function sandFixture(w,h){
+ const pixels=new Uint8ClampedArray(w*h*4);
+ for(let i=0;i<pixels.length;i+=4){pixels[i]=65;pixels[i+1]=147;pixels[i+2]=224;pixels[i+3]=255;}
+ const image={data:pixels};const c={drawImage(){},getImageData(){return image;},putImageData(next){assert.equal(next,image)}};
+ return {width:w,height:h,getContext(){return c;},pixels};
+}
+const oldSand=prepareAdventureCraftedScene({world:'safari',images:{landscape:{}}},sandFixture);
+for(const chapter of [1,3,6]){
+ const [,,w,h]=scenePuzzleGeometry(chapter).box,restored=createHomeSandLayer({},[0,0,941,1672],chapter,sandFixture);
+ assert.equal(restored.width,w);assert.equal(restored.height,h);
+ assert.deepEqual(Buffer.from(restored.pixels),Buffer.from(oldSand.sandForChapter(chapter).pixels));
+ assert.equal(restored.pixels[3],0);
+ const p=(Math.floor(h/2)*w+Math.floor(w/2))*4;
+ assert.equal(restored.pixels[p+3],255);
+ assert(restored.pixels[p]>restored.pixels[p+2],'missing region must be sand, not blue');
+}
 const root='public/adventure-crafted/home-v3/assets/';
 const ios={home:true,ios:true,standalone:true,editing:false,hidden:false,width:401,height:820,screenWidth:390,screenHeight:844,visualBottom:820,visualScale:1};
 assert.deepEqual(resolveAtlantisViewport(ios),{width:390,height:844,reportedHeight:820});
@@ -68,14 +88,18 @@ const dock=fs.readFileSync('public/shared-dock.js','utf8');
 assert(dock.includes('--ac-dock-tail:0px;'));
 assert(dock.includes('.ac-dock-art::before{display:none!important;content:none!important;background:none!important}'));
 assert(runtime.includes('c.fillRect(...l.bar)')&&runtime.includes('c.rect(...cw);c.clip()'));
-assert(runtime.includes('function groundedStone')&&runtime.includes('ellipse(.51,.985,.46,.085,.89)'));
+assert(runtime.includes('function groundedStone')&&runtime.includes('ellipse(.51,.985,.46,.085,.73)'));
 assert(runtime.includes('function gradeArt')&&runtime.includes('c.putImageData(pixels,0,0)')&&runtime.includes('gradeArt(assets[key],kind)'));
 assert(playDraw.includes("a['actions/stone-level']")&&playDraw.includes('groundedStone(c,art,b,surface)')&&runtime.includes('shadowed(c,a[\'panels/top-hud\'],l.hud,\'water\')'));
 const actionDraw=runtime.slice(runtime.indexOf('function paintAction'),runtime.indexOf('function paintPlay'));
 assert(actionDraw.includes("a['actions/stone-'+name]")&&actionDraw.includes('ledgeFit(art,hit)')&&!actionDraw.includes('ink(c,')&&!actionDraw.includes('side-base'));
 assert(runtime.includes('for(const art of graded){art.width=1;art.height=1;}')&&runtime.includes('images:{landscape:bg}'));
 assert(runtime.includes('Math.sqrt(3200000/(w*h))')&&runtime.includes("imageSmoothingQuality='high'"));
-assert(runtime.includes('rgba(49,34,22,.66)')&&runtime.includes('sceneLockedSeams(c,chapter,open)'));
+assert(runtime.includes('createHomeSandLayer(bg,mapping,chapter)')&&runtime.includes('c.drawImage(sand,...scenePuzzleGeometry(chapter).box)'));
+assert(runtime.includes('.15*r+.85*Math.min(255,.66*l+105)')&&runtime.includes('.15*b+.85*Math.min(255,.66*l+53)'));
+assert(runtime.includes('landscapeMapping(bg,l)')&&runtime.includes('rect:mapping')&&runtime.includes('releaseSand();for(const art of graded)'));
+assert(runtime.includes('rgba(65,43,24,0.59)')&&runtime.includes('sceneLockedSeams(c,chapter,open)'));
+assert(!runtime.includes('rgba(31,47,49,.32)')&&runtime.includes('foreground:[.15,.975],stone:[-.26,.94]'));
 assert(runtime.includes('round(c,parts.trackInner,parts.trackInner[3]/2);c.clip()'));
 assert(dock.includes('nav.insertBefore(bar,inner)')&&dock.includes('border-radius:0!important'));
 for(const [,color] of DOCK_STOPS)assert(dock.includes(color),color+' dock colour drift');
