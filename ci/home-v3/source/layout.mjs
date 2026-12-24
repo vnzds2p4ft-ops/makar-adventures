@@ -28,10 +28,12 @@ export function layout(w,h,safe={}){
  const usableBottom=h-bottom,dockBottom=h,barH=u*DOCK_BAR_RATIO,lensH=u*DOCK_LENS_RATIO,barY=dockBottom-barH,lensY=dockBottom-lensH;
  const foregroundW=u*1.23,foregroundH=foregroundW*1383/1137,fgY=barY+u*.08-foregroundH;
  const fg=r(-.115,fgY,1.23,foregroundH);
- const sideH=.195*u,playH=.197*u;
- const playY=Math.min(fgY+foregroundH*.82-playH/2,lensY-playH-u*.025);
- const sideY=Math.min(fgY+foregroundH*.652-sideH/2,playY-sideH-u*.011);
- const tasks=r(.076,sideY,.202,sideH),events=r(.722,sideY,.202,sideH),play=r(.243,playY,.514,playH);
+ // Grow the sandstone objects upward from their existing ledge contacts.
+ // Their visual rectangles and hit targets share the same new bounds.
+ const sideH=.215*u,playH=.219*u;
+ const playY=Math.min(fgY+foregroundH*.82+.197*u/2-playH,lensY-playH-u*.025);
+ const sideY=Math.min(fgY+foregroundH*.652+.195*u/2-sideH,playY-sideH-u*.011);
+ const tasks=r(.066,sideY,.222,sideH),events=r(.712,sideY,.222,sideH),play=r(.243,playY,.514,playH);
  // Map the actual 721x197 HUD artwork's inner openings and dividers.
  const hudSlot=(sx,sy,sw,sh)=>[hud[0]+hud[2]*sx/721,hud[1]+hud[3]*sy/197,hud[2]*sw/721,hud[3]*sh/197];
  const avatar=hudSlot(43.5,44.5,101,108);

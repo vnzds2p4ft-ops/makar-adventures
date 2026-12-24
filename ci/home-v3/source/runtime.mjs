@@ -119,11 +119,11 @@ function paintPuzzle(c,l,state){
  if(open.size>=total)return;
  c.save();c.scale(l.w/REF_W,l.h/REF_H);
  c.save();c.beginPath();for(let i=0;i<total;i++)if(!open.has(i))scenePiecePath(c,i,chapter);c.clip();
- c.fillStyle='rgba(31,47,49,.35)';c.fillRect(0,0,REF_W,REF_H);
- c.fillStyle='rgba(230,199,141,.29)';c.fillRect(0,0,REF_W,REF_H);c.restore();
+ c.fillStyle='rgba(31,47,49,.32)';c.fillRect(0,0,REF_W,REF_H);
+ c.fillStyle='rgba(230,199,141,.23)';c.fillRect(0,0,REF_W,REF_H);c.restore();
  c.beginPath();sceneLockedSeams(c,chapter,open);c.lineJoin='round';c.lineCap='round';
- c.strokeStyle='rgba(49,34,22,.78)';c.lineWidth=3.6;c.stroke();
- c.strokeStyle='rgba(255,230,177,.72)';c.lineWidth=1.25;c.stroke();
+ c.strokeStyle='rgba(49,34,22,.66)';c.lineWidth=3.1;c.stroke();
+ c.strokeStyle='rgba(255,230,177,.68)';c.lineWidth=1.1;c.stroke();
  c.restore();
 }
 function paintTop(c,a,l,state,profile,view){
@@ -145,24 +145,57 @@ function paintTop(c,a,l,state,profile,view){
 // The three original, reusable sandstone props use their own transparent
 // silhouettes, not a second square button or a text label. Align each actual
 // sprite to the ledge while retaining the established independent hit target.
-function ledgeFit(img,b){
- const [x,y,w,h]=b,scale=Math.min(w/img.width,h/img.height),iw=img.width*scale,ih=img.height*scale;
+function ledgeFit(img,b,depth=1){
+ const [x,y,w,h]=b,scale=Math.min(w/img.width,h/(img.height*depth)),iw=img.width*scale,ih=img.height*scale*depth;
  return [x+(w-iw)/2,y+h-ih,iw,ih];
+}
+// Tighter, warm ambient occlusion at the base and a small directional cast
+// shadow. Avoid a large desaturated halo over the sunlit flat ledge.
+function groundedStone(c,img,b,surface){
+ const [x,y,w,h]=b,dpr=Math.max(.5,Math.abs(c.getTransform?.().a||1));
+ const rgb=surface==='ice'?'20,54,85':'70,32,10';
+ const ellipse=(cx,cy,rx,ry,opacity)=>{
+  c.save();c.translate(x+w*cx,y+h*cy);c.scale(w*rx,h*ry);
+  const g=c.createRadialGradient(0,0,0,0,0,1);
+  g.addColorStop(0,'rgba('+rgb+','+opacity+')');g.addColorStop(.48,'rgba('+rgb+','+(opacity*.76)+')');g.addColorStop(1,'rgba('+rgb+',0)');
+  c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore();
+ };
+ ellipse(.55,1.008,.55,.155,.49);
+ ellipse(.51,.985,.46,.085,.89);
+ c.save();c.shadowColor='rgba('+rgb+',.57)';c.shadowBlur=h*.046*dpr;c.shadowOffsetX=h*.024*dpr;c.shadowOffsetY=h*.043*dpr;
+ draw(c,img,b);c.restore();
+}
+// Level numbers are separately rendered, warm ivory raised lettering. The
+// number shares the game font, but avoids the dark teal HUD outline/shadow.
+function levelInk(c,value,x,y,size,maxWidth){
+ c.save();c.font='900 '+Math.max(9,size)+'px "Makar Sapphire Soft", "M PLUS Rounded 1c", Arial, sans-serif';
+ c.textAlign='center';c.textBaseline='alphabetic';c.lineJoin='round';
+ const text=String(value),m=c.measureText(text),sx=Math.min(1,maxWidth/Math.max(1,m.width));
+ if(Number.isFinite(m.actualBoundingBoxLeft)&&Number.isFinite(m.actualBoundingBoxRight))x+=(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)*sx/2;
+ const asc=Number.isFinite(m.actualBoundingBoxAscent)?m.actualBoundingBoxAscent:size*.72;
+ const desc=Number.isFinite(m.actualBoundingBoxDescent)?m.actualBoundingBoxDescent:0;
+ y+=(asc-desc)/2;
+ const dpr=Math.max(.5,Math.abs(c.getTransform?.().a||1)),extrude=size*.045;
+ // A thin honey-brown relief under the face instead of a dark green border.
+ c.shadowColor='rgba(91,39,10,.65)';c.shadowBlur=size*.047*dpr;c.shadowOffsetY=size*.027*dpr;
+ c.strokeStyle='#9a4b16';c.lineWidth=Math.max(.7,size*.055);c.strokeText(text,x,y+extrude,maxWidth);
+ c.fillStyle='#b97427';c.fillText(text,x,y+extrude,maxWidth);
+ c.shadowColor='transparent';c.shadowBlur=0;c.shadowOffsetY=0;
+ const face=c.createLinearGradient(0,y-asc,0,y+desc);
+ face.addColorStop(0,'#fffce2');face.addColorStop(.60,'#fff2c5');face.addColorStop(1,'#f9d78c');
+ c.strokeStyle='#ffebb1';c.lineWidth=Math.max(.65,size*.028);c.strokeText(text,x,y,maxWidth);
+ c.fillStyle=face;c.fillText(text,x,y,maxWidth);c.restore();
 }
 function paintAction(c,a,l,state,name,surface){
  const hit=l[name],art=a['actions/stone-'+name],b=ledgeFit(art,hit);
- press(c,state,name,hit,()=>{
-  contactShadow(c,b,.86,surface);shadowed(c,art,b,surface);
- });
+ press(c,state,name,hit,()=>groundedStone(c,art,b,surface));
 }
 function paintPlay(c,a,l,state,surface){
- const hit=l.play,art=a['actions/stone-level'],b=ledgeFit(art,hit);
+ const hit=l.play,art=a['actions/stone-level'],b=ledgeFit(art,hit,1.105);
  press(c,state,'play',hit,()=>{
-  contactShadow(c,b,.94,surface);shadowed(c,art,b,surface);
-  const x=b[0]+b[2]/2,y=b[1]+b[3]*.48;
-  // Keep the numeric level independently rendered and centered in the
-  // recessed plaque; the image contains no static number or lettering.
-  ink(c,state.level,x,y,l.u*.105,b[2]*.70,'#fff4cf','#7e370b');
+  groundedStone(c,art,b,surface);
+  const x=b[0]+b[2]/2,y=b[1]+b[3]*.477;
+  levelInk(c,state.level,x,y,l.u*.113,b[2]*.70);
  });
 }
 function paintDock(c,a,l,state){

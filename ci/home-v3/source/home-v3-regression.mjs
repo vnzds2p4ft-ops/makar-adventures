@@ -20,6 +20,8 @@ for(const [w,h,safe] of cases){
  for(let i=0;i<l.hits.length;i++)for(let j=i+1;j<l.hits.length;j++)assert(!overlaps(l.hits[i].box,l.hits[j].box),l.hits[i].name+' overlaps '+l.hits[j].name);
  assert(l.hud[1]>= (safe.top||0));assert(l.usableBottom<=h-(safe.bottom||0)+.01);
  assert(l.play[1]+l.play[3]<=l.lens[1]);
+ assert(Math.abs(l.tasks[3]-l.u*.215)<.001&&Math.abs(l.events[3]-l.u*.215)<.001);
+ assert(Math.abs(l.play[3]-l.u*.219)<.001);
  // Home and the shared DOM dock are physical-bottom aligned, without
  // stretching their images to account for the iOS home-indicator inset.
  assert(Math.abs(l.bar[3]-l.u*DOCK_BAR_RATIO)<.001);
@@ -60,20 +62,20 @@ for(const marker of ['home-v3/runtime.mjs','adventure-crafted/home.mjs','request
 const profile=fs.readFileSync('src/match3/AdventureCraftedProfile.ts','utf8');assert(profile.includes(PROFILE_KEY));assert(profile.includes('takeCraftedProfileTab'));
 const runtime=fs.readFileSync('public/adventure-crafted/home-v3/runtime.mjs','utf8');
 const playDraw=runtime.slice(runtime.indexOf('function paintPlay'),runtime.indexOf('function paintDock'));
-assert(playDraw.includes('ink(c,state.level,x,y,'));assert(!playDraw.includes('Играть')&&!playDraw.includes('Уровень'));
+assert(playDraw.includes('levelInk(c,state.level,x,y,'));assert(!playDraw.includes('Играть')&&!playDraw.includes('Уровень'));
 assert(runtime.includes('actualBoundingBoxAscent')&&runtime.includes('shadowedIcon(c,a[\'icons/puzzle\']'));
 const dock=fs.readFileSync('public/shared-dock.js','utf8');
 assert(dock.includes('--ac-dock-tail:0px;'));
 assert(dock.includes('.ac-dock-art::before{display:none!important;content:none!important;background:none!important}'));
 assert(runtime.includes('c.fillRect(...l.bar)')&&runtime.includes('c.rect(...cw);c.clip()'));
-assert(runtime.includes('contactShadow(c,b,.86,surface)')&&runtime.includes('contactShadow(c,b,.94,surface)'));
+assert(runtime.includes('function groundedStone')&&runtime.includes('ellipse(.51,.985,.46,.085,.89)'));
 assert(runtime.includes('function gradeArt')&&runtime.includes('c.putImageData(pixels,0,0)')&&runtime.includes('gradeArt(assets[key],kind)'));
-assert(playDraw.includes("a['actions/stone-level']")&&playDraw.includes('shadowed(c,art,b,surface)')&&runtime.includes('shadowed(c,a[\'panels/top-hud\'],l.hud,\'water\')'));
+assert(playDraw.includes("a['actions/stone-level']")&&playDraw.includes('groundedStone(c,art,b,surface)')&&runtime.includes('shadowed(c,a[\'panels/top-hud\'],l.hud,\'water\')'));
 const actionDraw=runtime.slice(runtime.indexOf('function paintAction'),runtime.indexOf('function paintPlay'));
 assert(actionDraw.includes("a['actions/stone-'+name]")&&actionDraw.includes('ledgeFit(art,hit)')&&!actionDraw.includes('ink(c,')&&!actionDraw.includes('side-base'));
 assert(runtime.includes('for(const art of graded){art.width=1;art.height=1;}')&&runtime.includes('images:{landscape:bg}'));
 assert(runtime.includes('Math.sqrt(3200000/(w*h))')&&runtime.includes("imageSmoothingQuality='high'"));
-assert(runtime.includes('rgba(49,34,22,.78)')&&runtime.includes('sceneLockedSeams(c,chapter,open)'));
+assert(runtime.includes('rgba(49,34,22,.66)')&&runtime.includes('sceneLockedSeams(c,chapter,open)'));
 assert(runtime.includes('round(c,parts.trackInner,parts.trackInner[3]/2);c.clip()'));
 assert(dock.includes('nav.insertBefore(bar,inner)')&&dock.includes('border-radius:0!important'));
 for(const [,color] of DOCK_STOPS)assert(dock.includes(color),color+' dock colour drift');
