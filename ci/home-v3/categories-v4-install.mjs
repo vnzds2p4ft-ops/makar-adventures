@@ -16,8 +16,11 @@ fs.copyFileSync(source('chapter-gallery.mjs'),path.join(root,'public/adventure-c
 const map='public/adventure-crafted/map/live-map.mjs';
 replace(map,"import {activeLimit} from '../../painting-collection-data.mjs';", "import {activeLimit} from '../../painting-collection-data.mjs';\nimport {mountChapterGallery} from './chapter-gallery.mjs';");
 replace(map,'return mountCraftedMap({getSnapshot,mapDifficulty:defaultDifficulty,mapResourceSummary:defaultResources,storage,providedHost:host,onAction,signal,qa});','return mountCraftedMap({getSnapshot,mapDifficulty:defaultDifficulty,mapResourceSummary:defaultResources,storage,providedHost:host,onAction,signal,qa,chapterGallery:true});');
-replace(map,'export async function mountCraftedMap({getSnapshot,mapDifficulty,mapResourceSummary,storage,providedHost,onAction,signal,qa}){','export async function mountCraftedMap({getSnapshot,mapDifficulty,mapResourceSummary,storage,providedHost,onAction,signal,qa,chapterGallery=false}){\n if(chapterGallery)return mountChapterGallery({getSnapshot,providedHost,onAction,signal,qa,levelFor:(n,progress,wallet)=>fullMapLevel(n,progress,wallet.bestStars,mapDifficulty(n))});');
-replace('public/campaign.html','mountCraftedMap({getSnapshot,mapDifficulty,mapResourceSummary,storage})','mountCraftedMap({getSnapshot,mapDifficulty,mapResourceSummary,storage,chapterGallery:true})');
+replace(map,'export async function mountCraftedMap({getSnapshot,mapDifficulty,mapResourceSummary,storage,providedHost,onAction,signal,qa}){','export async function mountCraftedMap({getSnapshot,mapDifficulty,mapResourceSummary,storage,providedHost,onAction,signal,qa,chapterGallery=globalThis.document?.body?.dataset?.chapterGallery===\'true\'}){\n if(chapterGallery)return mountChapterGallery({getSnapshot,providedHost,onAction,signal,qa,levelFor:(n,progress,wallet)=>fullMapLevel(n,progress,wallet.bestStars,mapDifficulty(n))});');
+// Preserve the stable production entry-point signature. The opt-in is a
+// document marker, so legacy route regression fixtures still exercise the
+// unchanged road renderer while standalone campaign visits use the gallery.
+replace('public/campaign.html','<body class="adventure-page premium-map-page">','<body class="adventure-page premium-map-page" data-chapter-gallery="true">');
 for(const html of ['index.html','public/campaign.html']){
  const tags='<link rel="stylesheet" href="./adventure-crafted/categories-v4.css"><script defer src="./adventure-crafted/categories-v4.js"></script>';
  replace(html,'</head>',tags+'</head>');

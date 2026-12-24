@@ -73,7 +73,10 @@ assert(css.includes('--mc-bg:#294866')&&css.includes('.mc-chapter')&&css.include
 for(const name of ['index.html','public/campaign.html'])assert(fs.readFileSync(name,'utf8').includes('adventure-crafted/categories-v4.css'));
 const map=fs.readFileSync('public/adventure-crafted/map/live-map.mjs','utf8');
 assert(map.includes('chapterGallery:true')&&map.includes('fullMapLevel(n,progress,wallet.bestStars,mapDifficulty(n))')&&map.includes('if(chapterGallery)return mountChapterGallery'));
-assert(fs.readFileSync('public/campaign.html','utf8').includes('chapterGallery:true'));
+const campaign=fs.readFileSync('public/campaign.html','utf8');
+assert(campaign.includes('data-chapter-gallery="true"'));
+assert(campaign.includes('mountCraftedMap({getSnapshot,mapDifficulty,mapResourceSummary,storage})'));
+assert(map.includes("chapterGallery=globalThis.document?.body?.dataset?.chapterGallery==='true'"));
 // The existing rating tabs move as a node; never replace their event handlers.
 let moves=0,observed=0,src='';
 const tabs={parentNode:{}},filters={},rating={querySelector:q=>q==='.rating-tabs'?tabs:filters,insertBefore(n,b){assert.equal(n,tabs);assert.equal(b,filters);tabs.parentNode=this;moves++},style:{setProperty(){}}};
