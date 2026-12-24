@@ -137,3 +137,5 @@ if(!JSON.parse(p).scripts.prebuild.includes(cmd)){
 }
 console.log('Home V3: verified artwork, live wallet, six chapter skins, appearance picker, puzzle view, island preview and flat shared dock installed.');
 
+// Main Categories V4: matching sapphire surfaces and read-only chapter gallery.
+await import('./categories-v4-install.mjs');
