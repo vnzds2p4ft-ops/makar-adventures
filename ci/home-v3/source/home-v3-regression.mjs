@@ -15,6 +15,16 @@ for(const [w,h,safe] of cases){
  for(let i=0;i<l.hits.length;i++)for(let j=i+1;j<l.hits.length;j++)assert(!overlaps(l.hits[i].box,l.hits[j].box),l.hits[i].name+' overlaps '+l.hits[j].name);
  assert(l.hud[1]>= (safe.top||0));assert(l.usableBottom<=h-(safe.bottom||0)+.01);
  assert(l.play[1]+l.play[3]<=l.lens[1]);
+ // Home and the shared DOM dock are physical-bottom aligned, without
+ // stretching their images to account for the iOS home-indicator inset.
+ assert(Math.abs(l.bar[3]-l.u*.175)<.001);
+ assert(Math.abs(l.lens[3]-l.u*.238)<.001);
+ assert(Math.abs(l.bar[1]+l.bar[3]-h)<.001);
+ assert(Math.abs(l.lens[1]+l.lens[3]-h)<.001);
+ const noBottomInset=layout(w,h,{...safe,bottom:0});
+ assert.deepEqual(l.bar,noBottomInset.bar);
+ assert.deepEqual(l.lens,noBottomInset.lens);
+ assert.deepEqual(l.tabs,noBottomInset.tabs);
 }
 function webp(file){const b=fs.readFileSync(file);assert(b.length>1000&&b.toString('ascii',0,4)==='RIFF'&&b.toString('ascii',8,12)==='WEBP',file);}
 for(const w of WORLDS){webp(root+'backgrounds/'+worldFile(w)+'.webp');webp(root+'foreground/'+worldFile(w)+'.webp');}
@@ -29,4 +39,7 @@ assert.deepEqual(readAppearance(),{avatar:'mimi',banner:'egypt'});
 const source=fs.readFileSync('src/ui/AdventureCraftedHome.ts','utf8');
 for(const marker of ['home-v3/runtime.mjs','adventure-crafted/home.mjs','requestCraftedProfileTab','consumePuzzleWin','capturePuzzlePiece','this.actions.play()','openHomeActivity(name)'])assert(source.includes(marker),marker);
 const profile=fs.readFileSync('src/match3/AdventureCraftedProfile.ts','utf8');assert(profile.includes(PROFILE_KEY));assert(profile.includes('takeCraftedProfileTab'));
-console.log('Home V3 PASS — 7 viewport/safe-area cases, separate hits, six world pairs, 36 saved appearance combinations, real action/puzzle hooks.');
+const dock=fs.readFileSync('public/shared-dock.js','utf8');
+assert(dock.includes('--ac-dock-tail:0px;'));
+assert(dock.includes('.ac-dock-art::before{display:none!important;content:none!important;background:none!important}'));
+console.log('Home V3 PASS — 7 viewport/safe-area cases, physical-bottom dock proportions, no stretched inset, separate hits, six world pairs, 36 saved appearance combinations, real action/puzzle hooks.');

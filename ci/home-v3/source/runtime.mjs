@@ -63,10 +63,11 @@ function paintPlay(c,a,l,state){
  });
 }
 function paintDock(c,a,l,state){
- const barH=l.usableBottom-l.barY;c.fillStyle='#00848c';c.fillRect(l.x,l.barY,l.u,l.h-l.barY);
- c.save();c.beginPath();c.rect(l.x,l.barY,l.u,l.h-l.barY);c.clip();draw(c,a['panels/bottom-nav'],[l.x-l.u*.025,l.barY,l.u*1.05,l.h-l.barY]);c.restore();
+ const barH=l.bar[3];
+ // Draw only the actual panel, not a second solid aqua strip underneath.
+ draw(c,a['panels/bottom-nav'],l.bar);
  for(let n=0;n<5;n++){if(n===2)continue;const name=TABS[n],b=[l.x+n*l.u*.2,l.barY,l.u*.2,barH];contain(c,a['icons/'+(name==='rating'?'ranking':name)],inset(b,.15,.1,.7,.79));}
- draw(c,a['panels/active-lens'],[l.lens[0],l.lens[1],l.lens[2],l.h-l.lens[1]]);
+ draw(c,a['panels/active-lens'],l.lens);
  contain(c,a['icons/home'],inset(l.lens,.125,.05,.75,.64));
  ink(c,LABELS[2],l.lens[0]+l.lens[2]/2,l.lens[1]+l.lens[3]*.84,l.u*.040,l.lens[2]*.92);
 }
