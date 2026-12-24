@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {layout,WORLDS,TABS,worldFile,toggleParts} from '../public/adventure-crafted/home-v3/layout.mjs';
+import {layout,WORLDS,TABS,worldFile,toggleParts,DOCK_BAR_RATIO,DOCK_LENS_RATIO,DOCK_STOPS} from '../public/adventure-crafted/home-v3/layout.mjs';
 import {AVATARS,BANNERS,cleanAppearance,readAppearance,PROFILE_KEY} from '../public/adventure-crafted/home-v3/appearance.mjs';
 const root='public/adventure-crafted/home-v3/assets/';
 const cases=[[320,568,{}],[375,667,{}],[390,844,{top:47,bottom:34}],[393,852,{top:59,bottom:34}],[430,932,{top:59,bottom:34}],[768,1024,{top:24,bottom:20}],[844,390,{left:47,right:20,bottom:21}]];
@@ -17,8 +17,15 @@ for(const [w,h,safe] of cases){
  assert(l.play[1]+l.play[3]<=l.lens[1]);
  // Home and the shared DOM dock are physical-bottom aligned, without
  // stretching their images to account for the iOS home-indicator inset.
- assert(Math.abs(l.bar[3]-l.u*.175)<.001);
- assert(Math.abs(l.lens[3]-l.u*.238)<.001);
+ assert(Math.abs(l.bar[3]-l.u*DOCK_BAR_RATIO)<.001);
+ assert.deepEqual(l.bar.slice(0,3),[0,l.barY,w]);
+ assert(Math.abs(l.lens[3]-l.u*DOCK_LENS_RATIO)<.001);
+ assert(l.fg[1]+l.fg[3]>=l.barY+l.u*.075);
+ assert(l.avatar[0]+l.avatar[2]+l.u*.02<l.coinWell[0]);
+ assert(l.coinWell[0]+l.coinWell[2]<l.lifeWell[0]);
+ assert(l.lifeWell[0]+l.lifeWell[2]<l.banner[0]);
+ const hudPixel=b=>[(b[0]-l.hud[0])*721/l.hud[2],(b[1]-l.hud[1])*197/l.hud[3],b[2]*721/l.hud[2],b[3]*197/l.hud[3]].map(Math.round);
+ assert.deepEqual(hudPixel(l.avatar),[42,43,104,111]);assert.deepEqual(hudPixel(l.banner),[438,46,242,103]);
  assert(Math.abs(l.bar[1]+l.bar[3]-h)<.001);
  assert(Math.abs(l.lens[1]+l.lens[3]-h)<.001);
  const noBottomInset=layout(w,h,{...safe,bottom:0});
@@ -51,4 +58,7 @@ assert(runtime.includes('actualBoundingBoxAscent')&&runtime.includes('containCen
 const dock=fs.readFileSync('public/shared-dock.js','utf8');
 assert(dock.includes('--ac-dock-tail:0px;'));
 assert(dock.includes('.ac-dock-art::before{display:none!important;content:none!important;background:none!important}'));
-console.log('Home V3 PASS — 7 viewport/safe-area cases, physical-bottom dock proportions, no stretched inset, aligned switch icons, centred number-only play button, separate hits, six world pairs, 36 saved appearance combinations, real action/puzzle hooks.');
+assert(runtime.includes('c.fillRect(...l.bar)')&&runtime.includes('c.rect(...cw);c.clip()'));
+assert(dock.includes('nav.insertBefore(bar,inner)')&&dock.includes('border-radius:0!important'));
+for(const [,color] of DOCK_STOPS)assert(dock.includes(color),color+' dock colour drift');
+console.log('Home V3 PASS — 7 viewport/safe-area cases, full-bleed rectangular dock, inset-matched portraits, separated counters, foreground overlaps dock, aligned switch icons, centred number-only play button, separate hits, six world pairs, 36 saved appearance combinations, real action/puzzle hooks.');

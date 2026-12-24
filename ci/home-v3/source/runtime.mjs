@@ -1,10 +1,10 @@
 // V3 Home: approved independently generated art and real game state.
 // The original scene module still owns puzzle paths, order and capture math.
 import {scenePiecePath,sceneLockedSeams,scenePieceCount,captureScenePiece,scenePuzzleGeometry} from '../scene/scene.mjs';
-import {WORLDS,TABS,LABELS,worldFile,coverRect,layout,toggleParts} from './layout.mjs';
+import {WORLDS,TABS,LABELS,worldFile,coverRect,layout,toggleParts,DOCK_STOPS} from './layout.mjs';
 import {readAppearance,cleanAppearance,appearanceUrl} from './appearance.mjs';
 const REF_W=941,REF_H=1672;
-const fixed=['panels/top-hud','panels/bottom-nav','panels/active-lens','panels/toggle-track','panels/toggle-thumb','buttons/side-base','buttons/play-base','buttons/settings-base','icons/coin','icons/heart','icons/settings','icons/puzzle','icons/island','icons/tasks','icons/events','icons/map','icons/ranking','icons/home','icons/team','icons/shop'];
+const fixed=['panels/top-hud','panels/active-lens','panels/toggle-track','panels/toggle-thumb','buttons/side-base','buttons/play-base','buttons/settings-base','icons/coin','icons/heart','icons/settings','icons/puzzle','icons/island','icons/tasks','icons/events','icons/map','icons/ranking','icons/home','icons/team','icons/shop'];
 const imageUrl=name=>new URL('assets/'+name+'.webp',import.meta.url).href;
 const image=url=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('V3 missing asset: '+url));im.src=url;});
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -64,11 +64,15 @@ function paintPuzzle(c,l,state){
 }
 function paintTop(c,a,l,state,profile,view){
  draw(c,a['panels/top-hud'],l.hud);
- masked(c,profile.avatar,l.avatar,l.u*.028);
- masked(c,profile.banner,l.banner,l.u*.015);
+ masked(c,profile.avatar,l.avatar,l.u*.025);
+ masked(c,profile.banner,l.banner,l.u*.017);
  const cw=l.coinWell,lw=l.lifeWell,u=l.u;
- contain(c,a['icons/coin'],inset(cw,.02,.14,.30,.68));ink(c,state.coins,cw[0]+cw[2]*.65,cw[1]+cw[3]*.5,u*.041,cw[2]*.61);
- contain(c,a['icons/heart'],inset(lw,0,.12,.54,.76));ink(c,state.unlimitedLives?'∞':state.lives,lw[0]+lw[2]*.79,lw[1]+lw[3]*.5,u*.049,lw[2]*.42);
+ // Clip each independent wallet cell to its actual inner bounds. A long
+ // balance must never draw over the portrait, rim or neighbouring divider.
+ c.save();c.beginPath();c.rect(...cw);c.clip();
+ contain(c,a['icons/coin'],inset(cw,.015,.075,.29,.85));ink(c,state.coins,cw[0]+cw[2]*.66,cw[1]+cw[3]*.5,u*.039,cw[2]*.61);c.restore();
+ c.save();c.beginPath();c.rect(...lw);c.clip();
+ contain(c,a['icons/heart'],inset(lw,.02,.045,.52,.91));ink(c,state.unlimitedLives?'∞':state.lives,lw[0]+lw[2]*.77,lw[1]+lw[3]*.5,u*.047,lw[2]*.39);c.restore();
  press(c,state,'gear',l.gear,()=>{draw(c,a['buttons/settings-base'],l.gear);contain(c,a['icons/settings'],inset(l.gear,.18,.18,.64,.64));});
  const t=l.toggle,parts=toggleParts(t,view);draw(c,a['panels/toggle-track'],t);
  draw(c,a['panels/toggle-thumb'],parts.thumb);
@@ -89,8 +93,16 @@ function paintPlay(c,a,l,state){
 }
 function paintDock(c,a,l,state){
  const barH=l.bar[3];
- // Draw only the actual panel, not a second solid aqua strip underneath.
- draw(c,a['panels/bottom-nav'],l.bar);
+ // A single opaque rectangular panel: no raster rounding, padding or
+ // second backing layer. The gradient spans the entire physical width.
+ const gradient=c.createLinearGradient(0,l.barY,0,l.h);
+ for(const [stop,color] of DOCK_STOPS)gradient.addColorStop(stop,color);
+ c.fillStyle=gradient;c.fillRect(...l.bar);
+ for(let i=1;i<5;i++){
+  const x=l.x+l.u*i/5,top=l.barY+barH*.12,height=barH*.77;
+  c.fillStyle='#087775';c.fillRect(x-l.u*.0015,top,l.u*.002,height);
+  c.fillStyle='#39beb6';c.fillRect(x+l.u*.0005,top,l.u*.002,height);
+ }
  for(let n=0;n<5;n++){if(n===2)continue;const name=TABS[n],b=[l.x+n*l.u*.2,l.barY,l.u*.2,barH];contain(c,a['icons/'+(name==='rating'?'ranking':name)],inset(b,.15,.1,.7,.79));}
  draw(c,a['panels/active-lens'],l.lens);
  contain(c,a['icons/home'],inset(l.lens,.125,.05,.75,.64));
