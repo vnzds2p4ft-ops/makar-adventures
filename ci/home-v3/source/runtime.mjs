@@ -1,7 +1,7 @@
 // V3 Home: approved independently generated art and real game state.
 // The original scene module still owns puzzle paths, order and capture math.
 import {scenePiecePath,sceneLockedSeams,scenePieceCount,captureScenePiece,scenePuzzleGeometry} from '../scene/scene.mjs';
-import {WORLDS,TABS,LABELS,worldFile,coverRect,layout} from './layout.mjs';
+import {WORLDS,TABS,LABELS,worldFile,coverRect,layout,toggleParts} from './layout.mjs';
 import {readAppearance,cleanAppearance,appearanceUrl} from './appearance.mjs';
 const REF_W=941,REF_H=1672;
 const fixed=['panels/top-hud','panels/bottom-nav','panels/active-lens','panels/toggle-track','panels/toggle-thumb','buttons/side-base','buttons/play-base','buttons/settings-base','icons/coin','icons/heart','icons/settings','icons/puzzle','icons/island','icons/tasks','icons/events','icons/map','icons/ranking','icons/home','icons/team','icons/shop'];
@@ -13,12 +13,38 @@ function draw(c,img,b){if(img)c.drawImage(img,...b);}
 function contain(c,img,[x,y,w,h]){
  if(!img)return;const s=Math.min(w/img.width,h/img.height);draw(c,img,[x+(w-img.width*s)/2,y+(h-img.height*s)/2,img.width*s,img.height*s]);
 }
+// Cache alpha bounds once per switch icon, then centre the visible artwork
+// rather than its potentially asymmetric transparent padding.
+const visualBounds=new WeakMap();
+function containCenteredArt(c,img,[x,y,w,h]){
+ if(!img)return;
+ let bounds=visualBounds.get(img);
+ if(!bounds){
+  bounds=[0,0,img.width,img.height];
+  try{
+   const scale=Math.min(1,256/Math.max(img.width,img.height)),sample=document.createElement('canvas');
+   sample.width=Math.max(1,Math.round(img.width*scale));sample.height=Math.max(1,Math.round(img.height*scale));
+   const sc=sample.getContext('2d',{willReadFrequently:true});sc.drawImage(img,0,0,sample.width,sample.height);
+   const {data}=sc.getImageData(0,0,sample.width,sample.height);let left=sample.width,right=-1,top=sample.height,bottom=-1;
+   for(let iy=0;iy<sample.height;iy++)for(let ix=0;ix<sample.width;ix++){if(data[(iy*sample.width+ix)*4+3]<48)continue;left=Math.min(left,ix);right=Math.max(right,ix);top=Math.min(top,iy);bottom=Math.max(bottom,iy);}
+   if(right>=left&&bottom>=top){const sx=img.width/sample.width,sy=img.height/sample.height;bounds=[left*sx,top*sy,(right-left+1)*sx,(bottom-top+1)*sy];}
+  }catch{/* Default to the full image if pixel access is unavailable. */}
+  visualBounds.set(img,bounds);
+ }
+ const [bx,by,bw,bh]=bounds,s=Math.min(w/bw,h/bh);
+ draw(c,img,[x+(w-bw*s)/2-bx*s,y+(h-bh*s)/2-by*s,img.width*s,img.height*s]);
+}
 function round(c,[x,y,w,h],radius){c.beginPath();c.roundRect(x,y,w,h,Math.min(radius,w/2,h/2));}
 function masked(c,img,b,r){
  if(!img)return;c.save();round(c,b,r);c.clip();draw(c,img,coverRect(img.width,img.height,b[2],b[3],b[0],b[1]));c.restore();
 }
 function ink(c,value,x,y,size,maxWidth,color='#fff9df',stroke='#07504f'){
- c.save();c.font='900 '+Math.max(9,size)+'px Arial, sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.strokeStyle=stroke;c.lineWidth=Math.max(1,size*.12);c.strokeText(String(value),x,y,maxWidth);c.fillStyle=color;c.fillText(String(value),x,y,maxWidth);c.restore();
+ c.save();c.font='900 '+Math.max(9,size)+'px Arial, sans-serif';c.textAlign='center';c.textBaseline='alphabetic';c.lineJoin='round';
+ const text=String(value),m=c.measureText(text),sx=Math.min(1,maxWidth/Math.max(1,m.width));
+ // Align the actual painted glyph bounds, not the nominal font line box.
+ if(Number.isFinite(m.actualBoundingBoxLeft)&&Number.isFinite(m.actualBoundingBoxRight))x+=(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)*sx/2;
+ if(Number.isFinite(m.actualBoundingBoxAscent)&&Number.isFinite(m.actualBoundingBoxDescent))y+=(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;else c.textBaseline='middle';
+ c.strokeStyle=stroke;c.lineWidth=Math.max(1,size*.12);c.strokeText(text,x,y,maxWidth);c.fillStyle=color;c.fillText(text,x,y,maxWidth);c.restore();
 }
 const mid=b=>[b[0]+b[2]/2,b[1]+b[3]/2];
 const inset=(b,x,y,w,h)=>[b[0]+b[2]*x,b[1]+b[3]*y,b[2]*w,b[3]*h];
@@ -44,22 +70,21 @@ function paintTop(c,a,l,state,profile,view){
  contain(c,a['icons/coin'],inset(cw,.02,.14,.30,.68));ink(c,state.coins,cw[0]+cw[2]*.65,cw[1]+cw[3]*.5,u*.041,cw[2]*.61);
  contain(c,a['icons/heart'],inset(lw,0,.12,.54,.76));ink(c,state.unlimitedLives?'∞':state.lives,lw[0]+lw[2]*.79,lw[1]+lw[3]*.5,u*.049,lw[2]*.42);
  press(c,state,'gear',l.gear,()=>{draw(c,a['buttons/settings-base'],l.gear);contain(c,a['icons/settings'],inset(l.gear,.18,.18,.64,.64));});
- const t=l.toggle;draw(c,a['panels/toggle-track'],t);
- draw(c,a['panels/toggle-thumb'],inset(t,view==='island'?.49:.02,.07,.49,.86));
- contain(c,a['icons/puzzle'],inset(t,.115,.12,.27,.76));contain(c,a['icons/island'],inset(t,.615,.12,.27,.76));
+ const t=l.toggle,parts=toggleParts(t,view);draw(c,a['panels/toggle-track'],t);
+ draw(c,a['panels/toggle-thumb'],parts.thumb);
+ containCenteredArt(c,a['icons/puzzle'],parts.icons[0]);containCenteredArt(c,a['icons/island'],parts.icons[1]);
 }
 function paintAction(c,a,l,state,name,label){
  const b=l[name];press(c,state,name,b,()=>{
   draw(c,a['buttons/side-base'],b);
-  contain(c,a['icons/'+name],inset(b,.235,.09,.53,.55));
-  ink(c,label,b[0]+b[2]/2,b[1]+b[3]*.79,l.u*.032,b[2]*.90);
+  contain(c,a['icons/'+name],inset(b,.235,.10,.53,.54));
+  ink(c,label,b[0]+b[2]/2,b[1]+b[3]*.81,l.u*.032,b[2]*.86);
  });
 }
 function paintPlay(c,a,l,state){
  const b=l.play;press(c,state,'play',b,()=>{
   draw(c,a['buttons/play-base'],b);
-  ink(c,'Играть',b[0]+b[2]/2,b[1]+b[3]*.35,l.u*.065,b[2]*.83,'#fff9df','#215e08');
-  ink(c,'Уровень '+state.level,b[0]+b[2]/2,b[1]+b[3]*.70,l.u*.041,b[2]*.85,'#fff9df','#215e08');
+  const [x,y]=mid(b);ink(c,state.level,x,y,l.u*.105,b[2]*.76,'#fff9df','#215e08');
  });
 }
 function paintDock(c,a,l,state){
@@ -69,7 +94,7 @@ function paintDock(c,a,l,state){
  for(let n=0;n<5;n++){if(n===2)continue;const name=TABS[n],b=[l.x+n*l.u*.2,l.barY,l.u*.2,barH];contain(c,a['icons/'+(name==='rating'?'ranking':name)],inset(b,.15,.1,.7,.79));}
  draw(c,a['panels/active-lens'],l.lens);
  contain(c,a['icons/home'],inset(l.lens,.125,.05,.75,.64));
- ink(c,LABELS[2],l.lens[0]+l.lens[2]/2,l.lens[1]+l.lens[3]*.84,l.u*.040,l.lens[2]*.92);
+ ink(c,LABELS[2],l.lens[0]+l.lens[2]/2,l.lens[1]+l.lens[3]*.83,l.u*.040,l.lens[2]*.92);
 }
 function paintIsland(c,a,l,state){
  const b=l.islandCard,[x,y,w,h]=b;c.save();round(c,b,l.u*.035);c.fillStyle='rgba(7,65,75,.90)';c.fill();c.strokeStyle='#56dfc8';c.lineWidth=2;c.stroke();

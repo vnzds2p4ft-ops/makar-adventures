@@ -7,6 +7,11 @@ export const worldFile=world=>String(WORLDS.indexOf(world)+1).padStart(2,'0')+'-
 export function coverRect(iw,ih,w,h,x=0,y=0){
  const s=Math.max(w/iw,h/ih);return [x+(w-iw*s)/2,y+(h-ih*s)/2,iw*s,ih*s];
 }
+// Symmetric segment centres; the thumb and both icons share the same axes.
+export function toggleParts([x,y,w,h],view='puzzle'){
+ const center=n=>x+w*(n===0?.25:.75),iconSize=Math.min(w*.19,h*.53);
+ return {thumb:[center(view==='island'?1:0)-w*.238,y+h*.07,w*.476,h*.86],icons:[0,1].map(n=>[center(n)-iconSize/2,y+(h-iconSize)/2,iconSize,iconSize])};
+}
 export function layout(w,h,safe={}){
  const top=Math.max(0,safe.top||0),bottom=Math.max(0,safe.bottom||0),left=Math.max(0,safe.left||0),right=Math.max(0,safe.right||0);
  if(!(w>left+right&&h>top+bottom))throw RangeError('Invalid viewport');

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {layout,WORLDS,TABS,worldFile} from '../public/adventure-crafted/home-v3/layout.mjs';
+import {layout,WORLDS,TABS,worldFile,toggleParts} from '../public/adventure-crafted/home-v3/layout.mjs';
 import {AVATARS,BANNERS,cleanAppearance,readAppearance,PROFILE_KEY} from '../public/adventure-crafted/home-v3/appearance.mjs';
 const root='public/adventure-crafted/home-v3/assets/';
 const cases=[[320,568,{}],[375,667,{}],[390,844,{top:47,bottom:34}],[393,852,{top:59,bottom:34}],[430,932,{top:59,bottom:34}],[768,1024,{top:24,bottom:20}],[844,390,{left:47,right:20,bottom:21}]];
@@ -25,6 +25,11 @@ for(const [w,h,safe] of cases){
  assert.deepEqual(l.bar,noBottomInset.bar);
  assert.deepEqual(l.lens,noBottomInset.lens);
  assert.deepEqual(l.tabs,noBottomInset.tabs);
+ for(const view of ['puzzle','island']){
+  const [x,y,w,h]=l.toggle,{thumb,icons}=toggleParts(l.toggle,view),center=b=>[b[0]+b[2]/2,b[1]+b[3]/2],near=(a,b)=>assert(Math.abs(a-b)<.001);
+  for(let i=0;i<2;i++){near(center(icons[i])[0],x+w*(i===0?.25:.75));near(center(icons[i])[1],y+h/2);assert(icons[i][2]<=h*.53+.001);near(icons[i][2],icons[i][3]);}
+  const selected=icons[view==='island'?1:0];near(center(thumb)[0],center(selected)[0]);near(center(thumb)[1],center(selected)[1]);
+ }
 }
 function webp(file){const b=fs.readFileSync(file);assert(b.length>1000&&b.toString('ascii',0,4)==='RIFF'&&b.toString('ascii',8,12)==='WEBP',file);}
 for(const w of WORLDS){webp(root+'backgrounds/'+worldFile(w)+'.webp');webp(root+'foreground/'+worldFile(w)+'.webp');}
@@ -39,7 +44,11 @@ assert.deepEqual(readAppearance(),{avatar:'mimi',banner:'egypt'});
 const source=fs.readFileSync('src/ui/AdventureCraftedHome.ts','utf8');
 for(const marker of ['home-v3/runtime.mjs','adventure-crafted/home.mjs','requestCraftedProfileTab','consumePuzzleWin','capturePuzzlePiece','this.actions.play()','openHomeActivity(name)'])assert(source.includes(marker),marker);
 const profile=fs.readFileSync('src/match3/AdventureCraftedProfile.ts','utf8');assert(profile.includes(PROFILE_KEY));assert(profile.includes('takeCraftedProfileTab'));
+const runtime=fs.readFileSync('public/adventure-crafted/home-v3/runtime.mjs','utf8');
+const playDraw=runtime.slice(runtime.indexOf('function paintPlay'),runtime.indexOf('function paintDock'));
+assert(playDraw.includes('ink(c,state.level,x,y,'));assert(!playDraw.includes('Играть')&&!playDraw.includes('Уровень'));
+assert(runtime.includes('actualBoundingBoxAscent')&&runtime.includes('containCenteredArt(c,a[\'icons/puzzle\']'));
 const dock=fs.readFileSync('public/shared-dock.js','utf8');
 assert(dock.includes('--ac-dock-tail:0px;'));
 assert(dock.includes('.ac-dock-art::before{display:none!important;content:none!important;background:none!important}'));
-console.log('Home V3 PASS — 7 viewport/safe-area cases, physical-bottom dock proportions, no stretched inset, separate hits, six world pairs, 36 saved appearance combinations, real action/puzzle hooks.');
+console.log('Home V3 PASS — 7 viewport/safe-area cases, physical-bottom dock proportions, no stretched inset, aligned switch icons, centred number-only play button, separate hits, six world pairs, 36 saved appearance combinations, real action/puzzle hooks.');

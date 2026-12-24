@@ -24,7 +24,7 @@
  #makar-shared-dock[data-v3] .v3-lens{position:absolute;top:0;bottom:0;width:24.8%;pointer-events:none;transition:left .16s ease}
  #makar-shared-dock[data-v3] .v3-lens>img:first-child{position:absolute;inset:0;width:100%;height:100%}
  #makar-shared-dock[data-v3] .v3-lens>img:nth-child(2){position:absolute;top:5%;left:12.5%;width:75%;height:64%;object-fit:contain}
- #makar-shared-dock[data-v3] .v3-lens>span{position:absolute;top:76%;left:0;right:0;color:#fff9df;text-align:center;font:900 clamp(11px,4vw,20px) system-ui,sans-serif;text-shadow:0 1px 2px #07484b;line-height:1.1;white-space:nowrap}
+ #makar-shared-dock[data-v3] .v3-lens>span{position:absolute;top:70%;bottom:4%;left:0;right:0;display:flex;align-items:center;justify-content:center;color:#fff9df;text-align:center;font:900 clamp(11px,4vw,20px) Arial,sans-serif;text-shadow:0 1px 2px #07484b;line-height:1;white-space:nowrap}
  #makar-shared-dock[data-v3] button[data-tab]{z-index:2;left:var(--v3-slot)!important;width:20%!important;top:var(--v3-top)!important}
  @media(prefers-reduced-motion:reduce){#makar-shared-dock[data-v3] .v3-lens{transition:none}}
  `;document.head.append(css);
