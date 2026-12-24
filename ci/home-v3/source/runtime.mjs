@@ -1,10 +1,10 @@
 // V3 Home: approved independently generated art and real game state.
 // The original scene module still owns puzzle paths, order and capture math.
 import {scenePiecePath,sceneLockedSeams,scenePieceCount,captureScenePiece,scenePuzzleGeometry} from '../scene/scene.mjs';
-import {WORLDS,TABS,LABELS,worldFile,coverRect,layout,toggleParts,DOCK_STOPS} from './layout.mjs';
+import {WORLDS,TABS,LABELS,worldFile,coverRect,layout,toggleParts,DOCK_STOPS,SWITCH_OPACITY} from './layout.mjs';
 import {readAppearance,cleanAppearance,appearanceUrl} from './appearance.mjs';
 const REF_W=941,REF_H=1672;
-const fixed=['panels/top-hud','panels/active-lens','panels/toggle-track','panels/toggle-thumb','actions/stone-tasks','actions/stone-events','actions/stone-level','buttons/play-base','buttons/settings-base','icons/coin','icons/heart','icons/settings','icons/puzzle','icons/island','icons/map','icons/ranking','icons/home','icons/team','icons/shop'];
+const fixed=['actions/stone-tasks','actions/stone-events','actions/stone-level','buttons/play-base','icons/coin','icons/heart','icons/settings','icons/puzzle','icons/island','icons/map','icons/ranking','icons/home','icons/team','icons/shop'];
 const imageUrl=name=>new URL('assets/'+name+'.webp',import.meta.url).href;
 const image=url=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('V3 missing asset: '+url));im.src=url;});
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -68,7 +68,7 @@ function shadowed(c,img,b,kind='rock'){
 }
 function shadowedIcon(c,img,b,centered=false){
  const dpr=Math.max(.5,Math.abs(c.getTransform?.().a||1)),h=b[3];
- c.save();c.shadowColor='rgba(0,42,41,.72)';c.shadowBlur=h*.045*dpr;c.shadowOffsetX=h*.016*dpr;c.shadowOffsetY=h*.045*dpr;
+ c.save();c.shadowColor=themedRGBA(0,42,41,.72);c.shadowBlur=h*.045*dpr;c.shadowOffsetX=h*.016*dpr;c.shadowOffsetY=h*.045*dpr;
  (centered?containCenteredArt:contain)(c,img,b);c.restore();
 }
 // Apply an S-shaped luminance curve at the asset's original resolution, once
@@ -79,7 +79,23 @@ function shadowedIcon(c,img,b,centered=false){
 // made the hair and stone crevices too dark. The sandstone controls are
 // graded separately, with a gentle compression rather than added contrast.
 const TONE=Object.freeze({landscape:[.34,1.025],foreground:[.15,.975],stone:[-.26,.94],chrome:[.95,1.045]});
-function gradeArt(img,kind){
+function hslRgb(h,s,l){
+ h=(h+360)%360;const ch=(1-Math.abs(2*l-1))*s,xx=ch*(1-Math.abs(h/60%2-1)),m=l-ch/2;
+ const arr=h<60?[ch,xx,0]:h<120?[xx,ch,0]:h<180?[0,ch,xx]:h<240?[0,xx,ch]:h<300?[xx,0,ch]:[ch,0,xx];
+ return arr.map(x=>Math.round((x+m)*255));
+}
+// Satin sapphire colour transform for existing blue artwork and text shadows.
+function tRGB(r,g,b){
+ r/=255;g/=255;b/=255;const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min,l=(max+min)/2;
+ if(d<.018)return [r*255,g*255,b*255];
+ const h=(max===r?(g-b)/d+(g<b?6:0):max===g?(b-r)/d+2:(r-g)/d+4)*60;
+ if(h<115||h>225)return [r*255,g*255,b*255];
+ const sat=d/(1-Math.abs(2*l-1))*.81;
+ return hslRgb(211,Math.min(.77,.24+sat*.74),.048+.775*l);
+}
+function themedHex(hex){const a=hex.match(/\w\w/g).map(v=>parseInt(v,16));return '#'+tRGB(...a).map(x=>Math.round(x).toString(16).padStart(2,'0')).join('');}
+function themedRGBA(r,g,b,a){return 'rgba('+tRGB(r,g,b).map(Math.round).join(',')+','+a+')'}
+function gradeArt(img,kind,key){
  const [amount,saturation]=TONE[kind],w=img.width,h=img.height;
  if(!w||!h||w*h>4000000)return img;
  let out;
@@ -94,7 +110,36 @@ function gradeArt(img,kind){
    const r=data[i],g=data[i+1],b=data[i+2],y=.2126*r+.7152*g+.0722*b,t=curve[Math.round(y)];
    // Protect the bright yellow/white highlights from aggressive clipping.
    const chroma=1+(saturation-1)*Math.min(1,y/34,(255-y)/24);
-   data[i]=t+(r-y)*chroma;data[i+1]=t+(g-y)*chroma;data[i+2]=t+(b-y)*chroma;
+   data[i]=t+(r-y)*chroma;data[i+1]=t+(g-y)*chroma;data[i+2]=t+(b-y)*chroma;if(kind==='chrome'){const [rr,gg,bb]=tRGB(data[i],data[i+1],data[i+2]);data[i]=rr;data[i+1]=gg;data[i+2]=bb;}
+  }
+  if(key==='actions/stone-level'){
+   // Limestone rather than metallic orange: a soft pore and grain texture,
+   // sunlight on the facets, a broad creamy writing surface and warm depth.
+   const ramp=[[0,[88,51,28]],[.26,[157,99,51]],[.45,[211,153,93]],[.60,[240,194,131]],[.78,[252,222,170]],[1,[255,244,213]]];
+   for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){
+    const i=(yy*w+xx)*4;if(!data[i+3])continue;
+    const px=xx/w,py=yy/h,cy=.474,halfHeight=.319,rr=halfHeight*h/w;
+    const dx=Math.max(0,Math.abs(px-.5)-(.5-.086-rr));
+    const d=Math.hypot(dx*w/h,py-cy)-halfHeight;
+    let inner=Math.max(0,Math.min(1,(-d-.004)/.038));inner=inner*inner*(3-2*inner);
+    let lum=(.2126*data[i]+.7152*data[i+1]+.0722*data[i+2])/255;
+    // The inset is cut from pale stone, with compressed highlights rather
+    // than a dark enamel or shiny varnish well.
+    lum=Math.max(0,Math.min(1,lum*.88+.02+inner*.203));
+    let a=ramp[0],b=ramp[1];for(let n=1;n<ramp.length;n++){if(lum<=ramp[n][0]){a=ramp[n-1];b=ramp[n];break;}}
+    const f=(lum-a[0])/(b[0]-a[0]);
+    for(let j=0;j<3;j++)data[i+j]=a[1][j]+(b[1][j]-a[1][j])*f;
+   }
+  }
+  if((key==='actions/stone-tasks'||key==='actions/stone-events')){
+   // Unify the sandy material without changing the pictograms' green checks
+   // or the turquoise cabochon; the icons remain instantly identifiable.
+   for(let i=0;i<data.length;i+=4){if(!data[i+3])continue;
+    const r=data[i],g=data[i+1],b=data[i+2];if(r<g*1.045||g<b*1.04||r-b<18)continue;
+    const l=.2126*r+.7152*g+.0722*b,blend=.58*Math.min(1,(r-g)/19,(g-b)/22);
+    const target=hslRgb(35,.45,Math.min(.96,.09+.91*l/255));
+    for(let j=0;j<3;j++)data[i+j]+=(target[j]-data[i+j])*blend;
+   }
   }
   c.putImageData(pixels,0,0);return out;
  }catch{if(out){out.width=1;out.height=1;}return img;}
@@ -106,8 +151,8 @@ function ink(c,value,x,y,size,maxWidth,color='#fff9df',stroke='#07504f'){
  if(Number.isFinite(m.actualBoundingBoxLeft)&&Number.isFinite(m.actualBoundingBoxRight))x+=(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)*sx/2;
  if(Number.isFinite(m.actualBoundingBoxAscent)&&Number.isFinite(m.actualBoundingBoxDescent))y+=(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;else c.textBaseline='middle';
  const dpr=Math.max(.5,Math.abs(c.getTransform?.().a||1));
- c.shadowColor='rgba(0,43,33,.72)';c.shadowBlur=Math.max(.7,size*.055)*dpr;c.shadowOffsetY=size*.055*dpr;
- c.strokeStyle=stroke;c.lineWidth=Math.max(1,size*.125);c.strokeText(text,x,y,maxWidth);
+ c.shadowColor=themedRGBA(0,43,33,.72);c.shadowBlur=Math.max(.7,size*.055)*dpr;c.shadowOffsetY=size*.055*dpr;
+ c.strokeStyle=stroke.startsWith('#')?themedHex(stroke):stroke;c.lineWidth=Math.max(1,size*.125);c.strokeText(text,x,y,maxWidth);
  c.shadowColor='transparent';c.shadowBlur=0;c.shadowOffsetY=0;c.fillStyle=color;c.fillText(text,x,y,maxWidth);c.restore();
 }
 const mid=b=>[b[0]+b[2]/2,b[1]+b[3]/2];
@@ -167,20 +212,50 @@ function paintPuzzle(c,l,state,sand){
   c.lineWidth=4;c.strokeStyle='rgba(255,239,180,.75)';c.stroke();c.restore();}
  c.restore();
 }
+// A shared satin-blue material, matching the unchanged bottom dock. The
+// top controls now use a single slender rim, not the old raised plastic frame.
+function matteShell(c,b,radius,{bright=false,shadow=true,outline=true}={}){
+ const [x,y,w,h]=b,dpr=Math.max(.5,Math.abs(c.getTransform?.().a||1));
+ c.save();round(c,b,radius);
+ if(shadow){c.shadowColor='rgba(12,33,53,.42)';c.shadowBlur=4*dpr;c.shadowOffsetY=2*dpr;}
+ const g=c.createLinearGradient(0,y,0,y+h);
+ if(bright){g.addColorStop(0,'#527da2');g.addColorStop(.40,'#3b6388');g.addColorStop(1,'#2b4b6c');}
+ else{g.addColorStop(0,'#345a82');g.addColorStop(.55,'#284b71');g.addColorStop(1,'#203d60');}
+ c.fillStyle=g;c.fill();c.shadowColor='transparent';c.shadowBlur=0;c.shadowOffsetY=0;
+ if(outline){c.strokeStyle='#1b3857';c.lineWidth=1.7;c.stroke();round(c,[x+.8,y+.8,w-1.6,h-1.6],Math.max(1,radius-.8));c.strokeStyle='rgba(158,189,214,.76)';c.lineWidth=.8;c.stroke();}
+ c.restore();
+}
 function paintTop(c,a,l,state,profile,view){
- shadowed(c,a['panels/top-hud'],l.hud,'water');
+ const u=l.u;
+ {
+  const b=inset(l.hud,.017,.078,.966,.81);
+  matteShell(c,b,u*.037);
+  for(const [slot,r] of [[l.avatar,u*.027],[l.banner,u*.018]]){
+   const [x,y,w,h]=slot;matteShell(c,[x-1.4,y-1.4,w+2.8,h+2.8],r,{shadow:false});
+  }
+  for(const x of [l.coinWell[0]+l.coinWell[2]+u*.006,l.lifeWell[0]+l.lifeWell[2]+u*.006]){
+   c.fillStyle='rgba(156,185,209,.29)';c.fillRect(x,b[1]+b[3]*.18,.7,b[3]*.64);
+  }
+ }
  masked(c,profile.avatar,l.avatar,101,108,23);
  masked(c,profile.banner,l.banner,239,101,15);
- const cw=l.coinWell,lw=l.lifeWell,u=l.u;
- // Clip each independent wallet cell to its actual inner bounds. A long
- // balance must never draw over the portrait, rim or neighbouring divider.
+ const cw=l.coinWell,lw=l.lifeWell;
  c.save();c.beginPath();c.rect(...cw);c.clip();
  shadowedIcon(c,a['icons/coin'],inset(cw,.015,.075,.29,.85));ink(c,state.coins,cw[0]+cw[2]*.66,cw[1]+cw[3]*.5,u*.039,cw[2]*.61);c.restore();
  c.save();c.beginPath();c.rect(...lw);c.clip();
  shadowedIcon(c,a['icons/heart'],inset(lw,.02,.045,.52,.91));ink(c,state.unlimitedLives?'∞':state.lives,lw[0]+lw[2]*.77,lw[1]+lw[3]*.5,u*.047,lw[2]*.39);c.restore();
- press(c,state,'gear',l.gear,()=>{shadowed(c,a['buttons/settings-base'],l.gear,'water');shadowedIcon(c,a['icons/settings'],inset(l.gear,.18,.18,.64,.64));});
- const t=l.toggle,parts=toggleParts(t,view);contactShadow(c,t,.50,'water');shadowed(c,a['panels/toggle-track'],t,'water');
- c.save();round(c,parts.trackInner,parts.trackInner[3]/2);c.clip();draw(c,a['panels/toggle-thumb'],parts.thumb);c.restore();
+ press(c,state,'gear',l.gear,()=>{matteShell(c,inset(l.gear,.045,.045,.91,.91),l.gear[2]*.5,{bright:true});shadowedIcon(c,a['icons/settings'],inset(l.gear,.18,.18,.64,.64));});
+ const t=l.toggle,parts=toggleParts(t,view);
+ {
+  // Composite the entire switch chrome at 40% opacity; the pictograms
+  // are drawn afterwards at full opacity, and the active segment stays visible.
+  const dpr=Math.max(1,Math.abs(c.getTransform?.().a||1));
+  const layer=Object.assign(document.createElement('canvas'),{width:Math.ceil(t[2]*dpr),height:Math.ceil(t[3]*dpr)}),lc=layer.getContext('2d');
+  lc.scale(layer.width/t[2],layer.height/t[3]);lc.translate(-t[0],-t[1]);
+  matteShell(lc,inset(t,.026,.07,.948,.86),t[3]*.43,{shadow:false});
+  matteShell(lc,parts.thumb,parts.thumb[3]*.5,{bright:true,shadow:false});
+  c.save();c.globalAlpha=SWITCH_OPACITY;draw(c,layer,t);c.restore();layer.width=1;layer.height=1;
+ }
  shadowedIcon(c,a['icons/puzzle'],parts.icons[0],true);shadowedIcon(c,a['icons/island'],parts.icons[1],true);
 }
 // The three original, reusable sandstone props use their own transparent
@@ -216,16 +291,18 @@ function levelInk(c,value,x,y,size,maxWidth){
  const asc=Number.isFinite(m.actualBoundingBoxAscent)?m.actualBoundingBoxAscent:size*.72;
  const desc=Number.isFinite(m.actualBoundingBoxDescent)?m.actualBoundingBoxDescent:0;
  y+=(asc-desc)/2;
- const dpr=Math.max(.5,Math.abs(c.getTransform?.().a||1)),extrude=size*.045;
- // A thin honey-brown relief under the face instead of a dark green border.
- c.shadowColor='rgba(91,39,10,.65)';c.shadowBlur=size*.047*dpr;c.shadowOffsetY=size*.027*dpr;
- c.strokeStyle='#9a4b16';c.lineWidth=Math.max(.7,size*.055);c.strokeText(text,x,y+extrude,maxWidth);
- c.fillStyle='#b97427';c.fillText(text,x,y+extrude,maxWidth);
- c.shadowColor='transparent';c.shadowBlur=0;c.shadowOffsetY=0;
- const face=c.createLinearGradient(0,y-asc,0,y+desc);
- face.addColorStop(0,'#fffce2');face.addColorStop(.60,'#fff2c5');face.addColorStop(1,'#f9d78c');
- c.strokeStyle='#ffebb1';c.lineWidth=Math.max(.65,size*.028);c.strokeText(text,x,y,maxWidth);
- c.fillStyle=face;c.fillText(text,x,y,maxWidth);c.restore();
+ const dpr=Math.max(.5,Math.abs(c.getTransform?.().a||1));
+ {
+  // Raised lapis-coloured numerals on the pale sandstone. A soft ivory
+  // lip and a short warm contact shadow preserve contrast at phone size.
+  c.shadowColor='rgba(78,48,20,.44)';c.shadowBlur=size*.043*dpr;c.shadowOffsetY=size*.045*dpr;
+  c.strokeStyle='#9d794b';c.lineWidth=size*.062;c.strokeText(text,x,y+size*.042,maxWidth);
+  c.fillStyle='#9e7646';c.fillText(text,x,y+size*.042,maxWidth);
+  c.shadowColor='transparent';c.shadowBlur=0;c.shadowOffsetY=0;
+  c.strokeStyle='#f4d8ad';c.lineWidth=size*.04;c.strokeText(text,x,y,maxWidth);
+  const face=c.createLinearGradient(0,y-asc,0,y+desc);face.addColorStop(0,'#466f94');face.addColorStop(.45,'#2b4f73');face.addColorStop(1,'#1a3857');
+  c.fillStyle=face;c.fillText(text,x,y,maxWidth);c.restore();
+ }
 }
 function paintAction(c,a,l,state,name,surface){
  const hit=l[name],art=a['actions/stone-'+name],b=ledgeFit(art,hit);
@@ -248,19 +325,27 @@ function paintDock(c,a,l,state){
  c.fillStyle=gradient;c.fillRect(...l.bar);
  for(let i=1;i<5;i++){
   const x=l.x+l.u*i/5,top=l.barY+barH*.12,height=barH*.77;
-  c.fillStyle='#00585c';c.fillRect(x-l.u*.0015,top,l.u*.002,height);
-  c.fillStyle='#36bcb6';c.fillRect(x+l.u*.0005,top,l.u*.002,height);
+  c.fillStyle='#213c5c';c.fillRect(x-l.u*.0015,top,l.u*.002,height);
+  c.fillStyle='#5e80a0';c.fillRect(x+l.u*.0005,top,l.u*.002,height);
  }
  for(let n=0;n<5;n++){if(n===2)continue;const name=TABS[n],b=[l.x+n*l.u*.2,l.barY,l.u*.2,barH];shadowedIcon(c,a['icons/'+(name==='rating'?'ranking':name)],inset(b,.15,.1,.7,.79));}
- shadowed(c,a['panels/active-lens'],l.lens,'water');
+ {
+  const [x,y,w,h]=l.lens,dpr=Math.max(.5,Math.abs(c.getTransform?.().a||1));
+  // A separate, softly bevelled active tab with a matte finish. Its lower
+  // edge is flush with the full-width panel; no luminous plastic border.
+  c.save();c.shadowColor='rgba(14,22,33,.57)';c.shadowBlur=5*dpr;c.shadowOffsetY=2*dpr;
+  round(c,[x+1,y+1,w-2,h-2],w*.20);const edge=c.createLinearGradient(0,y,0,y+h);edge.addColorStop(0,'#87a9c3');edge.addColorStop(.23,'#527899');edge.addColorStop(1,'#1b3857');c.fillStyle=edge;c.fill();c.shadowColor='transparent';
+  round(c,[x+3,y+3,w-6,h-6],w*.18);const lens=c.createLinearGradient(0,y,0,y+h);lens.addColorStop(0,'#527da2');lens.addColorStop(.35,'#3b6388');lens.addColorStop(1,'#2b4b6c');c.fillStyle=lens;c.fill();
+  c.strokeStyle='rgba(189,214,234,.30)';c.lineWidth=.85;c.stroke();c.restore();
+ }
  shadowedIcon(c,a['icons/home'],inset(l.lens,.125,.06,.75,.62),true);
  ink(c,LABELS[2],l.lens[0]+l.lens[2]/2,l.lens[1]+l.lens[3]*.815,l.u*.040,l.lens[2]*.87);
 }
 function paintIsland(c,a,l,state){
- const b=l.islandCard,[x,y,w,h]=b;c.save();round(c,b,l.u*.035);c.fillStyle='rgba(7,65,75,.90)';c.fill();c.strokeStyle='#56dfc8';c.lineWidth=2;c.stroke();
+ const b=l.islandCard,[x,y,w,h]=b;c.save();round(c,b,l.u*.035);c.fillStyle='rgba(32,61,96,.90)';c.fill();c.strokeStyle='#7797b1';c.lineWidth=1;c.stroke();
  ink(c,'Остров',x+w/2,y+h*.2,l.u*.067,w*.9);
  ink(c,state.title,x+w/2,y+h*.45,l.u*.038,w*.92);
- const p=inset(b,.12,.62,.76,.12);round(c,p,p[3]/2);c.fillStyle='#063b42';c.fill();
+ const p=inset(b,.12,.62,.76,.12);round(c,p,p[3]/2);c.fillStyle='#19334f';c.fill();
  const ratio=clamp(Number(state.completedChapters)||0,0,6)/6;if(ratio){round(c,[p[0],p[1],p[2]*ratio,p[3]],p[3]/2);c.fillStyle='#71dc50';c.fill();}
  ink(c,'Главы '+clamp(Number(state.completedChapters)||0,0,6)+'/6',x+w/2,y+h*.86,l.u*.036,w*.95);c.restore();
 }
@@ -274,7 +359,7 @@ export async function createAdventureCraftedHome(canvas,world){
  for(const key of list){
   const kind=key.startsWith('backgrounds/')?'landscape':key.startsWith('foreground/')?'foreground':key.startsWith('actions/')?'stone':/^(panels|buttons)\//.test(key)?'chrome':null;
   if(!kind)continue;
-  const art=gradeArt(assets[key],kind);if(art!==assets[key]){assets[key]=art;graded.push(art);}
+  const art=gradeArt(assets[key],kind,key);if(art!==assets[key]){assets[key]=art;graded.push(art);}
  }
  let view='puzzle',l,viewport,state,last='',dirty=true,disposed=false,lost=false,profile={};
  let sandCache=null,sandKey='';
@@ -319,11 +404,6 @@ export async function createAdventureCraftedHome(canvas,world){
   if(state.showDock!==false){
    paintTop(ctx,assets,l,state,profile,view);
    if(view==='island')paintIsland(ctx,assets,l,state);
-   const b=l.chapter;
-   contactShadow(ctx,b,.37,'water');round(ctx,b,b[3]/2);
-   const badgeGradient=ctx.createLinearGradient(0,b[1],0,b[1]+b[3]);badgeGradient.addColorStop(0,'rgba(8,92,96,.88)');badgeGradient.addColorStop(1,'rgba(2,45,54,.93)');ctx.fillStyle=badgeGradient;ctx.fill();
-   contain(ctx,assets['icons/puzzle'],inset(b,.07,.12,.25,.76));
-   ink(ctx,(state.regions?.length||0)+'/'+scenePieceCount(state.chapter),b[0]+b[2]*.63,b[1]+b[3]/2,l.u*.027,b[2]*.61);
    const surface=world==='ice'?'ice':'rock';paintAction(ctx,assets,l,state,'tasks',surface);paintAction(ctx,assets,l,state,'events',surface);paintPlay(ctx,assets,l,state,surface);paintDock(ctx,assets,l,state);
   }
   last=key;dirty=false;return true;

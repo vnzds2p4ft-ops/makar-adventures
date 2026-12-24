@@ -3,9 +3,9 @@
 export const WORLDS=Object.freeze(['atlantis','jungle','safari','dinosaurs','egypt','ice']);
 export const TABS=Object.freeze(['map','rating','home','team','shop']);
 export const LABELS=Object.freeze(['Карта','Рейтинг','Главная','Команда','Магазин']);
-export const DOCK_BAR_RATIO=.185,DOCK_LENS_RATIO=.238;
+export const DOCK_BAR_RATIO=.185,DOCK_LENS_RATIO=.238,SWITCH_OPACITY=.40;
 // Colours matched to the original flat panel, with no transparent margins.
-export const DOCK_STOPS=Object.freeze([[0,'#25d9c4'],[.023,'#b9ffed'],[.052,'#28dfd0'],[.095,'#05b0aa'],[.18,'#009c9b'],[.56,'#007f83'],[.90,'#00686d'],[1,'#005b61']]);
+export const DOCK_STOPS=Object.freeze([[0,'#4d779a'],[.023,'#7797b1'],[.052,'#52789c'],[.095,'#3c6187'],[.18,'#345a82'],[.56,'#284b71'],[.90,'#203d60'],[1,'#19334f']]);
 export const worldFile=world=>String(WORLDS.indexOf(world)+1).padStart(2,'0')+'-'+world;
 export function coverRect(iw,ih,w,h,x=0,y=0){
  const s=Math.max(w/iw,h/ih);return [x+(w-iw*s)/2,y+(h-ih*s)/2,iw*s,ih*s];
@@ -41,10 +41,9 @@ export function layout(w,h,safe={}){
  const gear=r(.894,hudY+hudH*.79,.069,u*.069);
  const coinWell=hudSlot(164,51,135,95);
  const lifeWell=hudSlot(312,51,104,95);
- const chapter=r(.70,toggleY+(toggle[3]-u*.068)/2,.19,u*.068);
  const islandCard=r(.12,Math.max(toggleY+toggle[3]+u*.07,sideY-u*.43),.76,u*.32);
  const tabs=TABS.map((name,i)=>({name,box:r(i*.2,i===2?lensY:barY,.2,dockBottom-(i===2?lensY:barY))}));
- const hits=[{name:'avatar',box:avatar},{name:'banner',box:banner},{name:'coinWell',box:coinWell},{name:'lifeWell',box:lifeWell},{name:'gear',box:[gear[0]-u*.02,gear[1],gear[2]+u*.04,gear[3]+u*.015]},{name:'puzzleView',box:[toggle[0],toggle[1],toggle[2]/2,toggle[3]]},{name:'islandView',box:[toggle[0]+toggle[2]/2,toggle[1],toggle[2]/2,toggle[3]]},{name:'chapter',box:chapter},{name:'tasks',box:tasks},{name:'events',box:events},{name:'play',box:play},...tabs];
- return {w,h,u,x,top,bottom,hud,toggle,avatar,banner,gear,coinWell,lifeWell,chapter,islandCard,fg,tasks,events,play,bar:[0,barY,w,barH],lens:r(.376,lensY,.248,lensH),barY,usableBottom,dockBottom,tabs,hits};
+ const hits=[{name:'avatar',box:avatar},{name:'banner',box:banner},{name:'coinWell',box:coinWell},{name:'lifeWell',box:lifeWell},{name:'gear',box:[gear[0]-u*.02,gear[1],gear[2]+u*.04,gear[3]+u*.015]},{name:'puzzleView',box:[toggle[0],toggle[1],toggle[2]/2,toggle[3]]},{name:'islandView',box:[toggle[0]+toggle[2]/2,toggle[1],toggle[2]/2,toggle[3]]},{name:'tasks',box:tasks},{name:'events',box:events},{name:'play',box:play},...tabs];
+ return {w,h,u,x,top,bottom,hud,toggle,avatar,banner,gear,coinWell,lifeWell,islandCard,fg,tasks,events,play,bar:[0,barY,w,barH],lens:r(.376,lensY,.248,lensH),barY,usableBottom,dockBottom,tabs,hits};
 }
 

@@ -52,9 +52,11 @@ const cssPath=path.join(root,'public/golden-home-polish.css');
 const css=fs.readFileSync(cssPath,'utf8'),viewportCSS='/* HOME_V34_PHYSICAL_VIEWPORT */';
 if(!css.includes(viewportCSS))fs.appendFileSync(cssPath,'\n'+viewportCSS+'\n'+source('viewport.css')+'\n');
 const index=path.join(root,'index.html'),indexSource=fs.readFileSync(index,'utf8');
-if(!/name=["']theme-color["']/.test(indexSource))fs.writeFileSync(index,indexSource.replace('</head>','<meta name="theme-color" content="#005b61"></head>'));
+const themeTag=/<meta\b[^>]*\bname=["']theme-color["'][^>]*>/i;
+const sapphireTheme='<meta name="theme-color" content="#19334f">';
+fs.writeFileSync(index,themeTag.test(indexSource)?indexSource.replace(themeTag,sapphireTheme):indexSource.replace('</head>',sapphireTheme+'</head>'));
 const webmanifest=path.join(root,'public/manifest.webmanifest');
-if(fs.existsSync(webmanifest)){const manifest=JSON.parse(fs.readFileSync(webmanifest,'utf8'));manifest.theme_color='#005b61';fs.writeFileSync(webmanifest,JSON.stringify(manifest,null,2)+'\n');}
+if(fs.existsSync(webmanifest)){const manifest=JSON.parse(fs.readFileSync(webmanifest,'utf8'));manifest.theme_color='#19334f';fs.writeFileSync(webmanifest,JSON.stringify(manifest,null,2)+'\n');}
 const home='src/ui/AdventureCraftedHome.ts';
 patch(home,'    hitBoxes: () => Hit[];',`    hitBoxes: () => Hit[];
     setView?: (view: 'puzzle' | 'island') => boolean;
