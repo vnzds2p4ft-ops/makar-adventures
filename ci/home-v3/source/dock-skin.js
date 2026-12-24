@@ -19,13 +19,13 @@
  html.adventure-crafted-preview.makar-home-v3-dock{--ac-dock-height:calc(var(--ac-dock-width)*.238);--ac-dock-drop:0px;--ac-dock-tail:0px;--author-shared-dock-height:var(--ac-dock-height)!important;--ac-content-bottom:calc(var(--author-shared-dock-height) - var(--ac-dock-height)*.19)}
  #makar-shared-dock[data-v3] .ac-dock-image{display:none!important}
  #makar-shared-dock[data-v3] .ac-dock-art::before{display:none!important;content:none!important;background:none!important}
- #makar-shared-dock[data-v3] .v3-flat-dock{position:absolute;inset:22.2689% 0 0;width:100%;border-radius:0!important;background:linear-gradient(to bottom,#26d7c3 0%,#a7fffd 2.3%,#2fe6d4 5.2%,#06b5ad 9.5%,#00a19b 18%,#018f8c 56%,#008281 90%,#006c6c 100%);pointer-events:none}
- #makar-shared-dock[data-v3] .v3-dock-divider{position:absolute;top:31.6%;height:59.85%;width:1px;background:#087775;box-shadow:1px 0 #39beb6;pointer-events:none}
- #makar-shared-dock[data-v3] .v3-dock-icon{position:absolute;top:30.04%;width:14%;height:61.41%;object-fit:contain;pointer-events:none}
+ #makar-shared-dock[data-v3] .v3-flat-dock{position:absolute;inset:22.2689% 0 0;width:100%;border-radius:0!important;background:linear-gradient(to bottom,#25d9c4 0%,#b9ffed 2.3%,#28dfd0 5.2%,#05b0aa 9.5%,#009c9b 18%,#007f83 56%,#00686d 90%,#005b61 100%);pointer-events:none}
+ #makar-shared-dock[data-v3] .v3-dock-divider{position:absolute;top:31.6%;height:59.85%;width:1px;background:#00585c;box-shadow:1px 0 #36bcb6;pointer-events:none}
+ #makar-shared-dock[data-v3] .v3-dock-icon{position:absolute;top:30.04%;width:14%;height:61.41%;object-fit:contain;filter:drop-shadow(1px 2px 2px #003f40);pointer-events:none}
  #makar-shared-dock[data-v3] .v3-lens{position:absolute;top:0;bottom:0;width:24.8%;pointer-events:none;transition:left .16s ease}
- #makar-shared-dock[data-v3] .v3-lens>img:first-child{position:absolute;inset:0;width:100%;height:100%}
- #makar-shared-dock[data-v3] .v3-lens>img:nth-child(2){position:absolute;top:5%;left:12.5%;width:75%;height:64%;object-fit:contain}
- #makar-shared-dock[data-v3] .v3-lens>span{position:absolute;top:67%;bottom:4%;left:0;right:0;display:flex;align-items:center;justify-content:center;color:#fff9df;text-align:center;font:900 clamp(11px,4vw,20px) "Makar Sapphire Soft","M PLUS Rounded 1c",Arial,sans-serif;text-shadow:0 1px 2px #07484b;line-height:1;white-space:nowrap}
+ #makar-shared-dock[data-v3] .v3-lens>img:first-child{position:absolute;inset:0;width:100%;height:100%;filter:contrast(1.13) saturate(1.045) drop-shadow(1px 3px 2px #003f40)}
+ #makar-shared-dock[data-v3] .v3-lens>img:nth-child(2){position:absolute;top:5%;left:12.5%;width:75%;height:64%;object-fit:contain;filter:drop-shadow(1px 2px 2px #003f40)}
+ #makar-shared-dock[data-v3] .v3-lens>span{position:absolute;top:67%;bottom:4%;left:0;right:0;display:flex;align-items:center;justify-content:center;color:#fff9df;text-align:center;font:900 clamp(11px,4vw,20px) "Makar Sapphire Soft","M PLUS Rounded 1c",Arial,sans-serif;text-shadow:0 2px 2px #003f40;line-height:1;white-space:nowrap}
  #makar-shared-dock[data-v3] button[data-tab]{z-index:2;left:var(--v3-slot)!important;width:20%!important;top:var(--v3-top)!important}
  @media(prefers-reduced-motion:reduce){#makar-shared-dock[data-v3] .v3-lens{transition:none}}
  `;document.head.append(css);

@@ -43,21 +43,69 @@ function masked(c,img,b,sourceW,sourceH,r){
  round(c,[0,0,sourceW,sourceH],r);c.clip();c.scale(1/sx,1/sy);c.translate(-x,-y);
  draw(c,img,coverRect(img.width,img.height,w,h,x,y));c.restore();
 }
-function contactShadow(c,b,strength=.54){
- const [x,y,w,h]=b;c.save();c.translate(x+w*.5,y+h*.94);c.scale(w*.49,h*.18);
- const shade=c.createRadialGradient(0,0,0,0,0,1);
- shade.addColorStop(0,'rgba(43,23,13,'+strength+')');shade.addColorStop(.55,'rgba(51,27,11,'+(strength*.65)+')');shade.addColorStop(1,'rgba(51,27,11,0)');
- c.fillStyle=shade;c.fillRect(-1,-1,2,2);c.restore();
+// Render contact and cast shadows independently so the shadow really sits on
+// the rock in the direction of the scene light, rather than looking like a
+// dark outline. These gradients are independent of Safari's Canvas filter.
+function contactShadow(c,b,strength=.80,kind='rock'){
+ const [x,y,w,h]=b,rgb=kind==='water'?'4,42,45':kind==='ice'?'11,42,73':'51,24,9';
+ const ellipse=(cx,cy,rx,ry,opacity)=>{
+  c.save();c.translate(x+w*cx,y+h*cy);c.scale(w*rx,h*ry);
+  const shade=c.createRadialGradient(0,0,0,0,0,1);
+  shade.addColorStop(0,'rgba('+rgb+','+opacity+')');shade.addColorStop(.4,'rgba('+rgb+','+(opacity*.84)+')');
+  shade.addColorStop(.72,'rgba('+rgb+','+(opacity*.40)+')');shade.addColorStop(1,'rgba('+rgb+',0)');
+  c.fillStyle=shade;c.fillRect(-1,-1,2,2);c.restore();
+ };
+ ellipse(.54,1.015,.58,.23,strength*.74);
+ ellipse(.505,.977,.47,.115,strength);
 }
-const applySceneGrade=c=>{if(c&&'filter' in c)c.filter='saturate(1.075) contrast(1.04)';};
-function drawSceneArt(c,img,b){c.save();applySceneGrade(c);draw(c,img,b);c.restore();}
+// Canvas shadow offsets and blur are measured in backing-store pixels.
+// Scale them explicitly to keep the same visual depth at 1x and iPhone 3x.
+function shadowed(c,img,b,kind='rock'){
+ const dpr=Math.max(.5,Math.abs(c.getTransform?.().a||1)),h=b[3],rock=kind!=='water';
+ c.save();c.shadowColor=kind==='ice'?'rgba(10,41,75,.77)':rock?'rgba(58,27,9,.77)':'rgba(0,36,39,.73)';
+ c.shadowBlur=h*(rock ? .073 : .064)*dpr;c.shadowOffsetX=h*.034*dpr;c.shadowOffsetY=h*(rock ? .074 : .052)*dpr;
+ draw(c,img,b);c.restore();
+}
+function shadowedIcon(c,img,b,centered=false){
+ const dpr=Math.max(.5,Math.abs(c.getTransform?.().a||1)),h=b[3];
+ c.save();c.shadowColor='rgba(0,42,41,.72)';c.shadowBlur=h*.045*dpr;c.shadowOffsetX=h*.016*dpr;c.shadowOffsetY=h*.045*dpr;
+ (centered?containCenteredArt:contain)(c,img,b);c.restore();
+}
+// Apply an S-shaped luminance curve at the asset's original resolution, once
+// per home instance. Preserve alpha and local colour so Safari and other
+// browsers show the same tonal depth even without CanvasRenderingContext2D.filter.
+// The same graded landscape is used for puzzle piece captures.
+const TONE=Object.freeze({landscape:[.77,1.085],foreground:[.88,1.065],chrome:[.95,1.045]});
+function gradeArt(img,kind){
+ const [amount,saturation]=TONE[kind],w=img.width,h=img.height;
+ if(!w||!h||w*h>4000000)return img;
+ let out;
+ try{
+  out=Object.assign(document.createElement('canvas'),{width:w,height:h});
+  const c=out.getContext('2d',{willReadFrequently:true});if(!c)throw Error('no 2D');
+  c.drawImage(img,0,0);
+  const pixels=c.getImageData(0,0,w,h),data=pixels.data,curve=new Float32Array(256);
+  for(let n=0;n<256;n++){const p=n/255;curve[n]=255*(p+amount*(p*p*(3-2*p)-p));}
+  for(let i=0;i<data.length;i+=4){
+   if(!data[i+3])continue;
+   const r=data[i],g=data[i+1],b=data[i+2],y=.2126*r+.7152*g+.0722*b,t=curve[Math.round(y)];
+   // Protect the bright yellow/white highlights from aggressive clipping.
+   const chroma=1+(saturation-1)*Math.min(1,y/34,(255-y)/24);
+   data[i]=t+(r-y)*chroma;data[i+1]=t+(g-y)*chroma;data[i+2]=t+(b-y)*chroma;
+  }
+  c.putImageData(pixels,0,0);return out;
+ }catch{if(out){out.width=1;out.height=1;}return img;}
+}
 function ink(c,value,x,y,size,maxWidth,color='#fff9df',stroke='#07504f'){
  c.save();c.font='900 '+Math.max(9,size)+'px "Makar Sapphire Soft", "M PLUS Rounded 1c", Arial, sans-serif';c.textAlign='center';c.textBaseline='alphabetic';c.lineJoin='round';
  const text=String(value),m=c.measureText(text),sx=Math.min(1,maxWidth/Math.max(1,m.width));
  // Align the actual painted glyph bounds, not the nominal font line box.
  if(Number.isFinite(m.actualBoundingBoxLeft)&&Number.isFinite(m.actualBoundingBoxRight))x+=(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)*sx/2;
  if(Number.isFinite(m.actualBoundingBoxAscent)&&Number.isFinite(m.actualBoundingBoxDescent))y+=(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;else c.textBaseline='middle';
- c.strokeStyle=stroke;c.lineWidth=Math.max(1,size*.12);c.strokeText(text,x,y,maxWidth);c.fillStyle=color;c.fillText(text,x,y,maxWidth);c.restore();
+ const dpr=Math.max(.5,Math.abs(c.getTransform?.().a||1));
+ c.shadowColor='rgba(0,43,33,.72)';c.shadowBlur=Math.max(.7,size*.055)*dpr;c.shadowOffsetY=size*.055*dpr;
+ c.strokeStyle=stroke;c.lineWidth=Math.max(1,size*.125);c.strokeText(text,x,y,maxWidth);
+ c.shadowColor='transparent';c.shadowBlur=0;c.shadowOffsetY=0;c.fillStyle=color;c.fillText(text,x,y,maxWidth);c.restore();
 }
 const mid=b=>[b[0]+b[2]/2,b[1]+b[3]/2];
 const inset=(b,x,y,w,h)=>[b[0]+b[2]*x,b[1]+b[3]*y,b[2]*w,b[3]*h];
@@ -79,31 +127,31 @@ function paintPuzzle(c,l,state){
  c.restore();
 }
 function paintTop(c,a,l,state,profile,view){
- draw(c,a['panels/top-hud'],l.hud);
+ shadowed(c,a['panels/top-hud'],l.hud,'water');
  masked(c,profile.avatar,l.avatar,101,108,23);
  masked(c,profile.banner,l.banner,239,101,15);
  const cw=l.coinWell,lw=l.lifeWell,u=l.u;
  // Clip each independent wallet cell to its actual inner bounds. A long
  // balance must never draw over the portrait, rim or neighbouring divider.
  c.save();c.beginPath();c.rect(...cw);c.clip();
- contain(c,a['icons/coin'],inset(cw,.015,.075,.29,.85));ink(c,state.coins,cw[0]+cw[2]*.66,cw[1]+cw[3]*.5,u*.039,cw[2]*.61);c.restore();
+ shadowedIcon(c,a['icons/coin'],inset(cw,.015,.075,.29,.85));ink(c,state.coins,cw[0]+cw[2]*.66,cw[1]+cw[3]*.5,u*.039,cw[2]*.61);c.restore();
  c.save();c.beginPath();c.rect(...lw);c.clip();
- contain(c,a['icons/heart'],inset(lw,.02,.045,.52,.91));ink(c,state.unlimitedLives?'∞':state.lives,lw[0]+lw[2]*.77,lw[1]+lw[3]*.5,u*.047,lw[2]*.39);c.restore();
- press(c,state,'gear',l.gear,()=>{draw(c,a['buttons/settings-base'],l.gear);contain(c,a['icons/settings'],inset(l.gear,.18,.18,.64,.64));});
- const t=l.toggle,parts=toggleParts(t,view);contactShadow(c,t,.26);draw(c,a['panels/toggle-track'],t);
+ shadowedIcon(c,a['icons/heart'],inset(lw,.02,.045,.52,.91));ink(c,state.unlimitedLives?'∞':state.lives,lw[0]+lw[2]*.77,lw[1]+lw[3]*.5,u*.047,lw[2]*.39);c.restore();
+ press(c,state,'gear',l.gear,()=>{shadowed(c,a['buttons/settings-base'],l.gear,'water');shadowedIcon(c,a['icons/settings'],inset(l.gear,.18,.18,.64,.64));});
+ const t=l.toggle,parts=toggleParts(t,view);contactShadow(c,t,.50,'water');shadowed(c,a['panels/toggle-track'],t,'water');
  c.save();round(c,parts.trackInner,parts.trackInner[3]/2);c.clip();draw(c,a['panels/toggle-thumb'],parts.thumb);c.restore();
- containCenteredArt(c,a['icons/puzzle'],parts.icons[0]);containCenteredArt(c,a['icons/island'],parts.icons[1]);
+ shadowedIcon(c,a['icons/puzzle'],parts.icons[0],true);shadowedIcon(c,a['icons/island'],parts.icons[1],true);
 }
-function paintAction(c,a,l,state,name,label){
+function paintAction(c,a,l,state,name,label,surface){
  const b=l[name];press(c,state,name,b,()=>{
-  contactShadow(c,b,.64);draw(c,a['buttons/side-base'],b);
-  containCenteredArt(c,a['icons/'+name],inset(b,.235,.105,.53,.52));
+  contactShadow(c,b,.86,surface);shadowed(c,a['buttons/side-base'],b,surface);
+  shadowedIcon(c,a['icons/'+name],inset(b,.235,.105,.53,.52),true);
   ink(c,label,b[0]+b[2]/2,b[1]+b[3]*.79,l.u*.032,b[2]*.84);
  });
 }
-function paintPlay(c,a,l,state){
+function paintPlay(c,a,l,state,surface){
  const b=l.play;press(c,state,'play',b,()=>{
-  contactShadow(c,b,.72);draw(c,a['buttons/play-base'],b);
+  contactShadow(c,b,.94,surface);shadowed(c,a['buttons/play-base'],b,surface);
   const [x,y]=mid(b);ink(c,state.level,x,y,l.u*.105,b[2]*.76,'#fff9df','#215e08');
  });
 }
@@ -116,12 +164,12 @@ function paintDock(c,a,l,state){
  c.fillStyle=gradient;c.fillRect(...l.bar);
  for(let i=1;i<5;i++){
   const x=l.x+l.u*i/5,top=l.barY+barH*.12,height=barH*.77;
-  c.fillStyle='#087775';c.fillRect(x-l.u*.0015,top,l.u*.002,height);
-  c.fillStyle='#39beb6';c.fillRect(x+l.u*.0005,top,l.u*.002,height);
+  c.fillStyle='#00585c';c.fillRect(x-l.u*.0015,top,l.u*.002,height);
+  c.fillStyle='#36bcb6';c.fillRect(x+l.u*.0005,top,l.u*.002,height);
  }
- for(let n=0;n<5;n++){if(n===2)continue;const name=TABS[n],b=[l.x+n*l.u*.2,l.barY,l.u*.2,barH];contain(c,a['icons/'+(name==='rating'?'ranking':name)],inset(b,.15,.1,.7,.79));}
- draw(c,a['panels/active-lens'],l.lens);
- containCenteredArt(c,a['icons/home'],inset(l.lens,.125,.06,.75,.62));
+ for(let n=0;n<5;n++){if(n===2)continue;const name=TABS[n],b=[l.x+n*l.u*.2,l.barY,l.u*.2,barH];shadowedIcon(c,a['icons/'+(name==='rating'?'ranking':name)],inset(b,.15,.1,.7,.79));}
+ shadowed(c,a['panels/active-lens'],l.lens,'water');
+ shadowedIcon(c,a['icons/home'],inset(l.lens,.125,.06,.75,.62),true);
  ink(c,LABELS[2],l.lens[0]+l.lens[2]/2,l.lens[1]+l.lens[3]*.815,l.u*.040,l.lens[2]*.87);
 }
 function paintIsland(c,a,l,state){
@@ -138,6 +186,12 @@ export async function createAdventureCraftedHome(canvas,world){
  const name=worldFile(world);
  const list=[...fixed,'backgrounds/'+name,'foreground/'+name];
  const assets=Object.fromEntries(await Promise.all(list.map(async key=>[key,await image(imageUrl(key))])));
+ const graded=[];
+ for(const key of list){
+  const kind=key.startsWith('backgrounds/')?'landscape':key.startsWith('foreground/')?'foreground':/^(panels|buttons)\//.test(key)?'chrome':null;
+  if(!kind)continue;
+  const art=gradeArt(assets[key],kind);if(art!==assets[key]){assets[key]=art;graded.push(art);}
+ }
  let view='puzzle',l,viewport,state,last='',dirty=true,disposed=false,lost=false,profile={};
  let wanted=readAppearance();const loaded={};
  // The rounded game typeface is already bundled; repaint when WebKit finishes
@@ -164,16 +218,17 @@ export async function createAdventureCraftedHome(canvas,world){
   const key=JSON.stringify([state,view,wanted]);
   if(!dirty&&!force&&last===key)return false;
   ctx.setTransform(viewport.sx,0,0,viewport.sy,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.clearRect(0,0,l.w,l.h);
-  const bg=assets['backgrounds/'+name];drawSceneArt(ctx,bg,coverRect(bg.width,bg.height,l.w,l.h));
-  if(view==='puzzle'){paintPuzzle(ctx,l,state);drawSceneArt(ctx,assets['foreground/'+name],l.fg);}
+  const bg=assets['backgrounds/'+name];draw(ctx,bg,coverRect(bg.width,bg.height,l.w,l.h));
+  if(view==='puzzle'){paintPuzzle(ctx,l,state);draw(ctx,assets['foreground/'+name],l.fg);}
   if(state.showDock!==false){
    paintTop(ctx,assets,l,state,profile,view);
    if(view==='island')paintIsland(ctx,assets,l,state);
    const b=l.chapter;
-   round(ctx,b,b[3]/2);ctx.fillStyle='rgba(5,70,78,.78)';ctx.fill();
+   contactShadow(ctx,b,.37,'water');round(ctx,b,b[3]/2);
+   const badgeGradient=ctx.createLinearGradient(0,b[1],0,b[1]+b[3]);badgeGradient.addColorStop(0,'rgba(8,92,96,.88)');badgeGradient.addColorStop(1,'rgba(2,45,54,.93)');ctx.fillStyle=badgeGradient;ctx.fill();
    contain(ctx,assets['icons/puzzle'],inset(b,.07,.12,.25,.76));
    ink(ctx,(state.regions?.length||0)+'/'+scenePieceCount(state.chapter),b[0]+b[2]*.63,b[1]+b[3]/2,l.u*.027,b[2]*.61);
-   paintAction(ctx,assets,l,state,'tasks','Задания');paintAction(ctx,assets,l,state,'events','События');paintPlay(ctx,assets,l,state);paintDock(ctx,assets,l,state);
+   const surface=world==='ice'?'ice':'rock';paintAction(ctx,assets,l,state,'tasks','Задания',surface);paintAction(ctx,assets,l,state,'events','События',surface);paintPlay(ctx,assets,l,state,surface);paintDock(ctx,assets,l,state);
   }
   last=key;dirty=false;return true;
  }
@@ -192,7 +247,7 @@ export async function createAdventureCraftedHome(canvas,world){
    if(!l||!state)return;
    if(view!=='puzzle'){view='puzzle';dirty=true;}
    const bg=assets['backgrounds/'+name],b=coverRect(bg.width,bg.height,l.w,l.h),sx=l.w/REF_W,sy=l.h/REF_H;
-   const art=captureScenePiece({images:{landscape:bg},assets:{landscape:{rect:[b[0]/sx,b[1]/sy,b[2]/sx,b[3]/sy]}}},id,state.chapter,(w,h)=>{const piece=Object.assign(document.createElement('canvas'),{width:w,height:h});applySceneGrade(piece.getContext('2d'));return piece;});
+   const art=captureScenePiece({images:{landscape:bg},assets:{landscape:{rect:[b[0]/sx,b[1]/sy,b[2]/sx,b[3]/sy]}}},id,state.chapter,(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h}));
    if(!art)return;return {canvas:art.canvas,x:(art.x+art.width/2)*sx,y:(art.y+art.height/2)*sy,width:art.width*sx,height:art.height*sy};
   },
   completionPictureArt(){
@@ -200,7 +255,7 @@ export async function createAdventureCraftedHome(canvas,world){
    const badge=Object.assign(document.createElement('canvas'),{width:760,height:170}),c=badge.getContext('2d');draw(c,assets['buttons/play-base'],[0,0,760,170]);ink(c,'Картина собрана!',380,85,45,650);
    return {badge,bounds:{x:x*sx,y:y*sy,width:w*sx,height:h*sy}};
   },
-  destroy(){if(disposed)return;disposed=true;canvas.removeEventListener('contextlost',markLost);profile={};for(const key of Object.keys(assets))delete assets[key];canvas.width=1;canvas.height=1;}
+  destroy(){if(disposed)return;disposed=true;canvas.removeEventListener('contextlost',markLost);profile={};for(const art of graded){art.width=1;art.height=1;}graded.length=0;for(const key of Object.keys(assets))delete assets[key];canvas.width=1;canvas.height=1;}
  };
 }
 

@@ -60,12 +60,15 @@ const profile=fs.readFileSync('src/match3/AdventureCraftedProfile.ts','utf8');as
 const runtime=fs.readFileSync('public/adventure-crafted/home-v3/runtime.mjs','utf8');
 const playDraw=runtime.slice(runtime.indexOf('function paintPlay'),runtime.indexOf('function paintDock'));
 assert(playDraw.includes('ink(c,state.level,x,y,'));assert(!playDraw.includes('Играть')&&!playDraw.includes('Уровень'));
-assert(runtime.includes('actualBoundingBoxAscent')&&runtime.includes('containCenteredArt(c,a[\'icons/puzzle\']'));
+assert(runtime.includes('actualBoundingBoxAscent')&&runtime.includes('shadowedIcon(c,a[\'icons/puzzle\']'));
 const dock=fs.readFileSync('public/shared-dock.js','utf8');
 assert(dock.includes('--ac-dock-tail:0px;'));
 assert(dock.includes('.ac-dock-art::before{display:none!important;content:none!important;background:none!important}'));
 assert(runtime.includes('c.fillRect(...l.bar)')&&runtime.includes('c.rect(...cw);c.clip()'));
-assert(runtime.includes('contactShadow(c,b,.64)')&&runtime.includes('contactShadow(c,b,.72)'));
+assert(runtime.includes('contactShadow(c,b,.86,surface)')&&runtime.includes('contactShadow(c,b,.94,surface)'));
+assert(runtime.includes('function gradeArt')&&runtime.includes('c.putImageData(pixels,0,0)')&&runtime.includes('gradeArt(assets[key],kind)'));
+assert(runtime.includes('shadowed(c,a[\'buttons/play-base\'],b,surface)')&&runtime.includes('shadowed(c,a[\'panels/top-hud\'],l.hud,\'water\')'));
+assert(runtime.includes('for(const art of graded){art.width=1;art.height=1;}')&&runtime.includes('images:{landscape:bg}'));
 assert(runtime.includes('Math.sqrt(3200000/(w*h))')&&runtime.includes("imageSmoothingQuality='high'"));
 assert(runtime.includes('rgba(49,34,22,.78)')&&runtime.includes('sceneLockedSeams(c,chapter,open)'));
 assert(runtime.includes('round(c,parts.trackInner,parts.trackInner[3]/2);c.clip()'));

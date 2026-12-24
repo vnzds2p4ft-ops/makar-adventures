@@ -5,7 +5,7 @@ export const TABS=Object.freeze(['map','rating','home','team','shop']);
 export const LABELS=Object.freeze(['Карта','Рейтинг','Главная','Команда','Магазин']);
 export const DOCK_BAR_RATIO=.185,DOCK_LENS_RATIO=.238;
 // Colours matched to the original flat panel, with no transparent margins.
-export const DOCK_STOPS=Object.freeze([[0,'#26d7c3'],[.023,'#a7fffd'],[.052,'#2fe6d4'],[.095,'#06b5ad'],[.18,'#00a19b'],[.56,'#018f8c'],[.90,'#008281'],[1,'#006c6c']]);
+export const DOCK_STOPS=Object.freeze([[0,'#25d9c4'],[.023,'#b9ffed'],[.052,'#28dfd0'],[.095,'#05b0aa'],[.18,'#009c9b'],[.56,'#007f83'],[.90,'#00686d'],[1,'#005b61']]);
 export const worldFile=world=>String(WORLDS.indexOf(world)+1).padStart(2,'0')+'-'+world;
 export function coverRect(iw,ih,w,h,x=0,y=0){
  const s=Math.max(w/iw,h/ih);return [x+(w-iw*s)/2,y+(h-ih*s)/2,iw*s,ih*s];
