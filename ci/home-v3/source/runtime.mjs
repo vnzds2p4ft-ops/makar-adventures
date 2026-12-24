@@ -195,7 +195,7 @@ export function createHomeSandLayer(bg,mapping,chapter,makeCanvas=(w,h)=>Object.
  }
  return canvas;
 }
-function paintPuzzle(c,l,state,sand){
+export function paintHomePuzzle(c,l,state,sand){
  const chapter=state.chapter,total=scenePieceCount(chapter);
  const open=new Set((state.regions||[]).filter(id=>Number.isInteger(id)&&id>=0&&id<total));
  if(open.size>=total||!sand)return;
@@ -205,11 +205,11 @@ function paintPuzzle(c,l,state,sand){
  c.save();c.beginPath();for(let i=0;i<total;i++)if(!open.has(i))scenePiecePath(c,i,chapter);
  c.clip();c.drawImage(sand,...scenePuzzleGeometry(chapter).box);c.restore();
  c.save();c.beginPath();sceneLockedSeams(c,chapter,open);c.lineCap='round';c.lineJoin='round';
- c.lineWidth=2.8;c.strokeStyle='rgba(65,43,24,0.59)';c.stroke();
- c.lineWidth=1.15;c.strokeStyle='rgba(255,228,173,0.54)';c.stroke();c.restore();
- // The former warm inset edge of each already acquired puzzle piece.
- for(const id of open){c.save();c.beginPath();scenePiecePath(c,id,chapter);c.clip();
-  c.lineWidth=4;c.strokeStyle='rgba(255,239,180,.75)';c.stroke();c.restore();}
+ // Restore the pre-V3.8 bronze seams: draw only the edges bordering a
+ // missing piece. Never outline an acquired piece independently, because
+ // doing so leaves a bright grid across the already restored landscape.
+ c.lineWidth=3.1;c.strokeStyle='rgba(49,34,22,.66)';c.stroke();
+ c.lineWidth=1.1;c.strokeStyle='rgba(255,230,177,.68)';c.stroke();c.restore();
  c.restore();
 }
 // A shared satin-blue material, matching the unchanged bottom dock. The
@@ -316,13 +316,16 @@ function paintPlay(c,a,l,state,surface){
   levelInk(c,state.level,x,y,l.u*.113,b[2]*.70);
  });
 }
-function paintDock(c,a,l,state){
+function paintDock(c,a,l,state,externalDock=false){
  const barH=l.bar[3];
  // A single opaque rectangular panel: no raster rounding, padding or
  // second backing layer. The gradient spans the entire physical width.
  const gradient=c.createLinearGradient(0,l.barY,0,l.h);
  for(const [stop,color] of DOCK_STOPS)gradient.addColorStop(stop,color);
  c.fillStyle=gradient;c.fillRect(...l.bar);
+ // The full-bleed backing stays in the canvas; the moving lens, labels and
+ // icons are exclusively owned by the persistent DOM dock on a live Home.
+ if(externalDock)return;
  for(let i=1;i<5;i++){
   const x=l.x+l.u*i/5,top=l.barY+barH*.12,height=barH*.77;
   c.fillStyle='#213c5c';c.fillRect(x-l.u*.0015,top,l.u*.002,height);
@@ -379,6 +382,8 @@ export async function createAdventureCraftedHome(canvas,world){
  // are loaded by the chooser when it opens, not with the game.
  await Promise.all(['avatar','banner'].map(async kind=>{loaded[kind]=wanted[kind];profile[kind]=await image(appearanceUrl(kind,wanted[kind]));}));
  const markLost=()=>{lost=true;};canvas.addEventListener('contextlost',markLost);
+ const releaseDock=globalThis.window?.makarDock?.acquireV3HomeDock?.();
+ const externalDock=typeof releaseDock==='function';
  function syncAppearance(){
   wanted=state?cleanAppearance(state.avatarId,state.bannerId):readAppearance();
   for(const kind of ['avatar','banner']){
@@ -397,14 +402,14 @@ export async function createAdventureCraftedHome(canvas,world){
   const bg=assets['backgrounds/'+name];draw(ctx,bg,coverRect(bg.width,bg.height,l.w,l.h));
   if(view==='puzzle'){
    const count=scenePieceCount(state.chapter),open=new Set((state.regions||[]).filter(id=>Number.isInteger(id)&&id>=0&&id<count));
-   if(open.size<count)paintPuzzle(ctx,l,state,sandFor(bg,state.chapter));else releaseSand();
+   if(open.size<count)paintHomePuzzle(ctx,l,state,sandFor(bg,state.chapter));else releaseSand();
    // Keep hero and rock textures above the puzzle's sand in every state.
    draw(ctx,assets['foreground/'+name],l.fg);
   }
   if(state.showDock!==false){
    paintTop(ctx,assets,l,state,profile,view);
    if(view==='island')paintIsland(ctx,assets,l,state);
-   const surface=world==='ice'?'ice':'rock';paintAction(ctx,assets,l,state,'tasks',surface);paintAction(ctx,assets,l,state,'events',surface);paintPlay(ctx,assets,l,state,surface);paintDock(ctx,assets,l,state);
+   const surface=world==='ice'?'ice':'rock';paintAction(ctx,assets,l,state,'tasks',surface);paintAction(ctx,assets,l,state,'events',surface);paintPlay(ctx,assets,l,state,surface);paintDock(ctx,assets,l,state,externalDock);
   }
   last=key;dirty=false;return true;
  }
@@ -433,7 +438,7 @@ export async function createAdventureCraftedHome(canvas,world){
    const badge=Object.assign(document.createElement('canvas'),{width:760,height:170}),c=badge.getContext('2d');draw(c,assets['buttons/play-base'],[0,0,760,170]);ink(c,'Картина собрана!',380,85,45,650);
    return {badge,bounds:{x:x*sx,y:y*sy,width:w*sx,height:h*sy}};
   },
-  destroy(){if(disposed)return;disposed=true;canvas.removeEventListener('contextlost',markLost);profile={};releaseSand();for(const art of graded){art.width=1;art.height=1;}graded.length=0;for(const key of Object.keys(assets))delete assets[key];canvas.width=1;canvas.height=1;}
+  destroy(){if(disposed)return;disposed=true;releaseDock?.();canvas.removeEventListener('contextlost',markLost);profile={};releaseSand();for(const art of graded){art.width=1;art.height=1;}graded.length=0;for(const key of Object.keys(assets))delete assets[key];canvas.width=1;canvas.height=1;}
  };
 }
 
