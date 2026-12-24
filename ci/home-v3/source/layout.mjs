@@ -13,7 +13,7 @@ export function coverRect(iw,ih,w,h,x=0,y=0){
 // Symmetric segment centres; the thumb and both icons share the same axes.
 export function toggleParts([x,y,w,h],view='puzzle'){
  const center=n=>x+w*(n===0?.25:.75),iconSize=Math.min(w*.19,h*.53);
- return {thumb:[center(view==='island'?1:0)-w*.238,y+h*.07,w*.476,h*.86],icons:[0,1].map(n=>[center(n)-iconSize/2,y+(h-iconSize)/2,iconSize,iconSize])};
+ return {thumb:[center(view==='island'?1:0)-w*.203,y+h*.135,w*.406,h*.73],trackInner:[x+w*.045,y+h*.125,w*.91,h*.75],icons:[0,1].map(n=>[center(n)-iconSize/2,y+(h-iconSize)/2,iconSize,iconSize])};
 }
 export function layout(w,h,safe={}){
  const top=Math.max(0,safe.top||0),bottom=Math.max(0,safe.bottom||0),left=Math.max(0,safe.left||0),right=Math.max(0,safe.right||0);
@@ -34,8 +34,8 @@ export function layout(w,h,safe={}){
  const tasks=r(.076,sideY,.202,sideH),events=r(.722,sideY,.202,sideH),play=r(.243,playY,.514,playH);
  // Map the actual 721x197 HUD artwork's inner openings and dividers.
  const hudSlot=(sx,sy,sw,sh)=>[hud[0]+hud[2]*sx/721,hud[1]+hud[3]*sy/197,hud[2]*sw/721,hud[3]*sh/197];
- const avatar=hudSlot(42,43,104,111);
- const banner=hudSlot(438,46,242,103);
+ const avatar=hudSlot(43.5,44.5,101,108);
+ const banner=hudSlot(439.5,47,239,101);
  const gear=r(.894,hudY+hudH*.79,.069,u*.069);
  const coinWell=hudSlot(164,51,135,95);
  const lifeWell=hudSlot(312,51,104,95);
@@ -45,3 +45,4 @@ export function layout(w,h,safe={}){
  const hits=[{name:'avatar',box:avatar},{name:'banner',box:banner},{name:'coinWell',box:coinWell},{name:'lifeWell',box:lifeWell},{name:'gear',box:[gear[0]-u*.02,gear[1],gear[2]+u*.04,gear[3]+u*.015]},{name:'puzzleView',box:[toggle[0],toggle[1],toggle[2]/2,toggle[3]]},{name:'islandView',box:[toggle[0]+toggle[2]/2,toggle[1],toggle[2]/2,toggle[3]]},{name:'chapter',box:chapter},{name:'tasks',box:tasks},{name:'events',box:events},{name:'play',box:play},...tabs];
  return {w,h,u,x,top,bottom,hud,toggle,avatar,banner,gear,coinWell,lifeWell,chapter,islandCard,fg,tasks,events,play,bar:[0,barY,w,barH],lens:r(.376,lensY,.248,lensH),barY,usableBottom,dockBottom,tabs,hits};
 }
+

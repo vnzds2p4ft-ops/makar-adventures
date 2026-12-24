@@ -28,6 +28,22 @@ try {
  execFileSync('unzip',['-oq',archive,'-d',out]);
  for(const f of manifest.files)if(digest(fs.readFileSync(path.join(out,f.name)))!==f.sha256)throw Error('Home V3 asset corrupt '+f.name);
 }finally{fs.rmSync(tmp,{recursive:true,force:true});}
+// V3.4: fix transient standalone WebKit width/height drift before the Pixi
+// host allocates its canvas. Keep the existing event-driven resize watcher.
+const viewportFile=path.join(root,'src/utils/AtlantisViewport.mjs');
+const viewportSource=fs.readFileSync(viewportFile,'utf8');
+const viewportResolver=/export function resolveAtlantisViewport\(v\)\s*\{[\s\S]*?\n\}\s*(?=function isIOSStandalone\()/;
+if(!viewportResolver.test(viewportSource))throw Error('Home V3.4 viewport resolver anchor missing');
+fs.writeFileSync(viewportFile,viewportSource.replace(viewportResolver,()=>source('viewport-resolver.mjs')+'\n'));
+// Paint the native-safe background with the same colour as the actual dock.
+// This is scoped to Home; other views retain their existing backgrounds.
+const cssPath=path.join(root,'public/golden-home-polish.css');
+const css=fs.readFileSync(cssPath,'utf8'),viewportCSS='/* HOME_V34_PHYSICAL_VIEWPORT */';
+if(!css.includes(viewportCSS))fs.appendFileSync(cssPath,'\n'+viewportCSS+'\n'+source('viewport.css')+'\n');
+const index=path.join(root,'index.html'),indexSource=fs.readFileSync(index,'utf8');
+if(!/name=["']theme-color["']/.test(indexSource))fs.writeFileSync(index,indexSource.replace('</head>','<meta name="theme-color" content="#006c6c"></head>'));
+const webmanifest=path.join(root,'public/manifest.webmanifest');
+if(fs.existsSync(webmanifest)){const manifest=JSON.parse(fs.readFileSync(webmanifest,'utf8'));manifest.theme_color='#006c6c';fs.writeFileSync(webmanifest,JSON.stringify(manifest,null,2)+'\n');}
 const home='src/ui/AdventureCraftedHome.ts';
 patch(home,'    hitBoxes: () => Hit[];',`    hitBoxes: () => Hit[];
     setView?: (view: 'puzzle' | 'island') => boolean;
@@ -107,3 +123,4 @@ if(!JSON.parse(p).scripts.prebuild.includes(cmd)){
  if(next===p)throw Error('Home V3 prebuild hook missing');fs.writeFileSync(pkg,next);
 }
 console.log('Home V3: verified artwork, live wallet, six chapter skins, appearance picker, puzzle view, island preview and flat shared dock installed.');
+

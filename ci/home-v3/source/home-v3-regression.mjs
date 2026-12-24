@@ -1,8 +1,13 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {resolveAtlantisViewport} from '../src/utils/AtlantisViewport.mjs';
 import {layout,WORLDS,TABS,worldFile,toggleParts,DOCK_BAR_RATIO,DOCK_LENS_RATIO,DOCK_STOPS} from '../public/adventure-crafted/home-v3/layout.mjs';
 import {AVATARS,BANNERS,cleanAppearance,readAppearance,PROFILE_KEY} from '../public/adventure-crafted/home-v3/appearance.mjs';
 const root='public/adventure-crafted/home-v3/assets/';
+const ios={home:true,ios:true,standalone:true,editing:false,hidden:false,width:401,height:820,screenWidth:390,screenHeight:844,visualBottom:820,visualScale:1};
+assert.deepEqual(resolveAtlantisViewport(ios),{width:390,height:844,reportedHeight:820});
+for(const bad of [{width:420},{visualScale:1.2},{editing:true},{standalone:false},{height:740,visualBottom:740}])assert.equal(resolveAtlantisViewport({...ios,...bad}),null);
+assert(fs.readFileSync('public/golden-home-polish.css','utf8').includes('HOME_V34_PHYSICAL_VIEWPORT'));
 const cases=[[320,568,{}],[375,667,{}],[390,844,{top:47,bottom:34}],[393,852,{top:59,bottom:34}],[430,932,{top:59,bottom:34}],[768,1024,{top:24,bottom:20}],[844,390,{left:47,right:20,bottom:21}]];
 function overlaps(a,b){return a[0]+a[2]>b[0]+.01&&b[0]+b[2]>a[0]+.01&&a[1]+a[3]>b[1]+.01&&b[1]+b[3]>a[1]+.01;}
 for(const [w,h,safe] of cases){
@@ -24,8 +29,8 @@ for(const [w,h,safe] of cases){
  assert(l.avatar[0]+l.avatar[2]+l.u*.02<l.coinWell[0]);
  assert(l.coinWell[0]+l.coinWell[2]<l.lifeWell[0]);
  assert(l.lifeWell[0]+l.lifeWell[2]<l.banner[0]);
- const hudPixel=b=>[(b[0]-l.hud[0])*721/l.hud[2],(b[1]-l.hud[1])*197/l.hud[3],b[2]*721/l.hud[2],b[3]*197/l.hud[3]].map(Math.round);
- assert.deepEqual(hudPixel(l.avatar),[42,43,104,111]);assert.deepEqual(hudPixel(l.banner),[438,46,242,103]);
+ const hudPixel=b=>[(b[0]-l.hud[0])*721/l.hud[2],(b[1]-l.hud[1])*197/l.hud[3],b[2]*721/l.hud[2],b[3]*197/l.hud[3]].map(n=>Math.round(n+1e-7));
+ assert.deepEqual(hudPixel(l.avatar),[44,45,101,108]);assert.deepEqual(hudPixel(l.banner),[440,47,239,101]);
  assert(Math.abs(l.bar[1]+l.bar[3]-h)<.001);
  assert(Math.abs(l.lens[1]+l.lens[3]-h)<.001);
  const noBottomInset=layout(w,h,{...safe,bottom:0});
@@ -33,9 +38,10 @@ for(const [w,h,safe] of cases){
  assert.deepEqual(l.lens,noBottomInset.lens);
  assert.deepEqual(l.tabs,noBottomInset.tabs);
  for(const view of ['puzzle','island']){
-  const [x,y,w,h]=l.toggle,{thumb,icons}=toggleParts(l.toggle,view),center=b=>[b[0]+b[2]/2,b[1]+b[3]/2],near=(a,b)=>assert(Math.abs(a-b)<.001);
+  const [x,y,w,h]=l.toggle,{thumb,trackInner,icons}=toggleParts(l.toggle,view),center=b=>[b[0]+b[2]/2,b[1]+b[3]/2],near=(a,b)=>assert(Math.abs(a-b)<.001);
   for(let i=0;i<2;i++){near(center(icons[i])[0],x+w*(i===0?.25:.75));near(center(icons[i])[1],y+h/2);assert(icons[i][2]<=h*.53+.001);near(icons[i][2],icons[i][3]);}
   const selected=icons[view==='island'?1:0];near(center(thumb)[0],center(selected)[0]);near(center(thumb)[1],center(selected)[1]);
+  assert(thumb[0]>=trackInner[0]-.001&&thumb[1]>=trackInner[1]-.001&&thumb[0]+thumb[2]<=trackInner[0]+trackInner[2]+.001&&thumb[1]+thumb[3]<=trackInner[1]+trackInner[3]+.001);
  }
 }
 function webp(file){const b=fs.readFileSync(file);assert(b.length>1000&&b.toString('ascii',0,4)==='RIFF'&&b.toString('ascii',8,12)==='WEBP',file);}
@@ -59,6 +65,11 @@ const dock=fs.readFileSync('public/shared-dock.js','utf8');
 assert(dock.includes('--ac-dock-tail:0px;'));
 assert(dock.includes('.ac-dock-art::before{display:none!important;content:none!important;background:none!important}'));
 assert(runtime.includes('c.fillRect(...l.bar)')&&runtime.includes('c.rect(...cw);c.clip()'));
+assert(runtime.includes('contactShadow(c,b,.64)')&&runtime.includes('contactShadow(c,b,.72)'));
+assert(runtime.includes('Math.sqrt(3200000/(w*h))')&&runtime.includes("imageSmoothingQuality='high'"));
+assert(runtime.includes('rgba(49,34,22,.78)')&&runtime.includes('sceneLockedSeams(c,chapter,open)'));
+assert(runtime.includes('round(c,parts.trackInner,parts.trackInner[3]/2);c.clip()'));
 assert(dock.includes('nav.insertBefore(bar,inner)')&&dock.includes('border-radius:0!important'));
 for(const [,color] of DOCK_STOPS)assert(dock.includes(color),color+' dock colour drift');
 console.log('Home V3 PASS — 7 viewport/safe-area cases, full-bleed rectangular dock, inset-matched portraits, separated counters, foreground overlaps dock, aligned switch icons, centred number-only play button, separate hits, six world pairs, 36 saved appearance combinations, real action/puzzle hooks.');
+

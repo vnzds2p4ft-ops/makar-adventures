@@ -1,0 +1,16 @@
+html.golden-immersive.adventure-crafted-home.atlantis-live-home,
+html.golden-immersive.adventure-crafted-home.atlantis-live-home.atlantis-viewport-stable,
+html.golden-immersive.adventure-crafted-home.atlantis-live-home body:not(.premium-map-page){
+ background:#006c6c!important;overscroll-behavior:none!important;
+}
+html.golden-immersive.adventure-crafted-home.atlantis-live-home.atlantis-viewport-stable,
+html.golden-immersive.adventure-crafted-home.atlantis-live-home.atlantis-viewport-stable body:not(.premium-map-page),
+html.golden-immersive.adventure-crafted-home.atlantis-live-home.atlantis-viewport-stable body>canvas{
+ position:absolute!important;inset:0 auto auto 0!important;
+ width:var(--atlantis-screen-width,100vw)!important;
+ height:var(--atlantis-screen-height,100lvh)!important;
+ min-height:var(--atlantis-screen-height,100lvh)!important;max-height:none!important;
+ max-width:none!important;overflow:hidden!important;
+}
+html.adventure-crafted-home body>canvas{touch-action:none!important;}
+

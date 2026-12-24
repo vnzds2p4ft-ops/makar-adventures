@@ -35,11 +35,24 @@ function containCenteredArt(c,img,[x,y,w,h]){
  draw(c,img,[x+(w-bw*s)/2-bx*s,y+(h-bh*s)/2-by*s,img.width*s,img.height*s]);
 }
 function round(c,[x,y,w,h],radius){c.beginPath();c.roundRect(x,y,w,h,Math.min(radius,w/2,h/2));}
-function masked(c,img,b,r){
- if(!img)return;c.save();round(c,b,r);c.clip();draw(c,img,coverRect(img.width,img.height,b[2],b[3],b[0],b[1]));c.restore();
+function masked(c,img,b,sourceW,sourceH,r){
+ if(!img)return;
+ // Round in original HUD pixels before non-uniform scaling: the contours
+ // follow the actual elliptical opening instead of a generic CSS radius.
+ const [x,y,w,h]=b,sx=w/sourceW,sy=h/sourceH;c.save();c.translate(x,y);c.scale(sx,sy);
+ round(c,[0,0,sourceW,sourceH],r);c.clip();c.scale(1/sx,1/sy);c.translate(-x,-y);
+ draw(c,img,coverRect(img.width,img.height,w,h,x,y));c.restore();
 }
+function contactShadow(c,b,strength=.54){
+ const [x,y,w,h]=b;c.save();c.translate(x+w*.5,y+h*.94);c.scale(w*.49,h*.18);
+ const shade=c.createRadialGradient(0,0,0,0,0,1);
+ shade.addColorStop(0,'rgba(43,23,13,'+strength+')');shade.addColorStop(.55,'rgba(51,27,11,'+(strength*.65)+')');shade.addColorStop(1,'rgba(51,27,11,0)');
+ c.fillStyle=shade;c.fillRect(-1,-1,2,2);c.restore();
+}
+const applySceneGrade=c=>{if(c&&'filter' in c)c.filter='saturate(1.075) contrast(1.04)';};
+function drawSceneArt(c,img,b){c.save();applySceneGrade(c);draw(c,img,b);c.restore();}
 function ink(c,value,x,y,size,maxWidth,color='#fff9df',stroke='#07504f'){
- c.save();c.font='900 '+Math.max(9,size)+'px Arial, sans-serif';c.textAlign='center';c.textBaseline='alphabetic';c.lineJoin='round';
+ c.save();c.font='900 '+Math.max(9,size)+'px "Makar Sapphire Soft", "M PLUS Rounded 1c", Arial, sans-serif';c.textAlign='center';c.textBaseline='alphabetic';c.lineJoin='round';
  const text=String(value),m=c.measureText(text),sx=Math.min(1,maxWidth/Math.max(1,m.width));
  // Align the actual painted glyph bounds, not the nominal font line box.
  if(Number.isFinite(m.actualBoundingBoxLeft)&&Number.isFinite(m.actualBoundingBoxRight))x+=(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)*sx/2;
@@ -52,20 +65,23 @@ function press(c,state,name,b,fn){
  c.save();if(state.pressed===name){const [x,y]=mid(b);c.translate(x,y);c.scale(.97,.97);c.translate(-x,-y);}fn();c.restore();
 }
 function paintPuzzle(c,l,state){
- // Preserve saved IDs, piece geometry, first-win receipts and exact destination.
- // The new scene remains bright; uncollected pieces have a restrained veil.
+ // Preserve the real saved piece IDs and geometry. Only uncollected
+ // sections receive the visible matte veil and warm, bevelled seam.
  const chapter=state.chapter,open=new Set(state.regions||[]),total=scenePieceCount(chapter);
  if(open.size>=total)return;
  c.save();c.scale(l.w/REF_W,l.h/REF_H);
  c.save();c.beginPath();for(let i=0;i<total;i++)if(!open.has(i))scenePiecePath(c,i,chapter);c.clip();
- c.fillStyle='rgba(38,81,90,.12)';c.fillRect(0,0,REF_W,REF_H);c.restore();
- c.beginPath();sceneLockedSeams(c,chapter,open);c.strokeStyle='rgba(12,75,82,.22)';c.lineWidth=1.7;c.stroke();
+ c.fillStyle='rgba(31,47,49,.35)';c.fillRect(0,0,REF_W,REF_H);
+ c.fillStyle='rgba(230,199,141,.29)';c.fillRect(0,0,REF_W,REF_H);c.restore();
+ c.beginPath();sceneLockedSeams(c,chapter,open);c.lineJoin='round';c.lineCap='round';
+ c.strokeStyle='rgba(49,34,22,.78)';c.lineWidth=3.6;c.stroke();
+ c.strokeStyle='rgba(255,230,177,.72)';c.lineWidth=1.25;c.stroke();
  c.restore();
 }
 function paintTop(c,a,l,state,profile,view){
  draw(c,a['panels/top-hud'],l.hud);
- masked(c,profile.avatar,l.avatar,l.u*.025);
- masked(c,profile.banner,l.banner,l.u*.017);
+ masked(c,profile.avatar,l.avatar,101,108,23);
+ masked(c,profile.banner,l.banner,239,101,15);
  const cw=l.coinWell,lw=l.lifeWell,u=l.u;
  // Clip each independent wallet cell to its actual inner bounds. A long
  // balance must never draw over the portrait, rim or neighbouring divider.
@@ -74,20 +90,20 @@ function paintTop(c,a,l,state,profile,view){
  c.save();c.beginPath();c.rect(...lw);c.clip();
  contain(c,a['icons/heart'],inset(lw,.02,.045,.52,.91));ink(c,state.unlimitedLives?'∞':state.lives,lw[0]+lw[2]*.77,lw[1]+lw[3]*.5,u*.047,lw[2]*.39);c.restore();
  press(c,state,'gear',l.gear,()=>{draw(c,a['buttons/settings-base'],l.gear);contain(c,a['icons/settings'],inset(l.gear,.18,.18,.64,.64));});
- const t=l.toggle,parts=toggleParts(t,view);draw(c,a['panels/toggle-track'],t);
- draw(c,a['panels/toggle-thumb'],parts.thumb);
+ const t=l.toggle,parts=toggleParts(t,view);contactShadow(c,t,.26);draw(c,a['panels/toggle-track'],t);
+ c.save();round(c,parts.trackInner,parts.trackInner[3]/2);c.clip();draw(c,a['panels/toggle-thumb'],parts.thumb);c.restore();
  containCenteredArt(c,a['icons/puzzle'],parts.icons[0]);containCenteredArt(c,a['icons/island'],parts.icons[1]);
 }
 function paintAction(c,a,l,state,name,label){
  const b=l[name];press(c,state,name,b,()=>{
-  draw(c,a['buttons/side-base'],b);
-  contain(c,a['icons/'+name],inset(b,.235,.10,.53,.54));
-  ink(c,label,b[0]+b[2]/2,b[1]+b[3]*.81,l.u*.032,b[2]*.86);
+  contactShadow(c,b,.64);draw(c,a['buttons/side-base'],b);
+  containCenteredArt(c,a['icons/'+name],inset(b,.235,.105,.53,.52));
+  ink(c,label,b[0]+b[2]/2,b[1]+b[3]*.79,l.u*.032,b[2]*.84);
  });
 }
 function paintPlay(c,a,l,state){
  const b=l.play;press(c,state,'play',b,()=>{
-  draw(c,a['buttons/play-base'],b);
+  contactShadow(c,b,.72);draw(c,a['buttons/play-base'],b);
   const [x,y]=mid(b);ink(c,state.level,x,y,l.u*.105,b[2]*.76,'#fff9df','#215e08');
  });
 }
@@ -105,8 +121,8 @@ function paintDock(c,a,l,state){
  }
  for(let n=0;n<5;n++){if(n===2)continue;const name=TABS[n],b=[l.x+n*l.u*.2,l.barY,l.u*.2,barH];contain(c,a['icons/'+(name==='rating'?'ranking':name)],inset(b,.15,.1,.7,.79));}
  draw(c,a['panels/active-lens'],l.lens);
- contain(c,a['icons/home'],inset(l.lens,.125,.05,.75,.64));
- ink(c,LABELS[2],l.lens[0]+l.lens[2]/2,l.lens[1]+l.lens[3]*.83,l.u*.040,l.lens[2]*.92);
+ containCenteredArt(c,a['icons/home'],inset(l.lens,.125,.06,.75,.62));
+ ink(c,LABELS[2],l.lens[0]+l.lens[2]/2,l.lens[1]+l.lens[3]*.815,l.u*.040,l.lens[2]*.87);
 }
 function paintIsland(c,a,l,state){
  const b=l.islandCard,[x,y,w,h]=b;c.save();round(c,b,l.u*.035);c.fillStyle='rgba(7,65,75,.90)';c.fill();c.strokeStyle='#56dfc8';c.lineWidth=2;c.stroke();
@@ -124,6 +140,11 @@ export async function createAdventureCraftedHome(canvas,world){
  const assets=Object.fromEntries(await Promise.all(list.map(async key=>[key,await image(imageUrl(key))])));
  let view='puzzle',l,viewport,state,last='',dirty=true,disposed=false,lost=false,profile={};
  let wanted=readAppearance();const loaded={};
+ // The rounded game typeface is already bundled; repaint when WebKit finishes
+ // loading it, without blocking the first home-screen frame.
+ if(document.fonts?.load){
+  document.fonts.load('900 20px "Makar Sapphire Soft"','Главная Задания События 0123456789').then(()=>{if(!disposed)dirty=true;}).catch(()=>{});
+ }
  // Only current chapter and chosen appearance are decoded. Other portraits
  // are loaded by the chooser when it opens, not with the game.
  await Promise.all(['avatar','banner'].map(async kind=>{loaded[kind]=wanted[kind];profile[kind]=await image(appearanceUrl(kind,wanted[kind]));}));
@@ -142,9 +163,9 @@ export async function createAdventureCraftedHome(canvas,world){
   syncAppearance();
   const key=JSON.stringify([state,view,wanted]);
   if(!dirty&&!force&&last===key)return false;
-  ctx.setTransform(viewport.sx,0,0,viewport.sy,0,0);ctx.clearRect(0,0,l.w,l.h);
-  const bg=assets['backgrounds/'+name];draw(ctx,bg,coverRect(bg.width,bg.height,l.w,l.h));
-  if(view==='puzzle'){paintPuzzle(ctx,l,state);draw(ctx,assets['foreground/'+name],l.fg);}
+  ctx.setTransform(viewport.sx,0,0,viewport.sy,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.clearRect(0,0,l.w,l.h);
+  const bg=assets['backgrounds/'+name];drawSceneArt(ctx,bg,coverRect(bg.width,bg.height,l.w,l.h));
+  if(view==='puzzle'){paintPuzzle(ctx,l,state);drawSceneArt(ctx,assets['foreground/'+name],l.fg);}
   if(state.showDock!==false){
    paintTop(ctx,assets,l,state,profile,view);
    if(view==='island')paintIsland(ctx,assets,l,state);
@@ -158,7 +179,7 @@ export async function createAdventureCraftedHome(canvas,world){
  }
  return {
   resize(w,h,safe,dpr=1){
-   const next=layout(w,h,safe),q=Math.min(Math.max(1,dpr||1),3,Math.sqrt(1600000/(w*h)));
+   const next=layout(w,h,safe),q=Math.min(Math.max(1,dpr||1),3,Math.sqrt(3200000/(w*h)));
    const cw=Math.max(1,Math.round(w*q)),ch=Math.max(1,Math.round(h*q)),key=JSON.stringify([w,h,safe,cw,ch]);
    if(viewport?.key===key)return false;
    canvas.width=cw;canvas.height=ch;l=next;viewport={sx:cw/w,sy:ch/h,key};return redraw(true);
@@ -171,7 +192,7 @@ export async function createAdventureCraftedHome(canvas,world){
    if(!l||!state)return;
    if(view!=='puzzle'){view='puzzle';dirty=true;}
    const bg=assets['backgrounds/'+name],b=coverRect(bg.width,bg.height,l.w,l.h),sx=l.w/REF_W,sy=l.h/REF_H;
-   const art=captureScenePiece({images:{landscape:bg},assets:{landscape:{rect:[b[0]/sx,b[1]/sy,b[2]/sx,b[3]/sy]}}},id,state.chapter);
+   const art=captureScenePiece({images:{landscape:bg},assets:{landscape:{rect:[b[0]/sx,b[1]/sy,b[2]/sx,b[3]/sy]}}},id,state.chapter,(w,h)=>{const piece=Object.assign(document.createElement('canvas'),{width:w,height:h});applySceneGrade(piece.getContext('2d'));return piece;});
    if(!art)return;return {canvas:art.canvas,x:(art.x+art.width/2)*sx,y:(art.y+art.height/2)*sy,width:art.width*sx,height:art.height*sy};
   },
   completionPictureArt(){
@@ -182,3 +203,4 @@ export async function createAdventureCraftedHome(canvas,world){
   destroy(){if(disposed)return;disposed=true;canvas.removeEventListener('contextlost',markLost);profile={};for(const key of Object.keys(assets))delete assets[key];canvas.width=1;canvas.height=1;}
  };
 }
+
