@@ -1,0 +1,309 @@
+{
+  "version": 1,
+  "sha256": "edcdcd44782f51ab9a17b56083c67be1cfe33b9b42e2f2e6bdb8bf83b9e89164",
+  "files": [
+    {
+      "name": "assets/avatars/emma.webp",
+      "sha256": "6236beba7f578bfc9e5010cfcef7bc5afe4bb93cfbaf38c0e9684f9026fffd5b"
+    },
+    {
+      "name": "assets/avatars/makar.webp",
+      "sha256": "192952741764fab052b36163a5acfe3f0626cf00b642522bd4b622cf027ecd91"
+    },
+    {
+      "name": "assets/avatars/mama.webp",
+      "sha256": "f94a875b27dfeeb26010c4be0fd55d089d274819affde2a70e56da26821cfb55"
+    },
+    {
+      "name": "assets/avatars/marsya.webp",
+      "sha256": "5736ae171dc35f28e99d9f85edea0f013165561e33ca7b9cf77e57213dc6a06c"
+    },
+    {
+      "name": "assets/avatars/mimi.webp",
+      "sha256": "ac962865fb15ba2ee3eefc412cc48959e7abee22086da2b19df628b6a126ad9b"
+    },
+    {
+      "name": "assets/avatars/papa.webp",
+      "sha256": "b1f6a9e35696fa98d005305b79892ffe3814cc88f200becf2696df07ecdf793f"
+    },
+    {
+      "name": "assets/backgrounds/01-atlantis.webp",
+      "sha256": "e5bbc190fe33d946a34b9d3e79a51681316d5e07ddb903d9c5a4ae33804d3dd7"
+    },
+    {
+      "name": "assets/backgrounds/02-jungle.webp",
+      "sha256": "63ee228d8ebc569d16b698fbd878742c316bd7bf275191baceb46f37954c8f63"
+    },
+    {
+      "name": "assets/backgrounds/03-safari.webp",
+      "sha256": "8f36f75728ecb6fd38491f6ca20afbfb6e8d0d98f81bd2187d08baff14444e1d"
+    },
+    {
+      "name": "assets/backgrounds/04-dinosaurs.webp",
+      "sha256": "a0544d63814790f1fedf5bed8eff4c7b08c683b31250a260c455512eb9037eb2"
+    },
+    {
+      "name": "assets/backgrounds/05-egypt.webp",
+      "sha256": "844bc7cb1e5c9e3280ab1198cbdee7aa41c5e42b7cf3fc7fef52ec251ccd927c"
+    },
+    {
+      "name": "assets/backgrounds/06-ice.webp",
+      "sha256": "2832fa61bad5acb7edfa7baf954ab7b601d09bb7c7783881dbc05fc3387c82ce"
+    },
+    {
+      "name": "assets/banners/atlantis.webp",
+      "sha256": "cf8bb4d622b58e93390d609265c72cfd64cdadb49a0c6eead42e5bb19795ab3b"
+    },
+    {
+      "name": "assets/banners/dinosaurs.webp",
+      "sha256": "d948b5b75a3d64103873cad05aed453cafbb606b02ad7f2f48bbfa37c4af553e"
+    },
+    {
+      "name": "assets/banners/egypt.webp",
+      "sha256": "a7312d11b4c54e71600f5731e41613c36e2666e636a07c8f9eb79f27250288e3"
+    },
+    {
+      "name": "assets/banners/ice.webp",
+      "sha256": "9eb7c740f115a7e47e898470d1abf46a9ffc293af0b75acbb7f618c5c7cf284f"
+    },
+    {
+      "name": "assets/banners/jungle.webp",
+      "sha256": "8cb8f16a848f06ac56c9ceebd889d3c5641c72444d6aebb42273bc7c1f3d6d79"
+    },
+    {
+      "name": "assets/banners/safari.webp",
+      "sha256": "3ed56a8494ac5bd117c4777763f6f9117f9d0033a343daece8fb6c51d0ae402c"
+    },
+    {
+      "name": "assets/buttons/play-base.webp",
+      "sha256": "4521d7af9365be5c2a791482a48381eeff60a8eb059250b10fb97b7d856fb23a"
+    },
+    {
+      "name": "assets/buttons/settings-base.webp",
+      "sha256": "1664db7f016b7421c5339f54c62bdb53b2436fa2090ab5f7db9ac082eae4bcb9"
+    },
+    {
+      "name": "assets/buttons/side-base.webp",
+      "sha256": "75238f022f76afd906ad1c912b65b65436d308887841e1237a5b50e1bcde1f11"
+    },
+    {
+      "name": "assets/foreground/01-atlantis.webp",
+      "sha256": "6d0f0ba8b3e324c8a389298c4cb2337ddec50a9b8505fdc8b825692b1a4d4803"
+    },
+    {
+      "name": "assets/foreground/02-jungle.webp",
+      "sha256": "83df420fe50b2ec4c63d320f63ef886df89b01d2e9e0fdd0c4dd48ec59006d6a"
+    },
+    {
+      "name": "assets/foreground/03-safari.webp",
+      "sha256": "324fb9c7ee64e9fa690459615efe025a2ff4b0b559ed8792735cd7fd1b6157ed"
+    },
+    {
+      "name": "assets/foreground/04-dinosaurs.webp",
+      "sha256": "026ebb8bec479969b908cc4d1e20e0f48c6a98ac2111dbb4b8f19a32ce1e459e"
+    },
+    {
+      "name": "assets/foreground/05-egypt.webp",
+      "sha256": "cff5347137cbbd3cc390434f157a597b7e8d7815a42f02da6ca0ba04f4eeba24"
+    },
+    {
+      "name": "assets/foreground/06-ice.webp",
+      "sha256": "45155289f2fd441a642e93207765017f03b2e7cdb05eceff5669d0078d2a99fc"
+    },
+    {
+      "name": "assets/icons/coin.webp",
+      "sha256": "b6c8335d042d4d449b04e9bbdbd3346b20acde5a09b3336e2e9fe87a2a77c6fd"
+    },
+    {
+      "name": "assets/icons/events.webp",
+      "sha256": "0eef38e4332a4b98d9b7e6c897f263fbbc9b75d42432c1f466ecf8cdd4b24003"
+    },
+    {
+      "name": "assets/icons/heart.webp",
+      "sha256": "bf88c5df112920efe9667220833f85d37ea836f70d6301e053bbce233e5b1fe7"
+    },
+    {
+      "name": "assets/icons/home.webp",
+      "sha256": "6c3933838f6eee33f48147e82e19e17825b78d46803c7d02b4767684e84213f5"
+    },
+    {
+      "name": "assets/icons/island.webp",
+      "sha256": "a65d963ed2dd90068df32a86096bf8a5beb06e669ead5915cff76dcab9bc9ee3"
+    },
+    {
+      "name": "assets/icons/map.webp",
+      "sha256": "5b86593001de4e1c7e14ec63aa123b25a0c782d72ddff64ca51df70ae735ade3"
+    },
+    {
+      "name": "assets/icons/puzzle.webp",
+      "sha256": "5148ae20c602678b8c67079a060f79ec0ba70f46eee20e10717ca5d097890070"
+    },
+    {
+      "name": "assets/icons/ranking.webp",
+      "sha256": "e11823f88ebad569139b4d8b8e0ac2ad3e3637ef47e15b91fe18626ffb32f6f7"
+    },
+    {
+      "name": "assets/icons/settings.webp",
+      "sha256": "34086bed28883b24c3c0d286475b6c45230abc22603c190216eaa0c7af3244e6"
+    },
+    {
+      "name": "assets/icons/shop.webp",
+      "sha256": "11db6f5cd57b9aa4c8717de2b457ab1d160313b8c6cb892e7c63b3397c6dae96"
+    },
+    {
+      "name": "assets/icons/tasks.webp",
+      "sha256": "2b037c58bfae5cd66a568730021a0e56fc4a08019060c38e1b80691c0f52cdb5"
+    },
+    {
+      "name": "assets/icons/team.webp",
+      "sha256": "1c2eafa0ae58be5f633ddda90bd9e4d468e4692b99bcea8dfa60cea7dd183bfe"
+    },
+    {
+      "name": "assets/panels/active-lens.webp",
+      "sha256": "d208fcfa4951d62d2e1aaff89016d8a0eb93317d295f49e509ec87dc13db36a5"
+    },
+    {
+      "name": "assets/panels/bottom-nav.webp",
+      "sha256": "8bece697012c1c3ac061de766201e32795ef84cc2f7cc205c233058d1780427c"
+    },
+    {
+      "name": "assets/panels/toggle-thumb.webp",
+      "sha256": "4b81677fbba5fa2c6866a170ccb4e267921e5b8a91ca997b5279b5f2be6bd9d2"
+    },
+    {
+      "name": "assets/panels/toggle-track.webp",
+      "sha256": "e954d36e88373e6b072ac144c175e46dd801c33cf7794f31380bf06ea5bfb154"
+    },
+    {
+      "name": "assets/panels/top-hud.webp",
+      "sha256": "169b01abda5c098e440047f8491ffbb06f2180ed3557cce836102f720ca17655"
+    }
+  ],
+  "parts": [
+    {
+      "name": "assets-000.bin",
+      "bytes": 220000,
+      "sha256": "0bf51b24be5da1cd3303da134ec6166b300281757a9ab5977bc88c3df3e17117"
+    },
+    {
+      "name": "assets-001.bin",
+      "bytes": 220000,
+      "sha256": "b785fabb5b2bc93ec3f9913e94daea6efdf8f37476f996d164b368cdccc926a4"
+    },
+    {
+      "name": "assets-002.bin",
+      "bytes": 220000,
+      "sha256": "b2c2077fe70f9c0b07e7404753b8b3148e504a12864d689842b4e7549deb20c9"
+    },
+    {
+      "name": "assets-003.bin",
+      "bytes": 220000,
+      "sha256": "1d5965e16d6dc5f885a8999361c225df01bf0801e5244e0e7e17bde7e507527b"
+    },
+    {
+      "name": "assets-004.bin",
+      "bytes": 220000,
+      "sha256": "34a2bda0aa37f63fbfde2961f80abb246dab918ba79bfe14cb86ce7c724a840d"
+    },
+    {
+      "name": "assets-005.bin",
+      "bytes": 220000,
+      "sha256": "faa1b9a1cab38ae3215940b9a01504297a4159d4ce2da8e16b6ffb8dcde4f966"
+    },
+    {
+      "name": "assets-006.bin",
+      "bytes": 220000,
+      "sha256": "261674774351fdd82966cf2bfe76928a74c86b5624006628156f8125d3f0047a"
+    },
+    {
+      "name": "assets-007.bin",
+      "bytes": 220000,
+      "sha256": "f95e8c8495be226783c231a7492a0d9a9fab87410bcf0b6e97ca8c3a8a718674"
+    },
+    {
+      "name": "assets-008.bin",
+      "bytes": 220000,
+      "sha256": "fe6d2a60a7742bc2cd873833e4c86afadcb57eb0ced7d8a68d6eff66bfe654f9"
+    },
+    {
+      "name": "assets-009.bin",
+      "bytes": 220000,
+      "sha256": "9190959b8adc60667ff87cde2b4cf116c4132567071d9b4bf1891fa1c05bacaa"
+    },
+    {
+      "name": "assets-010.bin",
+      "bytes": 220000,
+      "sha256": "3599e8dbdfdb17e8fd3cfc9d80a08d77587aa57960f76d065d16a946343dd008"
+    },
+    {
+      "name": "assets-011.bin",
+      "bytes": 220000,
+      "sha256": "6f27b178dd2c1647539aa99861130d46f3b5bf3d6878ca35700216d8c8d94e39"
+    },
+    {
+      "name": "assets-012.bin",
+      "bytes": 220000,
+      "sha256": "7275ca7c9d522c5a4cdefa2f4304813352202db3a5471ae38fc5dc64b40bb8cf"
+    },
+    {
+      "name": "assets-013.bin",
+      "bytes": 220000,
+      "sha256": "4d7717b06c3b125fa044c70c74b7531d4f759bbdb444f368a81c773215073596"
+    },
+    {
+      "name": "assets-014.bin",
+      "bytes": 220000,
+      "sha256": "636ece0684963af4ad2c88876700ac7221b2182c5026030a9ebffa16dccd4d4c"
+    },
+    {
+      "name": "assets-015.bin",
+      "bytes": 220000,
+      "sha256": "743c0767a8565a4ca375a73dcc8058d0485cabe6f6ef3d3c4423a26b2c39e488"
+    },
+    {
+      "name": "assets-016.bin",
+      "bytes": 220000,
+      "sha256": "ba233e7aa97ad2685fe302320e200cdc7620b40747f88bf3fabaf46cffe8dbef"
+    },
+    {
+      "name": "assets-017.bin",
+      "bytes": 220000,
+      "sha256": "94fe591063756d180f27f3844932bb1f7c62ea6ad464610e5a87e57274017b48"
+    },
+    {
+      "name": "assets-018.bin",
+      "bytes": 220000,
+      "sha256": "9489d5651c0ddd0227c8ff82abd471a73f64e2a252f4ef08782b0375cc8a232f"
+    },
+    {
+      "name": "assets-019.bin",
+      "bytes": 220000,
+      "sha256": "d75b443bfeb9f47560087c5ce0ac7315c53453603e8cceef62db2ffad17ecffd"
+    },
+    {
+      "name": "assets-020.bin",
+      "bytes": 220000,
+      "sha256": "b03cfb45cb3dfbaeaefc46ba8c0000140a848759d2399752abca6e0434118e35"
+    },
+    {
+      "name": "assets-021.bin",
+      "bytes": 220000,
+      "sha256": "84bb833ddcf80b7b1aa205ab367ad5d36e15ca06ee29b1b2d7368b65893e32ea"
+    },
+    {
+      "name": "assets-022.bin",
+      "bytes": 220000,
+      "sha256": "fba9e3577f9cd7918d81d551e9fe576aad607c39661ecbbd5c2a0ae4e8e116ed"
+    },
+    {
+      "name": "assets-023.bin",
+      "bytes": 220000,
+      "sha256": "0ccfd7da6be6af4d9ce313cf24ecbe3d68ac24dd8c3498bc796310e7b8081477"
+    },
+    {
+      "name": "assets-024.bin",
+      "bytes": 13918,
+      "sha256": "8e72e54fbc00c142443ce097482cb7f752756dc5f2b8e769437e9284cbad0740"
+    }
+  ]
+}

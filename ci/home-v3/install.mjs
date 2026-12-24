@@ -1,0 +1,112 @@
+// Install the visual skin last, after the verified Adventure Crafted gameplay overlays.
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+const here=path.dirname(fileURLToPath(import.meta.url)),root=path.resolve(here,'../../puzzling-potions');
+const source=name=>fs.readFileSync(path.join(here,'source',name),'utf8');
+function patch(file,from,to){
+ const p=path.join(root,file),old=fs.readFileSync(p,'utf8');if(old.includes(to))return;
+ if(old.split(from).length!==2)throw Error('Home V3 integration anchor missing: '+file+' '+from.slice(0,100));
+ fs.writeFileSync(p,old.replace(from,()=>to));
+}
+const out=path.join(root,'public/adventure-crafted/home-v3');fs.mkdirSync(out,{recursive:true});
+for(const name of ['runtime.mjs','layout.mjs','appearance.mjs'])fs.copyFileSync(path.join(here,'source',name),path.join(out,name));
+// Small checked ZIP chunks allow binary files to be transferred via Git objects.
+const manifest=JSON.parse(fs.readFileSync(path.join(here,'assets-manifest.json'),'utf8'));
+const digest=b=>createHash('sha256').update(b).digest('hex');
+const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'makar-home-v3-')),archive=path.join(tmp,'assets.zip');
+try {
+ const fd=fs.openSync(archive,'w');try{
+  for(const p of manifest.parts){if(!/^assets-\d{3}\.bin$/.test(p.name))throw Error('Invalid Home V3 part');const data=fs.readFileSync(path.join(here,p.name));if(data.length!==p.bytes||digest(data)!==p.sha256)throw Error('Invalid Home V3 part '+p.name);fs.writeFileSync(fd,data);}
+ }finally{fs.closeSync(fd);}
+ if(digest(fs.readFileSync(archive))!==manifest.sha256)throw Error('Home V3 archive checksum');
+ const names=execFileSync('unzip',['-Z1',archive],{encoding:'utf8'}).trimEnd().split('\n'),expected=new Set(manifest.files.map(f=>f.name));
+ if(names.length!==expected.size||names.some(n=>!expected.has(n)||!/^assets\/[a-z-]+\/[a-z0-9-]+\.webp$/.test(n)))throw Error('Unexpected Home V3 asset');
+ execFileSync('unzip',['-oq',archive,'-d',out]);
+ for(const f of manifest.files)if(digest(fs.readFileSync(path.join(out,f.name)))!==f.sha256)throw Error('Home V3 asset corrupt '+f.name);
+}finally{fs.rmSync(tmp,{recursive:true,force:true});}
+const home='src/ui/AdventureCraftedHome.ts';
+patch(home,'    hitBoxes: () => Hit[];',`    hitBoxes: () => Hit[];
+    setView?: (view: 'puzzle' | 'island') => boolean;
+`);
+patch(home,`        const mod = (await import(/* @vite-ignore */ moduleUrl)) as Module;
+        const canvas = document.createElement('canvas');
+        const runtime = await mod.createAdventureCraftedHome(canvas, world);`,`        const canvas = document.createElement('canvas');
+        let runtime: Runtime;
+        const v3Url = new URL('adventure-crafted/home-v3/runtime.mjs', document.baseURI).href;
+        try {
+            const v3 = (await import(/* @vite-ignore */ v3Url)) as Module;
+            runtime = await v3.createAdventureCraftedHome(canvas, world);
+        } catch (error) {
+            console.warn('[Home V3] new art unavailable, keeping the previous Home', error);
+            const mod = (await import(/* @vite-ignore */ moduleUrl)) as Module;
+            runtime = await mod.createAdventureCraftedHome(canvas, world);
+        }`);
+patch(home,`            case 'avatar':
+                this.actions.profile();
+                return;`,`            case 'avatar':
+            case 'banner':
+                requestCraftedProfileTab(name === 'banner' ? 'banners' : 'avatars');
+                this.actions.profile();
+                return;
+            case 'puzzleView':
+            case 'islandView':
+                if (this.runtime.setView?.(name === 'puzzleView' ? 'puzzle' : 'island'))
+                    this.texture.source.update();
+                return;`);
+// Use the existing, fully wired profile window and the existing validated
+// appearance save record for both slots, including entry from the banner.
+const profile='src/match3/AdventureCraftedProfile.ts',profileView='src/ui/AdventureCraftedProfileView.ts';
+patch(profile,"export const AVATARS = [...BANNERS, 'buddy', 'monkey', 'parrot'] as const;","export const AVATARS = ['papa', 'mama', 'marsya', 'emma', 'makar', 'mimi'] as const;");
+patch(profile,"avatarId: 'atlantis', bannerId: 'atlantis'","avatarId: 'makar', bannerId: 'atlantis'");
+patch(profile,"type Store = Pick<Storage, 'getItem' | 'setItem'>;",`type Store = Pick<Storage, 'getItem' | 'setItem'>;
+// One-shot entry into the existing profile window from the two HUD slots.
+let requestedTab: 'avatars' | 'banners' = 'avatars';
+export function requestCraftedProfileTab(tab: 'avatars' | 'banners') { requestedTab = tab; }
+export function takeCraftedProfileTab() { const tab = requestedTab; requestedTab = 'avatars'; return tab; }`);
+patch(home,"import { readCraftedProfileAppearance } from '../match3/AdventureCraftedProfile';","import { readCraftedProfileAppearance, requestCraftedProfileTab } from '../match3/AdventureCraftedProfile';");
+patch(home,"import type { CraftedAvatarId } from '../match3/AdventureCraftedProfile';","import type { CraftedAvatarId, CraftedBannerId } from '../match3/AdventureCraftedProfile';");
+patch(home,"    avatarId: CraftedAvatarId;","    avatarId: CraftedAvatarId;\n    bannerId: CraftedBannerId;");
+patch(home,"            avatarId: readCraftedProfileAppearance().avatarId,","            ...readCraftedProfileAppearance(),");
+patch(profileView,"    saveCraftedProfileAppearance,","    saveCraftedProfileAppearance,\n    takeCraftedProfileTab,");
+patch(profileView,"    private tab: Tab = 'avatars';","    private tab: Tab = takeCraftedProfileTab();");
+patch(profileView,"    buddy: 'Бадди',\n    monkey: 'Обезьянка',\n    parrot: 'Попугай',",`    papa: 'Папа',
+    mama: 'Мама',
+    marsya: 'Марся',
+    emma: 'Эмма',
+    makar: 'Макар',
+    mimi: 'Мими',`);
+for(const [kind,ids] of [['avatar',['papa','mama','marsya','emma','makar','mimi']],['banner',['atlantis','jungle','safari','dinosaurs','egypt','ice']]]){
+ for(const id of ids)fs.copyFileSync(path.join(out,'assets',kind==='avatar'?'avatars':'banners',id+'.webp'),path.join(root,'public/adventure-crafted/profile',kind+'-'+id+'.webp'));
+}
+// Update the existing real profile regression for the approved six-by-six
+// collection, without removing validation or the DOM selection test.
+const profileTest='scripts/adventure-crafted-132-profile-regression.cjs';
+patch(profileTest,"{avatarId:'atlantis',bannerId:'atlantis'}","{avatarId:'makar',bannerId:'atlantis'}");
+patch(profileTest,".avatarId,'atlantis'",".avatarId,'makar'");
+patch(profileTest,"{avatarId:'buddy',bannerId:'ice'}","{avatarId:'mimi',bannerId:'ice'}");
+patch(profileTest,"assert.equal(choices.length,9);","assert.equal(choices.length,6);");
+patch(profileTest,"choices[6].handlers.click();assert.equal(P.readCraftedProfileAppearance().avatarId,'buddy');assert.equal(choices[6].attrs['aria-pressed'],'true');","choices[5].handlers.click();assert.equal(P.readCraftedProfileAppearance().avatarId,'mimi');assert.equal(choices[5].attrs['aria-pressed'],'true');");
+patch(profileTest,"54 cosmetic combinations","36 cosmetic combinations");
+patch(profileTest,"15 assets","12 assets");
+// Preserve the release flag, previous renderer, first-win puzzle receipts and
+// all existing dispatch handlers. Shared dock changes visual layers only.
+const dock='public/shared-dock.js';
+patch(dock,'  if(crafted){\n   art.src=', '  if(crafted&&nav.v3SetActive){nav.v3SetActive(i);}\n  else if(crafted){\n   art.src=');
+patch(dock,`  document.body.append(nav);
+ }
+ function create(){`,`  document.body.append(nav);
+  installV3Dock(inner);
+ }
+ ${source('dock-skin.js')}
+ function create(){`);
+const test=path.join(root,'scripts/home-v3-regression.mjs');fs.copyFileSync(path.join(here,'source','home-v3-regression.mjs'),test);
+const pkg=path.join(root,'package.json'),p=fs.readFileSync(pkg,'utf8'),cmd='node scripts/home-v3-regression.mjs && ';
+if(!JSON.parse(p).scripts.prebuild.includes(cmd)){
+ const next=p.replace(/("prebuild"\s*:\s*")/,('$1'+cmd));
+ if(next===p)throw Error('Home V3 prebuild hook missing');fs.writeFileSync(pkg,next);
+}
+console.log('Home V3: verified artwork, live wallet, six chapter skins, appearance picker, puzzle view, island preview and flat shared dock installed.');
