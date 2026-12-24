@@ -50,6 +50,7 @@ assert.equal(AVATARS.length,6);assert.equal(BANNERS.length,6);
 for(const id of AVATARS)webp(root+'avatars/'+id+'.webp');
 for(const id of BANNERS)webp(root+'banners/'+id+'.webp');
 for(const t of TABS)webp(root+'icons/'+(t==='rating'?'ranking':t)+'.webp');
+for(const action of ['stone-tasks','stone-events','stone-level'])webp(root+'actions/'+action+'.webp');
 for(const id of AVATARS)for(const banner of BANNERS)assert.deepEqual(cleanAppearance(id,banner),{avatar:id,banner});
 assert.deepEqual(cleanAppearance('old-avatar','ice'),{avatar:'makar',banner:'ice'});
 globalThis.localStorage={getItem:k=>k===PROFILE_KEY?JSON.stringify({avatarId:'mimi',bannerId:'egypt'}):null};
@@ -67,7 +68,9 @@ assert(dock.includes('.ac-dock-art::before{display:none!important;content:none!i
 assert(runtime.includes('c.fillRect(...l.bar)')&&runtime.includes('c.rect(...cw);c.clip()'));
 assert(runtime.includes('contactShadow(c,b,.86,surface)')&&runtime.includes('contactShadow(c,b,.94,surface)'));
 assert(runtime.includes('function gradeArt')&&runtime.includes('c.putImageData(pixels,0,0)')&&runtime.includes('gradeArt(assets[key],kind)'));
-assert(runtime.includes('shadowed(c,a[\'buttons/play-base\'],b,surface)')&&runtime.includes('shadowed(c,a[\'panels/top-hud\'],l.hud,\'water\')'));
+assert(playDraw.includes("a['actions/stone-level']")&&playDraw.includes('shadowed(c,art,b,surface)')&&runtime.includes('shadowed(c,a[\'panels/top-hud\'],l.hud,\'water\')'));
+const actionDraw=runtime.slice(runtime.indexOf('function paintAction'),runtime.indexOf('function paintPlay'));
+assert(actionDraw.includes("a['actions/stone-'+name]")&&actionDraw.includes('ledgeFit(art,hit)')&&!actionDraw.includes('ink(c,')&&!actionDraw.includes('side-base'));
 assert(runtime.includes('for(const art of graded){art.width=1;art.height=1;}')&&runtime.includes('images:{landscape:bg}'));
 assert(runtime.includes('Math.sqrt(3200000/(w*h))')&&runtime.includes("imageSmoothingQuality='high'"));
 assert(runtime.includes('rgba(49,34,22,.78)')&&runtime.includes('sceneLockedSeams(c,chapter,open)'));

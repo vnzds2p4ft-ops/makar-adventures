@@ -4,7 +4,7 @@ import {scenePiecePath,sceneLockedSeams,scenePieceCount,captureScenePiece,sceneP
 import {WORLDS,TABS,LABELS,worldFile,coverRect,layout,toggleParts,DOCK_STOPS} from './layout.mjs';
 import {readAppearance,cleanAppearance,appearanceUrl} from './appearance.mjs';
 const REF_W=941,REF_H=1672;
-const fixed=['panels/top-hud','panels/active-lens','panels/toggle-track','panels/toggle-thumb','buttons/side-base','buttons/play-base','buttons/settings-base','icons/coin','icons/heart','icons/settings','icons/puzzle','icons/island','icons/tasks','icons/events','icons/map','icons/ranking','icons/home','icons/team','icons/shop'];
+const fixed=['panels/top-hud','panels/active-lens','panels/toggle-track','panels/toggle-thumb','actions/stone-tasks','actions/stone-events','actions/stone-level','buttons/play-base','buttons/settings-base','icons/coin','icons/heart','icons/settings','icons/puzzle','icons/island','icons/map','icons/ranking','icons/home','icons/team','icons/shop'];
 const imageUrl=name=>new URL('assets/'+name+'.webp',import.meta.url).href;
 const image=url=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('V3 missing asset: '+url));im.src=url;});
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -142,17 +142,27 @@ function paintTop(c,a,l,state,profile,view){
  c.save();round(c,parts.trackInner,parts.trackInner[3]/2);c.clip();draw(c,a['panels/toggle-thumb'],parts.thumb);c.restore();
  shadowedIcon(c,a['icons/puzzle'],parts.icons[0],true);shadowedIcon(c,a['icons/island'],parts.icons[1],true);
 }
-function paintAction(c,a,l,state,name,label,surface){
- const b=l[name];press(c,state,name,b,()=>{
-  contactShadow(c,b,.86,surface);shadowed(c,a['buttons/side-base'],b,surface);
-  shadowedIcon(c,a['icons/'+name],inset(b,.235,.105,.53,.52),true);
-  ink(c,label,b[0]+b[2]/2,b[1]+b[3]*.79,l.u*.032,b[2]*.84);
+// The three original, reusable sandstone props use their own transparent
+// silhouettes, not a second square button or a text label. Align each actual
+// sprite to the ledge while retaining the established independent hit target.
+function ledgeFit(img,b){
+ const [x,y,w,h]=b,scale=Math.min(w/img.width,h/img.height),iw=img.width*scale,ih=img.height*scale;
+ return [x+(w-iw)/2,y+h-ih,iw,ih];
+}
+function paintAction(c,a,l,state,name,surface){
+ const hit=l[name],art=a['actions/stone-'+name],b=ledgeFit(art,hit);
+ press(c,state,name,hit,()=>{
+  contactShadow(c,b,.86,surface);shadowed(c,art,b,surface);
  });
 }
 function paintPlay(c,a,l,state,surface){
- const b=l.play;press(c,state,'play',b,()=>{
-  contactShadow(c,b,.94,surface);shadowed(c,a['buttons/play-base'],b,surface);
-  const [x,y]=mid(b);ink(c,state.level,x,y,l.u*.105,b[2]*.76,'#fff9df','#215e08');
+ const hit=l.play,art=a['actions/stone-level'],b=ledgeFit(art,hit);
+ press(c,state,'play',hit,()=>{
+  contactShadow(c,b,.94,surface);shadowed(c,art,b,surface);
+  const x=b[0]+b[2]/2,y=b[1]+b[3]*.48;
+  // Keep the numeric level independently rendered and centered in the
+  // recessed plaque; the image contains no static number or lettering.
+  ink(c,state.level,x,y,l.u*.105,b[2]*.70,'#fff4cf','#7e370b');
  });
 }
 function paintDock(c,a,l,state){
@@ -197,7 +207,7 @@ export async function createAdventureCraftedHome(canvas,world){
  // The rounded game typeface is already bundled; repaint when WebKit finishes
  // loading it, without blocking the first home-screen frame.
  if(document.fonts?.load){
-  document.fonts.load('900 20px "Makar Sapphire Soft"','Главная Задания События 0123456789').then(()=>{if(!disposed)dirty=true;}).catch(()=>{});
+  document.fonts.load('900 20px "Makar Sapphire Soft"','Главная Остров 0123456789').then(()=>{if(!disposed)dirty=true;}).catch(()=>{});
  }
  // Only current chapter and chosen appearance are decoded. Other portraits
  // are loaded by the chooser when it opens, not with the game.
@@ -228,7 +238,7 @@ export async function createAdventureCraftedHome(canvas,world){
    const badgeGradient=ctx.createLinearGradient(0,b[1],0,b[1]+b[3]);badgeGradient.addColorStop(0,'rgba(8,92,96,.88)');badgeGradient.addColorStop(1,'rgba(2,45,54,.93)');ctx.fillStyle=badgeGradient;ctx.fill();
    contain(ctx,assets['icons/puzzle'],inset(b,.07,.12,.25,.76));
    ink(ctx,(state.regions?.length||0)+'/'+scenePieceCount(state.chapter),b[0]+b[2]*.63,b[1]+b[3]/2,l.u*.027,b[2]*.61);
-   const surface=world==='ice'?'ice':'rock';paintAction(ctx,assets,l,state,'tasks','Задания',surface);paintAction(ctx,assets,l,state,'events','События',surface);paintPlay(ctx,assets,l,state,surface);paintDock(ctx,assets,l,state);
+   const surface=world==='ice'?'ice':'rock';paintAction(ctx,assets,l,state,'tasks',surface);paintAction(ctx,assets,l,state,'events',surface);paintPlay(ctx,assets,l,state,surface);paintDock(ctx,assets,l,state);
   }
   last=key;dirty=false;return true;
  }

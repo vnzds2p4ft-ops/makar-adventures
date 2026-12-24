@@ -1,0 +1,17 @@
+[
+  {
+    "name": "stone-tasks",
+    "bytes": 42746,
+    "sha256": "3fe34f41cba7d2b8c20b2e92453f2f9693135a713adac97caf5d564b86289725"
+  },
+  {
+    "name": "stone-events",
+    "bytes": 36878,
+    "sha256": "7f89181f244f81be84273b829cf0ea92caf2f45b2ff131592d8888169194371d"
+  },
+  {
+    "name": "stone-level",
+    "bytes": 41812,
+    "sha256": "79072b2839f14b3d6875084d0878ef8923d6f50efc15d4dc952d6d916af7488b"
+  }
+]

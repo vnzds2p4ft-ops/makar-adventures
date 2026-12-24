@@ -28,6 +28,17 @@ try {
  execFileSync('unzip',['-oq',archive,'-d',out]);
  for(const f of manifest.files)if(digest(fs.readFileSync(path.join(out,f.name)))!==f.sha256)throw Error('Home V3 asset corrupt '+f.name);
 }finally{fs.rmSync(tmp,{recursive:true,force:true});}
+// Original universal sandstone controls: keep the small independently
+// replaceable assets separate from the larger six-world archive.
+const actionManifest=JSON.parse(source('stone-actions.json'));
+const actionNames=new Set(['stone-tasks','stone-events','stone-level']);
+if(actionManifest.length!==actionNames.size||actionManifest.some(f=>!actionNames.delete(f.name)))throw Error('Invalid stone actions manifest');
+const actionOut=path.join(out,'assets/actions');fs.mkdirSync(actionOut,{recursive:true});
+for(const f of actionManifest){
+ const data=Buffer.from(source(f.name+'.b64').trim(),'base64');
+ if(data.length!==f.bytes||digest(data)!==f.sha256||data.toString('ascii',0,4)!=='RIFF'||data.toString('ascii',8,12)!=='WEBP')throw Error('Stone action integrity: '+f.name);
+ fs.writeFileSync(path.join(actionOut,f.name+'.webp'),data);
+}
 // V3.4: fix transient standalone WebKit width/height drift before the Pixi
 // host allocates its canvas. Keep the existing event-driven resize watcher.
 const viewportFile=path.join(root,'src/utils/AtlantisViewport.mjs');
