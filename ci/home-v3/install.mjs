@@ -94,15 +94,12 @@ patch(profileTest,"54 cosmetic combinations","36 cosmetic combinations");
 patch(profileTest,"15 assets","12 assets");
 // Preserve the release flag, previous renderer, first-win puzzle receipts and
 // all existing dispatch handlers. Shared dock changes visual layers only.
-const dock='public/shared-dock.js';
-patch(dock,'  if(crafted){\n   art.src=', '  if(crafted&&nav.v3SetActive){nav.v3SetActive(i);}\n  else if(crafted){\n   art.src=');
-patch(dock,`  document.body.append(nav);
- }
- function create(){`,`  document.body.append(nav);
-  installV3Dock(inner);
- }
- ${source('dock-skin.js')}
- function create(){`);
+const dock=path.join(root,'public/shared-dock.js'),dockSource=fs.readFileSync(dock,'utf8');
+const dockMarker='/* HOME_V3_DOM_DOCK_SKIN */';
+// The shared dock is also patched by later gameplay/archive installers.
+// Append a DOM-only skin instead of depending on their internal anchors.
+if(!dockSource.includes(dockMarker))
+ fs.writeFileSync(dock,dockSource+'\n'+dockMarker+'\n'+source('dock-skin.js')+'\n');
 const test=path.join(root,'scripts/home-v3-regression.mjs');fs.copyFileSync(path.join(here,'source','home-v3-regression.mjs'),test);
 const pkg=path.join(root,'package.json'),p=fs.readFileSync(pkg,'utf8'),cmd='node scripts/home-v3-regression.mjs && ';
 if(!JSON.parse(p).scripts.prebuild.includes(cmd)){
