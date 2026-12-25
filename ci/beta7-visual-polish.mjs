@@ -791,3 +791,6 @@ await import('./sapphire-popups/install.mjs');
 
 /* Production obstacle progression: independent level introductions, mixed fields, first-time tutorials. */
 await import('./obstacle-campaign/install.mjs');
+
+/* Phoenix V80: two original 96-view game atlases, preserve existing mechanics. */
+await import('./phoenix-v80/install.mjs');
