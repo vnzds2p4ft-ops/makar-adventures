@@ -1,4 +1,4 @@
-// Sapphire launch v5: unified app icon, native launch and live loading illustrations.
+// Sapphire launch v6: unified app icon, native launch and live loading illustrations.
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
@@ -9,8 +9,8 @@ function write(f,s){fs.writeFileSync(path.join(root,f),s);}
 function replace(s,a,b,label){assert.equal(s.split(a).length,2,'Launch anchor: '+label);return s.replace(a,()=>b);}
 
 // Visual Harmony: read verified chunks of the approved character art.
-const artCounts={"makar-icon-1024.png":8,"makar-icon-180.png":1,"makar-icon-192.png":1,"makar-icon-32.png":1,"makar-icon-512.png":3,"native.png":19,"splash.webp":2};
-const artHashes={"makar-icon-1024.png":"0a7edf175b5314791ffb8e0bc9350ae5b10bc7cb1b85f0edccc1d4879f28daeb","makar-icon-180.png":"8b0fd3e58d762c53dba986833cd5fa8fcd2031c933c9594db08a9867e61e599c","makar-icon-192.png":"14976d25e3d362805d1a54e150627c7989a0b513ea4b218e7d37669fde60f3cb","makar-icon-32.png":"0102f04ef93d8c9dde9e80e5b9dcd39fb00efe3732e0071abce428b90021e610","makar-icon-512.png":"3226a11a7ef9f83952e9f478e9ffbfdcf6d323c6336133d3142fb355f6a5714e","native.png":"8f8519297bbfe98d67f9e7f071144aa13b412ddb9eeae32e78d687e388a1190b","splash.webp":"3eea485d1c1a7d4ae07815eb6c86f0467f40c52dabd14f2699b598b1bdd584f4"};
+const artCounts={"makar-icon-1024.png":8,"makar-icon-180.png":1,"makar-icon-192.png":1,"makar-icon-32.png":1,"makar-icon-512.png":3,"native.png":18,"splash.webp":2};
+const artHashes={"makar-icon-1024.png":"dc073a969dc8f1238c25b784290189024b26c29f19e79f7429e5fdf63bfb924b","makar-icon-180.png":"d4274fbdc5328d36a0a68d9e8af89fb462e98255868b33e3541c7dc86c3442d6","makar-icon-192.png":"a7b8c815071b5113d43f4184cb52e43167096a37aa7a8866fe51f8fb31d53e08","makar-icon-32.png":"039efef2cdda960be17db8935672bf81e774f1afff16dc5d71a50e8282228151","makar-icon-512.png":"085c7d3c38375fb1ea7ebdf6cb4c9259dd37510e065d3ac376de7aa5a4a65caf","native.png":"7a0e1d22914406195228814d35e4d0dce1b16a9aa84898bb056adb05dcaadee5","splash.webp":"fbfe55d8f29c89245c2d7ec88a23b3a2953d400c01c146445c626dc7d15e2939"};
 function readArt(name){
  const parts=Array.from({length:artCounts[name]},(_,i)=>fs.readFileSync(path.join(art,name+'.'+String(i).padStart(2,'0'))));
  const bytes=Buffer.concat(parts);
@@ -34,11 +34,11 @@ const native=readArt('native.png');
 assert.equal(native.readUInt32BE(16),1170);assert.equal(native.readUInt32BE(20),2532);
 fs.writeFileSync(path.join(launchDir,'splash-1170x2532.png'),native);
 const css=`
-/* Sapphire launch V5: all artwork is composed at the native portrait ratio;
+/* Sapphire launch V6: all artwork is composed at the native portrait ratio;
    the shared logo sits below the status-bar zone. One background only. */
 #startup-loading {
  position:fixed;inset:0;z-index:900;overflow:hidden;
- background:#19334f url('./launch-v3/splash.webp?v=5') center center/cover no-repeat;
+ background:#19334f url('./launch-v3/splash.webp?v=6') center center/cover no-repeat;
  color:#fff6e5;text-align:center;font-family:system-ui,sans-serif;
 }
 :is(#startup-loading,#makar-launch-cover) .launch-progress {
@@ -104,20 +104,20 @@ if(hasGolden){
     // Golden Launch 2 exists above the legacy #startup-loading overlay in the live branch.
     html=replace(html,'<div id="makar-launch-recovery"',progress+'<div id="makar-launch-recovery"','primary progress');
     // Apply the new art to both the immediate HTML background and the overlay.
-    html=html.replaceAll('makar-launch-2/loading.webp','launch-v3/splash.webp?v=5')
-             .replaceAll('makar-launch-2/loading-1170x2532.png','launch-v3/splash-1170x2532.png?v=5')
+    html=html.replaceAll('makar-launch-2/loading.webp','launch-v3/splash.webp?v=6')
+             .replaceAll('makar-launch-2/loading-1170x2532.png','launch-v3/splash-1170x2532.png?v=6')
              .replaceAll('#dfa050 url','#19334f url');
     assert.ok(!html.includes('makar-launch-2/loading'),'no legacy launch art');
 }
-const preload=html.includes('href="./launch-v3/splash.webp?v=5"')?'':'    <link rel="preload" href="./launch-v3/splash.webp?v=5" as="image" />\n';
+const preload=html.includes('href="./launch-v3/splash.webp?v=6"')?'':'    <link rel="preload" href="./launch-v3/splash.webp?v=6" as="image" />\n';
 html=replace(html,'    <style>',preload+'    <style>'+css,'inline splash CSS');
 html=html.replace('content="#4c0b92"','content="#19334f"');
-html=html.replace('href="./manifest.webmanifest"','href="./manifest.webmanifest?v=5"');
+html=html.replace('href="./manifest.webmanifest"','href="./manifest.webmanifest?v=6"');
 for(const f of ['index.html','public/campaign.html','public/story.html','public/editor.html']){
  let s=f==='index.html'?html:read(f);
  s=s.replace(/<link\b[^>]*\brel=["'](?:apple-touch-icon(?:-precomposed)?|(?:shortcut )?icon)["'][^>]*>/gi,'');
  assert.ok(s.includes('</head>'),'html head: '+f);
- s=s.replace('</head>','<link rel="icon" type="image/png" sizes="32x32" href="./app-icons/makar-icon-32.png?v=5"><link rel="apple-touch-icon" sizes="180x180" href="./app-icons/makar-icon-180.png?v=5"></head>');
+ s=s.replace('</head>','<link rel="icon" type="image/png" sizes="32x32" href="./app-icons/makar-icon-32.png?v=6"><link rel="apple-touch-icon" sizes="180x180" href="./app-icons/makar-icon-180.png?v=6"></head>');
  write(f,s);
 }
 const manifest=JSON.parse(read('public/manifest.webmanifest'));
@@ -147,6 +147,6 @@ write('scripts/premium649-regression.mjs',iconTest);
 let audit=read('scripts/build-audit.mjs');
 audit=replace(audit,"'premium-gameplay/loading.png','manifest.webmanifest'","'premium-gameplay/loading.png','launch-v3/splash.webp','launch-v3/splash-1170x2532.png','manifest.webmanifest'",'output audit');
 write('scripts/build-audit.mjs',audit);
-console.log('Sapphire launch V5: new icon, shared logo, two full-bleed scenes and live loading milestones.');
+console.log('Sapphire launch V6: new icon, shared logo, two full-bleed scenes and live loading milestones.');
 
 
