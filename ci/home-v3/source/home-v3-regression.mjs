@@ -2,48 +2,40 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {resolveAtlantisViewport} from '../src/utils/AtlantisViewport.mjs';
-import {layout,WORLDS,TABS,LABELS,worldFile,toggleParts,DOCK_BAR_RATIO,DOCK_LENS_RATIO,DOCK_STOPS,SWITCH_OPACITY} from '../public/adventure-crafted/home-v3/layout.mjs';
+import {layout,WORLDS,TABS,LABELS,worldFile,toggleParts,DOCK_BAR_RATIO,DOCK_LENS_RATIO,DOCK_STOPS,SWITCH_OPACITY,FOREGROUND_SCALE} from '../public/adventure-crafted/home-v3/layout.mjs';
 import {AVATARS,BANNERS,cleanAppearance,readAppearance,PROFILE_KEY} from '../public/adventure-crafted/home-v3/appearance.mjs';
-import {createHomeSandLayer,paintHomePuzzle,paintHomeForeground} from '../public/adventure-crafted/home-v3/runtime.mjs';
-import {prepareAdventureCraftedScene,scenePuzzleGeometry,scenePieceCount,scenePieceOrder,sceneLockedSeams} from '../public/adventure-crafted/scene/scene.mjs';
-// Compare the new independent texture against the former AC.03.2 texture
-// on a deterministic mock canvas; no additional native graphics dependency.
-function sandFixture(w,h){
- const pixels=new Uint8ClampedArray(w*h*4);
- for(let i=0;i<pixels.length;i+=4){pixels[i]=65;pixels[i+1]=147;pixels[i+2]=224;pixels[i+3]=255;}
- const image={data:pixels};const c={drawImage(){},getImageData(){return image;},putImageData(next){assert.equal(next,image)}};
- return {width:w,height:h,getContext(){return c;},pixels};
-}
-const oldSand=prepareAdventureCraftedScene({world:'safari',images:{landscape:{}}},sandFixture);
-for(const chapter of [1,3,6]){
- const [,,w,h]=scenePuzzleGeometry(chapter).box,restored=createHomeSandLayer({},[0,0,941,1672],chapter,sandFixture);
- assert.equal(restored.width,w);assert.equal(restored.height,h);
- assert.deepEqual(Buffer.from(restored.pixels),Buffer.from(oldSand.sandForChapter(chapter).pixels));
- assert.equal(restored.pixels[3],0);
- const p=(Math.floor(h/2)*w+Math.floor(w/2))*4;
- assert.equal(restored.pixels[p+3],255);
- assert(restored.pixels[p]>restored.pixels[p+2],'missing region must be sand, not blue');
-}
-// The restored grid must use only canonical missing-piece boundaries.
-// For every world and several progress states, compare the full stroke path,
-// not just the color. No acquired-piece outline or extra rectangular frame.
+import {paintHomePuzzle,paintHomeForeground,HOME_PUZZLE_VEIL,HOME_PUZZLE_SEAM} from '../public/adventure-crafted/home-v3/runtime.mjs';
+import {scenePieceCount,scenePieceOrder} from '../public/adventure-crafted/scene/scene.mjs';
+import {homePuzzleGeometry,homePiecePath,homeLockedSeams,captureHomePiece} from '../public/adventure-crafted/home-v3/home-puzzle.mjs';
+// Every locked piece uses the same path as its real-colour reward capture.
+// No warm sand texture or extra contour remains, and completed pieces are
+// drawn untouched by the overlay. Uniform columns restore the classic grid.
 function pathRecorder(){
- let path=[],clips=0,draws=0,depth=0;const strokes=[];
- const c={save(){depth++},restore(){depth--},scale(){},beginPath(){path=[]},moveTo(...a){path.push(['M',...a])},lineTo(...a){path.push(['L',...a])},bezierCurveTo(...a){path.push(['C',...a])},closePath(){path.push(['Z'])},clip(){clips++},drawImage(){draws++},stroke(){strokes.push({path:path.slice(),width:this.lineWidth,color:this.strokeStyle})}};
- return {c,strokes,get path(){return path},get clips(){return clips},get draws(){return draws},get depth(){return depth}};
+ let path=[],depth=0;const fills=[],strokes=[],clips=[],draws=[];
+ const c={save(){depth++},restore(){depth--},scale(){},translate(){},beginPath(){path=[]},moveTo(...a){path.push(['M',...a])},lineTo(...a){path.push(['L',...a])},bezierCurveTo(...a){path.push(['C',...a])},closePath(){path.push(['Z'])},clip(){clips.push(path.slice())},drawImage(...a){draws.push(a)},fill(){fills.push({path:path.slice(),color:this.fillStyle})},stroke(){strokes.push({path:path.slice(),width:this.lineWidth,color:this.strokeStyle})}};
+ return {c,strokes,fills,clips,draws,get path(){return path},get depth(){return depth}};
 }
 for(const chapter of [1,2,3,4,5,6]){
- const total=scenePieceCount(chapter),order=scenePieceOrder(chapter);
+ const total=scenePieceCount(chapter),order=scenePieceOrder(chapter),g=homePuzzleGeometry(chapter);
+ assert.equal(g.rows*5,total);assert.equal(g.box[2],673);assert.equal(g.box[3],836);
+ for(let col=0;col<5;col++)assert(Math.abs(g.columns[col+1]-g.columns[col]-g.box[2]/5)<.00001);
  for(const count of [0,1,16,total-1,total]){
-  const regions=order.slice(0,count),expected=pathRecorder(),actual=pathRecorder();
-  sceneLockedSeams(expected.c,chapter,new Set(regions));
-  paintHomePuzzle(actual.c,{w:941,h:1672},{chapter,regions},{});
-  assert.equal(actual.clips,count===total?0:1);
-  assert.equal(actual.draws,count===total?0:1);
-  assert.equal(actual.depth,0);
-  if(count===total){assert.equal(actual.strokes.length,0);continue}
-  assert.deepEqual(actual.strokes,[{path:expected.path,width:3.1,color:'rgba(49,34,22,.66)'},{path:expected.path,width:1.1,color:'rgba(255,230,177,.68)'}]);
+  const regions=order.slice(0,count),open=new Set(regions),expected=pathRecorder(),actual=pathRecorder(),missing=pathRecorder();
+  homeLockedSeams(expected.c,chapter,open);
+  for(let id=0;id<total;id++)if(!open.has(id))homePiecePath(missing.c,id,chapter);
+  paintHomePuzzle(actual.c,{w:941,h:1672},{chapter,regions});
+  assert.equal(actual.depth,0);assert.equal(actual.draws.length,0);assert.equal(actual.clips.length,0);
+  if(count===total){assert.equal(actual.fills.length,0);assert.equal(actual.strokes.length,0);continue;}
+  assert.deepEqual(actual.fills,[{path:missing.path,color:HOME_PUZZLE_VEIL}]);
+  assert.deepEqual(actual.strokes,[{path:expected.path,width:2,color:HOME_PUZZLE_SEAM}]);
   assert.deepEqual(regions,order.slice(0,count));
+ }
+ for(let id=0;id<total;id++){
+  const actual=pathRecorder(),expected=pathRecorder(),bg={},map=[0,0,941,1672];
+  homePiecePath(expected.c,id,chapter);
+  const captured=captureHomePiece(bg,map,id,chapter,(w,h)=>({width:w,height:h,getContext:()=>actual.c}));
+  assert.deepEqual(actual.clips,[expected.path]);assert.deepEqual(actual.draws,[[bg,...map]]);
+  assert(captured.width>0&&captured.height>0&&actual.depth===0);
  }
 }
 const root='public/adventure-crafted/home-v3/assets/';
@@ -55,15 +47,17 @@ const cases=[[320,568,{}],[375,667,{}],[390,844,{top:47,bottom:34}],[393,852,{to
 function overlaps(a,b){return a[0]+a[2]>b[0]+.01&&b[0]+b[2]>a[0]+.01&&a[1]+a[3]>b[1]+.01&&b[1]+b[3]>a[1]+.01;}
 for(const [w,h,safe] of cases){
  const l=layout(w,h,safe);
- // Only the lower rock band is scaled; upper art and all hit positions stay put.
+ // Uniformly shrink the foreground and ledge controls while extending
+ // only the lowest 10% of rock to maintain the full-bleed bottom.
  const fgImg={width:1137,height:1383},fgDraws=[];
  paintHomeForeground({drawImage:(...a)=>fgDraws.push(a)},fgImg,l);
- assert.equal(fgDraws.length,2);
+ assert.equal(fgDraws.length,25);
  const [fx,fy,fw,fh]=l.fg,cut=Math.floor(fgImg.height*.90),top=fh*cut/fgImg.height;
  assert.deepEqual(fgDraws[0],[fgImg,0,0,1137,cut,fx,fy,fw,top]);
- assert.deepEqual(fgDraws[1],[fgImg,0,cut,1137,1383-cut,fx,fy+top,fw,fh-top+l.u*.12]);
- assert(fgDraws[1][6]+fgDraws[1][8]>=l.barY+l.u*.23);
-
+ assert(Math.abs(fw-l.u*1.23*FOREGROUND_SCALE)<.001);
+ const last=fgDraws.at(-1);assert(Math.abs(last[7]-l.u*1.23)<.001);
+ assert(last[6]+last[8]>=l.barY+l.u*.24);
+ for(const action of ['tasks','events','play'])assert(l[action][1]+l[action][3]<=fy+top+.01);
  assert.equal(l.tabs.length,5);assert.equal(SWITCH_OPACITY,.40);assert(!l.hits.some(h=>h.name==='chapter'),'removed progress badge must not keep an invisible hit box');assert.equal(new Set(l.hits.map(x=>x.name)).size,l.hits.length);
  for(const {name,box:[x,y,bw,bh]} of l.hits){
   assert(x>=0&&y>=0&&x+bw<=w+.01&&y+bh<=h+.01,name+' outside viewport');
@@ -72,8 +66,8 @@ for(const [w,h,safe] of cases){
  for(let i=0;i<l.hits.length;i++)for(let j=i+1;j<l.hits.length;j++)assert(!overlaps(l.hits[i].box,l.hits[j].box),l.hits[i].name+' overlaps '+l.hits[j].name);
  assert(l.hud[1]>= (safe.top||0));assert(l.usableBottom<=h-(safe.bottom||0)+.01);
  assert(l.play[1]+l.play[3]<=l.lens[1]);
- assert(Math.abs(l.tasks[3]-l.u*.215)<.001&&Math.abs(l.events[3]-l.u*.215)<.001);
- assert(Math.abs(l.play[3]-l.u*.219)<.001);
+ assert(Math.abs(l.tasks[3]-l.u*.215*FOREGROUND_SCALE)<.001&&Math.abs(l.events[3]-l.u*.215*FOREGROUND_SCALE)<.001);
+ assert(Math.abs(l.play[3]-l.u*.219*FOREGROUND_SCALE)<.001);
  // Home and the shared DOM dock are physical-bottom aligned, without
  // stretching their images to account for the iOS home-indicator inset.
  assert(Math.abs(l.bar[3]-l.u*DOCK_BAR_RATIO)<.001);
@@ -172,12 +166,11 @@ assert(runtime.includes('function gradeArt')&&runtime.includes('c.putImageData(p
 assert(playDraw.includes("a['actions/stone-level']")&&playDraw.includes('groundedStone(c,art,b,surface)')&&runtime.includes('matteShell(c,b,u*.037)'));
 const actionDraw=runtime.slice(runtime.indexOf('function paintAction'),runtime.indexOf('function paintPlay'));
 assert(actionDraw.includes("a['actions/stone-'+name]")&&actionDraw.includes('ledgeFit(art,hit)')&&!actionDraw.includes('ink(c,')&&!actionDraw.includes('side-base'));
-assert(runtime.includes('for(const art of graded){art.width=1;art.height=1;}')&&runtime.includes('images:{landscape:bg}'));
+assert(runtime.includes('for(const art of graded){art.width=1;art.height=1;}')&&runtime.includes('captureHomePiece(bg,mapping,id,state.chapter,'));
 assert(runtime.includes('Math.sqrt(3200000/(w*h))')&&runtime.includes("imageSmoothingQuality='high'"));
-assert(runtime.includes('createHomeSandLayer(bg,mapping,chapter)')&&runtime.includes('c.drawImage(sand,...scenePuzzleGeometry(chapter).box)'));
-assert(runtime.includes('.15*r+.85*Math.min(255,.66*l+105)')&&runtime.includes('.15*b+.85*Math.min(255,.66*l+53)'));
-assert(runtime.includes('landscapeMapping(bg,l)')&&runtime.includes('rect:mapping')&&runtime.includes('releaseSand();for(const art of graded)'));
-assert(runtime.includes('rgba(49,34,22,.66)')&&runtime.includes('sceneLockedSeams(c,chapter,open)'));
+assert(!runtime.includes('createHomeSandLayer')&&!runtime.includes('releaseSand()'));
+assert(runtime.includes('HOME_PUZZLE_VEIL')&&runtime.includes('HOME_PUZZLE_SEAM')&&runtime.includes('homeLockedSeams(c,chapter,open)'));
+assert(runtime.includes('landscapeMapping(bg,l)')&&runtime.includes('homePuzzleGeometry(state.chapter).box'));
 assert(!runtime.includes('rgba(255,239,180,.75)'));
 assert(runtime.includes('acquireV3HomeDock?.()')&&runtime.includes('if(externalDock)return;')&&runtime.includes('releaseDock?.()'));
 assert(dock.includes('controller.acquireV3HomeDock')&&dock.includes('visible||sharedHome')&&dock.includes('transition:transform .28s')&&dock.includes('translate3d(var(--v3-lens-x'));
@@ -189,6 +182,6 @@ assert(dock.includes('.v3-lens-plate')&&dock.includes('#527da2')&&dock.includes(
 assert(fs.readFileSync('public/golden-home-polish.css','utf8').includes('#19334f!important'));
 assert(dock.includes('nav.insertBefore(bar,inner)')&&dock.includes('border-radius:0!important'));
 for(const [,color] of DOCK_STOPS)assert(dock.includes(color),color+' dock colour drift');
-console.log('Home V3 PASS — 7 viewport/safe-area cases, full-bleed rectangular dock, inset-matched portraits, separated counters, foreground overlaps dock, 40% translucent switch chrome, no progress badge or ghost hit, matched thin-rim blue dock, centred number-only sandstone play button, separate hits, six world pairs, 36 saved appearance combinations, real action/puzzle hooks, 30 locked-only seam states, 20 directed transitions on one shared lens.');
+console.log('Home V3 PASS — 7 viewport/safe-area cases, full-bleed rectangular dock, inset-matched portraits, separated counters, foreground overlaps dock, 40% translucent switch chrome, no progress badge or ghost hit, matched thin-rim blue dock, centred number-only sandstone play button, separate hits, six world pairs, 36 saved appearance combinations, real action/puzzle hooks, 30 translucent puzzle states and all 170 matching piece captures, 20 directed transitions on one shared lens.');
 
 

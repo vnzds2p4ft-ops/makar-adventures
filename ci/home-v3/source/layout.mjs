@@ -4,6 +4,7 @@ export const WORLDS=Object.freeze(['atlantis','jungle','safari','dinosaurs','egy
 export const TABS=Object.freeze(['map','rating','home','team','shop']);
 export const LABELS=Object.freeze(['Карта','Рейтинг','Главная','Команда','Магазин']);
 export const DOCK_BAR_RATIO=.185,DOCK_LENS_RATIO=.238,SWITCH_OPACITY=.40;
+export const FOREGROUND_SCALE=.85;
 // Colours matched to the original flat panel, with no transparent margins.
 export const DOCK_STOPS=Object.freeze([[0,'#4d779a'],[.023,'#7797b1'],[.052,'#52789c'],[.095,'#3c6187'],[.18,'#345a82'],[.56,'#284b71'],[.90,'#203d60'],[1,'#19334f']]);
 export const worldFile=world=>String(WORLDS.indexOf(world)+1).padStart(2,'0')+'-'+world;
@@ -26,14 +27,16 @@ export function layout(w,h,safe={}){
  // Dock artwork is full bleed, anchored to the physical screen bottom.
  // Foreground art runs slightly behind it, including its transparent fringe.
  const usableBottom=h-bottom,dockBottom=h,barH=u*DOCK_BAR_RATIO,lensH=u*DOCK_LENS_RATIO,barY=dockBottom-barH,lensY=dockBottom-lensH;
- const foregroundW=u*1.23,foregroundH=foregroundW*1383/1137,fgY=barY+u*.115-foregroundH;
- const fg=r(-.115,fgY,1.23,foregroundH);
- // Grow the sandstone objects upward from their existing ledge contacts.
- // Their visual rectangles and hit targets share the same new bounds.
- const sideH=.215*u,playH=.219*u;
- const playY=Math.min(fgY+foregroundH*.82+.197*u/2-playH,lensY-playH-u*.025);
- const sideY=Math.min(fgY+foregroundH*.652+.195*u/2-sideH,playY-sideH-u*.011);
- const tasks=r(.066,sideY,.222,sideH),events=r(.712,sideY,.222,sideH),play=r(.243,playY,.514,playH);
+ // Scale the entire hero/ledge group around the top of the flat dock.
+ // Its contact points and hit rectangles move with the artwork.
+ const groupU=u*FOREGROUND_SCALE,foregroundW=groupU*1.23,foregroundH=foregroundW*1383/1137;
+ const fgY=barY+groupU*.115-foregroundH;
+ const fg=[x+(u-foregroundW)/2,fgY,foregroundW,foregroundH];
+ const groupR=(px,py,pw,ph)=>[x+u*.5+(px-.5)*groupU,py,pw*groupU,ph];
+ const sideH=.215*groupU,playH=.219*groupU;
+ const playY=Math.min(fgY+foregroundH*.82+.197*groupU/2-playH,lensY-playH-u*.012);
+ const sideY=Math.min(fgY+foregroundH*.652+.195*groupU/2-sideH,playY-sideH-groupU*.011);
+ const tasks=groupR(.066,sideY,.222,sideH),events=groupR(.712,sideY,.222,sideH),play=groupR(.243,playY,.514,playH);
  // Map the actual 721x197 HUD artwork's inner openings and dividers.
  const hudSlot=(sx,sy,sw,sh)=>[hud[0]+hud[2]*sx/721,hud[1]+hud[3]*sy/197,hud[2]*sw/721,hud[3]*sh/197];
  const avatar=hudSlot(43.5,44.5,101,108);

@@ -1,7 +1,8 @@
 // V3 Home: approved independently generated art and real game state.
 // The original scene module still owns puzzle paths, order and capture math.
-import {scenePiecePath,sceneLockedSeams,scenePieceCount,captureScenePiece,scenePuzzleGeometry} from '../scene/scene.mjs';
-import {WORLDS,TABS,LABELS,worldFile,coverRect,layout,toggleParts,DOCK_STOPS,SWITCH_OPACITY} from './layout.mjs';
+import {scenePieceCount} from '../scene/scene.mjs';
+import {homePuzzleGeometry,homePiecePath,homeLockedSeams,captureHomePiece} from './home-puzzle.mjs';
+import {WORLDS,TABS,LABELS,worldFile,coverRect,layout,toggleParts,DOCK_STOPS,SWITCH_OPACITY,FOREGROUND_SCALE} from './layout.mjs';
 import {readAppearance,cleanAppearance,appearanceUrl} from './appearance.mjs';
 const REF_W=941,REF_H=1672;
 const fixed=['actions/stone-tasks','actions/stone-events','actions/stone-level','buttons/play-base','icons/coin','icons/heart','icons/settings','icons/puzzle','icons/island','icons/map','icons/ranking','icons/home','icons/team','icons/shop'];
@@ -10,16 +11,21 @@ const image=url=>new Promise((resolve,reject)=>{const im=new Image();im.onload=(
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const rect=(x,y,w,h)=>[x,y,w,h];
 function draw(c,img,b){if(img)c.drawImage(img,...b);}
-// The bottom alpha fringe of the chapter foreground must be hidden behind
-// the flat navigation bar even when iOS reports a shorter canvas viewport.
-// Keep Makar, Buddy and all three ledge contacts at their original scale;
-// extend only the lowest rock band, well below the level button.
+// The compact hero and all three ledges retain one aspect ratio. Only the
+// low rock plinth (below the controls) widens and extends into the flat dock,
+// so the old iPhone bottom seam cannot reappear.
 export function paintHomeForeground(c,img,l){
  if(!img)return;
  const [x,y,w,h]=l.fg,iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;
- const split=Math.floor(ih*.90),top=h*split/ih,extra=l.u*.12;
+ const split=Math.floor(ih*.90),top=h*split/ih,tail=ih-split,tailH=h-top+l.u*.15;
  c.drawImage(img,0,0,iw,split,x,y,w,top);
- c.drawImage(img,0,split,iw,ih-split,x,y+top,w,h-top+extra);
+ const strips=24,center=x+w/2;
+ for(let i=0;i<strips;i++){
+  const t=i/(strips-1),p=Math.min(1,t*2.2),ease=p*p*(3-2*p),bw=w+(l.u*1.23-w)*ease;
+  // Fractional overlap avoids raster gaps between neighbouring strips.
+  const a=Math.max(0,i*tail/strips-.5),b=Math.min(tail,(i+1)*tail/strips+.5);
+  c.drawImage(img,0,split+a,iw,b-a,center-bw/2,y+top+a*tailH/tail,bw,(b-a)*tailH/tail);
+ }
 }
 function contain(c,img,[x,y,w,h]){
  if(!img)return;const s=Math.min(w/img.width,h/img.height);draw(c,img,[x+(w-img.width*s)/2,y+(h-img.height*s)/2,img.width*s,img.height*s]);
@@ -171,57 +177,25 @@ const inset=(b,x,y,w,h)=>[b[0]+b[2]*x,b[1]+b[3]*y,b[2]*w,b[3]*h];
 function press(c,state,name,b,fn){
  c.save();if(state.pressed===name){const [x,y]=mid(b);c.translate(x,y);c.scale(.97,.97);c.translate(-x,-y);}fn();c.restore();
 }
-// Use one mapping for the visible picture, the separate sand image and every
-// individual cropped puzzle piece. It compensates for the cover crop on an
-// iPhone and therefore remains exact across the new background aspect ratios.
+// Exact cover mapping for the live landscape and its earned-piece flights.
 function landscapeMapping(bg,l){
  const [x,y,w,h]=coverRect(bg.width,bg.height,l.w,l.h),sx=l.w/REF_W,sy=l.h/REF_H;
  return [x/sx,y/sy,w/sx,h/sy];
 }
-// Restored original AC.03.2 sand treatment: a cached, predominantly sand
-// coloured rendition of the real landscape, with the former matte texture
-// and feathered perimeter. This is a separate image surface, not a tint
-// applied over the vivid landscape. Its pixels use the original sand curve.
-export function createHomeSandLayer(bg,mapping,chapter,makeCanvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h})){
- const [x,y,w,h]=scenePuzzleGeometry(chapter).box,canvas=makeCanvas(w,h),c=canvas.getContext('2d',{willReadFrequently:true});
- c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
- try{
-  c.drawImage(bg,mapping[0]-x,mapping[1]-y,mapping[2],mapping[3]);
-  const paint=c.getImageData(0,0,w,h),data=paint.data;
-  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
-   const p=(j*w+i)*4,r=data[p],g=data[p+1],b=data[p+2],l=.2126*r+.7152*g+.0722*b;
-   data[p]=Math.round(.15*r+.85*Math.min(255,.66*l+105));
-   data[p+1]=Math.round(.15*g+.85*Math.min(255,.66*l+85));
-   data[p+2]=Math.round(.15*b+.85*Math.min(255,.66*l+53));
-   const v=Math.min(1,i/27,(w-1-i)/27,j/20,(h-1-j)/20);
-   data[p+3]=Math.round(data[p+3]*v*v*(3-2*v));
-  }
-  c.putImageData(paint,0,0);
- }catch{
-  // An unavailable pixel readback must still show sand, never a translucent
-  // full-colour 'missing' piece. Same-origin game artwork normally uses the
-  // original texture path above.
-  c.clearRect(0,0,w,h);const tint=c.createLinearGradient(0,0,0,h);
-  tint.addColorStop(0,'#ead4a6');tint.addColorStop(1,'#c4a36c');c.fillStyle=tint;c.fillRect(0,0,w,h);
- }
- return canvas;
-}
-export function paintHomePuzzle(c,l,state,sand){
+// Classic Home puzzle: a quiet translucent veil over the real picture,
+// with a single thin shadow line. Unlocked fragments are completely clear.
+// No per-world sand texture, colour readback or second outline.
+export const HOME_PUZZLE_VEIL='rgba(200,211,213,.26)';
+export const HOME_PUZZLE_SEAM='rgba(29,61,74,.26)';
+export function paintHomePuzzle(c,l,state){
  const chapter=state.chapter,total=scenePieceCount(chapter);
  const open=new Set((state.regions||[]).filter(id=>Number.isInteger(id)&&id>=0&&id<total));
- if(open.size>=total||!sand)return;
+ if(open.size>=total)return;
  c.save();c.scale(l.w/REF_W,l.h/REF_H);
- // Draw the separate sand image ONLY through the actual missing-piece paths.
- // Acquired pieces retain the original full-colour background underneath.
- c.save();c.beginPath();for(let i=0;i<total;i++)if(!open.has(i))scenePiecePath(c,i,chapter);
- c.clip();c.drawImage(sand,...scenePuzzleGeometry(chapter).box);c.restore();
- c.save();c.beginPath();sceneLockedSeams(c,chapter,open);c.lineCap='round';c.lineJoin='round';
- // Restore the pre-V3.8 bronze seams: draw only the edges bordering a
- // missing piece. Never outline an acquired piece independently, because
- // doing so leaves a bright grid across the already restored landscape.
- c.lineWidth=3.1;c.strokeStyle='rgba(49,34,22,.66)';c.stroke();
- c.lineWidth=1.1;c.strokeStyle='rgba(255,230,177,.68)';c.stroke();c.restore();
- c.restore();
+ c.beginPath();for(let i=0;i<total;i++)if(!open.has(i))homePiecePath(c,i,chapter);
+ c.fillStyle=HOME_PUZZLE_VEIL;c.fill();
+ c.beginPath();homeLockedSeams(c,chapter,open);c.lineCap='round';c.lineJoin='round';
+ c.lineWidth=2;c.strokeStyle=HOME_PUZZLE_SEAM;c.stroke();c.restore();
 }
 // A shared satin-blue material, matching the unchanged bottom dock. The
 // top controls now use a single slender rim, not the old raised plastic frame.
@@ -324,7 +298,7 @@ function paintPlay(c,a,l,state,surface){
  press(c,state,'play',hit,()=>{
   groundedStone(c,art,b,surface);
   const x=b[0]+b[2]/2,y=b[1]+b[3]*.477;
-  levelInk(c,state.level,x,y,l.u*.113,b[2]*.70);
+  levelInk(c,state.level,x,y,l.u*.113*FOREGROUND_SCALE,b[2]*.70);
  });
 }
 function paintDock(c,a,l,state,externalDock=false){
@@ -374,13 +348,6 @@ export async function createAdventureCraftedHome(canvas,world){
   const art=gradeArt(assets[key],kind,key);if(art!==assets[key]){assets[key]=art;graded.push(art);}
  }
  let view='puzzle',l,viewport,state,last='',dirty=true,disposed=false,lost=false,profile={};
- let sandCache=null,sandKey='';
- function releaseSand(){if(sandCache){sandCache.width=1;sandCache.height=1;}sandCache=null;sandKey='';}
- function sandFor(bg,chapter){
-  const mapping=landscapeMapping(bg,l),key=JSON.stringify([mapping,scenePuzzleGeometry(chapter).box]);
-  if(!sandCache||sandKey!==key){releaseSand();sandCache=createHomeSandLayer(bg,mapping,chapter);sandKey=key;}
-  return sandCache;
- }
  let wanted=readAppearance();const loaded={};
  // The rounded game typeface is already bundled; repaint when WebKit finishes
  // loading it, without blocking the first home-screen frame.
@@ -411,8 +378,8 @@ export async function createAdventureCraftedHome(canvas,world){
   const bg=assets['backgrounds/'+name];draw(ctx,bg,coverRect(bg.width,bg.height,l.w,l.h));
   if(view==='puzzle'){
    const count=scenePieceCount(state.chapter),open=new Set((state.regions||[]).filter(id=>Number.isInteger(id)&&id>=0&&id<count));
-   if(open.size<count)paintHomePuzzle(ctx,l,state,sandFor(bg,state.chapter));else releaseSand();
-   // Keep hero and rock textures above the puzzle's sand in every state.
+   if(open.size<count)paintHomePuzzle(ctx,l,state);
+   // Keep hero and rock textures above the translucent puzzle in every state.
    paintHomeForeground(ctx,assets['foreground/'+name],l);
   }
   if(state.showDock!==false){
@@ -438,16 +405,16 @@ export async function createAdventureCraftedHome(canvas,world){
    if(view!=='puzzle'){view='puzzle';dirty=true;}
    const bg=assets['backgrounds/'+name],mapping=landscapeMapping(bg,l),sx=l.w/REF_W,sy=l.h/REF_H;
    // Each reward flight gets an independent real colour piece clipped from
-   // the same canonical picture; the separate sand layer is never captured.
-   const art=captureScenePiece({images:{landscape:bg},assets:{landscape:{rect:mapping}}},id,state.chapter,(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h}));
+   // the same original picture; the translucent veil is never captured.
+   const art=captureHomePiece(bg,mapping,id,state.chapter,(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h}));
    if(!art)return;return {canvas:art.canvas,x:(art.x+art.width/2)*sx,y:(art.y+art.height/2)*sy,width:art.width*sx,height:art.height*sy};
   },
   completionPictureArt(){
-   if(!l||!state)return;const [x,y,w,h]=scenePuzzleGeometry(state.chapter).box,sx=l.w/REF_W,sy=l.h/REF_H;
+   if(!l||!state)return;const [x,y,w,h]=homePuzzleGeometry(state.chapter).box,sx=l.w/REF_W,sy=l.h/REF_H;
    const badge=Object.assign(document.createElement('canvas'),{width:760,height:170}),c=badge.getContext('2d');draw(c,assets['buttons/play-base'],[0,0,760,170]);ink(c,'Картина собрана!',380,85,45,650);
    return {badge,bounds:{x:x*sx,y:y*sy,width:w*sx,height:h*sy}};
   },
-  destroy(){if(disposed)return;disposed=true;releaseDock?.();canvas.removeEventListener('contextlost',markLost);profile={};releaseSand();for(const art of graded){art.width=1;art.height=1;}graded.length=0;for(const key of Object.keys(assets))delete assets[key];canvas.width=1;canvas.height=1;}
+  destroy(){if(disposed)return;disposed=true;releaseDock?.();canvas.removeEventListener('contextlost',markLost);profile={};for(const art of graded){art.width=1;art.height=1;}graded.length=0;for(const key of Object.keys(assets))delete assets[key];canvas.width=1;canvas.height=1;}
  };
 }
 

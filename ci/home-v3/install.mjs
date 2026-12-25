@@ -13,7 +13,7 @@ function patch(file,from,to){
  fs.writeFileSync(p,old.replace(from,()=>to));
 }
 const out=path.join(root,'public/adventure-crafted/home-v3');fs.mkdirSync(out,{recursive:true});
-for(const name of ['runtime.mjs','layout.mjs','appearance.mjs'])fs.copyFileSync(path.join(here,'source',name),path.join(out,name));
+for(const name of ['runtime.mjs','layout.mjs','appearance.mjs','home-puzzle.mjs'])fs.copyFileSync(path.join(here,'source',name),path.join(out,name));
 // Small checked ZIP chunks allow binary files to be transferred via Git objects.
 const manifest=JSON.parse(fs.readFileSync(path.join(here,'assets-manifest.json'),'utf8'));
 const digest=b=>createHash('sha256').update(b).digest('hex');
