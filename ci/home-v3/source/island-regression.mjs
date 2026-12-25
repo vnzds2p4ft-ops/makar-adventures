@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {ISLAND_KEY,CAMPAIGN_KEY,LEGACY_CAMPAIGN_KEY,SITES,SPRITES,cleanIsland,earnedStars,readIsland,spentStars,starBalance,nextSite,zoneUnlocked,zoneComplete,quoteBuild,purchaseBuild,makeCamera,mapPoint,worldPoint,moveCamera,zoomCamera,WORLD_W,WORLD_H,ISLAND_ACTORS,ACTOR_ROUTES,MOTION_FRAMES,ACTOR_SCHEDULES,ACTOR_CYCLE_MS,actorPose,START_CAMERA,ISLAND_ART,OCEAN_BOUNDS,minimumZoom} from '../public/adventure-crafted/home-v3/island-development.mjs';
+import {ISLAND_KEY,CAMPAIGN_KEY,LEGACY_CAMPAIGN_KEY,SITES,SPRITES,cleanIsland,earnedStars,readIsland,spentStars,starBalance,nextSite,zoneUnlocked,zoneComplete,quoteBuild,purchaseBuild,makeCamera,mapPoint,worldPoint,moveCamera,zoomCamera,WORLD_W,WORLD_H,WORLD_X,WORLD_Y,TERRAIN_W,TERRAIN_H,MIN_ZOOM,MAX_ZOOM,minimumZoom,SEA_SHIP_PATH,SEA_SHIP_CYCLE_MS,shipPose,dolphinPoses,SEA_SPRITES,DOLPHIN_POOLS,DOLPHIN_JUMP_MS,ISLAND_ACTORS,ACTOR_ROUTES,MOTION_FRAMES,ACTOR_SCHEDULES,ACTOR_CYCLE_MS,actorPose,START_CAMERA} from '../public/adventure-crafted/home-v3/island-development.mjs';
 const data=new Map(),store={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
 data.set(LEGACY_CAMPAIGN_KEY,JSON.stringify([1,1,2,'3',-4,201]));assert.equal(earnedStars(store),2);
 data.set(CAMPAIGN_KEY,JSON.stringify([1,1,2]));assert.equal(earnedStars(store),2);
@@ -26,9 +26,28 @@ const saved=store.getItem(ISLAND_KEY),badStore={getItem:store.getItem,setItem(){
 data.set(CAMPAIGN_KEY,JSON.stringify(Array.from({length:24},(_,i)=>i+1)));
 assert.equal(purchaseBuild('house','deluxe',badStore).reason,'storage');assert.equal(store.getItem(ISLAND_KEY),saved);
 assert.deepEqual(cleanIsland({version:1,built:{fountain:{selected:'standard',highest:'deluxe'}}}).built,{});
-for(const s of SITES)for(const c of s.choices){assert(SPRITES[c.sprite]);assert(Number.isInteger(c.cost));assert(s.x>=0&&s.x<=WORLD_W&&s.y>=0&&s.y<=WORLD_H);}
+for(const s of SITES)for(const c of s.choices){assert(SPRITES[c.sprite]);assert(Number.isInteger(c.cost));assert(s.x>=0&&s.x<=TERRAIN_W&&s.y>=0&&s.y<=TERRAIN_H);}
 assert.equal(ISLAND_KEY,'makar.island.development.v1');
-assert(WORLD_H>1024&&START_CAMERA.zoom>1);
+assert(WORLD_W>TERRAIN_W&&WORLD_H>TERRAIN_H&&WORLD_X<0&&WORLD_Y<0&&START_CAMERA.zoom>1);
+assert.equal(SITES.length,8); // Nautical props never become construction sites.
+assert(SEA_SHIP_PATH.length>6&&SEA_SHIP_CYCLE_MS>120000);
+for(let t=0;t<SEA_SHIP_CYCLE_MS;t+=125){
+ const p=shipPose(t);
+ assert(p.x>WORLD_X+100&&p.x<WORLD_X+WORLD_W-90&&p.y>WORLD_Y+150&&p.y<WORLD_Y+WORLD_H-60);
+ assert(p.x<-90||p.x>TERRAIN_W+90||p.y<-90||p.y>TERRAIN_H+85);
+ assert(p.sailor>=0&&p.sailor<=3);
+}
+assert.deepEqual(shipPose(120000,false),shipPose(0,false));
+for(const p of DOLPHIN_POOLS){
+ const leap=dolphinPoses(p.start+DOLPHIN_JUMP_MS/2).find(d=>DOLPHIN_POOLS[d.id]===p);
+ assert(leap&&leap.air>35&&leap.frame===2);
+ assert(leap.x<-90||leap.x>TERRAIN_W+80||leap.y<-90||leap.y>TERRAIN_H+80);
+}
+assert.equal(dolphinPoses(14000,false).length,0);
+for(const list of [SEA_SPRITES.sailor,SEA_SPRITES.dolphin,[SEA_SPRITES.splash]])for(const [x,y,w,h] of list)assert(x>=0&&y>=0&&x+w<=887&&y+h<=444);
+const overview=makeCamera(390,844,512,768,MIN_ZOOM),[left,top]=mapPoint(overview,-40,-35),[right,bottom]=mapPoint(overview,TERRAIN_W+40,TERRAIN_H+35);
+assert(left>0&&right<390&&top>0&&bottom<844);
+
 for(const a of ISLAND_ACTORS){
  assert.equal(MOTION_FRAMES[a.id].length,8);
  for(const [x,y,w,h,k] of MOTION_FRAMES[a.id])assert(x>=0&&y>=0&&x+w<=887&&y+h<=444&&k>0);
@@ -72,23 +91,18 @@ for(let t=0;t<ACTOR_CYCLE_MS*2;t+=100){
 assert(actorPose(boy,13000).moving&&!actorPose(dog,13000).moving);
 for(const [w,h] of [[390,844],[320,568],[844,390],[1024,1366]]){
  let c=makeCamera(w,h);assert(c.scale>0);
- const a=ISLAND_ART,b=OCEAN_BOUNDS;
- // At normal zoom, each side can pan fully into ocean.
- const nw=moveCamera(c,1e6,1e6),se=moveCamera(c,-1e6,-1e6);
- assert(nw.cx<0&&nw.cy<0&&se.cx>WORLD_W&&se.cy>WORLD_H);
- for(const camera of [nw,se,moveCamera(c,50,-80)]){
-  const [x,y]=mapPoint(camera,b.left,b.top),[r,bot]=mapPoint(camera,b.right,b.bottom);
-  assert(x<=.001&&y<=.001&&r>=w-.001&&bot>=h-.001);
-  const p=worldPoint(camera,w*.42,h*.63),q=mapPoint(camera,...p);
-  assert(Math.abs(q[0]-w*.42)<.001&&Math.abs(q[1]-h*.63)<.001);
+ for(const [dx,dy] of [[1e6,1e6],[-1e6,-1e6],[50,-80]]){
+  c=moveCamera(c,dx,dy);
+  const [x,y]=mapPoint(c,WORLD_X,WORLD_Y),[r,b]=mapPoint(c,WORLD_X+WORLD_W,WORLD_Y+WORLD_H);
+  assert(x<.001&&y<.001&&r>w-.001&&b>h-.001);
+  const p=worldPoint(c,w*.42,h*.63),q=mapPoint(c,...p);assert(Math.abs(q[0]-w*.42)<.001&&Math.abs(q[1]-h*.63)<.001);
  }
- c=zoomCamera(c,99,w/2,h/2);assert.equal(c.zoom,1.8);
+ c=zoomCamera(c,99,w/2,h/2);assert.equal(c.zoom,MAX_ZOOM);
  c=zoomCamera(c,0,w/2,h/2);assert.equal(c.zoom,minimumZoom(w,h));
- const overview=makeCamera(w,h,a.x+a.w/2,a.y+a.h/2,0);
- const [x,y]=mapPoint(overview,a.x,a.y),[r,bot]=mapPoint(overview,a.x+a.w,a.y+a.h);
- assert(x>0&&y>0&&r<w&&bot<h,'full island and sea fit on screen');
+ const full=makeCamera(w,h,TERRAIN_W/2,TERRAIN_H/2,0),[a,b]=mapPoint(full,-40,-35),[d,e]=mapPoint(full,TERRAIN_W+40,TERRAIN_H+35);
+ assert(a>0&&b>0&&d<w&&e<h,"full island overview");
+ const normal=makeCamera(w,h),nw=moveCamera(normal,1e6,1e6),se=moveCamera(normal,-1e6,-1e6);assert(nw.cx<0&&nw.cy<0&&se.cx>TERRAIN_W&&se.cy>TERRAIN_H);
 }
-assert.equal(quoteBuild(readIsland(store),'ocean','standard',store).reason,'unknown');
 const base='public/adventure-crafted/home-v3/',runtime=fs.readFileSync(base+'runtime.mjs','utf8'),home=fs.readFileSync('src/ui/AdventureCraftedHome.ts','utf8');
 assert(runtime.includes('island.enter()')&&runtime.includes('island.leave()')&&runtime.includes('island.destroy()'));
 assert(runtime.includes('island.paint(ctx,l,state.showDock!==false)')&&!runtime.includes('function paintIsland(c,a,l,state)'));
@@ -97,9 +111,8 @@ assert(runtime.includes("if(view!=='island'){const surface='sapphire';paintActio
 assert(home.includes('this.islandHomeControls.push(')&&home.includes("node.eventMode = island ? 'none' : 'static'")&&home.includes('this.syncIslandInputMode()'));
 const island=fs.readFileSync(base+'island-development.mjs','utf8');
 assert(island.includes('function showTaskList()')&&island.includes('inside(taskButton,x,y)')&&!island.includes('nextButton'));
-for(const f of ['island-terrain-v3.webp','island-terrain-v2.webp','island-buildings-v1.webp','island-actors-v2.webp','island-makar-walk-v2.webp','island-buddy-walk-v2.webp']){
+for(const f of ['island-terrain-v2.webp','island-buildings-v1.webp','island-actors-v2.webp','island-makar-walk-v2.webp','island-buddy-walk-v2.webp','island-ocean-v3.webp','island-terrain-core-v3.webp','island-pirate-ship-v3.webp','island-sea-actors-v3.webp']){
  const b=fs.readFileSync(base+'assets/island/'+f);assert.equal(b.toString('ascii',0,4),'RIFF');assert.equal(b.toString('ascii',8,12),'WEBP');
 }
-console.log('Island V2.2 PASS: complete shore, ocean pan and full island overview; independent strolls, two-minute ground-registered idle pauses, distance-synced gait, sparse emotion poses, expanded terrain, task queue, puzzle-only home controls; unique real victories, no replay farming, sequential construction, exact spending, reload, upgrade difference, no re-charge for owned options, storage failure, next zone gate, camera bounds and lazy runtime lifecycle.');
-
+console.log('Island V2.2 PASS: navigable sea, full island overview, decorative ship and dolphin paths outside land, independent strolls, two-minute ground-registered idle pauses, distance-synced gait, sparse emotion poses, expanded terrain, task queue, puzzle-only home controls; unique real victories, no replay farming, sequential construction, exact spending, reload, upgrade difference, no re-charge for owned options, storage failure, next zone gate, camera bounds and lazy runtime lifecycle.');
 

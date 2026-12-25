@@ -1,18 +1,14 @@
-// Island Development V2.2. Complete island and open ocean and separately rendered actors. Independent construction state; no mutation of the
+// Island Development V2.2. Expanded portrait terrain and separately rendered actors. Independent construction state; no mutation of the
 // player's campaign, ranking, puzzle, coin, crystal or life records.
 export const ISLAND_KEY='makar.island.development.v1';
 export const CAMPAIGN_KEY='makar.campaign.completed.v2';
 export const LEGACY_CAMPAIGN_KEY='makar.chapter1.completed';
-export const WORLD_W=1024,WORLD_H=1536;
-// Building/actor world coordinates are unchanged. Only the illustrated
-// shore and camera bounds extend into non-buildable ocean.
-export const ISLAND_ART=Object.freeze({x:-25,y:-320,w:1074,h:2080});
-export const OCEAN_BOUNDS=Object.freeze({left:-1500,top:-1700,right:WORLD_W+1500,bottom:WORLD_H+1700});
-const OVERVIEW_W=ISLAND_ART.w+380,OVERVIEW_H=ISLAND_ART.h+260;
-export function minimumZoom(w,h){
- const base=Math.max(w/WORLD_W,h/WORLD_H);
- return Math.min(1,Math.min(w/OVERVIEW_W,h/OVERVIEW_H)/base);
-}
+// Existing construction coordinates remain in the unchanged 1024×1536
+// land coordinate system. Only the navigable sea extends beyond it.
+export const TERRAIN_W=1024,TERRAIN_H=1536;
+export const WORLD_X=-1500,WORLD_Y=-1700,WORLD_W=4024,WORLD_H=4936;
+const OCEAN_ART=Object.freeze({x:-384,y:-576,w:1792,h:2688});
+export const MIN_ZOOM=4/7,MAX_ZOOM=1.8;
 export const START_CAMERA=Object.freeze({x:510,y:965,zoom:1.24});
 const item=(id,label,cost,sprite,width)=>Object.freeze({id,label,cost,sprite,width});
 const site=(id,label,zone,x,y,choices)=>Object.freeze({id,label,zone,x,y,choices:Object.freeze(choices)});
@@ -164,54 +160,109 @@ export function purchaseBuild(id,choiceId,store){
  catch{return {...quote,ok:false,reason:'storage',state};}
  return {...quote,state:next,balance:starBalance(next,store)};
 }
-function cameraCenter(value,lo,hi,half){
- return half*2>=hi-lo?(lo+hi)/2:clamp(value,lo+half,hi-half);
-}
+export function minimumZoom(w,h){const base=Math.max(w/TERRAIN_W,h/TERRAIN_H);return Math.max(Math.max(w/WORLD_W,h/WORLD_H)/base,Math.min(MIN_ZOOM,Math.min(w/(TERRAIN_W+150),h/(TERRAIN_H+340))/base));}
+function cameraScale(w,h,zoom){return Math.max(w/TERRAIN_W,h/TERRAIN_H)*clamp(zoom,minimumZoom(w,h),MAX_ZOOM);}
 export function makeCamera(w,h,focusX=START_CAMERA.x,focusY=START_CAMERA.y,zoom=START_CAMERA.zoom){
- const z=clamp(zoom,minimumZoom(w,h),1.8),scale=Math.max(w/WORLD_W,h/WORLD_H)*z;
- const b=OCEAN_BOUNDS;
- return {w,h,zoom:z,scale,cx:cameraCenter(focusX,b.left,b.right,w/(scale*2)),cy:cameraCenter(focusY,b.top,b.bottom,h/(scale*2))};
+ const z=clamp(zoom,minimumZoom(w,h),MAX_ZOOM),scale=cameraScale(w,h,z);
+ const hw=w/(scale*2),hh=h/(scale*2);
+ return {w,h,zoom:z,scale,cx:clamp(focusX,WORLD_X+hw,WORLD_X+WORLD_W-hw),cy:clamp(focusY,WORLD_Y+hh,WORLD_Y+WORLD_H-hh)};
 }
 export function mapPoint(camera,x,y){return [(x-camera.cx)*camera.scale+camera.w/2,(y-camera.cy)*camera.scale+camera.h/2];}
 export function worldPoint(camera,x,y){return [(x-camera.w/2)/camera.scale+camera.cx,(y-camera.h/2)/camera.scale+camera.cy];}
 export function moveCamera(camera,dx,dy){return makeCamera(camera.w,camera.h,camera.cx-dx/camera.scale,camera.cy-dy/camera.scale,camera.zoom);}
 export function zoomCamera(camera,zoom,x,y,moveX=x,moveY=y){
- const [wx,wy]=worldPoint(camera,x,y),scale=Math.max(camera.w/WORLD_W,camera.h/WORLD_H)*clamp(zoom,minimumZoom(camera.w,camera.h),1.8);
+ const [wx,wy]=worldPoint(camera,x,y),scale=cameraScale(camera.w,camera.h,zoom);
  return makeCamera(camera.w,camera.h,wx-(moveX-camera.w/2)/scale,wy-(moveY-camera.h/2)/scale,zoom);
 }
-// Derive the water tile from the same illustration, mirroring only deep
-// open water so its repeat has no hard seams. Cache both surfaces per visit.
-function makeOceanSurfaces(art){
- if(!globalThis.document?.createElement)return {};
- const tile=document.createElement('canvas');tile.width=400;tile.height=320;
- const t=tile.getContext('2d');if(!t)return {};
- for(let y=0;y<2;y++)for(let x=0;x<2;x++){
-  t.save();t.translate(x*400,y*320);t.scale(x?-1:1,y?-1:1);
-  t.drawImage(art,200,20,200,160,0,0,200,160);t.restore();
+
+// Decorative nautical life. All routes are outside the land rectangle;
+// these have no SITES, quests, prices, hit areas, or saved state.
+export const SEA_SHIP_PATH=Object.freeze([[925,1665],[1175,1585],[1260,1040],[1250,360],[1250,-130],[910,-350],[220,-355],[-235,-255],[-255,390],[-260,1110],[-205,1635],[240,1790],[650,1790]]);
+const SHIP_BOX=[103,1,555,501],SHIP_WIDTH=192;
+export const SEA_SPRITES=Object.freeze({
+ sailor:[[69,39,88,174],[264,47,157,166],[496,39,110,174],[714,39,122,174]],
+ dolphin:[[56,297,98,121],[252,266,144,127],[457,263,175,98],[685,270,151,108]],
+ splash:[787,378,68,35],
+});
+const SEA_SHIP_LEGS=SEA_SHIP_PATH.map((a,i)=>{
+ const b=SEA_SHIP_PATH[(i+1)%SEA_SHIP_PATH.length];return {a,b,length:Math.hypot(b[0]-a[0],b[1]-a[1])};
+});
+const SHIP_LENGTH=SEA_SHIP_LEGS.reduce((sum,l)=>sum+l.length,0),SHIP_SPEED=13.5;
+export const SEA_SHIP_CYCLE_MS=SHIP_LENGTH/SHIP_SPEED*1000;
+function catmull(a,b,c,d,t){return .5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t);}
+function catmullD(a,b,c,d,t){return .5*((-a+c)+2*(2*a-5*b+4*c-d)*t+3*(-a+3*b-3*c+d)*t*t);}
+export function shipPose(time,animate=true){
+ const ms=animate?Math.max(0,time):0,n=SEA_SHIP_PATH.length;
+ let dist=(ms/1000*SHIP_SPEED)%SHIP_LENGTH,index=0;
+ while(index<n-1&&dist>=SEA_SHIP_LEGS[index].length){dist-=SEA_SHIP_LEGS[index].length;index++;}
+ const l=SEA_SHIP_LEGS[index],t=clamp(dist/l.length,0,1),a=SEA_SHIP_PATH[(index+n-1)%n],b=l.a,c=l.b,d=SEA_SHIP_PATH[(index+2)%n];
+ const x=catmull(a[0],b[0],c[0],d[0],t),y=catmull(a[1],b[1],c[1],d[1],t);
+ const dx=catmullD(a[0],b[0],c[0],d[0],t),dy=catmullD(a[1],b[1],c[1],d[1],t);
+ const turn=Math.abs(dx)/Math.max(1,Math.hypot(dx,dy)),phase=ms%29000;
+ const sailor=phase<10500?0:phase<14500?1:phase<19000?0:phase<25500?2:3;
+ return {x,y,flip:dx<0,angle:animate ? .028*Math.sin(ms/1500)+.045*dy/Math.max(1,Math.hypot(dx,dy)):0,widthScale:.88+.12*turn,bob:animate ? 2*Math.sin(ms/1050):0,sailor,deckShift:animate?2.5*Math.sin(ms/3200):0,phase:ms};
+}
+export const DOLPHIN_POOLS=Object.freeze([
+ {x:1135,y:1420,start:4600,period:33000,dir:-1},
+ {x:620,y:1645,start:12500,period:39000,dir:1},
+ {x:-175,y:980,start:8000,period:47000,dir:1},
+ {x:1220,y:570,start:17000,period:41000,dir:-1},
+ {x:460,y:-200,start:22000,period:51000,dir:1},
+ {x:-195,y:260,start:31000,period:54000,dir:1},
+]);
+export const DOLPHIN_JUMP_MS=2350;
+export function dolphinPoses(time,animate=true){
+ if(!animate)return [];
+ const t=Math.max(0,time),result=[];
+ for(let i=0;i<DOLPHIN_POOLS.length;i++){
+  const p=DOLPHIN_POOLS[i];if(t<p.start)continue;
+  const phase=(t-p.start)%p.period;
+  if(phase>DOLPHIN_JUMP_MS+700)continue;
+  const k=clamp(phase/DOLPHIN_JUMP_MS,0,1),x=p.x+(k-.5)*82*p.dir;
+  result.push({id:i,x,y:p.y,air:Math.sin(Math.PI*k)*43,phase,k,dir:p.dir,frame:Math.min(3,Math.floor(k*4))});
  }
- const shore=document.createElement('canvas');shore.width=art.naturalWidth;shore.height=art.naturalHeight;
- const c=shore.getContext('2d');if(!c)return {tile};
- c.drawImage(art,0,0);
- // The generated coast is already closed. Blend only the outermost
- // water pixels into the open sea; do not fade the cliffs or vegetation.
- c.globalCompositeOperation='destination-in';
- const w=shore.width,h=shore.height;
- let g=c.createLinearGradient(0,0,w,0);
- g.addColorStop(0,'transparent');g.addColorStop(5/w,'black');g.addColorStop(1-5/w,'black');g.addColorStop(1,'transparent');
- c.fillStyle=g;c.fillRect(0,0,w,h);
- g=c.createLinearGradient(0,0,0,h);
- g.addColorStop(0,'transparent');g.addColorStop(95/h,'black');g.addColorStop(1-95/h,'black');g.addColorStop(1,'transparent');
- c.fillStyle=g;c.fillRect(0,0,w,h);c.globalCompositeOperation='source-over';
- return {tile,shore};
+ return result;
 }
-function paintOcean(c,cam,art,surfaces){
- const [left,top]=worldPoint(cam,0,0),[right,bottom]=worldPoint(cam,cam.w,cam.h);
- c.fillStyle='#086a89';
- if(surfaces.tile)c.fillStyle=c.createPattern(surfaces.tile,'repeat')||c.fillStyle;
- c.fillRect(left-2,top-2,right-left+4,bottom-top+4);
- const a=ISLAND_ART;
- c.drawImage(surfaces.shore||art,a.x,a.y,a.w,a.h);
+export function seaVisible(camera,x,y,width=200,height=200){
+ if(!camera)return false;const [px,py]=mapPoint(camera,x,y);
+ return px+width*camera.scale/2>=0&&px-width*camera.scale/2<=camera.w&&py+height*.25*camera.scale>=0&&py-height*camera.scale<=camera.h;
 }
+function paintShip(c,art,actors,p){
+ const w=SHIP_WIDTH,h=w*SHIP_BOX[3]/SHIP_BOX[2];c.save();c.translate(p.x,p.y);
+ // Ship wake and reflected foam sit on the water, not on the hull.
+ c.save();c.scale(p.flip?-1:1,1);
+ for(let i=0;i<3;i++){
+  const a=(p.phase/2300+i/3)%1;c.beginPath();c.ellipse(-w*.35-a*68,5+a*9,18+32*a,4+5*a,-.08,1.05,5.25);
+  c.strokeStyle='rgba(200,249,247,'+(.28*(1-a))+')';c.lineWidth=2.2*(1-a)+.7;c.stroke();
+ }
+ c.beginPath();c.ellipse(0,8,w*.43,13,0,0,2*Math.PI);c.strokeStyle='rgba(184,240,245,.25)';c.lineWidth=2;c.stroke();
+ c.restore();
+ c.translate(0,p.bob);c.rotate(p.angle);c.scale((p.flip?-1:1)*p.widthScale,1);
+ c.drawImage(art,...SHIP_BOX,-w/2,-h*.92,w,h);
+ if(actors){
+  const r=SEA_SPRITES.sailor[p.sailor],dh=25,dw=dh*r[2]/r[3];
+  c.drawImage(actors,...r,31+p.deckShift-dw/2,-33-dh,dw,dh);
+ }
+ c.restore();
+}
+function paintDolphin(c,art,p){
+ const r=SEA_SPRITES.dolphin[p.frame],scale=46/Math.max(r[2],r[3]),w=r[2]*scale,h=r[3]*scale;
+ if(p.phase<DOLPHIN_JUMP_MS){
+  c.save();c.beginPath();c.rect(p.x-100,p.y-180,200,180);c.clip();
+  c.translate(p.x,p.y+8-p.air);c.scale(p.dir,1);
+  c.globalAlpha=clamp(Math.min(p.k*9,(1-p.k)*9),0,1);
+  c.drawImage(art,...r,-w/2,-h/2,w,h);c.restore();
+ }
+ // First breach and final splash/ripples are short and fade away.
+ const startSplash=p.phase<350?p.phase/350:-1;
+ const endSplash=p.phase>DOLPHIN_JUMP_MS-200?clamp((p.phase-(DOLPHIN_JUMP_MS-200))/900,0,1):-1;
+ for(const a of [startSplash,endSplash])if(a>=0&&a<1){
+  const sx=SEA_SPRITES.splash,x=startSplash===a?p.x-(p.k*82)*p.dir:p.x;
+  c.save();c.globalAlpha=(1-a)*.88;c.drawImage(art,...sx,x-12-8*a,p.y-10-6*a,24+16*a,12+8*a);
+  c.beginPath();c.ellipse(x,p.y+2,12+28*a,4+10*a,0,0,Math.PI*2);c.strokeStyle='#d4f9fa';c.lineWidth=1.1;c.stroke();c.restore();
+ }
+}
+
 function round(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
 function plaque(c,x,y,w,h,r=10){
  c.save();c.shadowColor='#102e4785';c.shadowBlur=5;c.shadowOffsetY=2;
@@ -226,7 +277,7 @@ function star(c,x,y,r){
  const g=c.createLinearGradient(0,y-r,0,y+r);g.addColorStop(0,'#fff1a4');g.addColorStop(.48,'#f6c649');g.addColorStop(1,'#bd7d22');c.fillStyle=g;c.strokeStyle='#9c641e';c.lineWidth=Math.max(.8,r*.10);c.fill();c.stroke();c.restore();
 }
 function loadImage(name){
- return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error('Island art unavailable'));img.src=new URL('assets/island/'+name+'?v=3',import.meta.url).href;});
+ return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error('Island art unavailable'));img.src=new URL('assets/island/'+name+'?v=2',import.meta.url).href;});
 }
 const inside=(b,x,y)=>b&&x>=b[0]&&x<=b[0]+b[2]&&y>=b[1]&&y<=b[1]+b[3];
 function selected(s,state){return s.choices.find(c=>c.id===state.built[s.id]?.selected);}
@@ -265,17 +316,38 @@ function paintTaskIcon(c,x,y,d,ready){
  if(ready){c.beginPath();c.arc(d*.86,d*.12,d*.12,0,Math.PI*2);c.fillStyle='#f5c956';c.fill();c.strokeStyle='#825322';c.lineWidth=1;c.stroke();}
  c.restore();
 }
+// Use an open-water patch from the original illustration for further sea.
+function waterSurfaces(art){
+ if(!art||!globalThis.document?.createElement)return {};
+ try{
+  const tile=document.createElement('canvas');tile.width=700;tile.height=700;
+  const t=tile.getContext('2d');
+  if(!t)return {};
+  for(let iy=0;iy<2;iy++)for(let ix=0;ix<2;ix++){
+   t.save();t.translate(ix*700,iy*700);t.scale(ix?-1:1,iy?-1:1);t.drawImage(art,60,30,200,200,0,0,350,350);t.restore();
+  }
+  const coast=document.createElement('canvas');coast.width=art.naturalWidth||art.width;coast.height=art.naturalHeight||art.height;
+  const c=coast.getContext('2d');if(!c)return {tile};
+  const w=coast.width,h=coast.height;c.drawImage(art,0,0);c.globalCompositeOperation='destination-in';
+  for(const axis of ['x','y']){
+   const span=axis==='x'?w:h,g=c.createLinearGradient(0,0,axis==='x'?w:0,axis==='y'?h:0);
+   g.addColorStop(0,'transparent');g.addColorStop(90/span,'#000');g.addColorStop(1-90/span,'#000');g.addColorStop(1,'transparent');
+   c.fillStyle=g;c.fillRect(0,0,w,h);
+  }
+  c.globalCompositeOperation='source-over';return {tile,coast};
+ }catch{return {};}
+}
 function addNode(parent,tag,txt,styles={}){
  const el=document.createElement(tag);if(txt!==undefined)el.textContent=txt;Object.assign(el.style,styles);parent.appendChild(el);return el;
 }
 function reducedMotion(){return globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches===true;}
 export function createIslandDevelopment({markDirty=()=>{},store,loadArt=loadImage}={}){
  store=storageOrDefault(store);
- let active=false,disposed=false,terrain,atlas,actorArt,oceanSurfaces={},motionArt={},loading=false,failed=false,l,cam,loadGeneration=0;
+ let active=false,disposed=false,terrain,ocean,atlas,actorArt,water={},motionArt={},seaArt={},loading=false,failed=false,l,cam,loadGeneration=0;
  let state=readIsland(store),balance=starBalance(state,store),signature='';
  let modal,animation,taskButton,upgradeTargets=[],viewTargets=[],actorTargets=[],drag=false,gesture=false,lastRefresh=0;
  const actorTimes={makar:0,buddy:0},reactionUntil={makar:0,buddy:0};
- let lastMotion=0,lastMotionPaint=0,lastActorKey='';
+ let lastMotion=0,lastMotionPaint=0,lastActorKey='',seaTime=0,lastSeaKey='';
  const pointers=new Map();
  function repaint(){if(!disposed)markDirty();}
  function refresh(){
@@ -286,13 +358,16 @@ export function createIslandDevelopment({markDirty=()=>{},store,loadArt=loadImag
  function ensureArt(){
   if(terrain&&atlas&&actorArt||loading||disposed)return;
   loading=true;failed=false;repaint();const generation=++loadGeneration;
-  Promise.all([loadArt('island-terrain-v3.webp'),loadArt('island-buildings-v1.webp'),loadArt('island-actors-v2.webp')]).then(([t,a,actors])=>{
-   if(disposed||!active||generation!==loadGeneration)return;terrain=t;atlas=a;actorArt=actors;oceanSurfaces=makeOceanSurfaces(t);failed=false;
+  Promise.all([loadArt('island-terrain-core-v3.webp').catch(()=>loadArt('island-terrain-v2.webp')),loadArt('island-ocean-v3.webp').catch(()=>null),loadArt('island-buildings-v1.webp'),loadArt('island-actors-v2.webp')]).then(([t,sea,a,actors])=>{
+   if(disposed||!active||generation!==loadGeneration)return;terrain=t;ocean=sea;water=waterSurfaces(sea);atlas=a;actorArt=actors;failed=false;
    refresh();
    // Motion textures are optional for startup and lazy-loaded only in island
    // mode. If they fail, the same actors stay in their original idle poses.
    for(const id of ['makar','buddy'])loadArt('island-'+id+'-walk-v2.webp').then(im=>{
     if(active&&!disposed&&generation===loadGeneration){motionArt[id]=im;repaint();}
+   }).catch(()=>{});
+   for(const [id,file] of [['ship','island-pirate-ship-v3.webp'],['actors','island-sea-actors-v3.webp']])loadArt(file).then(im=>{
+    if(active&&!disposed&&generation===loadGeneration){seaArt[id]=im;repaint();}
    }).catch(()=>{});
    if(!state.introduced&&!state.built.house){
     if(!reducedMotion())animation={id:'hut',start:globalThis.performance?.now?.()??Date.now()};
@@ -301,13 +376,13 @@ export function createIslandDevelopment({markDirty=()=>{},store,loadArt=loadImag
    }
   }).catch(()=>{if(!disposed&&active&&generation===loadGeneration)failed=true;}).finally(()=>{if(generation===loadGeneration){loading=false;repaint();}});
  }
- function enter(){active=true;lastMotion=clock();lastMotionPaint=0;lastActorKey='';reactionUntil.makar=reactionUntil.buddy=0;refresh();ensureArt();}
+ function enter(){active=true;lastMotion=clock();lastMotionPaint=0;lastActorKey='';lastSeaKey='';reactionUntil.makar=reactionUntil.buddy=0;refresh();ensureArt();}
  function closeDialog(){const old=modal;modal=undefined;if(old){try{old.close?.();}catch{}old.remove();}}
- function leave(){active=false;pointers.clear();drag=false;gesture=false;closeDialog();animation=undefined;loadGeneration++;loading=false;terrain=atlas=actorArt=undefined;oceanSurfaces={};motionArt={};}
+ function leave(){active=false;pointers.clear();drag=false;gesture=false;closeDialog();animation=undefined;loadGeneration++;loading=false;terrain=ocean=atlas=actorArt=undefined;water={};motionArt={};seaArt={};}
  function focus(s){
   if(!cam||!s)return;
   // Keep the requested construction as close as possible to the play area,
-  // with the extended camera allowed to cross the shoreline.
+  // bounded by actual terrain (no exposed blank strips).
   cam=makeCamera(cam.w,cam.h,s.x,s.y,Math.max(1,cam.zoom));repaint();
  }
  function marker(c,s,locked=false){
@@ -339,7 +414,16 @@ export function createIslandDevelopment({markDirty=()=>{},store,loadArt=loadImag
   const [ox,oy]=mapPoint(cam,0,0);
   c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
   c.translate(ox,oy);c.scale(cam.scale,cam.scale);
-  paintOcean(c,cam,terrain,oceanSurfaces);
+  const [left,top]=worldPoint(cam,0,0),[right,bottom]=worldPoint(cam,l.w,l.h);
+  c.fillStyle='#087da0';
+  if(water.tile)c.fillStyle=c.createPattern(water.tile,'repeat')||c.fillStyle;
+  c.fillRect(left-2,top-2,right-left+4,bottom-top+4);
+  const a=OCEAN_ART;
+  if(ocean)c.drawImage(water.coast||ocean,a.x,a.y,a.w,a.h);
+  c.drawImage(terrain,0,0,TERRAIN_W,TERRAIN_H);
+  const seaAnimate=!reducedMotion();
+  if(seaArt.ship){const ship=shipPose(seaTime,seaAnimate);if(seaVisible(cam,ship.x,ship.y,300,200))paintShip(c,seaArt.ship,seaArt.actors,ship);}
+  if(seaArt.actors)for(const dolphin of dolphinPoses(seaTime,seaAnimate))if(seaVisible(cam,dolphin.x,dolphin.y,140,100))paintDolphin(c,seaArt.actors,dolphin);
   if(!zoneUnlocked(state,2)){
    const s=SITES.find(s=>s.id==='workshop');
    const g=c.createRadialGradient(s.x,s.y-45,32,s.x,s.y-45,145);
@@ -518,20 +602,29 @@ export function createIslandDevelopment({markDirty=()=>{},store,loadArt=loadImag
   // Cap island texture uploads to 20 fps; animation is suspended behind
   // dialogs, in background tabs, with Reduce Motion, and outside this view.
   const dt=Math.min(100,Math.max(0,current-lastMotion));lastMotion=current;
-  if(!modal&&!globalThis.document?.hidden&&!reducedMotion()&&motionArt.makar&&motionArt.buddy){
-   for(const actor of ISLAND_ACTORS)if(current>=reactionUntil[actor.id])actorTimes[actor.id]+=dt;
+  if(!modal&&!globalThis.document?.hidden&&!reducedMotion()){
+   const canWalk=!!motionArt.makar&&!!motionArt.buddy;
+   if(canWalk)for(const actor of ISLAND_ACTORS)if(current>=reactionUntil[actor.id])actorTimes[actor.id]+=dt;
+   if(seaArt.ship||seaArt.actors)seaTime+=dt;
    if(current-lastMotionPaint>=50){
     lastMotionPaint=current;
-    const actorKey=ISLAND_ACTORS.map(a=>{const p=currentActorPose(a,current,true);return [Math.round(p.x*2),Math.round(p.y*2),p.frame,p.flip,Math.round(p.bodyScale*160)];}).flat().join(':');
-    if(actorKey!==lastActorKey){lastActorKey=actorKey;changed=true;}
+    if(canWalk){
+     const actorKey=ISLAND_ACTORS.map(a=>{const p=currentActorPose(a,current,true);return seaVisible(cam,p.x,p.y,80,100)?[Math.round(p.x*2),Math.round(p.y*2),p.frame,p.flip,Math.round(p.bodyScale*160)].join(':'):'off';}).join('|');
+     if(actorKey!==lastActorKey){lastActorKey=actorKey;changed=true;}
+    }
+    const keys=[];
+    if(seaArt.ship){
+     const p=shipPose(seaTime);if(seaVisible(cam,p.x,p.y,300,200))keys.push('ship',Math.round(p.x*2),Math.round(p.y*2),p.flip,p.sailor,Math.floor(seaTime/70));
+    }
+    if(seaArt.actors)for(const p of dolphinPoses(seaTime))if(seaVisible(cam,p.x,p.y,140,100))keys.push('d',p.id,Math.floor(p.phase/50));
+    const seaKey=keys.join(':');if(seaKey!==lastSeaKey){lastSeaKey=seaKey;changed=true;}
    }
   }
   if(animation){const now=globalThis.performance?.now?.()??Date.now();if(now-animation.start>590)animation=undefined;return true;}
   return changed;
  }
  function paintWhenActive(c,layout,showHud){if(active)paint(c,layout,showHud);}
- function destroy(){disposed=true;leave();terrain=atlas=actorArt=undefined;oceanSurfaces={};motionArt={};}
+ function destroy(){disposed=true;leave();terrain=ocean=atlas=actorArt=undefined;water={};motionArt={};seaArt={};}
  return {enter,leave,paint:paintWhenActive,pointer,wheel,tick,destroy};
 }
-
 

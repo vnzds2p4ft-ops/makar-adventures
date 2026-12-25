@@ -3,7 +3,7 @@
 import {HOME_VISUAL_TOTAL,homePuzzleGeometry,homeVisualOpen,homeVisualPiecePath,homeLockedSeams,captureHomePiece} from './home-puzzle.mjs?v=8';
 import {WORLDS,TABS,LABELS,worldFile,coverRect,layout,toggleParts,DOCK_STOPS,SWITCH_OPACITY,FOREGROUND_SCALE} from './layout.mjs?v=8';
 import {readAppearance,cleanAppearance,appearanceUrl} from './appearance.mjs';
-import {createIslandDevelopment} from './island-development.mjs?v=3';
+import {createIslandDevelopment} from './island-development.mjs?v=4';
 const REF_W=941,REF_H=1672;
 const fixed=['actions/sapphire-tasks','actions/sapphire-events','actions/sapphire-level','buttons/play-base','icons/coin','icons/heart','icons/settings','icons/puzzle','icons/island','icons/map','icons/ranking','icons/home','icons/team','icons/shop'];
 const imageUrl=name=>new URL('assets/'+name+'.webp'+(name==='scenes/atlantis-foreground'?'?v=13':name.startsWith('actions/sapphire-')?'?v=7':''),import.meta.url).href;

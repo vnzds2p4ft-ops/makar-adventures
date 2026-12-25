@@ -1,20 +1,5 @@
 [
   {
-    "name": "island-terrain-v3.webp",
-    "bytes": 527126,
-    "sha256": "f753b2c89698216068c38e37394e49de0c920c8f1fe70186c6883733578434c5",
-    "parts": [
-      "island-terrain-v3.part-00.bin",
-      "island-terrain-v3.part-01.bin",
-      "island-terrain-v3.part-02.bin",
-      "island-terrain-v3.part-03.bin",
-      "island-terrain-v3.part-04.bin",
-      "island-terrain-v3.part-05.bin",
-      "island-terrain-v3.part-06.bin",
-      "island-terrain-v3.part-07.bin"
-    ]
-  },
-  {
     "name": "island-terrain-v2.webp",
     "bytes": 958288,
     "sha256": "7ac43d745888d897701a2e685b923114267c73ed5609409f0405f93a1221a97e",
@@ -75,6 +60,57 @@
     "parts": [
       "island-buddy-walk-v2.part-00.bin",
       "island-buddy-walk-v2.part-01.bin"
+    ]
+  },
+  {
+    "name": "island-ocean-v3.webp",
+    "bytes": 405012,
+    "sha256": "e48c7c38c6cc83a038472af4f06a3e7138b259c1bb6c9b2dd5911e04f3e56588",
+    "parts": [
+      "island-ocean-v3.part-00.bin",
+      "island-ocean-v3.part-01.bin",
+      "island-ocean-v3.part-02.bin",
+      "island-ocean-v3.part-03.bin",
+      "island-ocean-v3.part-04.bin",
+      "island-ocean-v3.part-05.bin"
+    ]
+  },
+  {
+    "name": "island-terrain-core-v3.webp",
+    "bytes": 968772,
+    "sha256": "9581e24e12253b5a5bd5035b8afdb5cbeee98db87abb2f640a126d9a503f3cbd",
+    "parts": [
+      "island-terrain-core-v3.part-00.bin",
+      "island-terrain-core-v3.part-01.bin",
+      "island-terrain-core-v3.part-02.bin",
+      "island-terrain-core-v3.part-03.bin",
+      "island-terrain-core-v3.part-04.bin",
+      "island-terrain-core-v3.part-05.bin",
+      "island-terrain-core-v3.part-06.bin",
+      "island-terrain-core-v3.part-07.bin",
+      "island-terrain-core-v3.part-08.bin",
+      "island-terrain-core-v3.part-09.bin",
+      "island-terrain-core-v3.part-10.bin",
+      "island-terrain-core-v3.part-11.bin",
+      "island-terrain-core-v3.part-12.bin",
+      "island-terrain-core-v3.part-13.bin"
+    ]
+  },
+  {
+    "name": "island-pirate-ship-v3.webp",
+    "bytes": 88730,
+    "sha256": "c4cab3613fa9b9e599cb56c197679ad12a87108c99c6c01847ed68c5f2c88549",
+    "parts": [
+      "island-pirate-ship-v3.part-00.bin",
+      "island-pirate-ship-v3.part-01.bin"
+    ]
+  },
+  {
+    "name": "island-sea-actors-v3.webp",
+    "bytes": 59968,
+    "sha256": "364f3919d1e1f38314c46d6cb09faddba68b82d66f479bc5f46f44cac1529423",
+    "parts": [
+      "island-sea-actors-v3.part-00.bin"
     ]
   }
 ]

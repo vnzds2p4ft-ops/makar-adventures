@@ -8,7 +8,7 @@ const here=path.dirname(fileURLToPath(import.meta.url));
 const root=path.resolve(here,'../../puzzling-potions');
 const source=n=>path.join(here,'source',n);
 const out=path.join(root,'public/adventure-crafted/home-v3');
-const expected=new Set(['island-terrain-v3.webp','island-terrain-v2.webp','island-buildings-v1.webp','island-actors-v2.webp','island-makar-walk-v2.webp','island-buddy-walk-v2.webp']);
+const expected=new Set(['island-terrain-v2.webp','island-buildings-v1.webp','island-actors-v2.webp','island-makar-walk-v2.webp','island-buddy-walk-v2.webp','island-ocean-v3.webp','island-terrain-core-v3.webp','island-pirate-ship-v3.webp','island-sea-actors-v3.webp']);
 const manifest=JSON.parse(fs.readFileSync(source('island-assets.json'),'utf8'));
 const assetOut=path.join(out,'assets/island');fs.mkdirSync(assetOut,{recursive:true});
 for(const f of manifest){
@@ -88,4 +88,5 @@ const pkgFile=path.join(root,'package.json'),pkg=JSON.parse(fs.readFileSync(pkgF
 const hook='node scripts/island-regression.mjs';
 if(!pkg.scripts.prebuild.includes(hook))pkg.scripts.prebuild=hook+' && '+pkg.scripts.prebuild;
 fs.writeFileSync(pkgFile,JSON.stringify(pkg,null,2)+'\n');
-console.log('Island V2.2: complete island shoreline and open ocean camera, corner construction queue, independent actors, no puzzle controls and persisted first-win stars.');
+console.log('Island V2.2: expanded ocean, island overview, decorative pirate ship and dolphin activity; all existing construction state preserved.');
+
