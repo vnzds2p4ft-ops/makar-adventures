@@ -42,7 +42,7 @@ export function patchGame(s){
  s=one(s,/(\n[ \t]*)(const reward\s*=\s*this\.attempt\s*\?\s*economy\.finish\(this\.attempt,\s*won,)/,
  (_,indent,settle)=>indent+`const newTreasure = won && !!this.attempt && !this.attempt.practice && treasureReward(spec.id)>0 &&
             !realTreasureCompletion(spec.id) && !economy.snapshot().bestStars[spec.id];`+indent+settle,'fresh paid campaign win only');
- s=one(s,/(notePuzzleWin\(puzzleCountBefore,\s*puzzleCompletedCount\(\),\s*spec\.id\);)/,
+ s=one(s,/(notePuzzleWin\([^;]+?\)\s*;)/,
  '$1\n            this.treasureOffer = newTreasure && reward && realTreasureCompletion(spec.id) ? spec.id : 0;','offer only after actual saved win');
  s=one(s,/(private returnFromVictory\(\)\s*\{\s*if\s*\(!this\.victoryScene\.visible\s*\|\|\s*!this\.victoryScene\.interactiveChildren\s*\|\|\s*this\.victoryReturning\)\s*return;)/,
  `$1
