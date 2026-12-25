@@ -153,3 +153,21 @@ console.log('Home V3: verified artwork, live wallet, six chapter skins, appearan
 // Main Categories V4: matching sapphire surfaces and read-only chapter gallery.
 await import('./categories-v4-install.mjs');
 
+
+// Cache-bust the approved launch V6 artwork only after all legacy exact
+// markup overlays have completed. Asset filenames remain audit-compatible.
+for(const file of ['index.html','public/campaign.html','public/story.html','public/editor.html']){
+ const target=path.join(root,file),html=fs.readFileSync(target,'utf8');
+ let next=html.replace(/(app-icons\/makar-icon-(?:32|180)\.png|manifest\.webmanifest)\?v=4/g,'$1?v=6');
+ if(file==='index.html'){
+  next=next.replace(/(launch-v3\/splash(?:\.webp|-1170x2532\.png))(?!\?)/g,'$1?v=6')
+   .replaceAll('#12484c url','#19334f url')
+   .replaceAll('content="#12484c"','content="#19334f"');
+ }
+ fs.writeFileSync(target,next);
+}
+const launchManifest=path.join(root,'public/manifest.webmanifest');
+const launchMeta=JSON.parse(fs.readFileSync(launchManifest,'utf8'));
+launchMeta.background_color='#19334f';launchMeta.theme_color='#19334f';
+fs.writeFileSync(launchManifest,JSON.stringify(launchMeta,null,2)+'\n');
+console.log('Sapphire launch V6: cache URLs finalized after legacy overlays.');

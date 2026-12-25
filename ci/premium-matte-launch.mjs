@@ -38,7 +38,7 @@ const css=`
    the shared logo sits below the status-bar zone. One background only. */
 #startup-loading {
  position:fixed;inset:0;z-index:900;overflow:hidden;
- background:#19334f url('./launch-v3/splash.webp?v=6') center center/cover no-repeat;
+ background:#19334f url('./launch-v3/splash.webp') center center/cover no-repeat;
  color:#fff6e5;text-align:center;font-family:system-ui,sans-serif;
 }
 :is(#startup-loading,#makar-launch-cover) .launch-progress {
@@ -104,24 +104,24 @@ if(hasGolden){
     // Golden Launch 2 exists above the legacy #startup-loading overlay in the live branch.
     html=replace(html,'<div id="makar-launch-recovery"',progress+'<div id="makar-launch-recovery"','primary progress');
     // Apply the new art to both the immediate HTML background and the overlay.
-    html=html.replaceAll('makar-launch-2/loading.webp','launch-v3/splash.webp?v=6')
-             .replaceAll('makar-launch-2/loading-1170x2532.png','launch-v3/splash-1170x2532.png?v=6')
-             .replaceAll('#dfa050 url','#19334f url');
+    html=html.replaceAll('makar-launch-2/loading.webp','launch-v3/splash.webp')
+             .replaceAll('makar-launch-2/loading-1170x2532.png','launch-v3/splash-1170x2532.png')
+             .replaceAll('#dfa050 url','#12484c url');
     assert.ok(!html.includes('makar-launch-2/loading'),'no legacy launch art');
 }
-const preload=html.includes('href="./launch-v3/splash.webp?v=6"')?'':'    <link rel="preload" href="./launch-v3/splash.webp?v=6" as="image" />\n';
+const preload=html.includes('href="./launch-v3/splash.webp"')?'':'    <link rel="preload" href="./launch-v3/splash.webp" as="image" />\n';
 html=replace(html,'    <style>',preload+'    <style>'+css,'inline splash CSS');
-html=html.replace('content="#4c0b92"','content="#19334f"');
-html=html.replace('href="./manifest.webmanifest"','href="./manifest.webmanifest?v=6"');
+html=html.replace('content="#4c0b92"','content="#12484c"');
+html=html.replace('href="./manifest.webmanifest"','href="./manifest.webmanifest?v=4"');
 for(const f of ['index.html','public/campaign.html','public/story.html','public/editor.html']){
  let s=f==='index.html'?html:read(f);
  s=s.replace(/<link\b[^>]*\brel=["'](?:apple-touch-icon(?:-precomposed)?|(?:shortcut )?icon)["'][^>]*>/gi,'');
  assert.ok(s.includes('</head>'),'html head: '+f);
- s=s.replace('</head>','<link rel="icon" type="image/png" sizes="32x32" href="./app-icons/makar-icon-32.png?v=6"><link rel="apple-touch-icon" sizes="180x180" href="./app-icons/makar-icon-180.png?v=6"></head>');
+ s=s.replace('</head>','<link rel="icon" type="image/png" sizes="32x32" href="./app-icons/makar-icon-32.png?v=4"><link rel="apple-touch-icon" sizes="180x180" href="./app-icons/makar-icon-180.png?v=4"></head>');
  write(f,s);
 }
 const manifest=JSON.parse(read('public/manifest.webmanifest'));
-manifest.background_color='#19334f';manifest.theme_color='#19334f';
+manifest.background_color='#12484c';manifest.theme_color='#12484c';
 manifest.icons=[192,512,1024].map(n=>({src:'app-icons/makar-icon-'+n+'.png',sizes:n+'x'+n,type:'image/png',purpose:'any'}));
 write('public/manifest.webmanifest',JSON.stringify(manifest,null,2)+'\n');
 // Milestones reflect completed boot steps, not a simulated timer or fake byte percentage.
