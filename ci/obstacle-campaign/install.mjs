@@ -63,6 +63,18 @@ function legacyAudit(s) {
        "ok(screen.includes('const qaMode = playtestObstaclePreview();') && screen.includes('const modeV2 = qaMode ?? encounter?.mode;'));",'legacy preview audit selector');
     return marker+'\n'+s;
 }
+function legacyTutorialAudit(s) {
+    if(s.includes(marker))return s;
+    // The AC.20.8 regression asserted the old direct assignment. The campaign
+    // first-encounter lesson now takes precedence and must preserve the native
+    // tutorial as the fallback, with the same seen-state tracking.
+    const before=String.raw`assert.match(game,/this\.tutorialLesson = liveTutorialForLevel\(/);`;
+    const after=String.raw`assert.match(game,/this\.tutorialLesson\s*=\s*\(?\s*campaignObstacleLesson\(/);
+    assert.match(game,/\?\?\s*liveTutorialForLevel\(/);
+    assert.match(game,/markCampaignObstacleLesson\(\s*this\.tutorialStore\(\),\s*lesson\.id\s*\)/);`;
+    assert.equal(s.split(before).length,2,'Obstacle campaign legacy tutorial audit');
+    return marker+'\n'+s.replace(before,after);
+}
 function edit(p,transform) {
     const target=path.join(root,p),before=fs.readFileSync(target,'utf8'),after=transform(before);
     assert.equal(transform(after),after,'idempotence: '+p);
@@ -88,6 +100,15 @@ if(process.argv.includes('--self-test')){
     assert.match(out,/hazards && qaMode/);
     assert.match(out,/encounter\?\.items/);
     assert.equal(game(out),out);
+    const legacy=legacyTutorialAudit(String.raw`assert.match(game,/this\.tutorialLesson = liveTutorialForLevel\(/);`);
+    assert.match(legacy,/campaignObstacleLesson/);
+    assert.match(legacy,/liveTutorialForLevel/);
+    assert.match(legacy,/markCampaignObstacleLesson/);
+    assert.equal(legacyTutorialAudit(legacy),legacy);
+    const check=new Function('assert','game',legacy);
+    check(assert,out);
+    assert.throws(()=>check(assert,out.replace('?? liveTutorialForLevel','|| liveTutorialForLevel')));
+    assert.throws(()=>check(assert,out.replace('markCampaignObstacleLesson(this.tutorialStore(), lesson.id)','false')));
     console.log('Obstacle campaign patch anchors: OK');
 }else{
     fs.copyFileSync(path.join(dir,'ObstacleCampaign.ts'),path.join(root,'src/match3/ObstacleCampaign.ts'));
@@ -96,6 +117,7 @@ if(process.argv.includes('--self-test')){
     edit('src/screens/GameScreen.ts',game);
     edit('src/ui/AdventureCraftedHomeState.ts',homeState);
     edit('scripts/ac2509-obstacle-preview-regression.cjs',legacyAudit);
+    edit('scripts/adventure-crafted-208-regression.cjs',legacyTutorialAudit);
     const regression='scripts/obstacle-campaign-regression.cjs';
     fs.copyFileSync(path.join(dir,'obstacle-campaign-regression.cjs'),path.join(root,regression));
     const pkg=path.join(root,'package.json'),packageText=fs.readFileSync(pkg,'utf8'),prefix='node '+regression+' && ';
@@ -103,3 +125,4 @@ if(process.argv.includes('--self-test')){
         fs.writeFileSync(pkg,once(packageText,/("prebuild"\s*:\s*")/,(_m,anchor)=>anchor+prefix,'prebuild regression'));
     console.log('Obstacle Campaign V1 installed: normal levels, independent introductions, original QA unchanged.');
 }
+
