@@ -177,3 +177,8 @@ const launchMeta=JSON.parse(fs.readFileSync(launchManifest,'utf8'));
 launchMeta.background_color='#19334f';launchMeta.theme_color='#19334f';
 fs.writeFileSync(launchManifest,JSON.stringify(launchMeta,null,2)+'\n');
 console.log('Sapphire launch V6: cache URLs finalized after legacy overlays.');
+// Keep the release gate equally strict, but validate the approved V6 art
+// instead of requiring the superseded AC.19.3 splash references.
+patch('scripts/adventure-crafted-19-output.mjs',
+ "for(const f of ['splash-ac193.webp','splash-ac193-1170x2532.png']){assert(main.includes('launch-v3/'+f));assert.equal(hash(path.join(root,'launch-v3',f)),hash(path.resolve('public/launch-v3',f)));}",
+ "for(const [f,expected] of Object.entries({'splash.webp':'fbfe55d8f29c89245c2d7ec88a23b3a2953d400c01c146445c626dc7d15e2939','splash-1170x2532.png':'7a0e1d22914406195228814d35e4d0dce1b16a9aa84898bb056adb05dcaadee5'})){assert(main.includes('launch-v3/'+f+'?v=6'));assert.equal(hash(path.join(root,'launch-v3',f)),hash(path.resolve('public/launch-v3',f)));assert.equal(hash(path.join(root,'launch-v3',f)),expected);}assert(!main.includes('launch-v3/splash-ac193'));");
