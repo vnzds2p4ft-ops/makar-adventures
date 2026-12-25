@@ -1,0 +1,210 @@
+{
+  "release": "REFERENCE-CHIPS-1",
+  "poseCount": 140,
+  "cutViewCount": 160,
+  "textureCount": 2,
+  "models": {
+    "piece-dragon": {
+      "model": "pomegranate",
+      "legacyAsset": "tile-strawberry.webp",
+      "width": 102,
+      "height": 105,
+      "area": 7746,
+      "poseColorErrorMax": 1.000574415532196
+    },
+    "piece-frog": {
+      "model": "hexagon",
+      "legacyAsset": "tile-diamond.webp",
+      "width": 104,
+      "height": 98,
+      "area": 7771,
+      "poseColorErrorMax": 1.0250648228176318
+    },
+    "piece-newt": {
+      "model": "pear",
+      "legacyAsset": "tile-leaf.webp",
+      "width": 98,
+      "height": 114,
+      "area": 7664,
+      "poseColorErrorMax": 1.1439738653599347
+    },
+    "piece-snake": {
+      "model": "square",
+      "legacyAsset": "tile-banana.webp",
+      "width": 96,
+      "height": 96,
+      "area": 8785,
+      "poseColorErrorMax": 0.9441776400722954
+    }
+  },
+  "cutOrigins": {
+    "pomegranate": [
+      {
+        "x": 0.3010121941566467,
+        "y": 0.4149368703365326,
+        "diameter": 0.958008247921865,
+        "parts": 1
+      },
+      {
+        "x": 0.6929315209388733,
+        "y": 0.4593785285949707,
+        "diameter": 0.8909659989270201,
+        "parts": 1
+      },
+      {
+        "x": 0.3265854358673096,
+        "y": 0.6687780976295471,
+        "diameter": 0.9555072150155081,
+        "parts": 1
+      },
+      {
+        "x": 0.6870966792106629,
+        "y": 0.650882077217102,
+        "diameter": 0.9790771349972243,
+        "parts": 1
+      },
+      {
+        "x": 0.5100756645202636,
+        "y": 0.3210130214691162,
+        "diameter": 0.7913747211224015,
+        "parts": 1
+      }
+    ],
+    "hexagon": [
+      {
+        "x": 0.2982452630996704,
+        "y": 0.35157482624053954,
+        "diameter": 0.718995868548421,
+        "parts": 1
+      },
+      {
+        "x": 0.7004364013671875,
+        "y": 0.3618465304374695,
+        "diameter": 0.7327712553971268,
+        "parts": 1
+      },
+      {
+        "x": 0.3203732967376709,
+        "y": 0.6701939225196838,
+        "diameter": 0.6685813401690283,
+        "parts": 1
+      },
+      {
+        "x": 0.6996392011642456,
+        "y": 0.6538699865341187,
+        "diameter": 0.6389537797756872,
+        "parts": 1
+      },
+      {
+        "x": 0.5158263206481933,
+        "y": 0.3422879815101624,
+        "diameter": 0.6340293747301389,
+        "parts": 1
+      }
+    ],
+    "pear": [
+      {
+        "x": 0.321261465549469,
+        "y": 0.43440608978271483,
+        "diameter": 0.9346746315138803,
+        "parts": 1
+      },
+      {
+        "x": 0.6730170607566833,
+        "y": 0.4441519737243652,
+        "diameter": 0.8706862609852118,
+        "parts": 1
+      },
+      {
+        "x": 0.33530362844467165,
+        "y": 0.6954535841941833,
+        "diameter": 0.9374585885334726,
+        "parts": 1
+      },
+      {
+        "x": 0.6807956099510193,
+        "y": 0.6805377721786499,
+        "diameter": 0.9370278715797429,
+        "parts": 1
+      },
+      {
+        "x": 0.5109308123588562,
+        "y": 0.29400479793548584,
+        "diameter": 0.7915501593396077,
+        "parts": 2
+      }
+    ],
+    "square": [
+      {
+        "x": 0.3151129961013794,
+        "y": 0.3550899505615234,
+        "diameter": 0.6865760464904451,
+        "parts": 1
+      },
+      {
+        "x": 0.6835715889930725,
+        "y": 0.3645867586135864,
+        "diameter": 0.7036011238497527,
+        "parts": 1
+      },
+      {
+        "x": 0.33281693458557127,
+        "y": 0.6668275356292724,
+        "diameter": 0.6416449328796838,
+        "parts": 1
+      },
+      {
+        "x": 0.6839812874794007,
+        "y": 0.6508522748947143,
+        "diameter": 0.6103188888664978,
+        "parts": 1
+      },
+      {
+        "x": 0.5189068078994751,
+        "y": 0.34580097198486326,
+        "diameter": 0.6672655201980053,
+        "parts": 1
+      }
+    ]
+  },
+  "assets": {
+    "chip-poses-2502.webp": {
+      "sha256": "14d6f422370be81dadc89182184ba98c40a97162777ed538f963ea93042d0905",
+      "beforeSha256": "4ce3c2b22c3c3a330fd9b16d2c42f967cd44e98ba9642231672a0fcd73a9063a",
+      "bytes": 270300,
+      "beforeBytes": 429058
+    },
+    "chip-fragments-2502.webp": {
+      "sha256": "7fd9fb93b038b085f069044e62c4f2c804c59a44b6e4b478e51c63c01ae7b150",
+      "beforeSha256": "f83ca29c282a1caa230e2476acfdd88ce004ef43e0a42649db37d464624e9a17",
+      "bytes": 164646,
+      "beforeBytes": 164616
+    },
+    "tile-strawberry.webp": {
+      "sha256": "9da3a38c8d031f6ce59b81ea2e5eea121516a0da1eceebb989350886a884bc78",
+      "beforeSha256": "8b2df774ec59938e8e6ba203e51b47a9bb6e77753a36e1ba4adbd87fe43dea67",
+      "bytes": 14946,
+      "beforeBytes": 8946
+    },
+    "tile-diamond.webp": {
+      "sha256": "b5049e6d2c2dea8a1ee2169022a5e30064ad60d9c66f73b04143a925183cb5fe",
+      "beforeSha256": "fb5237648d7754c8fe4fba094ed19ffa1a21c855e217463096ee6d2f2c8f08db",
+      "bytes": 14132,
+      "beforeBytes": 8376
+    },
+    "tile-leaf.webp": {
+      "sha256": "e3875c9c4800fa98b478e10686e587c790de6422ef558f608c6520dbbe6590f2",
+      "beforeSha256": "ae754790b45f150d1117c98ba27f67750ed7926a056c34a11884ae03741a7b00",
+      "bytes": 15478,
+      "beforeBytes": 9414
+    },
+    "tile-banana.webp": {
+      "sha256": "9479b8edf501adbb53b32c01f84641c2d367d81dd2015159dc2f80af9a62a546",
+      "beforeSha256": "2bd3fb935ad3b3f996eb88172d27e45fac2259dfe1e7f5e5ea912eedf2fb13a3",
+      "bytes": 15230,
+      "beforeBytes": 8112
+    }
+  },
+  "bytes": 494732,
+  "beforeBytes": 628522
+}

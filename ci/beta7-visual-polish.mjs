@@ -794,3 +794,6 @@ await import('./obstacle-campaign/install.mjs');
 
 /* Phoenix V80: two original 96-view game atlases, preserve existing mechanics. */
 await import('./phoenix-v80/install.mjs');
+
+/* Reference Chips 1: approved original four-chip art, applied after all gameplay and Phoenix overlays. */
+await import('./ac19-adventure-crafted/reference-chip-v1-install.mjs');
