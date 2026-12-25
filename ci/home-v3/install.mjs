@@ -78,7 +78,7 @@ patch(home,`        const mod = (await import(/* @vite-ignore */ moduleUrl)) as 
         const canvas = document.createElement('canvas');
         const runtime = await mod.createAdventureCraftedHome(canvas, world);`,`        const canvas = document.createElement('canvas');
         let runtime: Runtime;
-        const v3Url = new URL('adventure-crafted/home-v3/runtime.mjs?v=7', document.baseURI).href;
+        const v3Url = new URL('adventure-crafted/home-v3/runtime.mjs?v=8', document.baseURI).href;
         try {
             const v3 = (await import(/* @vite-ignore */ v3Url)) as Module;
             runtime = await v3.createAdventureCraftedHome(canvas, world);
@@ -202,3 +202,6 @@ console.log('Sapphire launch V6: cache URLs finalized after legacy overlays.');
 patch('scripts/adventure-crafted-19-output.mjs',
  "for(const f of ['splash-ac193.webp','splash-ac193-1170x2532.png']){assert(main.includes('launch-v3/'+f));assert.equal(hash(path.join(root,'launch-v3',f)),hash(path.resolve('public/launch-v3',f)));}",
  "for(const [f,expected] of Object.entries({'splash.webp':'fbfe55d8f29c89245c2d7ec88a23b3a2953d400c01c146445c626dc7d15e2939','splash-1170x2532.png':'7a0e1d22914406195228814d35e4d0dce1b16a9aa84898bb056adb05dcaadee5'})){assert(main.includes('launch-v3/'+f+'?v=6'));assert.equal(hash(path.join(root,'launch-v3',f)),hash(path.resolve('public/launch-v3',f)));assert.equal(hash(path.join(root,'launch-v3',f)),expected);}assert(!main.includes('launch-v3/splash-ac193'));");
+
+// V8: keep native activity data and route lifecycles; unify only modal presentation.
+await import('./sapphire-modals-install.mjs');

@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import {resolveAtlantisViewport} from '../src/utils/AtlantisViewport.mjs';
 import {layout,WORLDS,TABS,LABELS,worldFile,toggleParts,DOCK_BAR_RATIO,DOCK_LENS_RATIO,DOCK_STOPS,SWITCH_OPACITY,FOREGROUND_SCALE} from '../public/adventure-crafted/home-v3/layout.mjs';
 import {AVATARS,BANNERS,cleanAppearance,readAppearance,PROFILE_KEY} from '../public/adventure-crafted/home-v3/appearance.mjs';
-import {paintHomePuzzle,paintHomeForeground,resampleRockBand,releaseRockBand,HOME_PUZZLE_VEIL,HOME_PUZZLE_DESAT,HOME_PUZZLE_SEAM,HOME_PUZZLE_HIGHLIGHT,HOME_PUZZLE_LINE_WIDTH,HOME_PUZZLE_LIGHT_WIDTH} from '../public/adventure-crafted/home-v3/runtime.mjs';
+import {paintHomePuzzle,paintHomeForeground,resampleRockBand,releaseRockBand,HOME_PUZZLE_VEIL,HOME_PUZZLE_DESAT,HOME_PUZZLE_SEAM,HOME_PUZZLE_HIGHLIGHT,HOME_PUZZLE_LINE_WIDTH,HOME_PUZZLE_LIGHT_WIDTH,harmonizeTerrainPixels} from '../public/adventure-crafted/home-v3/runtime.mjs';
 import {scenePieceCount,scenePieceOrder} from '../public/adventure-crafted/scene/scene.mjs';
 import {HOME_VISUAL_TOTAL,homeActiveCells,homeVisualOpen,homeVisualPiecePath,homePuzzleGeometry,homePiecePath,homeLockedSeams,captureHomePiece} from '../public/adventure-crafted/home-v3/home-puzzle.mjs';
 // Every locked piece uses the same path as its real-colour reward capture.
@@ -61,6 +61,17 @@ for(const chapter of [1,2,3,4,5,6]){
   assert(captured.width>0&&captured.height>0&&actual.depth===0);
  }
 }
+// A pure terrain pass preserves alpha and the actual icon paint.
+const terrain=new Uint8ClampedArray(100*100*4);
+const pixel=(x,y,rgba)=>terrain.set(rgba,(y*100+x)*4);
+const get=(x,y)=>Array.from(terrain.slice((y*100+x)*4,(y*100+x)*4+4));
+pixel(50,30,[46,92,120,255]);pixel(50,86,[46,92,120,255]);
+pixel(50,93,[91,84,78,255]);pixel(20,94,[72,90,24,249]);pixel(70,96,[70,58,50,0]);
+harmonizeTerrainPixels(terrain,100,100,'tasks',[220,194,173],'atlantis');
+assert.deepEqual(get(50,30),[46,92,120,255]);assert.deepEqual(get(50,86),[46,92,120,255]);
+assert(get(50,93)[0]>150&&get(50,93)[3]===255);
+assert(get(20,94)[2]>60&&get(20,94)[3]===249);
+assert.deepEqual(get(70,96),[70,58,50,0]);
 const root='public/adventure-crafted/home-v3/assets/';
 for(const [w,h] of [[390,844],[393,852],[430,932],[390,645],[375,610]]){
  for(const [chapter,world] of WORLDS.entries()){
@@ -253,7 +264,7 @@ assert(dock.includes('.ac-dock-art::before{display:none!important;content:none!i
 assert(runtime.includes('c.fillRect(...l.bar)')&&runtime.includes('c.rect(...cw);c.clip()'));
 const dockPaint=runtime.slice(runtime.indexOf('function paintDock'),runtime.indexOf('function paintDock')+800);
 assert(dockPaint.indexOf('if(externalDock)return;')<dockPaint.indexOf('c.fillRect(...l.bar)'),'only the DOM dock paints its bar');
-assert(runtime.includes('function groundedStone')&&runtime.includes('ellipse(foot,.985,.37,.073,.70)')&&runtime.includes('STONE_FEET'));
+assert(runtime.includes('function groundedStone')&&runtime.includes('ellipse(foot,.985,.37,.073,.49)')&&runtime.includes('STONE_FEET'));
 assert(runtime.includes('function gradeArt')&&runtime.includes('c.putImageData(pixels,0,0)')&&runtime.includes('gradeArt(assets[key],kind,key)'));
 assert(playDraw.includes("a['actions/sapphire-level']")&&playDraw.includes("groundedStone(c,art,b,surface,'play')")&&runtime.includes('matteShell(c,b,u*.037)'));
 const actionDraw=runtime.slice(runtime.indexOf('function paintAction'),runtime.indexOf('function paintPlay'));

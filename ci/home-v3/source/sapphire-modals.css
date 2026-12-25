@@ -1,0 +1,68 @@
+/* Centered chapter overlays. Original activity data and artwork remain intact. */
+:root{--sm-font:"Makar Sapphire Soft","Makar Adventure Ultra Puffy",system-ui,sans-serif;--sm-cream:#fff7e4;--sm-line:#88a7bc;--sm-ink:#23425f;--sm-surface:linear-gradient(155deg,#e9f0f3,#c8dbe4);--sm-blue:linear-gradient(160deg,#6190ab,#345e7c 85%);--sm-deep:#244660;--sm-shadow:0 3px 6px #132c4566,inset 0 1px 0 #ffffff46}
+dialog:is(.sapphire-settings,.ac-activity[aria-label="Задания"],.ac-activity[aria-label="События"],.golden-activity[aria-label="Задания"],.golden-activity[aria-label="События"]){
+ box-sizing:border-box;position:fixed;inset:0;margin:auto!important;width:min(calc(100vw - 32px),404px)!important;max-width:calc(100vw - 32px)!important;height:auto!important;min-height:0;max-height:76dvh!important;padding:0!important;overflow:auto!important;overscroll-behavior:contain;touch-action:pan-y;
+ color:var(--sm-cream)!important;background:radial-gradient(ellipse at 48% 20%,#4a7490,#294b67 78%)!important;border:1.5px solid #8caabd!important;border-radius:22px!important;box-shadow:0 12px 32px #0c253b88,inset 0 1px 1px #cfdee54f!important;font:700 clamp(12px,3.5vw,16px)/1.25 var(--sm-font)!important;
+}
+dialog:is(.sapphire-settings,.ac-activity[aria-label="Задания"],.ac-activity[aria-label="События"],.golden-activity[aria-label="Задания"],.golden-activity[aria-label="События"])::backdrop{background:rgba(12,29,43,.50)!important}
+dialog:is(.sapphire-settings,.ac-activity[aria-label="Задания"],.ac-activity[aria-label="События"])[open]{animation:sm-appear .19s ease-out both}
+@keyframes sm-appear{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){dialog:is(.sapphire-settings,.ac-activity[aria-label="Задания"],.ac-activity[aria-label="События"])[open]{animation:none}}
+dialog:is(.sapphire-settings,.ac-activity[aria-label="Задания"],.ac-activity[aria-label="События"]) *{box-sizing:border-box}
+dialog.ac-activity:is([aria-label="Задания"],[aria-label="События"]) .ac-activity-page{min-height:0;height:auto;max-width:none;width:100%;padding:0;background:none;gap:0}
+dialog.ac-activity:is([aria-label="Задания"],[aria-label="События"]) .ac-activity-header,.sapphire-settings .sm-header{
+ position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:center;min-height:57px;aspect-ratio:auto;height:auto;margin:0;padding:10px 48px;background:linear-gradient(180deg,#5b86a1,#395c79)!important;border-bottom:1px solid var(--sm-line);box-shadow:0 3px 6px #1b385055;color:var(--sm-cream);
+}
+dialog.ac-activity:is([aria-label="Задания"],[aria-label="События"]) .ac-activity-sr,.sapphire-settings .sm-header h1{
+ position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;margin:0;font:800 24px/1.1 var(--sm-font);color:var(--sm-cream);text-shadow:0 2px 2px #213d54;text-align:center;
+}
+dialog.ac-activity:is([aria-label="Задания"],[aria-label="События"]) .ac-activity-close,.sapphire-settings .sm-close{
+ position:absolute;right:8px;top:50%;transform:translateY(-50%);width:42px;height:42px;min-width:42px;min-height:42px;display:grid;place-items:center;padding:0;border:1px solid #a5c3d2;border-radius:50%;background:var(--sm-blue);box-shadow:var(--sm-shadow);color:var(--sm-cream);font:800 26px/1 system-ui;cursor:pointer
+}
+dialog.ac-activity:is([aria-label="Задания"],[aria-label="События"]) .ac-activity-close::before{content:"×"}
+dialog.ac-activity:is([aria-label="Задания"],[aria-label="События"]) .ac-activity-body{padding:12px;gap:10px;min-width:0}
+dialog.ac-activity:is([aria-label="Задания"],[aria-label="События"]) .ac-activity-frame{
+ border:1px solid #b6ccd7;border-image:none;border-radius:15px;background:var(--sm-surface);box-shadow:0 3px 6px #132c4555,inset 0 1px 0 #ffffff9c;color:var(--sm-ink);padding:10px;gap:8px;overflow:hidden
+}
+dialog.ac-activity:is([aria-label="Задания"],[aria-label="События"]) .ac-activity-card h2{font-size:1.13em;line-height:1.15;margin:0}
+dialog.ac-activity:is([aria-label="Задания"],[aria-label="События"]) .ac-activity-task h2::before,dialog.ac-activity:is([aria-label="Задания"],[aria-label="События"]) .ac-activity-task h2::after{background:linear-gradient(90deg,transparent,#86a4b7,transparent)}
+dialog.ac-activity:is([aria-label="Задания"],[aria-label="События"]) .ac-activity-timer{min-height:0;margin:0;padding:5px 10px;border-radius:999px;background:#345974;border:1px solid #92b0c3;color:var(--sm-cream);font-size:.82em;text-shadow:none;white-space:normal}
+dialog.ac-activity[aria-label="События"] .ac-activity-body>p.ac-activity-timer{background:none;border:0;padding:0;text-align:center;color:#dfecf2;font-size:.79em}
+dialog.ac-activity:is([aria-label="Задания"],[aria-label="События"]) .ac-activity-task .ac-activity-line{min-height:0;max-height:none;gap:10px}
+dialog.ac-activity:is([aria-label="Задания"],[aria-label="События"]) .ac-activity-task .ac-activity-art{width:28%;max-width:103px;border-radius:10px;mix-blend-mode:normal;filter:saturate(.85)}
+dialog.ac-activity:is([aria-label="Задания"],[aria-label="События"]) .ac-activity-banner{border-radius:10px;aspect-ratio:3.2;filter:saturate(.86)}
+dialog.ac-activity:is([aria-label="Задания"],[aria-label="События"]) .ac-activity-description{background:#f3f7f8;border:1px solid #a9bfce;border-radius:8px;padding:5px 7px;box-shadow:none}
+dialog.ac-activity:is([aria-label="Задания"],[aria-label="События"]) .ac-activity-progress{height:19px;background:linear-gradient(#1d3b55,#345b78);border:1px solid #94adbe;box-shadow:inset 0 2px 3px #17344d77}
+dialog.ac-activity:is([aria-label="Задания"],[aria-label="События"]) .ac-activity-progress span{background:linear-gradient(#a7cdd3,#5e99ab 55%,#437c91);box-shadow:inset 0 1px 1px #d9eef0}
+dialog.ac-activity:is([aria-label="Задания"],[aria-label="События"]) .ac-activity-progress b{color:var(--sm-cream);font:800 .85em/1 var(--sm-font);text-shadow:0 1px 2px #1b3d56}
+dialog.ac-activity:is([aria-label="Задания"],[aria-label="События"]) .ac-activity-currency{background:#3b607a;border:1px solid #7799ae;color:var(--sm-cream);text-shadow:none;font-size:.9em}
+dialog.ac-activity:is([aria-label="Задания"],[aria-label="События"]) .ac-activity-claim,.sapphire-settings .sm-action{min-height:38px;width:auto;min-width:46%;padding:7px 15px;border:1px solid #a1c1ce;border-radius:11px;background:linear-gradient(#7da6b5,#477a91);color:var(--sm-cream)!important;text-shadow:0 1px 2px #26465d;box-shadow:var(--sm-shadow);font:inherit;cursor:pointer}
+dialog.ac-activity:is([aria-label="Задания"],[aria-label="События"]) .ac-activity-claim:disabled{background:linear-gradient(#b1c4cf,#8da9ba);border-color:#9db4c2;color:#304d62!important;text-shadow:none;box-shadow:inset 0 1px 0 #d5e0e4;cursor:default}
+dialog.ac-activity:is([aria-label="Задания"],[aria-label="События"]) .ac-activity-footer{display:none}
+dialog.ac-activity:is([aria-label="Задания"],[aria-label="События"]) .ac-activity-notice,dialog.ac-activity:is([aria-label="Задания"],[aria-label="События"]) .ac-activity-history{background:#dae6ed;color:var(--sm-ink);border-radius:9px}
+dialog.ac-activity:is([aria-label="Задания"],[aria-label="События"]) .ac-activity-notice:not(:empty){margin:0 12px 12px}
+.sapphire-settings .sm-content{padding:18px 20px;display:grid;gap:18px}
+.sapphire-settings .sm-slider{display:grid;gap:8px}
+.sapphire-settings .sm-slider label{font-size:1.02em;display:flex;justify-content:space-between;align-items:center}
+.sapphire-settings .sm-slider output{color:#c9e1eb;font-size:.86em;font-variant-numeric:tabular-nums}
+.sapphire-settings input[type="range"]{width:100%;height:32px;margin:0;appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer;touch-action:pan-y}
+.sapphire-settings input[type="range"]::-webkit-slider-runnable-track{height:13px;border:1px solid #8baebf;border-radius:999px;background:linear-gradient(to right,#91bdca 0%,#6099ae var(--sm-value),#1c3d57 var(--sm-value),#284e68 100%);box-shadow:inset 0 1px 2px #16374c88}
+.sapphire-settings input[type="range"]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:29px;height:29px;margin-top:-9px;border:1px solid #b8d3db;border-radius:50%;background:linear-gradient(145deg,#a8c9d6,#6494ad 70%,#47738e);box-shadow:0 2px 3px #132c4580,inset 0 1px 1px #e4f1f5}
+.sapphire-settings input[type="range"]::-moz-range-track{height:12px;background:#294b65;border:1px solid #8baebf;border-radius:999px}
+.sapphire-settings input[type="range"]::-moz-range-progress{height:12px;border-radius:999px;background:#80b3c1}
+.sapphire-settings input[type="range"]::-moz-range-thumb{width:28px;height:28px;border:1px solid #b8d3db;border-radius:50%;background:#86adbf}
+.sapphire-settings .sm-switches{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sapphire-settings .sm-toggle-wrap{display:grid;justify-items:center;gap:6px;text-align:center}
+.sapphire-settings .sm-switch{box-sizing:border-box;width:68px;height:36px;border:1px solid #9eb7c7;border-radius:999px;background:linear-gradient(#203d56,#3c5e76);padding:3px;box-shadow:inset 0 2px 3px #16374c80;cursor:pointer;display:flex;align-items:center}
+.sapphire-settings .sm-switch[aria-checked="true"]{background:linear-gradient(#82b3bb,#558b9d)}
+.sapphire-settings .sm-switch::before{content:"";display:block;width:27px;height:27px;border-radius:50%;background:linear-gradient(145deg,#e3eceb,#9cbfcc);box-shadow:0 2px 4px #14314977;border:1px solid #c7d9df;transform:translateX(0);transition:transform .18s ease}
+.sapphire-settings .sm-switch[aria-checked="true"]::before{transform:translateX(31px)}
+.sapphire-settings .sm-switch:disabled{opacity:.55;cursor:default}
+.sapphire-settings .sm-state{color:#c4d9e4;font-size:.79em}
+.sapphire-settings .sm-actions{display:grid;gap:10px}
+.sapphire-settings .sm-action{width:100%;min-height:44px;font-size:1.05em}
+.sapphire-settings .sm-action.secondary{background:var(--sm-blue)}
+.sapphire-settings button:focus-visible,.sapphire-settings input:focus-visible{outline:2px solid #cde5ec;outline-offset:3px}
+@media(max-height:560px){dialog:is(.sapphire-settings,.ac-activity[aria-label="Задания"],.ac-activity[aria-label="События"]){max-height:86dvh!important}.sapphire-settings .sm-content{gap:10px;padding:12px 16px}}
+/* If legacy activity data rendering is selected, keep the same centered overlay. */
+dialog.golden-activity:is([aria-label="Задания"],[aria-label="События"]){padding:16px!important}

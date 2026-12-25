@@ -594,12 +594,19 @@ html.adventure-crafted-preview body dialog#makar-premium-teams.ac-team .team-her
 .mc-gallery .mc-chapter .mc-lock{
  position:absolute!important;z-index:2;top:50%!important;left:50%!important;bottom:auto!important;
  transform:translate(-50%,-50%)!important;
- width:29%!important;height:auto!important;max-height:42%;object-fit:contain;
+ width:36%!important;height:auto!important;max-height:47%;object-fit:contain;
  border:0!important;padding:0!important;background:transparent!important;border-radius:0!important;
- filter:drop-shadow(0 4px 4px #1027378c)!important;
+ filter:saturate(.60) brightness(.96) drop-shadow(0 4px 4px #1027378c)!important;
 }
 .mc-gallery .mc-sheet-content .mc-continue{display:block;width:min(100%,315px);margin:0 auto 12px;text-align:center}
 @media(max-width:350px){
  .mc-gallery .mc-chapter{width:77%!important}
  .mc-gallery .mc-chapter-name{padding-inline:12px!important;font-size:15px!important}
+}
+
+/* A hairline between chapters, equal to the card width, not another frame. */
+.mc-gallery .mc-chapter:not(:last-child)::after{
+ content:'';position:absolute;left:0;right:0;bottom:-14px;height:1px;
+ background:linear-gradient(90deg,#9ab8cb22,#9ab8cb70 18%,#9ab8cb70 82%,#9ab8cb22);
+ pointer-events:none;
 }

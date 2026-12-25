@@ -98,5 +98,5 @@ assert(polish.includes('padding-bottom:var(--ac-dock-bar-height,18.5vw)!importan
 assert(polish.includes('padding-bottom:calc(24px + var(--ac-dock-lift,5.3vw));'));
 assert(polish.includes('padding-bottom:calc(12px + var(--ac-dock-lift,5.3vw))!important;'));
 assert(polish.includes('scroll-padding-bottom:calc(12px + var(--ac-dock-lift,5.3vw))!important;'));
-assert(css.includes('--mc-radiance:radial-gradient')&&css.includes('.mc-chapter-unlock')&&css.includes('width:min(73%,300px)')&&css.includes('transform:translate(-50%,-50%)'));
+assert(css.includes('--mc-radiance:radial-gradient')&&css.includes('.mc-chapter-unlock')&&css.includes('width:min(73%,300px)')&&css.includes('transform:translate(-50%,-50%)')&&css.includes('width:36%!important')&&css.includes('saturate(.60) brightness(.96)')&&css.includes('.mc-chapter:not(:last-child)::after'));
 console.log('Categories V4.2 PASS — 200 real campaign positions, six chapter illustrations, locked and QA level actions, cleanup, all four installed views, original rating controls.');

@@ -1,7 +1,7 @@
 // V3 Home: approved independently generated art and real game state.
 // Logical rewards remain in the original scene store; the visual mosaic is independent.
-import {HOME_VISUAL_TOTAL,homePuzzleGeometry,homeVisualOpen,homeVisualPiecePath,homeLockedSeams,captureHomePiece} from './home-puzzle.mjs?v=7';
-import {WORLDS,TABS,LABELS,worldFile,coverRect,layout,toggleParts,DOCK_STOPS,SWITCH_OPACITY,FOREGROUND_SCALE} from './layout.mjs?v=7';
+import {HOME_VISUAL_TOTAL,homePuzzleGeometry,homeVisualOpen,homeVisualPiecePath,homeLockedSeams,captureHomePiece} from './home-puzzle.mjs?v=8';
+import {WORLDS,TABS,LABELS,worldFile,coverRect,layout,toggleParts,DOCK_STOPS,SWITCH_OPACITY,FOREGROUND_SCALE} from './layout.mjs?v=8';
 import {readAppearance,cleanAppearance,appearanceUrl} from './appearance.mjs';
 const REF_W=941,REF_H=1672;
 const fixed=['actions/sapphire-tasks','actions/sapphire-events','actions/sapphire-level','buttons/play-base','icons/coin','icons/heart','icons/settings','icons/puzzle','icons/island','icons/map','icons/ranking','icons/home','icons/team','icons/shop'];
@@ -241,15 +241,15 @@ function landscapeMapping(bg,l){
  return [x/sx,y/sy,w/sx,h/sy];
 }
 // Only the landscape participates in the puzzle; the independent foreground is painted afterwards.
-export const HOME_PUZZLE_VEIL='rgba(224,210,179,.44)';
-export const HOME_PUZZLE_DESAT='rgba(128,128,128,.65)';
+export const HOME_PUZZLE_VEIL='rgba(224,210,179,.24)';
+export const HOME_PUZZLE_DESAT='rgba(128,128,128,.42)';
 export const HOME_PUZZLE_SEAM='rgba(43,65,70,.48)';
 export const HOME_PUZZLE_HIGHLIGHT='rgba(255,245,217,.36)';
 export const HOME_PUZZLE_LINE_WIDTH=1.85;
 export const HOME_PUZZLE_LIGHT_WIDTH=.76;
 // Only the locked cells get the more visible translucent sand-toned wash.
 // Prefilled edge and scattered cells are genuinely full colour.
-// Cache a slightly softer, low-contrast, sand-coloured version of ONLY the
+// Cache a lightly desaturated, contrast-preserving warm version of ONLY the
 // landscape. A single half-resolution texture per active chapter preserves
 // image detail and keeps the live redraw independent of pixel readback.
 const puzzleGhostCache=new WeakMap();
@@ -268,15 +268,15 @@ function puzzleGhost(bg,l,chapter){
   c.drawImage(bg,map[0]*w/REF_W,map[1]*h/REF_H,map[2]*w/REF_W,map[3]*h/REF_H);
   const d=c.getImageData(0,0,w,h);
   for(let iy=0;iy<h;iy++){
-   const alpha=Math.round(255*.94);
+   const alpha=Math.round(255*.88);
    for(let ix=0;ix<w;ix++){
     const i=(iy*w+ix)*4,r=d.data[i],g=d.data[i+1],b=d.data[i+2];
     const lum=.2126*r+.7152*g+.0722*b;
     // Compress saturation and contrast without replacing scenery with a
     // flat beige tile. The revealed piece uses untouched original pixels.
-    d.data[i]=.27*r+.73*(.68*lum+112);
-    d.data[i+1]=.27*g+.73*(.68*lum+99);
-    d.data[i+2]=.27*b+.73*(.68*lum+76);
+    d.data[i]=.48*r+.52*(.85*lum+60);
+    d.data[i+1]=.48*g+.52*(.85*lum+52);
+    d.data[i+2]=.48*b+.52*(.85*lum+39);
     d.data[i+3]=alpha;
    }
   }
@@ -381,6 +381,77 @@ function ledgeFit(img,b,depth=1){
  const [x,y,w,h]=b,scale=Math.min(w/img.width,h/(img.height*depth)),iw=img.width*scale,ih=img.height*scale*depth;
  return [x+(w-iw)/2,y+h-ih,iw,ih];
 }
+// The stone and grass under the blue icon are treated as terrain, not as UI.
+// Preserve the silhouette, original texture and all blue/gold icon pixels.
+// Sample each ledge from the actual chapter artwork once, rather than using
+// a single dark grey prop palette on both sunlit rock and deep shade.
+const terrainLuma=(r,g,b)=>.2126*r+.7152*g+.0722*b;
+export function harmonizeTerrainPixels(data,w,h,kind,tone,world){
+ const tl=terrainLuma(...tone),ice=world==='ice';
+ for(let y=Math.floor(h*.62);y<h;y++)for(let x=0;x<w;x++){
+  const i=(y*w+x)*4;if(!data[i+3])continue;
+  const r=data[i],g=data[i+1],b=data[i+2],lum=terrainLuma(r,g,b),px=x/w,py=y/h;
+  // Green checks and the face of both icons end well above the terrain.
+  const grassY=kind==='play'?.64:kind==='events'?.67:.72;
+  const grass=py>=grassY&&g-b>12&&g>=r*.89&&b<g*.86;
+  if(grass){
+   const k=clamp((g-b-12)/17,0,1),v=lum*.91+(ice?31:13);
+   const target=ice?[v-3,v+11,v+20]:world==='safari'?[v-13,v+8,v+0]:[v-18,v+8,v+5];
+   for(let j=0;j<3;j++)data[i+j]=data[i+j]+(target[j]-data[i+j])*k*.90;
+   continue;
+  }
+  // The triangular button meets its base diagonally; on the two side
+  // buttons the base starts lower. Never recolour the blue icon surface.
+  const start=kind==='play'?.83-.12*clamp((px-.25)/.60,0,1):kind==='events'?.78:.80;
+  if(py<start||b>r+7||r-b>76||r<g*.89||g-b>31)continue;
+  const material=clamp(1-(Math.max(0,b-r)/8),0,1)*clamp((py-start)/.045,0,1)*clamp((76-(r-b))/14,0,1)*clamp((31-(g-b))/9,0,1);
+  const light=tl*.79+(lum-100)*.81;
+  const cool=clamp((118-lum)/85,0,1);
+  const tint=[-7,0,11];
+  for(let j=0;j<3;j++){
+   const target=light+(tone[j]-tl)*.72+(data[i+j]-lum)*.18+tint[j]*cool;
+   data[i+j]=data[i+j]+(target-data[i+j])*material*.89;
+  }
+ }
+ return data;
+}
+function terrainTones(img,world){
+ let raster;
+ try{
+  const w=390,h=844,l=layout(w,h,{top:47,bottom:34},world);
+  raster=Object.assign(document.createElement('canvas'),{width:w,height:h});
+  const c=raster.getContext('2d',{willReadFrequently:true});c.drawImage(img,0,0,w,h);
+  const tones={};
+  for(const name of ['tasks','events','play']){
+   const [x,y,bw,bh]=l[name],samples=[];
+   const d=c.getImageData(Math.floor(x+bw*.24),Math.floor(y+bh*.90),Math.floor(bw*.52),Math.floor(bh*.14)).data;
+   for(let i=0;i<d.length;i+=4){
+    const r=d[i],g=d[i+1],b=d[i+2];if(d[i+3]<240||g>r+8&&g>b+7)continue;
+    samples.push([r,g,b]);
+   }
+   samples.sort((a,b)=>terrainLuma(...a)-terrainLuma(...b));
+   tones[name]=samples[Math.floor(samples.length*.5)]||[171,164,179];
+  }
+  return tones;
+ }catch{return {tasks:[219,192,182],events:[168,163,177],play:[165,160,177]};}
+ finally{if(raster){raster.width=1;raster.height=1;}}
+}
+function harmonizeStoneBase(img,kind,tone,world){
+ let out;
+ try{
+  out=Object.assign(document.createElement('canvas'),{width:img.width,height:img.height});
+  const c=out.getContext('2d',{willReadFrequently:true});c.drawImage(img,0,0);
+  const d=c.getImageData(0,0,out.width,out.height);harmonizeTerrainPixels(d.data,out.width,out.height,kind,tone,world);
+  // Feather only the lowest contact edge over the underlying ledge; the
+  // opaque icon and the upper stones keep their original exact silhouette.
+  for(let y=Math.floor(out.height*.9);y<out.height;y++){
+   const feather=1-.22*clamp((y/out.height-.9)/.1,0,1)**1.5;
+   for(let x=0;x<out.width;x++)d.data[(y*out.width+x)*4+3]*=feather;
+  }
+  c.putImageData(d,0,0);
+  return out;
+ }catch{if(out){out.width=1;out.height=1;}return img;}
+}
 // All the props share the scene sun at the upper-left rear. Project their
 // actual alpha silhouettes diagonally down/right onto the ground plane,
 // then add a tight ambient-occlusion shape at the physical foot. Cache the
@@ -413,14 +484,14 @@ function groundedStone(c,img,b,surface,kind){
   // Top of an upright prop casts farthest from its foot. Inverse vertical
   // projection keeps its base fixed on the rock, extending the rest forward.
   const dx=h*STONE_CAST_DIRECTION.right,dy=h*STONE_CAST_DIRECTION.forward;
-  c.save();c.globalAlpha=.24;c.shadowColor='rgba('+rgb+',.40)';c.shadowBlur=h*.09*dpr;
+  c.save();c.globalAlpha=.21;c.shadowColor='rgba('+rgb+',.40)';c.shadowBlur=h*.09*dpr;
   c.transform(w/mask.width,0,-dx/mask.height,-dy/mask.height,x+dx,y+h+dy);
   c.drawImage(mask,0,0);c.restore();
  }
  const foot=STONE_FEET[kind]??.51;
  // Tilted objects touch the rock near the lowest part of their silhouette.
- ellipse(foot+.20,1.048,.53,.14,.28);
- ellipse(foot,.985,.37,.073,.70);
+ ellipse(foot+.20,1.048,.53,.14,.22);
+ ellipse(foot,.985,.37,.073,.49);
  c.save();c.shadowColor='rgba('+rgb+',.36)';c.shadowBlur=h*.035*dpr;c.shadowOffsetX=h*.028*dpr;c.shadowOffsetY=h*.026*dpr;
  draw(c,img,b);c.restore();
 }
@@ -479,6 +550,11 @@ export async function createAdventureCraftedHome(canvas,world){
   const kind=key.startsWith('backgrounds/')?'landscape':key.startsWith('foreground/')?'foreground':key.startsWith('actions/')?null:/^(panels|buttons)\//.test(key)?'chrome':null;
   if(!kind)continue;
   const art=gradeArt(assets[key],kind,key);if(art!==assets[key]){assets[key]=art;graded.push(art);}
+ }
+ const tones=terrainTones(assets['scenes/'+world+'-foreground'],world);
+ for(const [kind,file] of [['tasks','tasks'],['events','events'],['play','level']]){
+  const key='actions/sapphire-'+file,art=harmonizeStoneBase(assets[key],kind,tones[kind],world);
+  if(art!==assets[key]){assets[key]=art;graded.push(art);}
  }
  let view='puzzle',l,viewport,state,last='',dirty=true,disposed=false,lost=false,profile={};
  let wanted=readAppearance();const loaded={};
