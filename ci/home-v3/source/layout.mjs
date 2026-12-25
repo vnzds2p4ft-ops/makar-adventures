@@ -26,7 +26,7 @@ export function layout(w,h,safe={}){
  // Dock artwork is full bleed, anchored to the physical screen bottom.
  // Foreground art runs slightly behind it, including its transparent fringe.
  const usableBottom=h-bottom,dockBottom=h,barH=u*DOCK_BAR_RATIO,lensH=u*DOCK_LENS_RATIO,barY=dockBottom-barH,lensY=dockBottom-lensH;
- const foregroundW=u*1.23,foregroundH=foregroundW*1383/1137,fgY=barY+u*.08-foregroundH;
+ const foregroundW=u*1.23,foregroundH=foregroundW*1383/1137,fgY=barY+u*.115-foregroundH;
  const fg=r(-.115,fgY,1.23,foregroundH);
  // Grow the sandstone objects upward from their existing ledge contacts.
  // Their visual rectangles and hit targets share the same new bounds.
@@ -44,6 +44,7 @@ export function layout(w,h,safe={}){
  const islandCard=r(.12,Math.max(toggleY+toggle[3]+u*.07,sideY-u*.43),.76,u*.32);
  const tabs=TABS.map((name,i)=>({name,box:r(i*.2,i===2?lensY:barY,.2,dockBottom-(i===2?lensY:barY))}));
  const hits=[{name:'avatar',box:avatar},{name:'banner',box:banner},{name:'coinWell',box:coinWell},{name:'lifeWell',box:lifeWell},{name:'gear',box:[gear[0]-u*.02,gear[1],gear[2]+u*.04,gear[3]+u*.015]},{name:'puzzleView',box:[toggle[0],toggle[1],toggle[2]/2,toggle[3]]},{name:'islandView',box:[toggle[0]+toggle[2]/2,toggle[1],toggle[2]/2,toggle[3]]},{name:'tasks',box:tasks},{name:'events',box:events},{name:'play',box:play},...tabs];
- return {w,h,u,x,top,bottom,hud,toggle,avatar,banner,gear,coinWell,lifeWell,islandCard,fg,tasks,events,play,bar:[0,barY,w,barH],lens:r(.376,lensY,.248,lensH),barY,usableBottom,dockBottom,tabs,hits};
+ return {w,h,u,x,top,bottom,hud,toggle,avatar,banner,gear,coinWell,lifeWell,islandCard,fg,tasks,events,play,bar:[0,barY,w,barH],lens:r(.3875,lensY,.225,lensH),barY,usableBottom,dockBottom,tabs,hits};
 }
+
 

@@ -348,3 +348,150 @@ html.adventure-crafted-preview body dialog#makar-premium-teams.ac-team .team-lif
  background:var(--mc-surface)!important;border:1px solid #a4b7c7!important;border-radius:12px!important;padding:8px!important;color:var(--mc-ink)!important;
 }
 #makar-premium-teams.ac-team .team-life-row>strong,#makar-premium-teams.ac-team .team-life-row>span:not(.ac-team-message-avatar){color:var(--mc-ink)!important}
+
+
+/* Categories V4.1 — geometry repair, not an art redesign.
+   These are the live crafted surfaces only; legacy skins, gameplay and dialogs
+   unrelated to the five categories retain their own rules. */
+html.adventure-crafted-preview body dialog:is(#makar-premium-rankings.ac-rating,#makar-premium-teams.ac-team,#makar-premium-shop.ac-shop,#makar-premium-map.ac-embedded-map).makar-category {
+ box-sizing:border-box!important;
+ padding-bottom:var(--author-shared-dock-height,23.8vw)!important;
+ scroll-padding-bottom:0!important;
+ border:0!important;
+}
+html.adventure-crafted-preview body dialog:is(#makar-premium-rankings.ac-rating,#makar-premium-teams.ac-team,#makar-premium-shop.ac-shop).makar-category[open]{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+}
+html.adventure-crafted-preview body dialog:is(#makar-premium-rankings.ac-rating,#makar-premium-teams.ac-team,#makar-premium-shop.ac-shop).makar-category > :not(.rating-header,.team-header,.shop-header){
+ width:100%!important;max-width:540px!important;margin-inline:auto!important;box-sizing:border-box!important;
+}
+html.adventure-crafted-preview body dialog:is(#makar-premium-rankings.ac-rating,#makar-premium-teams.ac-team,#makar-premium-shop.ac-shop).makar-category :is(h2,h3,button,summary,strong,small){
+ font-family:var(--mc-font)!important;
+ -webkit-text-stroke:0!important;paint-order:normal!important;
+}
+html.adventure-crafted-preview body dialog:is(#makar-premium-rankings.ac-rating,#makar-premium-teams.ac-team,#makar-premium-shop.ac-shop).makar-category :is(p,label){
+ font-family:system-ui,sans-serif!important;font-weight:700;
+}
+html.adventure-crafted-preview body dialog:is(#makar-premium-rankings.ac-rating,#makar-premium-teams.ac-team,#makar-premium-shop.ac-shop).makar-category :is(.rating-header,.team-header,.shop-header),
+.mc-gallery .mc-header{
+ flex:0 0 auto!important;min-height:0!important;height:auto!important;box-sizing:border-box!important;
+ padding:calc(env(safe-area-inset-top,0px) + 16px) 46px 13px!important;
+}
+html.golden-ios-standalone.adventure-crafted-preview body dialog:is(#makar-premium-rankings.ac-rating,#makar-premium-teams.ac-team,#makar-premium-shop.ac-shop).makar-category :is(.rating-header,.team-header,.shop-header),
+html.golden-ios-standalone .mc-gallery .mc-header{
+ padding-top:max(68px,calc(env(safe-area-inset-top,0px) + 16px))!important;
+}
+html.adventure-crafted-preview body dialog:is(#makar-premium-rankings.ac-rating,#makar-premium-teams.ac-team,#makar-premium-shop.ac-shop).makar-category :is(.rating-title,.team-sr,.shop-sr),
+.mc-gallery .mc-header h1{
+ font:900 clamp(26px,7vw,36px)/1.14 var(--mc-font)!important;
+ width:100%!important;max-width:none!important;text-align:center!important;
+ -webkit-text-stroke:0!important;filter:none!important;text-shadow:0 1px 1px #1d3955!important;
+}
+.mc-gallery .mc-menu{bottom:10px;right:12px}
+.mc-gallery .mc-header h1{overflow-wrap:normal}
+.mc-gallery .mc-chapter{width:min(calc(100% - 36px),365px)}
+.mc-gallery .mc-chapter-name{font-size:clamp(17px,4.8vw,23px)!important;line-height:1.15!important}
+.mc-gallery .mc-chapter-foot{min-height:60px}
+.mc-gallery .mc-chapters{padding-top:12px;padding-bottom:24px;gap:16px}
+.mc-gallery .mc-chapter-range strong,.mc-gallery .mc-chapter-range small{white-space:normal;overflow-wrap:normal}
+html.adventure-crafted-preview body dialog#makar-premium-rankings.ac-rating.makar-category.premium-rating :is(.rating-tabs,.rating-filters),
+html.adventure-crafted-preview body dialog#makar-premium-teams.ac-team.makar-category.premium-team .team-tabs,
+html.adventure-crafted-preview body dialog#makar-premium-shop.ac-shop.makar-category.premium-shop .shop-tabs{
+ flex:0 0 auto!important;align-items:stretch!important;gap:4px!important;padding:5px 8px!important;min-height:0!important;
+}
+html.adventure-crafted-preview body dialog#makar-premium-rankings.ac-rating.makar-category.premium-rating :is(.rating-tabs,.rating-filters) :is(.rating-tab,.rating-button),
+html.adventure-crafted-preview body dialog#makar-premium-teams.ac-team.makar-category.premium-team .team-tabs .team-tab,
+html.adventure-crafted-preview body dialog#makar-premium-shop.ac-shop.makar-category.premium-shop .shop-tabs .shop-tab{
+ box-sizing:border-box!important;min-width:0!important;width:100%!important;height:40px!important;min-height:40px!important;
+ background:#294a6a!important;border:1px solid #52738f!important;border-image:none!important;outline:0!important;transform:none!important;
+ padding:3px 1px!important;margin:0!important;line-height:1.12!important;text-align:center!important;white-space:nowrap!important;
+ font:900 clamp(11px,3.2vw,15px)/1.12 var(--mc-font)!important;box-shadow:none!important;
+}
+html.adventure-crafted-preview body dialog#makar-premium-rankings.ac-rating.makar-category.premium-rating :is(.rating-tabs,.rating-filters) :is(.rating-tab,.rating-button)[aria-pressed=true],
+html.adventure-crafted-preview body dialog#makar-premium-teams.ac-team.makar-category.premium-team .team-tabs .team-tab[aria-pressed=true],
+html.adventure-crafted-preview body dialog#makar-premium-shop.ac-shop.makar-category.premium-shop .shop-tabs .shop-tab[aria-pressed=true]{
+ background:var(--mc-blue)!important;border:1px solid #94b4ce!important;color:var(--mc-text)!important;outline:0!important;box-shadow:inset 0 1px #b6ccd66b!important;
+}
+html.adventure-crafted-preview body dialog#makar-premium-shop.ac-shop.makar-category.premium-shop .shop-tabs{padding-inline:5px!important;gap:3px!important}
+html.adventure-crafted-preview body dialog#makar-premium-shop.ac-shop.makar-category.premium-shop .shop-tabs .shop-tab{font-size:clamp(10px,2.8vw,14px)!important}
+@media(hover:hover) and (pointer:fine){
+ html.adventure-crafted-preview body dialog:is(#makar-premium-rankings.ac-rating,#makar-premium-teams.ac-team,#makar-premium-shop.ac-shop).makar-category button:focus-visible{outline:2px solid #ffe8b1!important;outline-offset:-3px}
+}
+html.adventure-crafted-preview body dialog:is(#makar-premium-rankings.ac-rating,#makar-premium-teams.ac-team,#makar-premium-shop.ac-shop).makar-category :is(.ac-rating-scroll,.ac-team-scroll,.shop-content){
+ flex:1 1 0!important;min-height:0!important;height:auto!important;box-sizing:border-box!important;overflow:auto!important;overflow-x:hidden!important;
+ padding:10px 9px 12px!important;scroll-padding-bottom:12px!important;
+}
+html.adventure-crafted-preview body dialog#makar-premium-rankings.ac-rating.makar-category .rating43-podium-seat{
+ box-sizing:border-box!important;flex:0 0 auto!important;min-height:62px!important;
+ grid-template-columns:30px 46px minmax(0,1fr)!important;gap:8px!important;padding:7px!important;
+}
+html.adventure-crafted-preview body dialog#makar-premium-rankings.ac-rating.makar-category .rating43-portrait .rating-avatar{width:44px!important;height:44px!important}
+html.adventure-crafted-preview body dialog:is(#makar-premium-rankings.ac-rating,#makar-premium-teams.ac-team).makar-category :is(.rating-empty,.team-card){
+ text-align:center!important;padding:12px!important;
+}
+html.adventure-crafted-preview body dialog:is(#makar-premium-rankings.ac-rating,#makar-premium-teams.ac-team).makar-category :is(.rating-empty,.team-card) h3{
+ font-size:clamp(16px,4.4vw,20px)!important;line-height:1.2!important;
+}
+html.adventure-crafted-preview body dialog:is(#makar-premium-rankings.ac-rating,#makar-premium-teams.ac-team).makar-category :is(.rating-empty,.team-card) p{font:700 clamp(12px,3.5vw,15px)/1.4 system-ui,sans-serif!important;text-align:center!important}
+html.adventure-crafted-preview body dialog#makar-premium-teams.ac-team.makar-category .team43-camp{
+ height:84px!important;background-size:66px 66px!important;flex:none!important;
+}
+html.adventure-crafted-preview body dialog#makar-premium-teams.ac-team.makar-category .team43-actions{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch!important;padding:8px 9px!important;
+}
+html.adventure-crafted-preview body dialog#makar-premium-teams.ac-team.makar-category .team43-actions .team-button{position:static!important;width:100%!important;min-height:42px!important;height:auto!important;align-self:stretch!important}
+/* Shop: actual DOM cards use intrinsic flow. No fixed image plates, 1px
+   screen-reader widths, negative offsets, or shrinking flex rows. */
+html.adventure-crafted-preview body dialog#makar-premium-shop.ac-shop.makar-category.premium-shop .shop-content{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;
+}
+html.adventure-crafted-preview body dialog#makar-premium-shop.ac-shop.makar-category.premium-shop .shop-content > *{
+ flex:0 0 auto!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;
+}
+html.adventure-crafted-preview body dialog#makar-premium-shop.ac-shop.makar-category.premium-shop :is(.shop43-featured,.shop-card){
+ display:grid!important;grid-template-columns:minmax(0,36%) minmax(0,1fr)!important;align-items:center!important;gap:8px!important;
+ min-height:0!important;height:auto!important;max-height:none!important;aspect-ratio:auto!important;
+ width:100%!important;padding:8px!important;box-sizing:border-box!important;overflow:visible!important;
+}
+html.adventure-crafted-preview body dialog#makar-premium-shop.ac-shop.makar-category.premium-shop .shop43-featured{grid-template-columns:minmax(0,40%) minmax(0,1fr)!important}
+html.adventure-crafted-preview body dialog#makar-premium-shop.ac-shop.makar-category.premium-shop :is(.shop43-featured,.shop-card) > .shop-art{
+ display:block!important;grid-column:1;grid-row:1;position:static!important;inset:auto!important;clip-path:none!important;transform:none!important;
+ width:100%!important;height:auto!important;max-width:100%!important;max-height:130px!important;min-width:0!important;aspect-ratio:auto!important;object-fit:contain!important;margin:0!important;padding:0!important;
+}
+html.adventure-crafted-preview body dialog#makar-premium-shop.ac-shop.makar-category.premium-shop :is(.shop43-featured,.shop-card) > .shop-card-info{
+ display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:stretch!important;gap:5px!important;
+ position:static!important;grid-column:2;grid-row:1;inset:auto!important;clip-path:none!important;transform:none!important;
+ width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;
+ flex:none!important;margin:0!important;padding:0!important;background:none!important;text-align:center!important;
+}
+html.adventure-crafted-preview body dialog#makar-premium-shop.ac-shop.makar-category.premium-shop :is(.shop43-featured,.shop43-product,.shop-card) h3,
+html.adventure-crafted-preview body dialog#makar-premium-shop.ac-shop.makar-category.premium-shop :is(.shop43-featured,.shop43-product,.shop-card) .shop-muted{
+ position:static!important;inset:auto!important;transform:none!important;clip-path:none!important;display:block!important;
+ width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;
+ flex:0 0 auto!important;word-break:normal!important;overflow-wrap:normal!important;white-space:normal!important;overflow:visible!important;
+ margin:0!important;padding:0!important;line-height:1.2!important;text-align:center!important;
+ color:var(--mc-ink)!important;text-shadow:none!important;font:900 clamp(13px,4vw,18px)/1.2 var(--mc-font)!important;
+}
+html.adventure-crafted-preview body dialog#makar-premium-shop.ac-shop.makar-category.premium-shop :is(.shop43-featured,.shop43-product,.shop-card) .shop-muted{font:700 clamp(10px,3vw,13px)/1.3 system-ui,sans-serif!important}
+html.adventure-crafted-preview body dialog#makar-premium-shop.ac-shop.makar-category.premium-shop .shop43-quick{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:stretch!important;gap:6px!important;width:100%!important;flex:none!important;margin:0!important;
+}
+html.adventure-crafted-preview body dialog#makar-premium-shop.ac-shop.makar-category.premium-shop .shop43-product{
+ display:grid!important;grid-template-rows:auto minmax(26px,auto) auto!important;align-content:start!important;align-items:center!important;justify-items:stretch!important;gap:4px!important;
+ width:100%!important;min-width:0!important;min-height:0!important;max-height:none!important;height:auto!important;aspect-ratio:auto!important;padding:5px!important;margin:0!important;overflow:visible!important;
+}
+html.adventure-crafted-preview body dialog#makar-premium-shop.ac-shop.makar-category.premium-shop .shop43-product>.shop43-product-art{
+ grid-row:1;position:static!important;inset:auto!important;clip-path:none!important;display:block!important;
+ width:100%!important;max-width:100%!important;height:auto!important;max-height:none!important;aspect-ratio:4/3!important;object-fit:contain!important;margin:0!important;padding:0!important;
+}
+html.adventure-crafted-preview body dialog#makar-premium-shop.ac-shop.makar-category.premium-shop .shop43-product>h3{
+ grid-row:2;font:900 clamp(11px,3.1vw,16px)/1.15 var(--mc-font)!important;
+}
+html.adventure-crafted-preview body dialog#makar-premium-shop.ac-shop.makar-category.premium-shop :is(.shop43-featured,.shop43-product,.shop-card) .shop-button{
+ display:flex!important;align-items:center!important;justify-content:center!important;position:static!important;inset:auto!important;transform:none!important;
+ width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:38px!important;max-height:none!important;
+ flex:0 0 auto!important;align-self:stretch!important;box-sizing:border-box!important;margin:0!important;padding:6px 3px!important;
+ white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important;line-height:1.15!important;text-align:center!important;
+}
+html.adventure-crafted-preview body dialog#makar-premium-shop.ac-shop.makar-category.premium-shop .shop43-product>.shop-button{grid-row:3;font-size:clamp(11px,3.25vw,15px)!important}
+html.adventure-crafted-preview body dialog#makar-premium-shop.ac-shop.makar-category.premium-shop .shop-card .shop-button:disabled{background:var(--mc-blue)!important}

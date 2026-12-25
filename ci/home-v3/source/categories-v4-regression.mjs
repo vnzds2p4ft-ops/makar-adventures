@@ -83,4 +83,13 @@ const tabs={parentNode:{}},filters={},rating={querySelector:q=>q==='.rating-tabs
 const im={dataset:{},set src(s){src=s}},shop={querySelector:()=>im};
 vm.runInNewContext(script,{document:{body:{},baseURI:'https://test.invalid/',querySelector:q=>q.includes('rankings')?rating:q.includes('shop')?shop:null},MutationObserver:class {observe(){observed++}},URL,localStorage:{getItem:()=>null}});
 assert.equal(moves,1);assert.equal(observed,2);assert(src.endsWith('/adventure-crafted/shop/chest.webp'));
-console.log('Categories V4 PASS — 200 real campaign positions, six chapter illustrations, locked and QA level actions, cleanup, all four installed views, original rating controls.');
+const repair=css.slice(css.indexOf('/* Categories V4.1'));
+assert(repair.includes('flex:0 0 auto!important;min-width:0!important;max-width:100%!important'));
+assert(repair.includes('grid-template-columns:minmax(0,36%) minmax(0,1fr)!important'));
+assert(repair.includes('grid-template-rows:auto minmax(26px,auto) auto!important'));
+assert(repair.includes('grid-column:2;grid-row:1;inset:auto!important;clip-path:none!important'));
+assert(repair.includes('width:100%!important;min-width:0!important;max-width:none!important;height:auto!important'));
+assert(repair.includes('padding-top:max(68px,calc(env(safe-area-inset-top,0px) + 16px))'));
+assert(repair.includes('background:var(--mc-blue)!important;border:1px solid #94b4ce!important'));
+console.log('Categories V4.1 PASS — 200 real campaign positions, six chapter illustrations, locked and QA level actions, cleanup, all four installed views, original rating controls.');
+

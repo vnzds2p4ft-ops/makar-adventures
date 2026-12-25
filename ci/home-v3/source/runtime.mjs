@@ -317,15 +317,13 @@ function paintPlay(c,a,l,state,surface){
  });
 }
 function paintDock(c,a,l,state,externalDock=false){
+ // The persistent DOM dock is the only painter, including its opaque backing.
+ // Do not draw a second blue bar at the canvas's possibly shorter iOS edge.
+ if(externalDock)return;
  const barH=l.bar[3];
- // A single opaque rectangular panel: no raster rounding, padding or
- // second backing layer. The gradient spans the entire physical width.
  const gradient=c.createLinearGradient(0,l.barY,0,l.h);
  for(const [stop,color] of DOCK_STOPS)gradient.addColorStop(stop,color);
  c.fillStyle=gradient;c.fillRect(...l.bar);
- // The full-bleed backing stays in the canvas; the moving lens, labels and
- // icons are exclusively owned by the persistent DOM dock on a live Home.
- if(externalDock)return;
  for(let i=1;i<5;i++){
   const x=l.x+l.u*i/5,top=l.barY+barH*.12,height=barH*.77;
   c.fillStyle='#213c5c';c.fillRect(x-l.u*.0015,top,l.u*.002,height);
@@ -441,4 +439,5 @@ export async function createAdventureCraftedHome(canvas,world){
   destroy(){if(disposed)return;disposed=true;releaseDock?.();canvas.removeEventListener('contextlost',markLost);profile={};releaseSand();for(const art of graded){art.width=1;art.height=1;}graded.length=0;for(const key of Object.keys(assets))delete assets[key];canvas.width=1;canvas.height=1;}
  };
 }
+
 

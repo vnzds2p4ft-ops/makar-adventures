@@ -128,20 +128,21 @@ function checkDockLifecycle(skin){
  const match=(n,q)=>q.startsWith('.')?n.className===q.slice(1):n.tagName==='button'&&q===`button[data-tab="${n.dataset.tab}"]`;
  const doc={body:el('body'),head:el('head'),documentElement:{classList:{contains:x=>classes.has(x),add:x=>classes.add(x)}},baseURI:'https://test.invalid/',createElement:el,
   getElementById(id){return [...descend(this.head),...descend(this.body)].find(n=>n.id===id)??null}};
- const nav=el('nav'),inner=el('div');nav.id='makar-shared-dock';inner.className='ac-dock-art';nav.append(inner);doc.body.append(nav);
+ const nav=el('nav'),inner=el('div');const obsolete=new Set(['harmony41-dock','harmony42-dock','polish44-dock']);nav.classList={remove:(...names)=>names.forEach(name=>obsolete.delete(name))};nav.id='makar-shared-dock';inner.className='ac-dock-art';nav.append(inner);doc.body.append(nav);
  for(const tab of TABS){const b=el('button');b.dataset.tab=tab;inner.append(b)}
  const notify=()=>{for(const w of watchers)if(w.target===nav)w.callback([])};
  const controller={mount(i,fn,visible=true){nav.dataset.active=String(i);nav.hidden=!visible;notify()},hide(){nav.hidden=true;notify()}};
  const win={makarDock:controller,makarAdventureCraftedPreview:true,matchMedia:()=>({matches:false})};
  class Observer{constructor(callback){this.callback=callback}observe(target){this.target=target;watchers.push(this)}}
  vm.runInNewContext(skin,{document:doc,window:win,MutationObserver:Observer,URL});
+ assert.equal(obsolete.size,0);
  const release=controller.acquireV3HomeDock();
  const go=i=>{if(i===2)classes.add('adventure-crafted-home');else classes.delete('adventure-crafted-home');controller.mount(i,null,i!==2)};
  go(2);const lens=nav.querySelector('.v3-lens'),label=nav.querySelector('.v3-dock-label');
  for(let from=0;from<5;from++)for(let to=0;to<5;to++)if(from!==to){
   go(from);go(to);assert.equal(nav.hidden,false);assert.equal(nav.querySelector('.v3-lens'),lens);
   assert.equal(label.textContent,LABELS[to]);
-  assert.equal(parseFloat(lens.style['--v3-lens-x']),Math.max(0,Math.min(75.2,to*20+10-12.4))/24.8*100);
+  assert.equal(parseFloat(lens.style['--v3-lens-x']),Math.max(0,Math.min(77.5,to*20+10-11.25))/22.5*100);
   const icons=descend(inner).filter(n=>n.className==='v3-dock-icon');
   assert.equal(icons.length,5);assert.equal(icons.filter(n=>n.attrs.has('data-selected')).length,1);assert(icons[to].attrs.has('data-selected'));
  }
@@ -153,6 +154,8 @@ checkDockLifecycle(dock.split('/* HOME_V3_DOM_DOCK_SKIN */').at(-1));
 assert(dock.includes('--ac-dock-tail:0px;'));
 assert(dock.includes('.ac-dock-art::before{display:none!important;content:none!important;background:none!important}'));
 assert(runtime.includes('c.fillRect(...l.bar)')&&runtime.includes('c.rect(...cw);c.clip()'));
+const dockPaint=runtime.slice(runtime.indexOf('function paintDock'),runtime.indexOf('function paintDock')+800);
+assert(dockPaint.indexOf('if(externalDock)return;')<dockPaint.indexOf('c.fillRect(...l.bar)'),'only the DOM dock paints its bar');
 assert(runtime.includes('function groundedStone')&&runtime.includes('ellipse(.51,.985,.46,.085,.73)'));
 assert(runtime.includes('function gradeArt')&&runtime.includes('c.putImageData(pixels,0,0)')&&runtime.includes('gradeArt(assets[key],kind,key)'));
 assert(playDraw.includes("a['actions/stone-level']")&&playDraw.includes('groundedStone(c,art,b,surface)')&&runtime.includes('matteShell(c,b,u*.037)'));
@@ -176,4 +179,5 @@ assert(fs.readFileSync('public/golden-home-polish.css','utf8').includes('#19334f
 assert(dock.includes('nav.insertBefore(bar,inner)')&&dock.includes('border-radius:0!important'));
 for(const [,color] of DOCK_STOPS)assert(dock.includes(color),color+' dock colour drift');
 console.log('Home V3 PASS — 7 viewport/safe-area cases, full-bleed rectangular dock, inset-matched portraits, separated counters, foreground overlaps dock, 40% translucent switch chrome, no progress badge or ghost hit, matched thin-rim blue dock, centred number-only sandstone play button, separate hits, six world pairs, 36 saved appearance combinations, real action/puzzle hooks, 30 locked-only seam states, 20 directed transitions on one shared lens.');
+
 

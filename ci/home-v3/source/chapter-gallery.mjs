@@ -64,8 +64,8 @@ export function mountChapterGallery({getSnapshot,providedHost,onAction,signal,qa
  function jump(smooth=false){
   const card=list.querySelector('[data-current="true"]')??list.firstElementChild;
   if(!card)return;
-  // Center the active chapter within the scrollable viewport, not the page.
-  const y=scroll.scrollTop+card.getBoundingClientRect().top-scroll.getBoundingClientRect().top+(card.offsetHeight-scroll.clientHeight)/2;
+  // Align the current chapter to the first content row; no clipped previous card on entry.
+  const y=scroll.scrollTop+card.getBoundingClientRect().top-scroll.getBoundingClientRect().top-12;
   scroll.scrollTo({top:Math.max(0,y),behavior:smooth&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'smooth':'auto'});
  }
  function send(action){closeSheet();onAction?.(action)}
@@ -87,7 +87,7 @@ export function mountChapterGallery({getSnapshot,providedHost,onAction,signal,qa
  }
  function render(){
   snapshot=getSnapshot();models=galleryModel(snapshot.progress,qa);list.replaceChildren();
-  // Future worlds above; previous worlds below. The current card opens centered.
+  // Future worlds above; previous worlds below. The current card opens aligned to the content top.
   for(const card of [...models].reverse()){
    const el=E('article','mc-chapter');el.dataset.chapter=String(card.chapter);el.dataset.state=card.finished?'done':card.current?'current':card.ready?'open':'locked';if(card.current)el.dataset.current='true';
    const h=E('h2','mc-chapter-name',card.name);el.append(h);
@@ -117,3 +117,4 @@ export function mountChapterGallery({getSnapshot,providedHost,onAction,signal,qa
   return embedded?destroy:true;
  }catch(error){destroy();throw error}
 }
+
