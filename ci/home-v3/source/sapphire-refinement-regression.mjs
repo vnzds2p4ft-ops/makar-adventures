@@ -6,13 +6,15 @@ const css=fs.readFileSync(dir+'sapphire-refinement.css','utf8');
 const script=fs.readFileSync(dir+'sapphire-refinement.js','utf8');
 const helper=fs.readFileSync('src/popups/SapphireSettingsPanel.ts','utf8');
 const html=fs.readFileSync('index.html','utf8');
+// The build formats generated TypeScript before executing regressions.
+const compactHelper=helper.replace(/\s+/g,'').replace(/"/g,"'");
 assert(html.indexOf('sapphire-modals.css?v=8')>=0);
 assert(html.indexOf('sapphire-refinement.css?v=1')>html.indexOf('sapphire-modals.css?v=8'));
 assert(html.includes('sapphire-refinement.js?v=1'));
 assert(css.includes('dialog.sapphire-settings[aria-label="Настройки"]')&&css.includes('height:fit-content!important'));
 assert(css.includes('.sm-action:only-child')&&css.includes('grid-template-columns:repeat(2,minmax(0,1fr))'));
-assert(helper.includes("make('div','sm-volume-group')")&&helper.includes('volumeGroup.append(wrapper)'));
-assert(helper.includes('volume.set(Number(range.value)/100)')&&helper.includes('options.test.open')&&helper.includes('options.close'));
+assert(compactHelper.includes("make('div','sm-volume-group')")&&compactHelper.includes('volumeGroup.append(wrapper)'));
+assert(compactHelper.includes('volume.set(Number(range.value)/100)')&&compactHelper.includes('options.test.open')&&compactHelper.includes('options.close'));
 for(const name of ['icons/team.webp','icons/settings.webp','scenes/atlantis-landscape.webp','actions/sapphire-lock.webp'])assert(css.includes(name));
 assert(!css.includes('#makar-premium-rankings')&&!css.includes('dialog.ac-activity'));
 // Adapter must only style the actual locked-team notice and must preserve content.
