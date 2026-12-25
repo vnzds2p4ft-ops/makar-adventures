@@ -141,8 +141,8 @@
   {
     "name": "sapphire-events.webp",
     "folder": "actions",
-    "bytes": 50616,
-    "sha256": "f5c8ae1f72a31d16b18c769481871f23fdf3f2bd8b1748d363a180ecc8973fae",
+    "bytes": 41010,
+    "sha256": "163ba9efe6e9908e67f3679c37e87ae5fc3890d0ed776be2d63bf94d7f331236",
     "parts": [
       "sapphire-events.webp.part-00.bin"
     ]
@@ -150,8 +150,8 @@
   {
     "name": "sapphire-level.webp",
     "folder": "actions",
-    "bytes": 42102,
-    "sha256": "e1fc34c1f03920465c4438c2491a1993246dd07a8aaf6c23f5c8259a05c8bcbb",
+    "bytes": 36838,
+    "sha256": "24dd4f97c8a718e670177981e5cc2288ab277726430d0a888706687003a11977",
     "parts": [
       "sapphire-level.webp.part-00.bin"
     ]
@@ -159,10 +159,19 @@
   {
     "name": "sapphire-tasks.webp",
     "folder": "actions",
-    "bytes": 47432,
-    "sha256": "1ca78afe76211f267dc8a460e04548f2c86f0a784d04be618c0c9a6fc0f5fcec",
+    "bytes": 40334,
+    "sha256": "6a8b8dff49babf578848d1ca4b7a6ac40cdd3538f3dd58d96be2bbbf4c23fbd5",
     "parts": [
       "sapphire-tasks.webp.part-00.bin"
+    ]
+  },
+  {
+    "name": "sapphire-lock.webp",
+    "folder": "actions",
+    "bytes": 20844,
+    "sha256": "0464033148e1e223a2ef777f8849934231d90a4b3f271f20ff978bf5945c2fde",
+    "parts": [
+      "sapphire-lock.webp.part-00.bin"
     ]
   }
 ]

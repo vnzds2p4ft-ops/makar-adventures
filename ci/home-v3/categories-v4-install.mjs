@@ -14,7 +14,7 @@ function replace(file,old,next){
 for(const name of ['categories-v4.css','categories-v4.js'])fs.copyFileSync(source(name),path.join(root,'public/adventure-crafted',name));
 fs.copyFileSync(source('chapter-gallery.mjs'),path.join(root,'public/adventure-crafted/map/chapter-gallery.mjs'));
 const map='public/adventure-crafted/map/live-map.mjs';
-replace(map,"import {activeLimit} from '../../painting-collection-data.mjs';", "import {activeLimit} from '../../painting-collection-data.mjs';\nimport {mountChapterGallery} from './chapter-gallery.mjs';");
+replace(map,"import {activeLimit} from '../../painting-collection-data.mjs';", "import {activeLimit} from '../../painting-collection-data.mjs';\nimport {mountChapterGallery} from './chapter-gallery.mjs?v=7';");
 replace(map,'return mountCraftedMap({getSnapshot,mapDifficulty:defaultDifficulty,mapResourceSummary:defaultResources,storage,providedHost:host,onAction,signal,qa});','return mountCraftedMap({getSnapshot,mapDifficulty:defaultDifficulty,mapResourceSummary:defaultResources,storage,providedHost:host,onAction,signal,qa,chapterGallery:true});');
 replace(map,'export async function mountCraftedMap({getSnapshot,mapDifficulty,mapResourceSummary,storage,providedHost,onAction,signal,qa}){','export async function mountCraftedMap({getSnapshot,mapDifficulty,mapResourceSummary,storage,providedHost,onAction,signal,qa,chapterGallery=globalThis.document?.body?.dataset?.chapterGallery===\'true\'}){\n if(chapterGallery)return mountChapterGallery({getSnapshot,providedHost,onAction,signal,qa,levelFor:(n,progress,wallet)=>fullMapLevel(n,progress,wallet.bestStars,mapDifficulty(n))});');
 // Preserve the stable production entry-point signature. The opt-in is a
@@ -22,7 +22,7 @@ replace(map,'export async function mountCraftedMap({getSnapshot,mapDifficulty,ma
 // unchanged road renderer while standalone campaign visits use the gallery.
 replace('public/campaign.html','<body class="adventure-page premium-map-page">','<body class="adventure-page premium-map-page" data-chapter-gallery="true">');
 for(const html of ['index.html','public/campaign.html']){
- const tags='<link rel="stylesheet" href="./adventure-crafted/categories-v4.css"><script defer src="./adventure-crafted/categories-v4.js"></script>';
+ const tags='<link rel="stylesheet" href="./adventure-crafted/categories-v4.css?v=7"><script defer src="./adventure-crafted/categories-v4.js"></script>';
  replace(html,'</head>',tags+'</head>');
 }
 fs.copyFileSync(source('categories-v4-regression.mjs'),path.join(root,'scripts/categories-v4-regression.mjs'));

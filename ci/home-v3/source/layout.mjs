@@ -42,11 +42,19 @@ export function layout(w,h,safe={},world){
  const sideY=Math.min(fgY+foregroundH*.652+.195*groupU/2-sideH,playY-sideH-groupU*.011);
  // All six native portrait plates share a common three-ledge scaffold.
  // Small per-chapter offsets ground the buttons on the actual stone planes.
- const composedScene=WORLDS.includes(world)&&w/h>=.43&&w/h<=.52&&left===0&&right===0;
+ const composedScene=WORLDS.includes(world);
+ // Keep the approved chapter layers even in Safari's shorter viewport.
+ // On a tablet the foreground is centred; the landscape is full bleed.
+ const sceneFrame=w/h<=.70?[0,0,w,h]:[x,0,u,h];
+ const [sceneX,,sceneW]=sceneFrame,sceneU=Math.min(sceneW,u);
  const offset={atlantis:[0,0],jungle:[-.011,0],safari:[0,0],dinosaurs:[-.009,0],egypt:[-.037,-.038],ice:[-.005,0]}[world]||[0,0];
- const tasks=composedScene?r(.118,h*(.698+offset[0]),.185,u*.17):groupR(.066,sideY,.222,sideH);
- const events=composedScene?r(.682,h*(.698+offset[0]),.185,u*.17):groupR(.712,sideY,.222,sideH);
- const play=composedScene?r(.385,h*(.775+offset[1]),.23,u*.215):groupR(.365,playY,.27,playH);
+ const stoneSideH=sceneU*.205,stonePlayH=sceneU*.245;
+ const sideBottom=Math.min(h*(.698+offset[0])+sceneU*.17,lensY-sceneU*.13);
+ const playBottom=Math.min(h*(.775+offset[1])+sceneU*.215,lensY-sceneU*.012);
+ const prop=(center,bottom,width,height)=>[sceneX+sceneW*center-width/2,bottom-height,width,height];
+ const tasks=composedScene?prop(.211,sideBottom,sceneU*.209,stoneSideH):groupR(.066,sideY,.222,sideH);
+ const events=composedScene?prop(.7745,sideBottom,sceneU*.209,stoneSideH):groupR(.712,sideY,.222,sideH);
+ const play=composedScene?prop(.50,playBottom,sceneU*.245,stonePlayH):groupR(.365,playY,.27,playH);
  // Map the actual 721x197 HUD artwork's inner openings and dividers.
  const hudSlot=(sx,sy,sw,sh)=>[hud[0]+hud[2]*sx/721,hud[1]+hud[3]*sy/197,hud[2]*sw/721,hud[3]*sh/197];
  const avatar=hudSlot(43.5,44.5,101,108);
@@ -60,7 +68,7 @@ export function layout(w,h,safe={},world){
  const islandCard=r(.12,Math.max(toggleY+toggle[3]+u*.07,sideY-u*.43),.76,u*.32);
  const tabs=TABS.map((name,i)=>({name,box:r(i*.2,i===2?lensY:barY,.2,dockBottom-(i===2?lensY:barY))}));
  const hits=[{name:'avatar',box:avatar},{name:'banner',box:banner},{name:'coinWell',box:coinWell},{name:'lifeWell',box:lifeWell},{name:'gear',box:[gear[0]-u*.02,gear[1],gear[2]+u*.04,gear[3]+u*.015]},{name:'puzzleView',box:[toggle[0],toggle[1],toggle[2]/2,toggle[3]]},{name:'islandView',box:[toggle[0]+toggle[2]/2,toggle[1],toggle[2]/2,toggle[3]]},{name:'tasks',box:tasks},{name:'events',box:events},{name:'play',box:play},...tabs];
- return {w,h,u,x,top,bottom,composedScene,hud,toggle,avatar,levelBadge,banner,gear,coinWell,lifeWell,islandCard,fg,tasks,events,play,bar:[0,barY,w,barH],lens:r(.3875,lensY,.225,lensH),barY,usableBottom,dockBottom,tabs,hits};
+ return {w,h,u,x,top,bottom,composedScene,sceneFrame,hud,toggle,avatar,levelBadge,banner,gear,coinWell,lifeWell,islandCard,fg,tasks,events,play,bar:[0,barY,w,barH],lens:r(.3875,lensY,.225,lensH),barY,usableBottom,dockBottom,tabs,hits};
 }
 
 

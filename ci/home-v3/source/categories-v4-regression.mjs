@@ -55,8 +55,10 @@ const levelFor=(n,p)=>({open:n<=p.unlocked,href:n<=p.unlocked?'./?game=1&level='
  const stop=mountChapterGallery({providedHost:host,getSnapshot:()=>snapshot,levelFor:(n,p,w)=>{called.push(n);assert.equal(p,snapshot.progress);return levelFor(n,p,w)}});
  assert.equal(typeof stop,'function');const cards=host.querySelectorAll('.mc-chapter');assert.deepEqual(cards.map(c=>+c.dataset.chapter),[6,5,4,3,2,1]);
  assert.equal(cards[0].dataset.state,'locked');assert.equal(cards[0].querySelector('.mc-picture-hit'),undefined);
- const current=cards[3];assert.equal(current.dataset.state,'current');assert.equal(current.querySelector('.mc-continue').href,'./?game=1&level=77');
+ const current=cards[3];assert.equal(current.dataset.state,'current');assert.equal(current.querySelector('.mc-chapter-unlock').textContent,'Уровень 61');
+ assert(cards[0].querySelector('.mc-lock').src.endsWith('sapphire-lock.webp?v=7'));assert.equal(cards[0].querySelector('.mc-lock').alt,'Глава закрыта');
  current.querySelector('.mc-picture-hit').click();
+ assert.equal(host.querySelector('.mc-continue').href,'./?game=1&level=77');
  const levelButtons=host.querySelectorAll('.mc-level');assert.equal(levelButtons.length,30);assert.equal(levelButtons.filter(x=>x.disabled).length,13);
  assert.equal(levelButtons.find(x=>x.textContent==='77').href,'./?game=1&level=77');
  assert.equal(JSON.stringify(snapshot),JSON.stringify(realSnapshot(77)));stop();assert.equal(host.querySelector('.mc-gallery'),undefined);
@@ -64,7 +66,7 @@ const levelFor=(n,p)=>({open:n<=p.unlocked,href:n<=p.unlocked?'./?game=1&level='
 {
  const {host}=fixture();let selected=0;const stop=mountChapterGallery({providedHost:host,getSnapshot:()=>realSnapshot(1),qa:{level:77,select:n=>selected=n,picker(){},exit(){}},levelFor:()=>{throw Error('QA must not use production launch URLs')}});
  const cards=host.querySelectorAll('.mc-chapter');assert(cards.every(c=>c.dataset.state!=='locked'));
- cards[3].querySelector('.mc-continue').click();assert.equal(selected,77);
+ cards[3].querySelector('.mc-picture-hit').click();host.querySelector('.mc-continue').click();assert.equal(selected,77);
  cards[0].querySelector('.mc-picture-hit').click();
  const levels=host.querySelectorAll('.mc-level');assert.equal(levels.length,50);assert(levels.every(n=>!n.href&&!n.disabled));levels.at(-1).click();assert.equal(selected,200);stop();
 }
@@ -96,5 +98,5 @@ assert(polish.includes('padding-bottom:var(--ac-dock-bar-height,18.5vw)!importan
 assert(polish.includes('padding-bottom:calc(24px + var(--ac-dock-lift,5.3vw));'));
 assert(polish.includes('padding-bottom:calc(12px + var(--ac-dock-lift,5.3vw))!important;'));
 assert(polish.includes('scroll-padding-bottom:calc(12px + var(--ac-dock-lift,5.3vw))!important;'));
+assert(css.includes('--mc-radiance:radial-gradient')&&css.includes('.mc-chapter-unlock')&&css.includes('width:min(73%,300px)')&&css.includes('transform:translate(-50%,-50%)'));
 console.log('Categories V4.2 PASS — 200 real campaign positions, six chapter illustrations, locked and QA level actions, cleanup, all four installed views, original rating controls.');
-

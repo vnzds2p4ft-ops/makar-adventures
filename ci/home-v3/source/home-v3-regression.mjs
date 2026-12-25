@@ -4,9 +4,9 @@ import vm from 'node:vm';
 import {resolveAtlantisViewport} from '../src/utils/AtlantisViewport.mjs';
 import {layout,WORLDS,TABS,LABELS,worldFile,toggleParts,DOCK_BAR_RATIO,DOCK_LENS_RATIO,DOCK_STOPS,SWITCH_OPACITY,FOREGROUND_SCALE} from '../public/adventure-crafted/home-v3/layout.mjs';
 import {AVATARS,BANNERS,cleanAppearance,readAppearance,PROFILE_KEY} from '../public/adventure-crafted/home-v3/appearance.mjs';
-import {paintHomePuzzle,paintHomeForeground,resampleRockBand,releaseRockBand,HOME_PUZZLE_VEIL,HOME_PUZZLE_DESAT,HOME_PUZZLE_SEAM,HOME_PUZZLE_HIGHLIGHT} from '../public/adventure-crafted/home-v3/runtime.mjs';
+import {paintHomePuzzle,paintHomeForeground,resampleRockBand,releaseRockBand,HOME_PUZZLE_VEIL,HOME_PUZZLE_DESAT,HOME_PUZZLE_SEAM,HOME_PUZZLE_HIGHLIGHT,HOME_PUZZLE_LINE_WIDTH,HOME_PUZZLE_LIGHT_WIDTH} from '../public/adventure-crafted/home-v3/runtime.mjs';
 import {scenePieceCount,scenePieceOrder} from '../public/adventure-crafted/scene/scene.mjs';
-import {homePuzzleGeometry,homePiecePath,homeLockedSeams,captureHomePiece} from '../public/adventure-crafted/home-v3/home-puzzle.mjs';
+import {HOME_VISUAL_TOTAL,homeActiveCells,homeVisualOpen,homeVisualPiecePath,homePuzzleGeometry,homePiecePath,homeLockedSeams,captureHomePiece} from '../public/adventure-crafted/home-v3/home-puzzle.mjs';
 // Every locked piece uses the same path as its real-colour reward capture.
 // The translucent sand-coloured landscape is only painted on locked pieces.
 // Completed pieces are untouched; organic shared edges span the full width.
@@ -17,14 +17,21 @@ function pathRecorder(){
 }
 for(const chapter of [1,2,3,4,5,6]){
  const total=scenePieceCount(chapter),order=scenePieceOrder(chapter),g=homePuzzleGeometry(chapter);
- assert.equal(g.rows*5,total);assert.equal(g.box[0],0);assert.equal(g.box[2],941);
- assert.equal(g.vertices.length,g.rows+1);assert(g.box[1]<380&&g.box[1]+g.box[3]>1230);
- for(const row of g.vertices){
-  assert.equal(row.length,6);assert.equal(row[0][0],0);assert.equal(row[5][0],941);
+ assert.equal(g.rows*g.cols,HOME_VISUAL_TOTAL);assert.equal(g.cols,7);assert.equal(g.rows,10);assert.deepEqual(g.box,[0,0,941,1672]);
+ assert.equal(g.vertices.length,g.rows+1);
+ for(const [r,row] of g.vertices.entries()){
+  assert.equal(row.length,8);assert.equal(row[0][0],0);assert.equal(row[7][0],941);
   assert(row.slice(1).every((p,i)=>p[0]>row[i][0]));
-  assert(new Set(row.map(p=>p[1])).size>1);
+  if(r>0&&r<g.rows)assert(new Set(row.map(p=>p[1])).size>1);
+  if(r>0)assert(row.every((p,i)=>p[1]>g.vertices[r-1][i][1]));
  }
  assert(new Set(g.vertices.map(row=>row[1][0])).size>1);
+ const active=homeActiveCells(chapter),prefilled=homeVisualOpen(chapter,[]);
+ assert.equal(new Set(active).size,total);assert.equal(prefilled.size,70-total);
+ assert(active.every(id=>id>=7&&id<63));
+ for(const id of Array.from({length:7},(_,i)=>i)){assert(prefilled.has(id));assert(prefilled.has(63+id));}
+ if(total===25)assert(active.every(id=>id>=14&&id<49));
+ assert(!homePiecePath(pathRecorder().c,'0',chapter));
  // Canonical seams share their endpoints exactly and no duplicate outer
  // border is painted at the first level.
  for(const edges of [...g.horizontal,...g.vertical])for(const edge of edges){
@@ -32,17 +39,18 @@ for(const chapter of [1,2,3,4,5,6]){
   for(let i=1;i<edge.length;i++)assert.deepEqual(edge[i-1].b,edge[i].a);
  }
  const allSeams=pathRecorder();
- assert.equal(homeLockedSeams(allSeams.c,chapter,new Set()),(g.rows-1)*5+g.rows*4);
+ assert.equal(homeLockedSeams(allSeams.c,chapter,new Set()),(g.rows-1)*g.cols+g.rows*(g.cols-1));
  for(const count of [0,1,16,total-1,total]){
-  const regions=order.slice(0,count),open=new Set(regions),expected=pathRecorder(),actual=pathRecorder(),missing=pathRecorder();
+  const regions=order.slice(0,count),open=homeVisualOpen(chapter,regions),expected=pathRecorder(),actual=pathRecorder(),missing=pathRecorder();
   homeLockedSeams(expected.c,chapter,open);
-  for(let id=0;id<total;id++)if(!open.has(id))homePiecePath(missing.c,id,chapter);
+  assert.equal(open.size,70-total+count);
+  for(let id=0;id<70;id++)if(!open.has(id))homeVisualPiecePath(missing.c,id,chapter);
   paintHomePuzzle(actual.c,{w:941,h:1672},{chapter,regions});
   assert.equal(actual.depth,0);assert.equal(actual.draws.length,0);assert.equal(actual.clips.length,count===total?0:1);
   if(count===total){assert.equal(actual.fills.length,0);assert.equal(actual.strokes.length,0);continue;}
   assert.deepEqual(actual.fills,[{path:missing.path,color:HOME_PUZZLE_DESAT},{path:missing.path,color:HOME_PUZZLE_VEIL}]);
   assert.deepEqual(actual.clips,[missing.path]);
-  assert.deepEqual(actual.strokes,[{path:expected.path,width:1.55,color:HOME_PUZZLE_SEAM},{path:expected.path,width:.66,color:HOME_PUZZLE_HIGHLIGHT}]);
+  assert.deepEqual(actual.strokes,[{path:expected.path,width:HOME_PUZZLE_LINE_WIDTH,color:HOME_PUZZLE_SEAM},{path:expected.path,width:HOME_PUZZLE_LIGHT_WIDTH,color:HOME_PUZZLE_HIGHLIGHT}]);
   assert.deepEqual(regions,order.slice(0,count));
  }
  for(let id=0;id<total;id++){
@@ -54,17 +62,17 @@ for(const chapter of [1,2,3,4,5,6]){
  }
 }
 const root='public/adventure-crafted/home-v3/assets/';
-for(const [w,h] of [[390,844],[393,852],[430,932]]){
+for(const [w,h] of [[390,844],[393,852],[430,932],[390,645],[375,610]]){
  for(const [chapter,world] of WORLDS.entries()){
  const l=layout(w,h,{top:47,bottom:34},world);
- assert(l.composedScene);assert(l.tasks[1]>h*.65&&l.play[1]>h*.73);
+ assert(l.composedScene);assert(l.tasks[1]>h*.63&&l.play[1]>h*.71);
  assert(l.play[1]+l.play[3]<l.lens[1]);
  assert(l.play[2]<w*.25);assert(l.tasks[0]+l.tasks[2]<l.events[0]);
  const rec=pathRecorder();rec.c.rect=()=>{};paintHomePuzzle(rec.c,l,{chapter:chapter+1,regions:[0,1,2]});
  assert.equal(rec.clips.length,1);assert.equal(rec.depth,0);
  }
 }
-assert(!layout(768,1024,{},'safari').composedScene);
+assert(layout(768,1024,{},'safari').composedScene);
 assert(layout(390,844,{},'atlantis').composedScene);
 
 const ios={home:true,ios:true,standalone:true,editing:false,hidden:false,width:401,height:820,screenWidth:390,screenHeight:844,visualBottom:820,visualScale:1};
@@ -172,7 +180,7 @@ assert.equal(AVATARS.length,6);assert.equal(BANNERS.length,6);
 for(const id of AVATARS)webp(root+'avatars/'+id+'.webp');
 for(const id of BANNERS)webp(root+'banners/'+id+'.webp');
 for(const t of TABS)webp(root+'icons/'+(t==='rating'?'ranking':t)+'.webp');
-for(const action of ['sapphire-tasks','sapphire-events','sapphire-level'])webp(root+'actions/'+action+'.webp');
+for(const action of ['sapphire-tasks','sapphire-events','sapphire-level','sapphire-lock'])webp(root+'actions/'+action+'.webp');
 for(const w of WORLDS)for(const layer of ['landscape','foreground'])webp(root+'scenes/'+w+'-'+layer+'.webp');
 for(const id of AVATARS)for(const banner of BANNERS)assert.deepEqual(cleanAppearance(id,banner),{avatar:id,banner});
 assert.deepEqual(cleanAppearance('old-avatar','ice'),{avatar:'makar',banner:'ice'});
@@ -214,7 +222,9 @@ function checkDockLifecycle(skin){
  for(const tab of TABS){const b=el('button');b.dataset.tab=tab;inner.append(b)}
  const notify=()=>{for(const w of watchers)if(w.target===nav)w.callback([])};
  const controller={mount(i,fn,visible=true){nav.dataset.active=String(i);nav.hidden=!visible;notify()},hide(){nav.hidden=true;notify()}};
- const win={makarDock:controller,makarAdventureCraftedPreview:true,matchMedia:()=>({matches:false})};
+ const timers=new Map();let timerId=0;
+ const win={makarDock:controller,makarAdventureCraftedPreview:true,matchMedia:()=>({matches:false}),setTimeout(fn){timers.set(++timerId,fn);return timerId},clearTimeout(id){timers.delete(id)}};
+ const settle=()=>{for(const [id,fn] of timers){timers.delete(id);fn()}};
  class Observer{constructor(callback){this.callback=callback}observe(target){this.target=target;watchers.push(this)}}
  vm.runInNewContext(skin,{document:doc,window:win,MutationObserver:Observer,URL});
  assert.equal(obsolete.size,0);
@@ -222,11 +232,14 @@ function checkDockLifecycle(skin){
  const go=i=>{if(i===2)classes.add('adventure-crafted-home');else classes.delete('adventure-crafted-home');controller.mount(i,null,i!==2)};
  go(2);const lens=nav.querySelector('.v3-lens'),label=nav.querySelector('.v3-dock-label');
  for(let from=0;from<5;from++)for(let to=0;to<5;to++)if(from!==to){
-  go(from);go(to);assert.equal(nav.hidden,false);assert.equal(nav.querySelector('.v3-lens'),lens);
+  go(from);settle();go(to);assert.equal(nav.hidden,false);assert.equal(nav.querySelector('.v3-lens'),lens);
   assert.equal(label.textContent,LABELS[to]);
   assert.equal(parseFloat(lens.style['--v3-lens-x']),Math.max(0,Math.min(77.5,to*20+10-11.25))/22.5*100);
   const icons=descend(inner).filter(n=>n.className==='v3-dock-icon');
   assert.equal(icons.length,5);assert.equal(icons.filter(n=>n.attrs.has('data-selected')).length,1);assert(icons[to].attrs.has('data-selected'));
+  const ds=descend(inner).filter(n=>n.className==='v3-dock-divider');
+  for(let n=Math.max(1,Math.min(from,to));n<=Math.min(4,Math.max(from,to)+1);n++)assert(ds[n-1].attrs.has('data-covered'));
+  settle();ds.forEach((d,n)=>assert.equal(d.attrs.has('data-covered'),n+1===to||n+1===to+1));
  }
  controller.hide();assert.equal(nav.hidden,true);
  go(2);assert.equal(nav.hidden,false);release();release();go(2);assert.equal(nav.hidden,true);
@@ -250,7 +263,7 @@ assert(runtime.includes('Math.sqrt(3200000/(w*h))')&&runtime.includes("imageSmoo
 assert(!runtime.includes('createHomeSandLayer')&&!runtime.includes('releaseSand()'));
 assert(runtime.includes('HOME_PUZZLE_VEIL')&&runtime.includes('HOME_PUZZLE_SEAM')&&runtime.includes('homeLockedSeams(c,chapter,open)'));
 assert(runtime.includes("assets['scenes/'+world+'-landscape']")&&runtime.includes("assets['scenes/'+world+'-foreground']"));
-assert(runtime.includes('paintHomePuzzle(ctx,l,state,bg)')&&runtime.indexOf('paintHomePuzzle(ctx,l,state,bg)')<runtime.indexOf("if(composed)draw(ctx,assets['scenes/'+world+'-foreground']"));
+assert(runtime.includes('paintHomePuzzle(ctx,l,state,bg)')&&runtime.indexOf('paintHomePuzzle(ctx,l,state,bg)')<runtime.indexOf("draw(ctx,assets['scenes/'+world+'-foreground'],l.sceneFrame)"));
 assert(runtime.includes('landscapeMapping(bg,l)')&&runtime.includes('homePuzzleGeometry(state.chapter).box'));
 assert(!runtime.includes('rgba(255,239,180,.75)'));
 assert(runtime.includes('acquireV3HomeDock?.()')&&runtime.includes('if(externalDock)return;')&&runtime.includes('releaseDock?.()'));
@@ -263,6 +276,10 @@ assert(dock.includes('.v3-lens-plate')&&dock.includes('#6194b1')&&dock.includes(
 assert(fs.readFileSync('public/golden-home-polish.css','utf8').includes('#19334f!important'));
 assert(dock.includes('nav.insertBefore(bar,inner)')&&dock.includes('border-radius:0!important'));
 for(const [,color] of DOCK_STOPS)assert(dock.includes(color),color+' dock colour drift');
+const manifest=JSON.parse(fs.readFileSync('public/manifest.webmanifest','utf8'));
+assert.equal(manifest.name,"Makar's Adventures");assert.equal(manifest.short_name,"Makar's Adventures");
+const index=fs.readFileSync('index.html','utf8');
+assert(index.includes("<title>Makar's Adventures</title>")&&index.includes("apple-mobile-web-app-title")&&index.includes("application-name")&&index.includes("manifest.webmanifest?v=7")&&index.includes("sapphire-launch-v7"));
 console.log('Home V3 PASS — 7 viewport/safe-area cases, full-bleed rectangular dock, inset-matched portraits, separated counters, foreground overlaps dock, 40% translucent switch chrome, no progress badge or ghost hit, matched thin-rim blue dock, text-free sapphire play triangle with independent level plaque under avatar, separate hits, six world pairs, 36 saved appearance combinations, real action/puzzle hooks, 30 translucent organic puzzle states and all 170 matching piece captures, 20 directed transitions on one shared lens.');
 
 

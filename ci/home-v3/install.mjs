@@ -43,7 +43,7 @@ for(const f of actionManifest){
 // assembled from checked WebP chunks; no text or HUD is baked into the art.
 const sapphireDir=path.join(here,'source/new-art');
 const sapphireManifest=JSON.parse(fs.readFileSync(path.join(sapphireDir,'manifest.json'),'utf8'));
-const sapphireExpected=new Set([...['atlantis','jungle','safari','dinosaurs','egypt','ice'].flatMap(w=>['landscape','foreground'].map(l=>'scenes/'+w+'-'+l+'.webp')),'actions/sapphire-tasks.webp','actions/sapphire-events.webp','actions/sapphire-level.webp']);
+const sapphireExpected=new Set([...['atlantis','jungle','safari','dinosaurs','egypt','ice'].flatMap(w=>['landscape','foreground'].map(l=>'scenes/'+w+'-'+l+'.webp')),'actions/sapphire-tasks.webp','actions/sapphire-events.webp','actions/sapphire-level.webp','actions/sapphire-lock.webp']);
 for(const f of sapphireManifest){
  const rel=f.folder+'/'+f.name;
  if(!sapphireExpected.delete(rel)||!f.parts.length||f.parts.some(p=>!p.startsWith(f.name+'.part-')||!/^[-a-z.0-9]+\.bin$/.test(p)))throw Error('Invalid sapphire art name '+rel);
@@ -78,7 +78,7 @@ patch(home,`        const mod = (await import(/* @vite-ignore */ moduleUrl)) as 
         const canvas = document.createElement('canvas');
         const runtime = await mod.createAdventureCraftedHome(canvas, world);`,`        const canvas = document.createElement('canvas');
         let runtime: Runtime;
-        const v3Url = new URL('adventure-crafted/home-v3/runtime.mjs', document.baseURI).href;
+        const v3Url = new URL('adventure-crafted/home-v3/runtime.mjs?v=7', document.baseURI).href;
         try {
             const v3 = (await import(/* @vite-ignore */ v3Url)) as Module;
             runtime = await v3.createAdventureCraftedHome(canvas, world);
@@ -158,8 +158,27 @@ await import('./categories-v4-install.mjs');
 // markup overlays have completed. Asset filenames remain audit-compatible.
 for(const file of ['index.html','public/campaign.html','public/story.html','public/editor.html']){
  const target=path.join(root,file),html=fs.readFileSync(target,'utf8');
- let next=html.replace(/(app-icons\/makar-icon-(?:32|180)\.png|manifest\.webmanifest)\?v=4/g,'$1?v=6');
+ let next=html.replace(/(app-icons\/makar-icon-(?:32|180)\.png)\?v=4/g,'$1?v=6').replace(/manifest\.webmanifest\?v=4/g,'manifest.webmanifest?v=7');
  if(file==='index.html'){
+  // Installed app title and browser title agree, including on iOS.
+  next=next.replace(/<title>[^<]*<\/title>/i,"<title>Makar's Adventures</title>");
+  for(const name of ['apple-mobile-web-app-title','application-name']){
+   const tag=new RegExp('<meta\\b[^>]*\\bname=["\']'+name+'["\'][^>]*>','i');
+   const value='<meta name="'+name+'" content="Makar\'s Adventures">';
+   next=tag.test(next)?next.replace(tag,value):next.replace('</head>',value+'</head>');
+  }
+  // The loading bar uses the same satin sapphire material as the current HUD.
+  // Only chrome changes: progress animation, recovery, safe areas and art stay intact.
+  next=next.replace('</head>',`<style id="sapphire-launch-v7">
+:is(#startup-loading,#makar-launch-cover) .launch-progress{background:linear-gradient(180deg,#24466020,#18334c80);border-radius:18px}
+:is(#startup-loading,#makar-launch-cover) .launch-track{background:linear-gradient(180deg,#719ab3 0%,#4e7a96 40%,#294b65 100%);border:1px solid #a1becd;box-shadow:0 3px 6px #132d467d,inset 0 1px 1px #cfdee456}
+:is(#startup-loading,#makar-launch-cover) .launch-well{background:linear-gradient(180deg,#16344d,#294f68);box-shadow:inset 0 1px 3px #0c263e9c}
+:is(#startup-loading,#makar-launch-cover) .launch-fill{background:linear-gradient(180deg,#a6d2dc 0%,#76b5cd 26%,#5098b4 78%,#407c9c 100%);box-shadow:inset 0 1px 1px #d3e9ed80}
+:is(#startup-loading,#makar-launch-cover) .launch-fill::after{background:linear-gradient(105deg,transparent 17%,#dcebf12a 48%,transparent 80%)}
+:is(#startup-loading,#makar-launch-cover) .launch-label{color:#fff7e6;text-shadow:0 1px 2px #16364f,0 0 5px #16364f}
+#makar-launch-recovery{background:#244660ed;color:#fff7e6}
+#makar-launch-recovery button{background:#5686a1;color:#fff7e6;border:1px solid #a1becd}
+</style></head>`);
   // AC.19.3 uses version-specific aliases in both native and web boot CSS.
   // Redirect every splash surface to the approved V6 assets, not just the preload.
   next=next.replaceAll('launch-v3/splash-ac193-1170x2532.png','launch-v3/splash-1170x2532.png')
@@ -175,6 +194,7 @@ for(const file of ['index.html','public/campaign.html','public/story.html','publ
 const launchManifest=path.join(root,'public/manifest.webmanifest');
 const launchMeta=JSON.parse(fs.readFileSync(launchManifest,'utf8'));
 launchMeta.background_color='#19334f';launchMeta.theme_color='#19334f';
+launchMeta.name="Makar's Adventures";launchMeta.short_name="Makar's Adventures";
 fs.writeFileSync(launchManifest,JSON.stringify(launchMeta,null,2)+'\n');
 console.log('Sapphire launch V6: cache URLs finalized after legacy overlays.');
 // Keep the release gate equally strict, but validate the approved V6 art

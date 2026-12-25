@@ -27,6 +27,7 @@
  #makar-shared-dock[data-v3] .ac-dock-art::before{display:none!important;content:none!important;background:none!important}
  #makar-shared-dock[data-v3] .v3-flat-dock{position:absolute;inset:22.2689% 0 0;width:100%;border-radius:0!important;background:linear-gradient(to bottom,#6191ac 0%,#a4c4d3 2.3%,#6298b4 5.2%,#4a85a5 9.5%,#3c7899 18%,#336987 56%,#2b5777 90%,#244963 100%);pointer-events:none}
  #makar-shared-dock[data-v3] .v3-dock-divider{position:absolute;top:31.6%;height:59.85%;width:1px;background:#244e6b;box-shadow:1px 0 #83abc0;pointer-events:none}
+ #makar-shared-dock[data-v3] .v3-dock-divider[data-covered]{visibility:hidden!important;box-shadow:none!important}
  #makar-shared-dock[data-v3] .v3-dock-icon{position:absolute;top:30.04%;width:14%;height:61.41%;object-fit:contain;filter:drop-shadow(1px 2px 2px #123150);pointer-events:none;transition:top .26s cubic-bezier(.22,.75,.25,1),left .26s cubic-bezier(.22,.75,.25,1),width .26s cubic-bezier(.22,.75,.25,1),height .26s cubic-bezier(.22,.75,.25,1)}
  #makar-shared-dock[data-v3] .v3-dock-icon[data-selected]{top:6%;width:17.5%;height:62%}
  #makar-shared-dock[data-v3] .v3-lens{position:absolute;left:0;top:0;bottom:0;width:22.5%;pointer-events:none;transform:translate3d(var(--v3-lens-x,172.2222%),0,0);transition:transform .28s cubic-bezier(.22,.75,.25,1)}
@@ -40,7 +41,7 @@
  `;document.head.append(css);
   }
   const bar=document.createElement('div');bar.className='v3-flat-dock';bar.setAttribute('aria-hidden','true');nav.insertBefore(bar,inner);
-  for(let n=1;n<5;n++){const divider=document.createElement('span');divider.className='v3-dock-divider';divider.setAttribute('aria-hidden','true');divider.style.left=n*20+'%';inner.insertBefore(divider,buttons[0]);}
+  const dividers=[];for(let n=1;n<5;n++){const divider=document.createElement('span');divider.className='v3-dock-divider';divider.setAttribute('aria-hidden','true');divider.style.left=n*20+'%';inner.insertBefore(divider,buttons[0]);dividers.push(divider);}
   const icons=tabs.map((tab,n)=>{const im=image('icons/'+(tab==='rating'?'ranking':tab),'v3-dock-icon');im.style.left=(n*20+3)+'%';return im;});
   const lens=document.createElement('div');lens.className='v3-lens';
   const plate=document.createElement('div');plate.className='v3-lens-plate';plate.setAttribute('aria-hidden','true');
@@ -49,7 +50,8 @@
   // The plate travels underneath stationary slot icons. Only the destination
   // icon grows; the active label fades in at its new location.
   inner.insertBefore(lens,buttons[0]);for(const im of icons)inner.insertBefore(im,buttons[0]);inner.insertBefore(label,buttons[0]);
-  let selected=-1,labelMotion;
+  let selected=-1,labelMotion,dividerTimer;const travel=new Set();
+  const updateDividers=i=>dividers.forEach((divider,n)=>divider.toggleAttribute('data-covered',n+1===i||n+1===i+1||travel.has(n+1)));
   const update=()=>{
    const raw=nav.dataset.active;
    let i=raw!==undefined&&raw!==''?Number(raw):NaN;
@@ -57,6 +59,15 @@
    if(i<0)i=buttons.findIndex(b=>b.getAttribute('aria-current')==='page');
    if(i<0)i=2;
    const x=Math.max(0,Math.min(77.5,i*20+10-11.25)),changed=i!==selected;
+   // Hide both borders around the destination and any borders crossed by
+   // the travelling lens. No separator can peek out around its rounded foot.
+   const moving=changed&&selected>=0&&!nav.hidden&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches&&typeof window.setTimeout==='function';
+   if(moving){
+    window.clearTimeout(dividerTimer);
+    for(let boundary=Math.max(1,Math.min(selected,i));boundary<=Math.min(4,Math.max(selected,i)+1);boundary++)travel.add(boundary);
+    dividerTimer=window.setTimeout(()=>{travel.clear();updateDividers(selected)},300);
+   }else if(changed){window.clearTimeout?.(dividerTimer);travel.clear();}
+   updateDividers(i);
    lens.style.setProperty('--v3-lens-x',x/22.5*100+'%');
    label.style.left=x+'%';label.textContent=labels[i];
    icons.forEach((im,n)=>{im.toggleAttribute('data-selected',n===i);im.style.left=(n===i?x+2.5:n*20+3)+'%';});

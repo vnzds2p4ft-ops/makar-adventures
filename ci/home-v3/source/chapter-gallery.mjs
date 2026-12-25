@@ -13,7 +13,7 @@ export function galleryModel(progress,qa){
 const E=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el};
 function button(cls,text,fn){const el=E('button',cls,text);el.type='button';if(fn)el.addEventListener('click',fn);return el}
 function link(cls,text,href){const el=E('a',cls,text);el.href=href;return el}
-const art=(file,layer)=>new URL('../home-v3/assets/'+layer+'/'+file+'.webp',import.meta.url).href;
+const art=(file,layer)=>new URL('../home-v3/assets/'+layer+'/'+file+'.webp'+(layer==='actions'?'?v=7':''),import.meta.url).href;
 function picture(card,large=false){
  const frame=E('div','mc-picture'+(large?' mc-picture-large':''));
  const id=card.art.slice(3);
@@ -53,6 +53,7 @@ export function mountChapterGallery({getSnapshot,providedHost,onAction,signal,qa
   if(!card.ready)return;
   start(card.name);content.append(picture(card,true));
   const caption=E('p','mc-detail-caption','Уровни '+card.first+'–'+card.last);content.append(caption);
+  if(card.current&&card.ready)content.append(levelAction(card.currentLevel,'mc-action mc-continue','Продолжить · '+card.currentLevel));
   const grid=E('div','mc-levels');grid.setAttribute('aria-label','Уровни главы');
   for(let n=card.first;n<=card.last;n++){
    const b=levelAction(n,'mc-level',String(n));
@@ -94,15 +95,13 @@ export function mountChapterGallery({getSnapshot,providedHost,onAction,signal,qa
    const h=E('h2','mc-chapter-name',card.name);el.append(h);
    const photo=picture(card);
    if(card.ready){const hit=button('mc-picture-hit','',()=>details(card));hit.setAttribute('aria-label','Открыть главу '+card.name);photo.append(hit)}
-   if(!card.ready){const locked=E('span','mc-lock','Закрыто');photo.append(locked)}
+   if(!card.ready){
+    const locked=E('img','mc-lock');locked.src=art('sapphire-lock','actions');locked.alt='Глава закрыта';locked.draggable=false;locked.loading='lazy';locked.decoding='async';photo.append(locked);
+   }
    el.append(photo);
-   const foot=E('div','mc-chapter-foot');
-   const info=E('div','mc-chapter-range');info.append(E('strong','','Уровни '+card.first+'–'+card.last));
-   if(card.finished)info.append(E('small','','Пройдено'));else if(card.current)info.append(E('small','','Текущая глава'));
-   foot.append(info);
-   if(card.current&&card.ready)foot.append(levelAction(card.currentLevel,'mc-action mc-continue',String(card.currentLevel)));
-   else if(card.ready)foot.append(button('mc-action mc-view',card.finished?'Смотреть':'Уровни',()=>details(card)));
-   el.append(foot);list.append(el);
+   const unlock=E('div','mc-chapter-unlock','Уровень '+card.first);
+   unlock.setAttribute('aria-label','Глава открывается с уровня '+card.first);
+   el.append(unlock);list.append(el);
   }
  }
  function refresh(){if(!disposed){const y=scroll.scrollTop;render();scroll.scrollTop=y}}
