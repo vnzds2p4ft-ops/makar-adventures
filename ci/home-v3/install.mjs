@@ -214,3 +214,6 @@ await import('./sapphire-refinement-install.mjs');
 
 // Sapphire game HUD, mask-aware board, footer and level difficulty glow.
 await import('./sapphire-game-install.mjs');
+
+// Stabilize long iOS entry and match the sapphire medallion/gear fit.
+await import('./sapphire-stability-install.mjs');

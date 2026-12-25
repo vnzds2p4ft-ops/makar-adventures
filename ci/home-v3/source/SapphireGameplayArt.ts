@@ -2,7 +2,11 @@
 // No network requests, no frame-time image processing; paints the stationary UI only.
 export const sapphireGameplay = Object.freeze({
     panelWidth: 354, panelHeight: 112,
-    portraitX: 0, portraitY: 86,
+    portraitX: 0, portraitY: 86, portraitScale: 0.93,
+    // The medallion is centered at y=90-56+54=88. Its inner rim is 45.3.
+    // Convert its opening into the animated portrait container coordinates.
+    portraitClipCenter: (88 - 86) / 0.93, portraitClipRadius: 44.75 / 0.93,
+    gearDiameter: 44,
     goalsX: -115, movesX: 115,
     titleY: 68, movesY: 104,
     backing: 0x173e56, face: 0x285970, alternate: 0x245268,
