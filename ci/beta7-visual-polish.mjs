@@ -788,3 +788,6 @@ await import('./mini-treasure/install.mjs');
 
 /* Final Sapphire Popups: shared gameplay tutorial and victory visual material. */
 await import('./sapphire-popups/install.mjs');
+
+/* Production obstacle progression: independent level introductions, mixed fields, first-time tutorials. */
+await import('./obstacle-campaign/install.mjs');
