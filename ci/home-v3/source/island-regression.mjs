@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {ISLAND_KEY,CAMPAIGN_KEY,LEGACY_CAMPAIGN_KEY,SITES,SPRITES,cleanIsland,earnedStars,readIsland,spentStars,starBalance,nextSite,zoneUnlocked,zoneComplete,quoteBuild,purchaseBuild,makeCamera,mapPoint,worldPoint,moveCamera,zoomCamera,WORLD_W,WORLD_H,ISLAND_ACTORS,ACTOR_ROUTES,MOTION_FRAMES,ACTOR_CYCLE_MS,actorPose,START_CAMERA} from '../public/adventure-crafted/home-v3/island-development.mjs';
+import {ISLAND_KEY,CAMPAIGN_KEY,LEGACY_CAMPAIGN_KEY,SITES,SPRITES,cleanIsland,earnedStars,readIsland,spentStars,starBalance,nextSite,zoneUnlocked,zoneComplete,quoteBuild,purchaseBuild,makeCamera,mapPoint,worldPoint,moveCamera,zoomCamera,WORLD_W,WORLD_H,ISLAND_ACTORS,ACTOR_ROUTES,MOTION_FRAMES,ACTOR_SCHEDULES,ACTOR_CYCLE_MS,actorPose,START_CAMERA} from '../public/adventure-crafted/home-v3/island-development.mjs';
 const data=new Map(),store={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
 data.set(LEGACY_CAMPAIGN_KEY,JSON.stringify([1,1,2,'3',-4,201]));assert.equal(earnedStars(store),2);
 data.set(CAMPAIGN_KEY,JSON.stringify([1,1,2]));assert.equal(earnedStars(store),2);
@@ -40,8 +40,36 @@ for(const a of ISLAND_ACTORS){
   assert(p.frame>=0&&p.frame<8);walking||=p.moving;emoting||=p.frame>=5;
  }
  assert(walking&&emoting);
+ const schedule=ACTOR_SCHEDULES[a.id];let time=schedule.firstRest;
+ assert(schedule.firstRest>=10000&&schedule.firstRest<=25000);
+ for(const leg of schedule.legs){
+  assert(leg.rest>=105000&&leg.rest<=145000);
+  // Each walk reaches a genuine new ground point and then stays there for
+  // roughly two minutes. The idle face may change but feet cannot drift.
+  const halfway=actorPose(a,time+leg.walk/2);
+  assert(halfway.moving&&Math.hypot(halfway.x-leg.a[0],halfway.y-leg.a[1])>5);
+  time+=leg.walk;
+  let idleSamples=0,neutral=0;
+  for(let dt=0;dt<leg.rest;dt+=125){
+   const pose=actorPose(a,time+dt);
+   assert(!pose.moving&&pose.x===leg.b[0]&&pose.y===leg.b[1]);
+   idleSamples++;if(pose.frame===4)neutral++;
+   assert(pose.bodyScale>=.98&&pose.bodyScale<=1.02);
+  }
+  assert(neutral/idleSamples>.90);
+  time+=leg.rest;
+ }
+
  const still=actorPose(a,8000,false);assert.equal(still.x,a.x);assert.equal(still.y,a.y);assert.equal(still.moving,false);
 }
+// Independent clocks, disjoint safe zones, and staggered arrivals.
+const [boy,dog]=ISLAND_ACTORS;
+assert(ACTOR_SCHEDULES.makar.firstRest!==ACTOR_SCHEDULES.buddy.firstRest);
+for(let t=0;t<ACTOR_CYCLE_MS*2;t+=100){
+ const a=actorPose(boy,t),b=actorPose(dog,t);
+ assert(b.x-a.x>=40);
+}
+assert(actorPose(boy,13000).moving&&!actorPose(dog,13000).moving);
 for(const [w,h] of [[390,844],[320,568],[844,390],[1024,1366]]){
  let c=makeCamera(w,h);assert(c.scale>0);
  for(const [dx,dy] of [[1e6,1e6],[-1e6,-1e6],[50,-80]]){
@@ -64,5 +92,5 @@ assert(island.includes('function showTaskList()')&&island.includes('inside(taskB
 for(const f of ['island-terrain-v2.webp','island-buildings-v1.webp','island-actors-v2.webp','island-makar-walk-v2.webp','island-buddy-walk-v2.webp']){
  const b=fs.readFileSync(base+'assets/island/'+f);assert.equal(b.toString('ascii',0,4),'RIFF');assert.equal(b.toString('ascii',8,12),'WEBP');
 }
-console.log('Island V2 PASS: expanded terrain, task queue, safe actor routes and emotion frames, puzzle-only home controls; unique real victories, no replay farming, sequential construction, exact spending, reload, upgrade difference, no re-charge for owned options, storage failure, next zone gate, camera bounds and lazy runtime lifecycle.');
+console.log('Island V2.1 PASS: independent strolls, two-minute ground-registered idle pauses, distance-synced gait, sparse emotion poses, expanded terrain, task queue, puzzle-only home controls; unique real victories, no replay farming, sequential construction, exact spending, reload, upgrade difference, no re-charge for owned options, storage failure, next zone gate, camera bounds and lazy runtime lifecycle.');
 

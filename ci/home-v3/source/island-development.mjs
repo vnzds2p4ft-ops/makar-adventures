@@ -1,4 +1,4 @@
-// Island Development V2. Expanded portrait terrain and separately rendered actors. Independent construction state; no mutation of the
+// Island Development V2.1. Expanded portrait terrain and separately rendered actors. Independent construction state; no mutation of the
 // player's campaign, ranking, puzzle, coin, crystal or life records.
 export const ISLAND_KEY='makar.island.development.v1';
 export const CAMPAIGN_KEY='makar.campaign.completed.v2';
@@ -32,26 +32,74 @@ export const MOTION_FRAMES=Object.freeze({
 });
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const clock=()=>globalThis.performance?.now?.()??Date.now();
-// Shared timeline, separate safe ground points. All routes stay on the
-// open sand in front of the starter hut, away from the built objects.
+// Independent, quiet patrols around the open starter clearing. The left and
+// right strolling areas are disjoint, so either actor can pause or react
+// without walking through the other actor or a construction footprint.
 export const ACTOR_ROUTES=Object.freeze({
- makar:[[488,1195],[467,1220],[523,1232],[586,1207],[602,1184],[550,1194],[488,1195]],
- buddy:[[535,1199],[508,1229],[557,1238],[610,1212],[618,1197],[570,1209],[535,1199]],
+ makar:Object.freeze([[488,1195],[445,1210],[480,1231],[495,1208],[453,1194],[488,1195]]),
+ buddy:Object.freeze([[535,1199],[596,1195],[569,1229],[603,1212],[550,1190],[535,1199]]),
 });
-const WALK_MS=[1650,2450,2600,1400,2350,2600],REST_MS=[1800,700,1500,650,1600,900];
-export const ACTOR_CYCLE_MS=WALK_MS.reduce((a,b)=>a+b,0)+REST_MS.reduce((a,b)=>a+b,0);
+const WALK_STYLE=Object.freeze({
+ makar:{firstRest:12000,rests:[116000,127000,113000,139000,124000],speed:27,stride:25,glanceOffset:0},
+ buddy:{firstRest:24000,rests:[132000,110000,143000,119000,130000],speed:32,stride:22,glanceOffset:6500},
+});
+function makeSchedule(id){
+ const style=WALK_STYLE[id],points=ACTOR_ROUTES[id];
+ const legs=points.slice(0,-1).map((a,i)=>{
+  const b=points[i+1],distance=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  return Object.freeze({a,b,distance,walk:Math.round(distance/style.speed*1000+250),rest:style.rests[i],flip:b[0]<a[0]});
+ });
+ return Object.freeze({...style,legs:Object.freeze(legs),cycle:legs.reduce((sum,l)=>sum+l.walk+l.rest,0)});
+}
+export const ACTOR_SCHEDULES=Object.freeze({makar:makeSchedule('makar'),buddy:makeSchedule('buddy')});
+export const ACTOR_CYCLE_MS=Math.max(...Object.values(ACTOR_SCHEDULES).map(s=>s.firstRest+s.cycle));
+function idlePose(actor,point,flip,elapsed,visit,style,initial=false){
+ // A relaxed pose is the default. Sparse glances/curiosity are deliberate
+ // events, not mandatory laughter at each waypoint. Subtle breathing is
+ // ground registered and only repainted during a few short idle windows.
+ const offset=style.glanceOffset,variation=initial?0:((visit*7)%5)*1600;
+ const peek1=initial?(actor.id==='makar'?4500:8500):13000+offset+variation;
+ const peek2=initial?Infinity:55000+offset+variation;
+ const peek3=initial?Infinity:91000+offset*.5-variation;
+ const looking=elapsed>=peek1&&elapsed<peek1+3100||elapsed>=peek2&&elapsed<peek2+3600;
+ const rareJoy=!initial&&visit%4===2&&elapsed>=peek3&&elapsed<peek3+1250;
+ const glanceOther=!initial&&elapsed>=peek2&&elapsed<peek2+3600;
+ const breathe=looking||rareJoy||(elapsed>2500&&elapsed<5900)||
+   (!initial&&elapsed>34000+offset&&elapsed<37500+offset);
+ // A tiny, foot-anchored change of height, never a floating idle sprite.
+ const scale=breathe?1+0.008*Math.sin(elapsed/420):1;
+ return {...actor,x:point[0],y:point[1],flip:glanceOther?!flip:flip,frame:rareJoy?5:looking?6:4,moving:false,bodyScale:scale};
+}
+function easeTravel(t){
+ // Short acceleration/deceleration with a nearly constant middle speed.
+ const a=.16,n=1-a;
+ if(t<a)return t*t/(2*a*n);
+ if(t>1-a)return 1-(1-t)*(1-t)/(2*a*n);
+ return (t-a/2)/n;
+}
 export function actorPose(actor,time,animate=true){
- const points=ACTOR_ROUTES[actor.id];let t=animate?Math.max(0,time)%ACTOR_CYCLE_MS:0;
- for(let i=0;i<WALK_MS.length;i++){
-  const a=points[i],b=points[i+1],flip=b[0]<a[0];
-  if(t<REST_MS[i])return {...actor,x:a[0],y:a[1],flip:i?points[i][0]<points[i-1][0]:false,frame:animate&&t>450&&t<REST_MS[i]-220?5+i%3:4,moving:false};
-  t-=REST_MS[i];
-  if(t<WALK_MS[i]){
-   const k=t/WALK_MS[i];return {...actor,x:a[0]+(b[0]-a[0])*k,y:a[1]+(b[1]-a[1])*k,flip,frame:Math.floor(t/125)%4,moving:true};
+ const style=ACTOR_SCHEDULES[actor.id];
+ if(!style||!animate)return {...actor,flip:false,frame:4,moving:false,bodyScale:1};
+ const elapsed=Math.max(0,time);
+ if(elapsed<style.firstRest)return idlePose(actor,style.legs[0].a,false,elapsed,0,style,true);
+ let t=(elapsed-style.firstRest)%style.cycle;
+ const loop=Math.floor((elapsed-style.firstRest)/style.cycle);
+ for(let i=0;i<style.legs.length;i++){
+  const leg=style.legs[i];
+  if(t<leg.walk){
+   const k=easeTravel(clamp(t/leg.walk,0,1)),travel=leg.distance*k;
+   // Footstep cycle is tied to actual ground distance, not to a timer.
+   // Slowing down at either end therefore slows the legs as well.
+   const phase=travel/style.stride+.25;
+   const frame=travel<.6||leg.distance-travel<.6?4:Math.floor(phase*4)%4;
+   const bodyScale=frame===4?1:1+.012*Math.sin(phase*Math.PI*4);
+   return {...actor,x:leg.a[0]+(leg.b[0]-leg.a[0])*k,y:leg.a[1]+(leg.b[1]-leg.a[1])*k,flip:leg.flip,frame,moving:true,bodyScale};
   }
-  t-=WALK_MS[i];
+  t-=leg.walk;
+  if(t<leg.rest)return idlePose(actor,leg.b,leg.flip,t,loop*style.legs.length+i,style);
+  t-=leg.rest;
  }
- return {...actor,flip:false,frame:4,moving:false};
+ return {...actor,flip:false,frame:4,moving:false,bodyScale:1};
 }
 
 function storageOrDefault(store){if(store)return store;try{return globalThis.localStorage;}catch{return undefined;}}
@@ -152,7 +200,7 @@ function paintActor(c,art,o,motion){
  const r=f?f.slice(0,4):ACTOR_SPRITES[o.sprite],w=f?o.width*f[4]:o.width,h=w*r[3]/r[2];
  c.save();c.translate(o.x,o.y);c.save();c.scale(w*.57,w*.21);
  const g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(39,45,23,.36)');g.addColorStop(1,'rgba(39,45,23,0)');c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore();
- c.translate(0,o.reaction?-Math.abs(Math.sin(o.reaction*Math.PI*2))*3:0);if(o.flip)c.scale(-1,1);
+ c.scale(o.flip?-1:1,o.bodyScale??1);
  c.drawImage(f?movingArt:art,...r,-w/2,-h,w,h);c.restore();
 }
 function paintTaskIcon(c,x,y,d,ready){
@@ -180,7 +228,8 @@ export function createIslandDevelopment({markDirty=()=>{},store,loadArt=loadImag
  let active=false,disposed=false,terrain,atlas,actorArt,motionArt={},loading=false,failed=false,l,cam,loadGeneration=0;
  let state=readIsland(store),balance=starBalance(state,store),signature='';
  let modal,animation,taskButton,upgradeTargets=[],viewTargets=[],actorTargets=[],drag=false,gesture=false,lastRefresh=0;
- let walkTime=0,lastMotion=0,lastMotionPaint=0,lastActorKey='',reactionId='',reactionUntil=0;
+ const actorTimes={makar:0,buddy:0},reactionUntil={makar:0,buddy:0};
+ let lastMotion=0,lastMotionPaint=0,lastActorKey='';
  const pointers=new Map();
  function repaint(){if(!disposed)markDirty();}
  function refresh(){
@@ -206,7 +255,7 @@ export function createIslandDevelopment({markDirty=()=>{},store,loadArt=loadImag
    }
   }).catch(()=>{if(!disposed&&active&&generation===loadGeneration)failed=true;}).finally(()=>{if(generation===loadGeneration){loading=false;repaint();}});
  }
- function enter(){active=true;walkTime=0;lastMotion=clock();lastMotionPaint=0;lastActorKey='';reactionId='';reactionUntil=0;refresh();ensureArt();}
+ function enter(){active=true;lastMotion=clock();lastMotionPaint=0;lastActorKey='';reactionUntil.makar=reactionUntil.buddy=0;refresh();ensureArt();}
  function closeDialog(){const old=modal;modal=undefined;if(old){try{old.close?.();}catch{}old.remove();}}
  function leave(){active=false;pointers.clear();drag=false;gesture=false;closeDialog();animation=undefined;loadGeneration++;loading=false;terrain=atlas=actorArt=undefined;motionArt={};}
  function focus(s){
@@ -223,6 +272,14 @@ export function createIslandDevelopment({markDirty=()=>{},store,loadArt=loadImag
   if(locked){round(c,x-r*.42,y-r*.02,r*.84,r*.65,2);c.fillStyle='#e0d3a4';c.fill();c.beginPath();c.arc(x,y-r*.04,r*.32,Math.PI,0);c.strokeStyle='#e0d3a4';c.lineWidth=2.6;c.stroke();}
   else star(c,x,y,r*.72);
   c.restore();viewTargets.push({site:s,box:[x-r*1.4,y-r*1.4,r*2.8,r*2.8],locked});
+ }
+ function currentActorPose(actor,now,animate){
+  const o=actorPose(actor,actorTimes[actor.id],animate);
+  const remaining=Math.max(0,reactionUntil[actor.id]-now);
+  if(animate&&remaining>0){
+   o.frame=5;o.moving=false;o.bodyScale=1+.025*Math.sin(Math.PI*clamp(1-remaining/1700,0,1));
+  }
+  return o;
  }
  function paint(c,layout,showHud=true){
   l=layout;if(!cam||cam.w!==l.w||cam.h!==l.h)cam=makeCamera(l.w,l.h,cam?.cx??START_CAMERA.x,cam?.cy??START_CAMERA.y,cam?.zoom??START_CAMERA.zoom);
@@ -244,12 +301,7 @@ export function createIslandDevelopment({markDirty=()=>{},store,loadArt=loadImag
    c.fillStyle=g;c.fillRect(s.x-145,s.y-190,290,290);
   }
   const canWalk=!!motionArt.makar&&!!motionArt.buddy&&!reducedMotion();
-  const reactionRemaining=Math.max(0,reactionUntil-clock());
-  const objects=ISLAND_ACTORS.map(actor=>{
-   const o=actorPose(actor,walkTime,canWalk);
-   if(reactionId===actor.id&&reactionRemaining>0){o.frame=5;o.reaction=1-reactionRemaining/1700;}
-   return o;
-  });
+  const poseNow=clock(),objects=ISLAND_ACTORS.map(actor=>currentActorPose(actor,poseNow,canWalk));
   if(!state.built.house)objects.push({...START_HUT,id:'hut'});
   for(const s of SITES){const v=selected(s,state);if(v)objects.push({id:s.id,x:s.x,y:s.y,sprite:v.sprite,width:v.width,site:s});}
   objects.sort((a,b)=>a.y-b.y);
@@ -382,7 +434,7 @@ export function createIslandDevelopment({markDirty=()=>{},store,loadArt=loadImag
   if(inside(taskButton,x,y)){showTaskList();return;}
   const target=viewTargets.find(t=>inside(t.box,x,y));if(target){showDialog(target.site);return;}
   const actor=[...actorTargets].reverse().find(t=>inside(t.box,x,y));
-  if(actor){if(!reducedMotion()&&motionArt[actor.id]){reactionId=actor.id;reactionUntil=clock()+1700;repaint();}return;}
+  if(actor){if(!reducedMotion()&&motionArt[actor.id]){reactionUntil[actor.id]=clock()+1700;repaint();}return;}
   const built=[...upgradeTargets].reverse().find(t=>inside(t.box,x,y));if(built)showDialog(built.site);
  }
  function pointer(phase,id,x,y){
@@ -421,10 +473,10 @@ export function createIslandDevelopment({markDirty=()=>{},store,loadArt=loadImag
   // dialogs, in background tabs, with Reduce Motion, and outside this view.
   const dt=Math.min(100,Math.max(0,current-lastMotion));lastMotion=current;
   if(!modal&&!globalThis.document?.hidden&&!reducedMotion()&&motionArt.makar&&motionArt.buddy){
-   if(current>=reactionUntil){walkTime+=dt;reactionId='';}
+   for(const actor of ISLAND_ACTORS)if(current>=reactionUntil[actor.id])actorTimes[actor.id]+=dt;
    if(current-lastMotionPaint>=50){
     lastMotionPaint=current;
-    const actorKey=ISLAND_ACTORS.map(a=>{const p=actorPose(a,walkTime);return [Math.round(p.x*2),Math.round(p.y*2),p.frame,p.flip];}).flat().join(':')+(reactionId?':'+reactionId+':'+Math.floor((reactionUntil-current)/50):'');
+    const actorKey=ISLAND_ACTORS.map(a=>{const p=currentActorPose(a,current,true);return [Math.round(p.x*2),Math.round(p.y*2),p.frame,p.flip,Math.round(p.bodyScale*160)];}).flat().join(':');
     if(actorKey!==lastActorKey){lastActorKey=actorKey;changed=true;}
    }
   }
