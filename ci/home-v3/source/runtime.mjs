@@ -11,21 +11,78 @@ const image=url=>new Promise((resolve,reject)=>{const im=new Image();im.onload=(
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const rect=(x,y,w,h)=>[x,y,w,h];
 function draw(c,img,b){if(img)c.drawImage(img,...b);}
-// The compact hero and all three ledges retain one aspect ratio. Only the
-// low rock plinth (below the controls) widens and extends into the flat dock,
-// so the old iPhone bottom seam cannot reappear.
-export function paintHomeForeground(c,img,l){
+// Expand only the low rock plinth. A cached continuous, alpha-correct
+// bilinear warp replaces the old 24 wide strips (visible stairs in the rock
+// and grass). Render the unchanged upper artwork and the smooth lower
+// texture with just two draw calls; do not read pixels on each redraw.
+const rockBandCache=new WeakMap();
+const defaultRockCanvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+export function resampleRockBand(source,iw,rows,target,ow,oh,firstWidth){
+ for(let y=0;y<oh;y++){
+  const t=(y+.5)/oh,p=Math.min(1,t*2.2),ease=p*p*(3-2*p);
+  const bw=firstWidth+(ow-firstWidth)*ease,left=(ow-bw)/2;
+  // Source row zero is the last row of the unwarped top, so the
+  // interpolation is continuous at the join as well as within the plinth.
+  const sy=Math.min(rows-1,.5+t*(rows-1)),y0=Math.floor(sy),y1=Math.min(rows-1,y0+1),fy=sy-y0;
+  const lo=Math.max(0,Math.ceil(left-.5)),hi=Math.min(ow-1,Math.floor(left+bw-.5));
+  for(let x=lo;x<=hi;x++){
+   const sx=Math.max(0,Math.min(iw-1,(x+.5-left)*iw/bw-.5));
+   const x0=Math.floor(sx),x1=Math.min(iw-1,x0+1),fx=sx-x0;
+   const a=(y0*iw+x0)*4,b=(y0*iw+x1)*4,c=(y1*iw+x0)*4,d=(y1*iw+x1)*4;
+   // Interpolate premultiplied RGB, then unpremultiply once. Transparent
+   // edge pixels cannot leave dark halos along the natural silhouette.
+   const wa=source[a+3]*(1-fx)*(1-fy),wb=source[b+3]*fx*(1-fy),wc=source[c+3]*(1-fx)*fy,wd=source[d+3]*fx*fy;
+   const alpha=wa+wb+wc+wd,i=(y*ow+x)*4;
+   if(alpha<=0)continue;
+   target[i+3]=alpha;
+   for(let z=0;z<3;z++)target[i+z]=(source[a+z]*wa+source[b+z]*wb+source[c+z]*wc+source[d+z]*wd)/alpha;
+  }
+ }
+}
+function rockBand(img,iw,ih,split,w,outerW,tailH,makeCanvas){
+ const ow=Math.ceil(iw*outerW/w),oh=Math.ceil(iw*tailH/w),firstWidth=ow*w/outerW;
+ const key=[iw,ih,split,ow,oh,firstWidth.toFixed(5)].join(':');
+ const cached=rockBandCache.get(img);
+ if(cached?.key===key)return cached.canvas;
+ if(cached?.canvas){cached.canvas.width=1;cached.canvas.height=1;}
+ let temp,canvas;
+ try{
+  const rows=ih-split+1;
+  temp=makeCanvas(iw,rows);
+  const src=temp.getContext('2d',{willReadFrequently:true});
+  src.drawImage(img,0,split-1,iw,rows,0,0,iw,rows);
+  const {data}=src.getImageData(0,0,iw,rows);
+  canvas=makeCanvas(ow,oh);const tc=canvas.getContext('2d'),pixels=tc.createImageData(ow,oh);
+  resampleRockBand(data,iw,rows,pixels.data,ow,oh,firstWidth);
+  tc.putImageData(pixels,0,0);
+  rockBandCache.set(img,{key,canvas});return canvas;
+ }catch{
+  // A constrained device may decline image readback. Keep a single smooth
+  // proportional-width lower draw rather than reintroducing strip steps.
+  if(canvas){canvas.width=1;canvas.height=1;}
+  rockBandCache.set(img,{key,canvas:null});return null;
+ }finally{
+  if(temp){temp.width=1;temp.height=1;}
+ }
+}
+export function releaseRockBand(img){
+ const cached=img&&rockBandCache.get(img);
+ if(cached?.canvas){cached.canvas.width=1;cached.canvas.height=1;}
+ if(img)rockBandCache.delete(img);
+}
+export function paintHomeForeground(c,img,l,makeCanvas=defaultRockCanvas){
  if(!img)return;
  const [x,y,w,h]=l.fg,iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;
- const split=Math.floor(ih*.90),top=h*split/ih,tail=ih-split,tailH=h-top+l.u*.15;
- c.drawImage(img,0,0,iw,split,x,y,w,top);
- const strips=24,center=x+w/2;
- for(let i=0;i<strips;i++){
-  const t=i/(strips-1),p=Math.min(1,t*2.2),ease=p*p*(3-2*p),bw=w+(l.u*1.23-w)*ease;
-  // Fractional overlap avoids raster gaps between neighbouring strips.
-  const a=Math.max(0,i*tail/strips-.5),b=Math.min(tail,(i+1)*tail/strips+.5);
-  c.drawImage(img,0,split+a,iw,b-a,center-bw/2,y+top+a*tailH/tail,bw,(b-a)*tailH/tail);
- }
+ const split=Math.floor(ih*.90),top=h*split/ih,tailH=h-top+l.u*.15,outerW=l.u*1.23;
+ const band=rockBand(img,iw,ih,split,w,outerW,tailH,makeCanvas);
+ // Snap the shared join to an exact backing-store row. Adjacent
+ // fractional Canvas rectangles can otherwise leave a thin hairline.
+ const transform=c.getTransform?.(),sy=transform?.d||1,dy=transform?.f||0;
+ const join=transform?(Math.round((y+top)*sy+dy)-dy)/sy:y+top;
+ const bottom=y+top+tailH;
+ c.drawImage(img,0,0,iw,split,x,y,w,join-y);
+ if(band)c.drawImage(band,x+(w-outerW)/2,join,outerW,bottom-join);
+ else c.drawImage(img,0,split,iw,ih-split,x,join,w,bottom-join);
 }
 function contain(c,img,[x,y,w,h]){
  if(!img)return;const s=Math.min(w/img.width,h/img.height);draw(c,img,[x+(w-img.width*s)/2,y+(h-img.height*s)/2,img.width*s,img.height*s]);
@@ -414,7 +471,7 @@ export async function createAdventureCraftedHome(canvas,world){
    const badge=Object.assign(document.createElement('canvas'),{width:760,height:170}),c=badge.getContext('2d');draw(c,assets['buttons/play-base'],[0,0,760,170]);ink(c,'Картина собрана!',380,85,45,650);
    return {badge,bounds:{x:x*sx,y:y*sy,width:w*sx,height:h*sy}};
   },
-  destroy(){if(disposed)return;disposed=true;releaseDock?.();canvas.removeEventListener('contextlost',markLost);profile={};for(const art of graded){art.width=1;art.height=1;}graded.length=0;for(const key of Object.keys(assets))delete assets[key];canvas.width=1;canvas.height=1;}
+  destroy(){if(disposed)return;disposed=true;releaseDock?.();canvas.removeEventListener('contextlost',markLost);profile={};releaseRockBand(assets['foreground/'+name]);for(const art of graded){art.width=1;art.height=1;}graded.length=0;for(const key of Object.keys(assets))delete assets[key];canvas.width=1;canvas.height=1;}
  };
 }
 

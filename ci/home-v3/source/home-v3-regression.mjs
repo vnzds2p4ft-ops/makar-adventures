@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import {resolveAtlantisViewport} from '../src/utils/AtlantisViewport.mjs';
 import {layout,WORLDS,TABS,LABELS,worldFile,toggleParts,DOCK_BAR_RATIO,DOCK_LENS_RATIO,DOCK_STOPS,SWITCH_OPACITY,FOREGROUND_SCALE} from '../public/adventure-crafted/home-v3/layout.mjs';
 import {AVATARS,BANNERS,cleanAppearance,readAppearance,PROFILE_KEY} from '../public/adventure-crafted/home-v3/appearance.mjs';
-import {paintHomePuzzle,paintHomeForeground,HOME_PUZZLE_VEIL,HOME_PUZZLE_SEAM} from '../public/adventure-crafted/home-v3/runtime.mjs';
+import {paintHomePuzzle,paintHomeForeground,resampleRockBand,releaseRockBand,HOME_PUZZLE_VEIL,HOME_PUZZLE_SEAM} from '../public/adventure-crafted/home-v3/runtime.mjs';
 import {scenePieceCount,scenePieceOrder} from '../public/adventure-crafted/scene/scene.mjs';
 import {homePuzzleGeometry,homePiecePath,homeLockedSeams,captureHomePiece} from '../public/adventure-crafted/home-v3/home-puzzle.mjs';
 // Every locked piece uses the same path as its real-colour reward capture.
@@ -44,19 +44,51 @@ assert.deepEqual(resolveAtlantisViewport(ios),{width:390,height:844,reportedHeig
 for(const bad of [{width:420},{visualScale:1.2},{editing:true},{standalone:false},{height:740,visualBottom:740}])assert.equal(resolveAtlantisViewport({...ios,...bad}),null);
 assert(fs.readFileSync('public/golden-home-polish.css','utf8').includes('HOME_V34_PHYSICAL_VIEWPORT'));
 const cases=[[320,568,{}],[375,667,{}],[390,844,{top:47,bottom:34}],[393,852,{top:59,bottom:34}],[430,932,{top:59,bottom:34}],[768,1024,{top:24,bottom:20}],[844,390,{left:47,right:20,bottom:21}]];
+// A transparent blue neighbour must not contaminate an opaque red edge.
+const srcEdge=new Uint8ClampedArray([255,0,0,255,0,0,255,0,255,0,0,255,0,0,255,0]);
+const dstEdge=new Uint8ClampedArray(3*2*4);
+resampleRockBand(srcEdge,2,2,dstEdge,3,2,3);
+assert.deepEqual([...dstEdge.slice(4,8)],[255,0,0,128]);
+function fakeCanvas(w,h){
+ return {width:w,height:h,getContext:()=>({
+  drawImage(){},getImageData:()=>({data:new Uint8ClampedArray(w*h*4)}),
+  createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(){}
+ })};
+}
 function overlaps(a,b){return a[0]+a[2]>b[0]+.01&&b[0]+b[2]>a[0]+.01&&a[1]+a[3]>b[1]+.01&&b[1]+b[3]>a[1]+.01;}
 for(const [w,h,safe] of cases){
  const l=layout(w,h,safe);
  // Uniformly shrink the foreground and ledge controls while extending
  // only the lowest 10% of rock to maintain the full-bleed bottom.
  const fgImg={width:1137,height:1383},fgDraws=[];
- paintHomeForeground({drawImage:(...a)=>fgDraws.push(a)},fgImg,l);
- assert.equal(fgDraws.length,25);
+ let allocations=0;
+ const makeCanvas=(w,h)=>{allocations++;return fakeCanvas(w,h);};
+ const drawContext={drawImage:(...a)=>fgDraws.push(a)};
+ paintHomeForeground(drawContext,fgImg,l,makeCanvas);
+ assert.equal(fgDraws.length,2);assert.equal(allocations,2);
  const [fx,fy,fw,fh]=l.fg,cut=Math.floor(fgImg.height*.90),top=fh*cut/fgImg.height;
- assert.deepEqual(fgDraws[0],[fgImg,0,0,1137,cut,fx,fy,fw,top]);
+ assert.deepEqual(fgDraws[0].slice(0,8),[fgImg,0,0,1137,cut,fx,fy,fw]);
+ assert(Math.abs(fgDraws[0][8]-top)<.001);
  assert(Math.abs(fw-l.u*1.23*FOREGROUND_SCALE)<.001);
- const last=fgDraws.at(-1);assert(Math.abs(last[7]-l.u*1.23)<.001);
- assert(last[6]+last[8]>=l.barY+l.u*.24);
+ const last=fgDraws.at(-1);assert(Math.abs(last[3]-l.u*1.23)<.001);
+ assert(last[2]+last[4]>=l.barY+l.u*.24);
+ assert(Math.abs(last[2]-(fy+top))<.001);
+ assert(Math.abs(last[1]+last[3]/2-(fx+fw/2))<.001);
+ const band=last[0];assert(band.width>=fgImg.width&&band.height>1);
+ paintHomeForeground(drawContext,fgImg,l,makeCanvas);
+ assert.equal(allocations,2);assert.equal(fgDraws.at(-1)[0],band);
+ const scaledDraws=[];
+ paintHomeForeground({drawImage:(...a)=>scaledDraws.push(a),getTransform:()=>({d:2.7,f:.2})},fgImg,l,makeCanvas);
+ const snapped=scaledDraws[1][2]*2.7+.2;
+ assert(Math.abs(snapped-Math.round(snapped))<.00001);
+ assert(Math.abs(scaledDraws[0][6]+scaledDraws[0][8]-scaledDraws[1][2])<.00001);
+ assert.equal(allocations,2);
+ releaseRockBand(fgImg);assert.equal(band.width,1);assert.equal(band.height,1);
+ // Readback failures must never cause a broken frame or the old 24 strips.
+ fgDraws.length=0;
+ paintHomeForeground(drawContext,fgImg,l,()=>{throw Error('unsupported readback')});
+ assert.equal(fgDraws.length,2);assert.equal(fgDraws.at(-1)[0],fgImg);
+ releaseRockBand(fgImg);
  for(const action of ['tasks','events','play'])assert(l[action][1]+l[action][3]<=fy+top+.01);
  assert.equal(l.tabs.length,5);assert.equal(SWITCH_OPACITY,.40);assert(!l.hits.some(h=>h.name==='chapter'),'removed progress badge must not keep an invisible hit box');assert.equal(new Set(l.hits.map(x=>x.name)).size,l.hits.length);
  for(const {name,box:[x,y,bw,bh]} of l.hits){
