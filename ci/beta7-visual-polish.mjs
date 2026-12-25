@@ -782,3 +782,6 @@ await import('./ac19-adventure-crafted/ac26-install.mjs');
 
 /* Home UI V3: approved chapter art, profile appearance and independent flat dock. */
 await import('./home-v3/install.mjs');
+
+/* Original optional Atlantis treasure rooms and atomic one-time coin rewards. */
+await import('./mini-treasure/install.mjs');
