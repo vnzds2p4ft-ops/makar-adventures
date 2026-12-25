@@ -1,10 +1,9 @@
 // A light, original Atlantis lock chamber. Canvas artwork is procedural/interactive:
 // no new full-screen image or continuous particle loop while waiting for input.
-import { treasurePuzzle,startTreasure,pullTreasure, type PuzzleState,type Point,type Transfer } from './TreasureModel';
+import { treasurePuzzle,startTreasure,pullTreasure,type Point,type Transfer } from './TreasureModel';
 type Options={level:number;claim:(steps:readonly string[])=>number|undefined;complete:()=>void};
 export type TreasureDialog={cancel:()=>void};
 const W=320,H=445;
-const cream='#fff1ce';
 function rounded(c:CanvasRenderingContext2D,x:number,y:number,w:number,h:number,r:number){c.beginPath();c.roundRect(x,y,w,h,r);}
 function fill(c:CanvasRenderingContext2D, color:string|CanvasGradient){c.fillStyle=color;c.fill();}
 function stroke(c:CanvasRenderingContext2D,color:string,width=1){c.lineWidth=width;c.strokeStyle=color;c.stroke();}
@@ -104,7 +103,7 @@ export function openTreasureDialog(opt:Options):TreasureDialog {
     function finish(){
         if(closed)return;
         if(!settled){
-            let delta:number|undefined;try{delta=opt.claim(boardState.open);}catch{}
+            let delta:number|undefined;try{delta=opt.claim(boardState.open);}catch{/* The optional visual reward must remain recoverable. */}
             if(delta===undefined){note.textContent='Не удалось сохранить награду. Попробуй ещё раз.';next.textContent='Повторить начисление';next.hidden=false;retry.hidden=true;return;}
             settled=true;badge.textContent='+'+delta+' M';note.textContent=delta>0?'Получено '+delta+' монет!':'Тайник открыт!';
         }
@@ -143,7 +142,7 @@ export function openTreasureDialog(opt:Options):TreasureDialog {
     }
     function close(continueFlow:boolean){
         if(closed)return;closed=true;cancelAnimationFrame(raf);dialog.removeEventListener('cancel',cancel);
-        try{dialog.close();}catch{}dialog.remove();if(continueFlow)opt.complete();
+        try{dialog.close();}catch{/* Detached dialog cleanup is harmless. */}dialog.remove();if(continueFlow)opt.complete();
     }
     function cancel(event:Event){event.preventDefault();close(true);}
     dialog.addEventListener('cancel',cancel);
