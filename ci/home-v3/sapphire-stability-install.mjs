@@ -112,6 +112,14 @@ s=one(s,/new Graphics\(\)\.rect\(-54, -75, 108, 104\)\.fill\(0xffffff\)\.ellipse
                   .circle(0, sapphireGameplay.portraitClipCenter, sapphireGameplay.portraitClipRadius).fill(0xffffff)`,
     'portrait lower circular mask');
 write(portrait,s);
+// AC.20.1 previously asserted the old smaller, offset oval literally.
+// Verify the new live circular mask and retain the existing pose/haptics assertions.
+const priorTest='scripts/adventure-crafted-201-regression.cjs';
+let prior=read(priorTest);
+prior=one(prior,/assert\.ok\(portrait\.includes\('ellipse\(-3\.3, 5\.5, 38\.5, 38\)'\)\)/,
+    "assert.ok(portrait.includes('.circle(0, sapphireGameplay.portraitClipCenter, sapphireGameplay.portraitClipRadius)'))",'AC.20.1 portrait mask assertion');
+write(priorTest,prior);
+
 const hud='src/screens/GameScreen.ts';
 s=read(hud);
 s=one(s,/this\.portrait\.scale\.set\(0\.93\);/,'this.portrait.scale.set(sapphireGameplay.portraitScale);','shared portrait scale');
