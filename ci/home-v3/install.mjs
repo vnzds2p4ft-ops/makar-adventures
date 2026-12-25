@@ -208,3 +208,6 @@ await import('./sapphire-modals-install.mjs');
 
 // Internal loading tips V1: match the current sapphire UI and board art.
 await import('./sapphire-loading-install.mjs');
+
+// Team, shop and fit-content settings refinement, after all existing styles.
+await import('./sapphire-refinement-install.mjs');

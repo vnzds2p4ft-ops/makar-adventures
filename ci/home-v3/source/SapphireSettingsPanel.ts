@@ -20,13 +20,14 @@ export function openSapphireSettings(options:Options):HTMLDialogElement|null {
     const close=button('sm-close','×',options.close);close.setAttribute('aria-label','Закрыть настройки');
     header.append(make('h1','','Настройки'),close);dialog.append(header);
     const content=make('section','sm-content');dialog.append(content);
+    const volumeGroup=make('div','sm-volume-group');content.append(volumeGroup);
     options.volumes.forEach((volume,index)=>{
         const wrapper=make('div','sm-slider'),label=make('label','',volume.label),out=make('output','');
         const range=make('input','');range.type='range';range.min='0';range.max='100';range.step='1';range.id='sm-volume-'+index;label.htmlFor=range.id;out.setAttribute('for',range.id);
         range.value=String(Math.round(Math.max(0,Math.min(1,volume.get()))*100));
         const paint=()=>{out.textContent=range.value+'%';range.style.setProperty('--sm-value',range.value+'%');};
         paint();range.addEventListener('input',()=>{volume.set(Number(range.value)/100);paint();});
-        label.append(out);wrapper.append(label,range);content.append(wrapper);
+        label.append(out);wrapper.append(label,range);volumeGroup.append(wrapper);
     });
     const switches=make('div','sm-switches');
     options.toggles.forEach(toggle=>{
