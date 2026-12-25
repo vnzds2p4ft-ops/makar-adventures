@@ -9,8 +9,8 @@ const digest = data => createHash('sha256').update(data).digest('hex');
 const manifest = JSON.parse(fs.readFileSync(path.join(here, 'manifest.json'), 'utf8'));
 const assets = path.join(root, 'public/adventure-crafted/bonuses');
 const oldHashes = {
-    coral: '06dd76ab894d23ee45e432b893d873380cca559cde5e427f0db7fe0a7b322fc4',
-    aqua: '0b4ab4a28ec88069737c5c8a965041229072e24489e1c1e0a82ae2c1988ba066',
+    coral: '4b3d740a218d3d14f7cfef61e1e031e8fe59c1fcb2fb9a6ace31725c9aeb7ba0',
+    aqua: 'f88ed7b3eaa529ee2fedaf5983b5e25c2f1359eb94e264b83236bf821639aee7',
 };
 for (const v of ['coral', 'aqua']) {
     const m = manifest[v];
