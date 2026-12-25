@@ -89,6 +89,21 @@ s=one(s,/this\.tile\.texture\s*=\s*craftedFieldTexture\(\(\s*'tool-'\s*\+\s*slot
 // In the rare case that the runtime cannot generate the texture, the
 // original gold tile remains as a safe fallback rather than a missing tool.
 write(matte,s);
+// AC.21.0 asserted that live rendering used the superseded teal palette.
+// Replace only that visual binding assertion; retain its complete legacy
+// material/asset/geometry assertions plus the new actual palette checks.
+const cellTest='scripts/adventure-crafted-210-regression.cjs';
+let cellTestSource=read(cellTest);
+cellTestSource=one(cellTestSource,/assert\(source\.includes\('craftedCellMaterial\.backing'\)\s*&&\s*source\.includes\('\.fill\(craftedCellFace\(r, c\)\)'\)\)/,
+    "assert(source.includes('sapphireGameplay.backing') && source.includes('sapphireGameplay.alternate : sapphireGameplay.face') && source.includes('base.addChild(rim)'))",
+    'AC.21.0 live sapphire palette assertion');
+write(cellTest,cellTestSource);
+const hudTest='scripts/adventure-crafted-201-regression.cjs';
+let hudTestSource=read(hudTest);
+hudTestSource=one(hudTestSource,/assert\.ok\(screen\.includes\('this\.movesLabel\.position\.set\(-122, 101\)'\)\)/,
+    "assert.ok(screen.includes('this.movesLabel.position.set(sapphireGameplay.movesX, sapphireGameplay.movesY)'))",
+    'AC.20.1 live moves placement assertion');
+write(hudTest,hudTestSource);
 
 const premium='src/ui/PremiumHud.ts';
 s=read(premium);
