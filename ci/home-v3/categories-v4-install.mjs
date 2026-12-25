@@ -22,7 +22,7 @@ replace(map,'export async function mountCraftedMap({getSnapshot,mapDifficulty,ma
 // unchanged road renderer while standalone campaign visits use the gallery.
 replace('public/campaign.html','<body class="adventure-page premium-map-page">','<body class="adventure-page premium-map-page" data-chapter-gallery="true">');
 for(const html of ['index.html','public/campaign.html']){
- const tags='<link rel="stylesheet" href="./adventure-crafted/categories-v4.css?v=8"><script defer src="./adventure-crafted/categories-v4.js"></script>';
+ const tags='<link rel="stylesheet" href="./adventure-crafted/categories-v4.css?v=9"><script defer src="./adventure-crafted/categories-v4.js"></script>';
  replace(html,'</head>',tags+'</head>');
 }
 fs.copyFileSync(source('categories-v4-regression.mjs'),path.join(root,'scripts/categories-v4-regression.mjs'));

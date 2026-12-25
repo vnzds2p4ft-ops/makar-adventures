@@ -100,3 +100,23 @@ assert(polish.includes('padding-bottom:calc(12px + var(--ac-dock-lift,5.3vw))!im
 assert(polish.includes('scroll-padding-bottom:calc(12px + var(--ac-dock-lift,5.3vw))!important;'));
 assert(css.includes('--mc-radiance:radial-gradient')&&css.includes('.mc-chapter-unlock')&&css.includes('width:min(73%,300px)')&&css.includes('transform:translate(-50%,-50%)')&&css.includes('width:36%!important')&&css.includes('saturate(.60) brightness(.96)')&&css.includes('.mc-chapter:not(:last-child)::after'));
 console.log('Categories V4.2 PASS — 200 real campaign positions, six chapter illustrations, locked and QA level actions, cleanup, all four installed views, original rating controls.');
+
+// Ranking V9: real vacancy states and chapter scenery, not fabricated players.
+// The three-slot display and real self-avatar/banner selectors are visual only.
+const ratingV9=css.slice(css.indexOf('/* Expedition ranking V9'));
+assert(ratingV9.startsWith('/* Expedition ranking V9'));
+assert(ratingV9.includes('grid-template-areas:"title title" "leader leader" "silver bronze"'));
+for(const [place,area] of [[1,'leader'],[2,'silver'],[3,'bronze']]){
+ assert(ratingV9.includes('.rating43-podium-seat.rank-'+place));
+ assert(ratingV9.includes('grid-area:'+area));
+}
+for(const world of ['atlantis','jungle','safari']){
+ assert(ratingV9.includes('./home-v3/assets/scenes/'+world+'-landscape.webp'));
+ assert(fs.existsSync('public/adventure-crafted/home-v3/assets/scenes/'+world+'-landscape.webp'));
+}
+assert(ratingV9.includes("content:'Место свободно'")&&ratingV9.includes('.rating43-podium-seat.vacant .rating43-podium-caption{display:none!important}'));
+assert(ratingV9.includes(':has(.rating43-self-avatar)')&&ratingV9.includes('var(--mc-own-avatar)')&&ratingV9.includes('var(--mc-own-banner)'));
+assert(ratingV9.includes('.rating-empty-icon')&&ratingV9.includes('.rating-controls .rating-button'));
+assert(ratingV9.includes('@media(max-width:340px)')&&ratingV9.includes('minmax(0,1fr)'));
+assert(fs.readFileSync('index.html','utf8').includes('categories-v4.css?v=9'));
+console.log('Rating V9 PASS — original chapter scenery, dedicated rank slots, honest vacant/own states, compact status and native controls.');
