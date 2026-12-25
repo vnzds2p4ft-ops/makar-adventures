@@ -1,0 +1,36 @@
+[
+  {
+    "name": "island-terrain-v1.webp",
+    "bytes": 680534,
+    "sha256": "713c4e3294e854e1a9e4b5dd8723fa3305a75901df40f6366382a8485c526843",
+    "parts": [
+      "island-terrain-v1.part-00.bin",
+      "island-terrain-v1.part-01.bin",
+      "island-terrain-v1.part-02.bin",
+      "island-terrain-v1.part-03.bin",
+      "island-terrain-v1.part-04.bin",
+      "island-terrain-v1.part-05.bin",
+      "island-terrain-v1.part-06.bin",
+      "island-terrain-v1.part-07.bin",
+      "island-terrain-v1.part-08.bin",
+      "island-terrain-v1.part-09.bin"
+    ]
+  },
+  {
+    "name": "island-buildings-v1.webp",
+    "bytes": 720566,
+    "sha256": "327bab71dc534af414ae202c025e07a792e05ae2a8bf15b6ce20c367b56e6a18",
+    "parts": [
+      "island-buildings-v1.part-00.bin",
+      "island-buildings-v1.part-01.bin",
+      "island-buildings-v1.part-02.bin",
+      "island-buildings-v1.part-03.bin",
+      "island-buildings-v1.part-04.bin",
+      "island-buildings-v1.part-05.bin",
+      "island-buildings-v1.part-06.bin",
+      "island-buildings-v1.part-07.bin",
+      "island-buildings-v1.part-08.bin",
+      "island-buildings-v1.part-09.bin"
+    ]
+  }
+]

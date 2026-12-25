@@ -3,6 +3,7 @@
 import {HOME_VISUAL_TOTAL,homePuzzleGeometry,homeVisualOpen,homeVisualPiecePath,homeLockedSeams,captureHomePiece} from './home-puzzle.mjs?v=8';
 import {WORLDS,TABS,LABELS,worldFile,coverRect,layout,toggleParts,DOCK_STOPS,SWITCH_OPACITY,FOREGROUND_SCALE} from './layout.mjs?v=8';
 import {readAppearance,cleanAppearance,appearanceUrl} from './appearance.mjs';
+import {createIslandDevelopment} from './island-development.mjs?v=1';
 const REF_W=941,REF_H=1672;
 const fixed=['actions/sapphire-tasks','actions/sapphire-events','actions/sapphire-level','buttons/play-base','icons/coin','icons/heart','icons/settings','icons/puzzle','icons/island','icons/map','icons/ranking','icons/home','icons/team','icons/shop'];
 const imageUrl=name=>new URL('assets/'+name+'.webp'+(name==='scenes/atlantis-foreground'?'?v=13':name.startsWith('actions/sapphire-')?'?v=7':''),import.meta.url).href;
@@ -555,14 +556,6 @@ function paintDock(c,a,l,state,externalDock=false){
  shadowedIcon(c,a['icons/home'],inset(l.lens,.125,.06,.75,.62),true);
  ink(c,LABELS[2],l.lens[0]+l.lens[2]/2,l.lens[1]+l.lens[3]*.815,l.u*.040,l.lens[2]*.87);
 }
-function paintIsland(c,a,l,state){
- const b=l.islandCard,[x,y,w,h]=b;c.save();round(c,b,l.u*.035);c.fillStyle='rgba(32,61,96,.90)';c.fill();c.strokeStyle='#7797b1';c.lineWidth=1;c.stroke();
- ink(c,'Остров',x+w/2,y+h*.2,l.u*.067,w*.9);
- ink(c,state.title,x+w/2,y+h*.45,l.u*.038,w*.92);
- const p=inset(b,.12,.62,.76,.12);round(c,p,p[3]/2);c.fillStyle='#19334f';c.fill();
- const ratio=clamp(Number(state.completedChapters)||0,0,6)/6;if(ratio){round(c,[p[0],p[1],p[2]*ratio,p[3]],p[3]/2);c.fillStyle='#71dc50';c.fill();}
- ink(c,'Главы '+clamp(Number(state.completedChapters)||0,0,6)+'/6',x+w/2,y+h*.86,l.u*.036,w*.95);c.restore();
-}
 export async function createAdventureCraftedHome(canvas,world){
  if(!WORLDS.includes(world))throw Error('Unknown V3 world');
  const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw Error('V3 Canvas unavailable');
@@ -581,6 +574,7 @@ export async function createAdventureCraftedHome(canvas,world){
   if(art!==assets[key]){assets[key]=art;graded.push(art);}
  }
  let view='puzzle',l,viewport,state,last='',dirty=true,disposed=false,lost=false,profile={};
+ const island=createIslandDevelopment({markDirty:()=>{if(!disposed)dirty=true;}});
  let wanted=readAppearance();const loaded={};
  // The rounded game typeface is already bundled; repaint when WebKit finishes
  // loading it, without blocking the first home-screen frame.
@@ -608,13 +602,15 @@ export async function createAdventureCraftedHome(canvas,world){
   const key=JSON.stringify([state,view,wanted]);
   if(!dirty&&!force&&last===key)return false;
   ctx.setTransform(viewport.sx,0,0,viewport.sy,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.clearRect(0,0,l.w,l.h);
-  const bg=assets['scenes/'+world+'-landscape'];draw(ctx,bg,landscapeBox(bg,l));
-  if(view==='puzzle')paintHomePuzzle(ctx,l,state,bg);
-  // Same complete foreground for every puzzle state, outside the puzzle layer.
-  draw(ctx,assets['scenes/'+world+'-foreground'],l.sceneFrame);
+  if(view==='island'){island.paint(ctx,l,state.showDock!==false);}
+  else {
+   const bg=assets['scenes/'+world+'-landscape'];draw(ctx,bg,landscapeBox(bg,l));
+   paintHomePuzzle(ctx,l,state,bg);
+   // Foreground remains outside the puzzle layer; island has separate terrain.
+   draw(ctx,assets['scenes/'+world+'-foreground'],l.sceneFrame);
+  }
   if(state.showDock!==false){
    paintTop(ctx,assets,l,state,profile,view);
-   if(view==='island')paintIsland(ctx,assets,l,state);
    const surface='sapphire';paintAction(ctx,assets,l,state,'tasks',surface);paintAction(ctx,assets,l,state,'events',surface);paintPlay(ctx,assets,l,state,surface);paintDock(ctx,assets,l,state,externalDock);
   }
   last=key;dirty=false;return true;
@@ -627,12 +623,15 @@ export async function createAdventureCraftedHome(canvas,world){
    canvas.width=cw;canvas.height=ch;l=next;viewport={sx:cw/w,sy:ch/h,key};return redraw(true);
   },
   setState(next){state=next;return redraw();},
-  setView(next){if(next!=='puzzle'&&next!=='island'||next===view)return false;view=next;dirty=true;return redraw();},
-  animate(){return dirty?redraw():false;},
+  setView(next){if(next!=='puzzle'&&next!=='island'||next===view)return false;view=next;if(view==='island')island.enter();else island.leave();dirty=true;return redraw();},
+  isIslandActive(){return view==='island';},
+  islandPointer(phase,id,x,y){if(view!=='island'||state?.showDock===false)return false;return island.pointer(phase,id,x,y)?redraw():false;},
+  islandWheel(x,y,delta){if(view!=='island'||state?.showDock===false)return false;return island.wheel(x,y,delta)?redraw():false;},
+  animate(){if(view==='island'&&island.tick())dirty=true;return dirty?redraw():false;},
   hitBoxes(){return l?l.hits:[];},
   capturePuzzlePiece(id){
    if(!l||!state)return;
-   if(view!=='puzzle'){view='puzzle';dirty=true;}
+   if(view!=='puzzle'){view='puzzle';island.leave();dirty=true;}
    const bg=assets['scenes/'+world+'-landscape'],mapping=landscapeMapping(bg,l),sx=l.w/REF_W,sy=l.h/REF_H;
    // Each reward flight gets an independent real colour piece clipped from
    // the same original picture; the translucent veil is never captured.
@@ -644,9 +643,10 @@ export async function createAdventureCraftedHome(canvas,world){
    const badge=Object.assign(document.createElement('canvas'),{width:760,height:170}),c=badge.getContext('2d');draw(c,assets['buttons/play-base'],[0,0,760,170]);ink(c,'Картина собрана!',380,85,45,650);
    return {badge,bounds:{x:x*sx,y:y*sy,width:w*sx,height:h*sy}};
   },
-  destroy(){if(disposed)return;disposed=true;releaseDock?.();canvas.removeEventListener('contextlost',markLost);profile={};releaseRockBand(assets['foreground/'+name]);releasePuzzleGhost(assets['backgrounds/'+name]);releasePuzzleGhost(assets['scenes/'+world+'-landscape']);for(const art of graded){art.width=1;art.height=1;}graded.length=0;for(const key of Object.keys(assets))delete assets[key];canvas.width=1;canvas.height=1;}
+  destroy(){if(disposed)return;disposed=true;island.destroy();releaseDock?.();canvas.removeEventListener('contextlost',markLost);profile={};releaseRockBand(assets['foreground/'+name]);releasePuzzleGhost(assets['backgrounds/'+name]);releasePuzzleGhost(assets['scenes/'+world+'-landscape']);for(const art of graded){art.width=1;art.height=1;}graded.length=0;for(const key of Object.keys(assets))delete assets[key];canvas.width=1;canvas.height=1;}
  };
 }
+
 
 
 

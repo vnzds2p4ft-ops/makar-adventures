@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {ISLAND_KEY,CAMPAIGN_KEY,LEGACY_CAMPAIGN_KEY,SITES,SPRITES,cleanIsland,earnedStars,readIsland,spentStars,starBalance,nextSite,zoneUnlocked,zoneComplete,quoteBuild,purchaseBuild,makeCamera,mapPoint,worldPoint,moveCamera,zoomCamera,WORLD_W,WORLD_H} from '../public/adventure-crafted/home-v3/island-development.mjs';
+const data=new Map(),store={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
+data.set(LEGACY_CAMPAIGN_KEY,JSON.stringify([1,1,2,'3',-4,201]));assert.equal(earnedStars(store),2);
+data.set(CAMPAIGN_KEY,JSON.stringify([1,1,2]));assert.equal(earnedStars(store),2);
+let state=readIsland(store);assert.equal(starBalance(state,store),2);assert.equal(spentStars(state),0);assert.equal(nextSite(state).id,'campfire');assert(!zoneUnlocked(state,2));
+assert.equal(purchaseBuild('fountain','standard',store).reason,'locked');
+assert(purchaseBuild('campfire','standard',store).ok);assert.equal(purchaseBuild('campfire','standard',store).reason,'same');
+assert(purchaseBuild('bench','standard',store).ok);assert.equal(starBalance(readIsland(store),store),0);
+assert.equal(purchaseBuild('path','standard',store).reason,'stars');
+assert.equal(earnedStars(store),2);assert.equal(JSON.parse(store.getItem(CAMPAIGN_KEY)).length,3);
+data.set(CAMPAIGN_KEY,JSON.stringify(Array.from({length:22},(_,i)=>i+1)));
+for(const id of ['path','garden','fountain','pier','house'])assert(purchaseBuild(id,'standard',store).ok,id);
+state=readIsland(store);assert.equal(spentStars(state),18);assert.equal(starBalance(state,store),4);
+assert(zoneComplete(state,1));assert(zoneUnlocked(state,2));assert.equal(nextSite(state).id,'workshop');
+assert.equal(quoteBuild(state,'fountain','deluxe',store).cost,1);
+assert(purchaseBuild('fountain','deluxe',store).ok);assert.equal(starBalance(readIsland(store),store),3);
+assert(purchaseBuild('fountain','standard',store).ok);assert.equal(starBalance(readIsland(store),store),3);
+assert(purchaseBuild('fountain','deluxe',store).ok);assert.equal(starBalance(readIsland(store),store),3);
+assert.equal(purchaseBuild('workshop','standard',store).reason,'stars');
+data.set(CAMPAIGN_KEY,JSON.stringify(Array.from({length:23},(_,i)=>i+1)));
+assert(purchaseBuild('workshop','standard',store).ok);assert.equal(starBalance(readIsland(store),store),0);
+assert.equal(nextSite(readIsland(store)),undefined);assert(zoneComplete(readIsland(store),2));
+const saved=store.getItem(ISLAND_KEY),badStore={getItem:store.getItem,setItem(){throw Error('quota');}};
+data.set(CAMPAIGN_KEY,JSON.stringify(Array.from({length:24},(_,i)=>i+1)));
+assert.equal(purchaseBuild('house','deluxe',badStore).reason,'storage');assert.equal(store.getItem(ISLAND_KEY),saved);
+assert.deepEqual(cleanIsland({version:1,built:{fountain:{selected:'standard',highest:'deluxe'}}}).built,{});
+for(const s of SITES)for(const c of s.choices){assert(SPRITES[c.sprite]);assert(Number.isInteger(c.cost));}
+for(const [w,h] of [[390,844],[320,568],[844,390],[1024,1366]]){
+ let c=makeCamera(w,h);assert(c.scale>0);
+ for(const [dx,dy] of [[1e6,1e6],[-1e6,-1e6],[50,-80]]){
+  c=moveCamera(c,dx,dy);
+  const [x,y]=mapPoint(c,0,0),[r,b]=mapPoint(c,WORLD_W,WORLD_H);
+  assert(x<.001&&y<.001&&r>w-.001&&b>h-.001);
+  const p=worldPoint(c,w*.42,h*.63),q=mapPoint(c,...p);assert(Math.abs(q[0]-w*.42)<.001&&Math.abs(q[1]-h*.63)<.001);
+ }
+ c=zoomCamera(c,99,w/2,h/2);assert.equal(c.zoom,1.8);
+ c=zoomCamera(c,0,w/2,h/2);assert.equal(c.zoom,1);
+}
+const base='public/adventure-crafted/home-v3/',runtime=fs.readFileSync(base+'runtime.mjs','utf8'),home=fs.readFileSync('src/ui/AdventureCraftedHome.ts','utf8');
+assert(runtime.includes('island.enter()')&&runtime.includes('island.leave()')&&runtime.includes('island.destroy()'));
+assert(runtime.includes('island.paint(ctx,l,state.showDock!==false)')&&!runtime.includes('function paintIsland(c,a,l,state)'));
+assert(home.includes('globalpointermove')&&home.includes('isIslandActive?.()')&&home.includes('this.hits.addChild(islandGesture)'));
+for(const f of ['island-terrain-v1.webp','island-buildings-v1.webp']){
+ const b=fs.readFileSync(base+'assets/island/'+f);assert.equal(b.toString('ascii',0,4),'RIFF');assert.equal(b.toString('ascii',8,12),'WEBP');
+}
+console.log('Island V1 PASS: unique real victories, no replay farming, sequential construction, exact spending, reload, upgrade difference, no re-charge for owned options, storage failure, next zone gate, camera bounds and lazy runtime lifecycle.');
