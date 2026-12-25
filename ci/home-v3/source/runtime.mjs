@@ -5,7 +5,7 @@ import {WORLDS,TABS,LABELS,worldFile,coverRect,layout,toggleParts,DOCK_STOPS,SWI
 import {readAppearance,cleanAppearance,appearanceUrl} from './appearance.mjs';
 const REF_W=941,REF_H=1672;
 const fixed=['actions/sapphire-tasks','actions/sapphire-events','actions/sapphire-level','buttons/play-base','icons/coin','icons/heart','icons/settings','icons/puzzle','icons/island','icons/map','icons/ranking','icons/home','icons/team','icons/shop'];
-const imageUrl=name=>new URL('assets/'+name+'.webp'+(name==='scenes/atlantis-foreground'?'?v=12':name.startsWith('actions/sapphire-')?'?v=7':''),import.meta.url).href;
+const imageUrl=name=>new URL('assets/'+name+'.webp'+(name==='scenes/atlantis-foreground'?'?v=13':name.startsWith('actions/sapphire-')?'?v=7':''),import.meta.url).href;
 const image=url=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('V3 missing asset: '+url));im.src=url;});
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const rect=(x,y,w,h)=>[x,y,w,h];

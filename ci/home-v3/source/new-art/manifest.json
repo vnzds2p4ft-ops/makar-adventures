@@ -2,8 +2,8 @@
   {
     "name": "atlantis-foreground.webp",
     "folder": "scenes",
-    "bytes": 257406,
-    "sha256": "a4b71e9ac9fdd6e3f746991210b8052500fec77541fc1e44f6af52dc5a527908",
+    "bytes": 251368,
+    "sha256": "131132883cd42f2543a0e1e1dc19b7577b6e1e4324e51e99b389bcf8b29e0246",
     "parts": [
       "atlantis-foreground.webp.part-00.bin",
       "atlantis-foreground.webp.part-01.bin",
