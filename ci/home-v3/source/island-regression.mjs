@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {ISLAND_KEY,CAMPAIGN_KEY,LEGACY_CAMPAIGN_KEY,SITES,SPRITES,cleanIsland,earnedStars,readIsland,spentStars,starBalance,nextSite,zoneUnlocked,zoneComplete,quoteBuild,purchaseBuild,makeCamera,mapPoint,worldPoint,moveCamera,zoomCamera,WORLD_W,WORLD_H,WORLD_X,WORLD_Y,TERRAIN_W,TERRAIN_H,MIN_ZOOM,MAX_ZOOM,minimumZoom,SEA_SHIP_PATH,SEA_SHIP_CYCLE_MS,shipPose,dolphinPoses,SEA_SPRITES,DOLPHIN_POOLS,DOLPHIN_JUMP_MS,ISLAND_ACTORS,ACTOR_ROUTES,MOTION_FRAMES,ACTOR_SCHEDULES,ACTOR_CYCLE_MS,actorPose,START_CAMERA} from '../public/adventure-crafted/home-v3/island-development.mjs';
+import {ISLAND_KEY,CAMPAIGN_KEY,LEGACY_CAMPAIGN_KEY,SITES,SPRITES,cleanIsland,earnedStars,readIsland,spentStars,starBalance,nextSite,zoneUnlocked,zoneComplete,quoteBuild,purchaseBuild,makeCamera,mapPoint,worldPoint,moveCamera,zoomCamera,WORLD_W,WORLD_H,WORLD_X,WORLD_Y,TERRAIN_W,TERRAIN_H,MIN_ZOOM,MAX_ZOOM,minimumZoom,SEA_SHIP_PATH,SEA_SHIP_CYCLE_MS,shipPose,dolphinPoses,SEA_SPRITES,DOLPHIN_POOLS,DOLPHIN_JUMP_MS,ISLAND_ACTORS,ACTOR_ROUTES,MOTION_FRAMES,ACTOR_SCHEDULES,ACTOR_CYCLE_MS,actorPose,START_CAMERA,START_HUT,CAMP_PATH,CAMP_PATH_WIDTH,constructionPose,FIRE_FRAMES,FIRE_FRAME_MS} from '../public/adventure-crafted/home-v3/island-development.mjs';
 const data=new Map(),store={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
 data.set(LEGACY_CAMPAIGN_KEY,JSON.stringify([1,1,2,'3',-4,201]));assert.equal(earnedStars(store),2);
 data.set(CAMPAIGN_KEY,JSON.stringify([1,1,2]));assert.equal(earnedStars(store),2);
@@ -29,6 +29,20 @@ assert.deepEqual(cleanIsland({version:1,built:{fountain:{selected:'standard',hig
 for(const s of SITES)for(const c of s.choices){assert(SPRITES[c.sprite]);assert(Number.isInteger(c.cost));assert(s.x>=0&&s.x<=TERRAIN_W&&s.y>=0&&s.y<=TERRAIN_H);}
 assert.equal(ISLAND_KEY,'makar.island.development.v1');
 assert(WORLD_W>TERRAIN_W&&WORLD_H>TERRAIN_H&&WORLD_X<0&&WORLD_Y<0&&START_CAMERA.zoom>1);
+const site=id=>SITES.find(s=>s.id===id);
+assert(site('bench').choices[0].width<=START_HUT.width*.51);
+assert(site('campfire').choices[0].width<=START_HUT.width*.56);
+assert(site('house').choices.every(c=>c.width>START_HUT.width));
+assert.deepEqual(CAMP_PATH[0],[365,1227]); // existing southwest stone road
+assert(Math.hypot(CAMP_PATH.at(-1)[0]-START_HUT.x,CAMP_PATH.at(-1)[1]-START_HUT.y)<30);
+assert(CAMP_PATH_WIDTH>=19&&CAMP_PATH_WIDTH<=23);
+for(let i=1;i<CAMP_PATH.length;i++)assert(Math.hypot(CAMP_PATH[i][0]-CAMP_PATH[i-1][0],CAMP_PATH[i][1]-CAMP_PATH[i-1][1])<36);
+for(const id of ['path','hut','bench','campfire','fountain']){
+ const duration=constructionPose(0,id).duration;let prev=-1;
+ for(let t=0;t<=duration;t+=20){const p=constructionPose(t,id);assert(p.reveal>=prev&&p.reveal<=1&&p.alpha>=0&&p.alpha<=1);prev=p.reveal;}
+ assert.equal(constructionPose(duration,id).reveal,1);
+}
+assert(FIRE_FRAMES>=12&&FIRE_FRAME_MS>=50);
 assert.equal(SITES.length,8); // Nautical props never become construction sites.
 assert(SEA_SHIP_PATH.length>6&&SEA_SHIP_CYCLE_MS>120000);
 for(let t=0;t<SEA_SHIP_CYCLE_MS;t+=125){
@@ -110,9 +124,11 @@ assert(home.includes('globalpointermove')&&home.includes('isIslandActive?.()')&&
 assert(runtime.includes("if(view!=='island'){const surface='sapphire';paintAction"));
 assert(home.includes('this.islandHomeControls.push(')&&home.includes("node.eventMode = island ? 'none' : 'static'")&&home.includes('this.syncIslandInputMode()'));
 const island=fs.readFileSync(base+'island-development.mjs','utf8');
+assert(island.indexOf('if(state.built.path)')<island.indexOf('objects.sort((a,b)=>a.y-b.y)'));
+assert(island.includes('paintBuildingLife(c,name,w,h,time,animated)')&&island.includes('prepareFireFrames(atlas)')&&island.includes('sceneryTime+=dt'));
 assert(island.includes('function showTaskList()')&&island.includes('inside(taskButton,x,y)')&&!island.includes('nextButton'));
 for(const f of ['island-terrain-v2.webp','island-buildings-v1.webp','island-actors-v2.webp','island-makar-walk-v2.webp','island-buddy-walk-v2.webp','island-ocean-v3.webp','island-terrain-core-v3.webp','island-pirate-ship-v3.webp','island-sea-actors-v3.webp']){
  const b=fs.readFileSync(base+'assets/island/'+f);assert.equal(b.toString('ascii',0,4),'RIFF');assert.equal(b.toString('ascii',8,12),'WEBP');
 }
-console.log('Island V2.2 PASS: navigable sea, full island overview, decorative ship and dolphin paths outside land, independent strolls, two-minute ground-registered idle pauses, distance-synced gait, sparse emotion poses, expanded terrain, task queue, puzzle-only home controls; unique real victories, no replay farming, sequential construction, exact spending, reload, upgrade difference, no re-charge for owned options, storage failure, next zone gate, camera bounds and lazy runtime lifecycle.');
+console.log('Island V2.3 PASS: coherent sizes, connected ground path, construction progress, living fire and water lifecycle; navigable sea, full island overview, decorative ship and dolphin paths outside land, independent strolls, two-minute ground-registered idle pauses, distance-synced gait, sparse emotion poses, expanded terrain, task queue, puzzle-only home controls; unique real victories, no replay farming, sequential construction, exact spending, reload, upgrade difference, no re-charge for owned options, storage failure, next zone gate, camera bounds and lazy runtime lifecycle.');
 

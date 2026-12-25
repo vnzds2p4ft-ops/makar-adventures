@@ -27,9 +27,9 @@ function game(s) {
     s=once(s,/board\.onV2SetupGrid\s*=\s*hazards\s*\?\s*\(\)\s*=>\s*this\.obstaclesV2\.seedHazardBonuses\(\)\s*:\s*undefined;/,
       'board.onV2SetupGrid = hazards && qaMode ? () => this.obstaclesV2.seedHazardBonuses() : undefined;','no QA starter bonuses');
     // Existing tutorial modal and normal level-clear tracking remain in place.
-    s=once(s,/this\.tutorialLesson\s*=\s*([\w$]+)\(\s*spec,\s*campaignLevel,\s*([\w$]+)\(this\.tutorialStore\(\)\),\s*false,\s*([\w$]+)\(spec\.id\)\s*\);/,
+    s=once(s,/this\.tutorialLesson\s*=\s*([\w$]+)\(\s*spec,\s*campaignLevel,\s*([\w$]+)\(this\.tutorialStore\(\)\),\s*false,\s*([\w$]+)\(spec\.id\)\s*,?\s*\);/,
       (_m,lesson,seen,cleared)=>`this.tutorialLesson =
-                campaignObstacleLesson(encounter, this.tutorialStore(), ${cleared}(spec.id)) as NonNullable<typeof this.tutorialLesson> | undefined
+                campaignObstacleLesson(encounter, this.tutorialStore(), ${cleared}(spec.id)) as LiveLesson | undefined
                 ?? ${lesson}(spec, campaignLevel, ${seen}(this.tutorialStore()), false, ${cleared}(spec.id));`,'first encounter tutorial');
     s=once(s,/([\w$]+)\(this\.tutorialStore\(\),\s*([\w$]+)\.id\);/,
       (_m,save,v)=>`if (!markCampaignObstacleLesson(this.tutorialStore(), ${v}.id)) ${save}(this.tutorialStore(), ${v}.id);`,'tutorial seen tracking');
@@ -52,8 +52,8 @@ function layer(s) {
 function homeState(s) {
     if(s.includes(marker))return s;
     s=once(s,/difficulty:\s*spec\.hard\s*\?\s*['"]orange['"]\s*:\s*spec\.obstacles\.length\s*\?\s*['"]yellow['"]\s*:\s*['"]green['"]/,
-       "difficulty: spec.hard ? 'orange' : (spec.obstacles.length || campaignObstacleEncounter(level)) ? 'yellow' : 'green'",'home difficulty glow');
-    return marker+'\nimport { campaignObstacleEncounter } from "../match3/ObstacleCampaign";\n'+s;
+       "difficulty: spec.hard ? 'orange' : (spec.obstacles.length || hasCampaignObstacleEncounter(level)) ? 'yellow' : 'green'",'home difficulty glow');
+    return marker+'\nimport { hasCampaignObstacleEncounter } from "../match3/ObstacleCampaign";\n'+s;
 }
 function legacyAudit(s) {
     if(s.includes(marker))return s;
@@ -74,7 +74,13 @@ if(process.argv.includes('--self-test')){
         const spec = preview ? { ...selected, mask: undefined, hard: false, moves: preview.moves, obstacles: [], goals: preview.goals } : selected;
         this.obstaclesV2.reset(modeV2);
         board.onV2SetupGrid = hazards ? () => this.obstaclesV2.seedHazardBonuses() : undefined;
-        this.tutorialLesson = tutorialForLevel(spec, campaignLevel, seenTutorials(this.tutorialStore()), false, isCompleted(spec.id));
+        this.tutorialLesson = liveTutorialForLevel(
+            spec,
+            campaignLevel,
+            loadLiveTutorial(this.tutorialStore()),
+            false,
+            isCompleted(spec.id),
+        );
         markTutorialSeen(this.tutorialStore(), lesson.id);
         const event = {difficulty: spec.hard ? 'hard' : spec.obstacles.length ? 'medium' : 'easy'};`;
     const out=game(sample);

@@ -109,6 +109,7 @@ for (const [id, mode] of [[177, 'mixed7'], [182, 'mixed8'], [186, 'mixed9'], [19
 const reverseDirection = (d: FieldDirection | undefined): FieldDirection | undefined => d === 'left' ? 'right' : d === 'right' ? 'left' : d;
 const mirror = (o: FieldObstacle): FieldObstacle => ({ ...o, column: 6 - o.column, ...(o.direction ? { direction: reverseDirection(o.direction) } : {}) });
 const complex = new Set<ObstaclePreviewMode>(['water', 'altar', 'crystal', 'idol', 'heart', 'wind', 'storm', 'shock', 'treasury', 'runes', 'lightning', 'sarcophagus', 'regeneration', 'prism', 'wateraltar', 'magicvortex']);
+export function hasCampaignObstacleEncounter(id: number) { return schedule.has(id); }
 export function campaignObstacleEncounter(id: number, hard = false) {
     const entry = schedule.get(id);
     if (!entry) return undefined;
