@@ -65,6 +65,15 @@ for(const [w,h,safe] of cases){
  }
  for(let i=0;i<l.hits.length;i++)for(let j=i+1;j<l.hits.length;j++)assert(!overlaps(l.hits[i].box,l.hits[j].box),l.hits[i].name+' overlaps '+l.hits[j].name);
  assert(l.hud[1]>= (safe.top||0));assert(l.usableBottom<=h-(safe.bottom||0)+.01);
+ const baseHudY=Math.max(h*.0455,(safe.top||0)+l.u*.012);
+ assert(Math.abs(l.hud[1]-baseHudY-Math.min(18,l.u*.046))<.001);
+ assert(Math.abs(l.toggle[1]-(baseHudY+l.hud[3]+l.u*.0335))<.001);
+ // Runtime paints the HUD at .078–.888 and the switch at .07–.93
+ // of their layout rectangles. Preserve the true visible gap.
+ const hudPaintBottom=l.hud[1]+l.hud[3]*.888;
+ const switchPaintTop=l.toggle[1]+l.toggle[3]*.07;
+ assert(switchPaintTop-hudPaintBottom>=l.u*.020-.001);
+ assert(Math.abs(l.gear[1]-l.hud[1]-l.hud[3]*.79)<.001);
  assert(l.play[1]+l.play[3]<=l.lens[1]);
  assert(Math.abs(l.tasks[3]-l.u*.215*FOREGROUND_SCALE)<.001&&Math.abs(l.events[3]-l.u*.215*FOREGROUND_SCALE)<.001);
  assert(Math.abs(l.play[3]-l.u*.219*FOREGROUND_SCALE)<.001);

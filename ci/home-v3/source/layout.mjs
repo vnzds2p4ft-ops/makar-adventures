@@ -21,8 +21,12 @@ export function layout(w,h,safe={}){
  if(!(w>left+right&&h>top+bottom))throw RangeError('Invalid viewport');
  const u=Math.min(w-left-right,h*.57),x=left+(w-left-right-u)/2;
  const r=(px,py,pw,ph)=>[x+px*u,py,pw*u,ph];
- const hudY=Math.max(h*.0455,top+u*.012),hudH=u*.2175;
- const hud=r(.01,hudY,.98,hudH),toggleY=hudY+hudH+u*.0335;
+ // Lower the whole HUD out of iOS's blurred status-bar backdrop. Keep
+ // the switch at its previous anchor: the actual painted panels still
+ // have a clear gap, and the puzzle and foreground do not move.
+ const hudBaseY=Math.max(h*.0455,top+u*.012),hudH=u*.2175;
+ const hudY=hudBaseY+Math.min(18,u*.046);
+ const hud=r(.01,hudY,.98,hudH),toggleY=hudBaseY+hudH+u*.0335;
  const toggle=r(.32,toggleY,.36,u*.1188);
  // Dock artwork is full bleed, anchored to the physical screen bottom.
  // Foreground art runs slightly behind it, including its transparent fringe.
