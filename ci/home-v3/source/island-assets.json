@@ -1,19 +1,22 @@
 [
   {
-    "name": "island-terrain-v1.webp",
-    "bytes": 680534,
-    "sha256": "713c4e3294e854e1a9e4b5dd8723fa3305a75901df40f6366382a8485c526843",
+    "name": "island-terrain-v2.webp",
+    "bytes": 958288,
+    "sha256": "7ac43d745888d897701a2e685b923114267c73ed5609409f0405f93a1221a97e",
     "parts": [
-      "island-terrain-v1.part-00.bin",
-      "island-terrain-v1.part-01.bin",
-      "island-terrain-v1.part-02.bin",
-      "island-terrain-v1.part-03.bin",
-      "island-terrain-v1.part-04.bin",
-      "island-terrain-v1.part-05.bin",
-      "island-terrain-v1.part-06.bin",
-      "island-terrain-v1.part-07.bin",
-      "island-terrain-v1.part-08.bin",
-      "island-terrain-v1.part-09.bin"
+      "island-terrain-v2.part-00.bin",
+      "island-terrain-v2.part-01.bin",
+      "island-terrain-v2.part-02.bin",
+      "island-terrain-v2.part-03.bin",
+      "island-terrain-v2.part-04.bin",
+      "island-terrain-v2.part-05.bin",
+      "island-terrain-v2.part-06.bin",
+      "island-terrain-v2.part-07.bin",
+      "island-terrain-v2.part-08.bin",
+      "island-terrain-v2.part-09.bin",
+      "island-terrain-v2.part-10.bin",
+      "island-terrain-v2.part-11.bin",
+      "island-terrain-v2.part-12.bin"
     ]
   },
   {
@@ -31,6 +34,32 @@
       "island-buildings-v1.part-07.bin",
       "island-buildings-v1.part-08.bin",
       "island-buildings-v1.part-09.bin"
+    ]
+  },
+  {
+    "name": "island-actors-v2.webp",
+    "bytes": 49494,
+    "sha256": "bf5a6ab0185879e985a2edd7a6a2fe5034be63633d0ef0907c12f53493336cad",
+    "parts": [
+      "island-actors-v2.part-00.bin"
+    ]
+  },
+  {
+    "name": "island-makar-walk-v2.webp",
+    "bytes": 90852,
+    "sha256": "dbd8bcb66d5f60cbc6bde578c41b9bd54e6367e08a8693277afe7efc952e3749",
+    "parts": [
+      "island-makar-walk-v2.part-00.bin",
+      "island-makar-walk-v2.part-01.bin"
+    ]
+  },
+  {
+    "name": "island-buddy-walk-v2.webp",
+    "bytes": 83172,
+    "sha256": "0c8d77f5ee03955654447cc6cc43f32b6b96c2487fa70af8edc1d334c50ed9a4",
+    "parts": [
+      "island-buddy-walk-v2.part-00.bin",
+      "island-buddy-walk-v2.part-01.bin"
     ]
   }
 ]

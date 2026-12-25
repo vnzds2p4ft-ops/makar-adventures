@@ -8,11 +8,11 @@ const here=path.dirname(fileURLToPath(import.meta.url));
 const root=path.resolve(here,'../../puzzling-potions');
 const source=n=>path.join(here,'source',n);
 const out=path.join(root,'public/adventure-crafted/home-v3');
-const expected=new Set(['island-terrain-v1.webp','island-buildings-v1.webp']);
+const expected=new Set(['island-terrain-v2.webp','island-buildings-v1.webp','island-actors-v2.webp','island-makar-walk-v2.webp','island-buddy-walk-v2.webp']);
 const manifest=JSON.parse(fs.readFileSync(source('island-assets.json'),'utf8'));
 const assetOut=path.join(out,'assets/island');fs.mkdirSync(assetOut,{recursive:true});
 for(const f of manifest){
- if(!expected.delete(f.name)||!Array.isArray(f.parts)||f.parts.length<1||f.parts.some(p=>!/^island-[a-z-]+-v1\.part-\d{2}\.bin$/.test(p)))throw Error('Invalid island asset manifest');
+ if(!expected.delete(f.name)||!Array.isArray(f.parts)||f.parts.length<1||f.parts.some(p=>!/^island-[a-z-]+-v[12]\.part-\d{2}\.bin$/.test(p)))throw Error('Invalid island asset manifest');
  const bytes=Buffer.concat(f.parts.map(p=>fs.readFileSync(source('island-art/'+p))));
  if(bytes.length!==f.bytes||createHash('sha256').update(bytes).digest('hex')!==f.sha256||bytes.toString('ascii',0,4)!=='RIFF'||bytes.toString('ascii',8,12)!=='WEBP')throw Error('Island asset integrity '+f.name);
  fs.writeFileSync(path.join(assetOut,f.name),bytes);
@@ -30,7 +30,9 @@ export function patchHomeIsland(s){
     islandPointer?: (phase: 'down' | 'move' | 'up' | 'cancel', id: number, x: number, y: number) => boolean;
     islandWheel?: (x: number, y: number, delta: number) => boolean;`,'runtime contract');
  s=one(s,/(\n[ \t]*)(for\s*\(const\s+\w+\s+of\s+this\.runtime\.hitBoxes\(\)\)\s*\{)/,
- (_,indent,loop)=>indent+`if (this.runtime.islandPointer) {
+ (_,indent,loop)=>indent+`this.islandHomeControls.length = 0;
+            this.islandGesture = undefined;
+            if (this.runtime.islandPointer) {
                 const islandGesture = new Container();
                 islandGesture.hitArea = new Rectangle(0, 0, this.widthPx, this.heightPx);
                 islandGesture.eventMode = this.runtime.isIslandActive?.() ? 'static' : 'none';
@@ -55,12 +57,26 @@ export function patchHomeIsland(s){
                 });
                 this.hits.addChild(islandGesture);
             }`+indent+loop,'terrain gesture layer');
+ // The normal Home target containers remain available on the puzzle view.
+ // Disable them in island mode so invisible targets cannot swallow panning.
+ s=one(s,/(for\s*\(const\s+(\w+)\s+of\s+this\.runtime\.hitBoxes\(\)\)\s*\{[\s\S]*?)(this\.hits\.addChild\((\w+)\);)/,
+ (_,prefix,hit,add,node)=>prefix+`if (['play', 'tasks', 'events'].includes(${hit}.name)) {
+                    this.islandHomeControls.push(${node});
+                    ${node}.eventMode = this.runtime.isIslandActive?.() ? 'none' : 'static';
+                }
+                `+add,'island hidden home targets');
  s=one(s,/(\n[ \t]*)((?:private\s+|public\s+)?setPressed\()/,
- (_,indent,method)=>indent+"private islandGesture?: Container;"+indent+method,'gesture field');
+ (_,indent,method)=>indent+`private islandGesture?: Container;
+    private islandHomeControls: Container[] = [];
+    private syncIslandInputMode() {
+        const island = this.runtime.isIslandActive?.() === true;
+        if (this.islandGesture) this.islandGesture.eventMode = island ? 'static' : 'none';
+        for (const node of this.islandHomeControls) node.eventMode = island ? 'none' : 'static';
+    }`+indent+method,'gesture field');
  s=one(s,/(if\s*\(this\.runtime\.setView\?\.\(name\s*===\s*'puzzleView'\s*\?\s*'puzzle'\s*:\s*'island'\)\)\s*this\.texture\.source\.update\(\);)/,
- "$1\n                if (this.islandGesture) this.islandGesture.eventMode = this.runtime.isIslandActive?.() ? 'static' : 'none';",'view gesture activation');
+ "$1\n                this.syncIslandInputMode();",'view gesture activation');
  s=one(s,/(\n[ \t]*)((?:private\s+|public\s+)?renderLatest\(\)\s*(?::\s*void\s*)?\{)/,
- (_,indent,method)=>indent+method+"\n        if (this.islandGesture) this.islandGesture.eventMode = this.runtime.isIslandActive?.() ? 'static' : 'none';",'automatic puzzle gesture deactivation');
+ (_,indent,method)=>indent+method+"\n        this.syncIslandInputMode();",'automatic puzzle gesture deactivation');
  return s;
 }
 const home=path.join(root,'src/ui/AdventureCraftedHome.ts');
@@ -72,4 +88,5 @@ const pkgFile=path.join(root,'package.json'),pkg=JSON.parse(fs.readFileSync(pkgF
 const hook='node scripts/island-regression.mjs';
 if(!pkg.scripts.prebuild.includes(hook))pkg.scripts.prebuild=hook+' && '+pkg.scripts.prebuild;
 fs.writeFileSync(pkgFile,JSON.stringify(pkg,null,2)+'\n');
-console.log('Island V1: two connected areas, persisted choices, first-win stars, lazy art, pan/zoom and individual building animation.');
+console.log('Island V2: expanded portrait terrain, corner construction queue, independent actors, no puzzle controls and persisted first-win stars.');
+

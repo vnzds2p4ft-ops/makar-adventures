@@ -1,24 +1,59 @@
-// Island Development V1. Independent construction state; no mutation of the
+// Island Development V2. Expanded portrait terrain and separately rendered actors. Independent construction state; no mutation of the
 // player's campaign, ranking, puzzle, coin, crystal or life records.
 export const ISLAND_KEY='makar.island.development.v1';
 export const CAMPAIGN_KEY='makar.campaign.completed.v2';
 export const LEGACY_CAMPAIGN_KEY='makar.chapter1.completed';
-export const WORLD_W=1536,WORLD_H=1024;
+export const WORLD_W=1024,WORLD_H=1536;
+export const START_CAMERA=Object.freeze({x:510,y:965,zoom:1.24});
 const item=(id,label,cost,sprite,width)=>Object.freeze({id,label,cost,sprite,width});
 const site=(id,label,zone,x,y,choices)=>Object.freeze({id,label,zone,x,y,choices:Object.freeze(choices)});
 export const SITES=Object.freeze([
- site('campfire','Костёр',1,530,673,[item('standard','Костёр',1,'campfire',99)]),
- site('bench','Скамейка',1,544,574,[item('standard','Скамейка',1,'bench',112)]),
- site('path','Дорожка',1,470,755,[item('standard','Каменная дорожка',2,'path',103)]),
- site('garden','Сад',1,682,409,[item('standard','Тропический сад',2,'garden',145)]),
- site('fountain','Фонтан',1,714,222,[item('standard','Каменный фонтан',3,'fountain',161),item('deluxe','Фонтан Атлантиды',4,'fountain-deluxe',178)]),
- site('pier','Причал',1,1037,880,[item('standard','Деревянный причал',4,'pier',194),item('deluxe','Причал с фонарями',5,'pier-deluxe',209)]),
- site('house','Дом Макара',1,390,664,[item('standard','Дом исследователя',5,'house',162),item('deluxe','Дом приключений',6,'house-deluxe',190)]),
- site('workshop','Мастерская',2,1215,430,[item('standard','Мастерская исследователя',4,'workshop',190)]),
+ site('campfire','Костёр',1,577,1161,[item('standard','Костёр',1,'campfire',99)]),
+ site('bench','Скамейка',1,553,1096,[item('standard','Скамейка',1,'bench',112)]),
+ site('path','Дорожка',1,503,1251,[item('standard','Каменная дорожка',2,'path',103)]),
+ site('garden','Сад',1,305,921,[item('standard','Тропический сад',2,'garden',145)]),
+ site('fountain','Фонтан',1,465,632,[item('standard','Каменный фонтан',3,'fountain',161),item('deluxe','Фонтан Атлантиды',4,'fountain-deluxe',178)]),
+ site('pier','Причал',1,824,1254,[item('standard','Деревянный причал',4,'pier',194),item('deluxe','Причал с фонарями',5,'pier-deluxe',209)]),
+ site('house','Дом Макара',1,433,1156,[item('standard','Дом исследователя',5,'house',162),item('deluxe','Дом приключений',6,'house-deluxe',190)]),
+ site('workshop','Мастерская',2,689,919,[item('standard','Мастерская исследователя',4,'workshop',190)]),
 ]);
-export const START_HUT=Object.freeze({x:390,y:664,sprite:'hut',width:120});
+export const START_HUT=Object.freeze({x:433,y:1156,sprite:'hut',width:125});
 export const SPRITES=Object.freeze({"hut":[42,53,302,263],"campfire":[435,110,220,176],"bench":[763,91,280,197],"path":[1129,69,272,250],"garden":[55,415,262,235],"fountain":[404,407,282,245],"fountain-deluxe":[748,370,313,291],"pier":[1122,390,283,260],"pier-deluxe":[43,726,296,317],"house":[384,735,318,280],"house-deluxe":[737,689,328,361],"workshop":[1102,713,314,329]});
+// Ground-registered actor positions remain independent of construction and the
+// terrain texture so a later walk controller can use the same scene coordinates.
+export const ACTOR_SPRITES=Object.freeze({makar:[134,22,200,407],buddy:[570,200,144,208]});
+export const ISLAND_ACTORS=Object.freeze([
+ Object.freeze({id:'makar',x:488,y:1195,width:40,sprite:'makar',actor:true}),
+ Object.freeze({id:'buddy',x:535,y:1199,width:33,sprite:'buddy',actor:true}),
+]);
+export const MOTION_FRAMES=Object.freeze({
+ makar:[[62,4,110,210,1.048],[289,4,90,211,.857],[507,5,116,209,1.105],[734,5,84,209,.8],[69,225,93,215,.886],[289,224,103,215,.981],[503,224,103,216,.981],[716,225,125,215,1.19]],
+ buddy:[[35,16,160,181,1.262],[272,18,143,176,1.128],[476,18,162,179,1.278],[714,20,145,168,1.144],[52,239,140,182,1.104],[266,238,142,183,1.12],[493,235,127,185,1.002],[717,236,133,184,1.049]],
+});
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const clock=()=>globalThis.performance?.now?.()??Date.now();
+// Shared timeline, separate safe ground points. All routes stay on the
+// open sand in front of the starter hut, away from the built objects.
+export const ACTOR_ROUTES=Object.freeze({
+ makar:[[488,1195],[467,1220],[523,1232],[586,1207],[602,1184],[550,1194],[488,1195]],
+ buddy:[[535,1199],[508,1229],[557,1238],[610,1212],[618,1197],[570,1209],[535,1199]],
+});
+const WALK_MS=[1650,2450,2600,1400,2350,2600],REST_MS=[1800,700,1500,650,1600,900];
+export const ACTOR_CYCLE_MS=WALK_MS.reduce((a,b)=>a+b,0)+REST_MS.reduce((a,b)=>a+b,0);
+export function actorPose(actor,time,animate=true){
+ const points=ACTOR_ROUTES[actor.id];let t=animate?Math.max(0,time)%ACTOR_CYCLE_MS:0;
+ for(let i=0;i<WALK_MS.length;i++){
+  const a=points[i],b=points[i+1],flip=b[0]<a[0];
+  if(t<REST_MS[i])return {...actor,x:a[0],y:a[1],flip:i?points[i][0]<points[i-1][0]:false,frame:animate&&t>450&&t<REST_MS[i]-220?5+i%3:4,moving:false};
+  t-=REST_MS[i];
+  if(t<WALK_MS[i]){
+   const k=t/WALK_MS[i];return {...actor,x:a[0]+(b[0]-a[0])*k,y:a[1]+(b[1]-a[1])*k,flip,frame:Math.floor(t/125)%4,moving:true};
+  }
+  t-=WALK_MS[i];
+ }
+ return {...actor,flip:false,frame:4,moving:false};
+}
+
 function storageOrDefault(store){if(store)return store;try{return globalThis.localStorage;}catch{return undefined;}}
 function parse(store,key){try{return JSON.parse(store?.getItem(key)||'null');}catch{return null;}}
 export function earnedStars(store){
@@ -72,7 +107,7 @@ export function purchaseBuild(id,choiceId,store){
  catch{return {...quote,ok:false,reason:'storage',state};}
  return {...quote,state:next,balance:starBalance(next,store)};
 }
-export function makeCamera(w,h,focusX=445,focusY=525,zoom=1){
+export function makeCamera(w,h,focusX=START_CAMERA.x,focusY=START_CAMERA.y,zoom=START_CAMERA.zoom){
  const scale=Math.max(w/WORLD_W,h/WORLD_H)*clamp(zoom,1,1.8);
  return {w,h,zoom:clamp(zoom,1,1.8),scale,cx:clamp(focusX,w/(scale*2),WORLD_W-w/(scale*2)),cy:clamp(focusY,h/(scale*2),WORLD_H-h/(scale*2))};
 }
@@ -97,7 +132,7 @@ function star(c,x,y,r){
  const g=c.createLinearGradient(0,y-r,0,y+r);g.addColorStop(0,'#fff1a4');g.addColorStop(.48,'#f6c649');g.addColorStop(1,'#bd7d22');c.fillStyle=g;c.strokeStyle='#9c641e';c.lineWidth=Math.max(.8,r*.10);c.fill();c.stroke();c.restore();
 }
 function loadImage(name){
- return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error('Island art unavailable'));img.src=new URL('assets/island/'+name+'?v=1',import.meta.url).href;});
+ return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error('Island art unavailable'));img.src=new URL('assets/island/'+name+'?v=2',import.meta.url).href;});
 }
 const inside=(b,x,y)=>b&&x>=b[0]&&x<=b[0]+b[2]&&y>=b[1]&&y<=b[1]+b[3];
 function selected(s,state){return s.choices.find(c=>c.id===state.built[s.id]?.selected);}
@@ -112,15 +147,40 @@ function paintSprite(c,atlas,name,x,y,w,k=1,alpha=1){
  // Every object is individually rendered and bottom-registered to the map.
  c.drawImage(atlas,...r,-w*.5,-h*.90,w,h);c.restore();
 }
+function paintActor(c,art,o,motion){
+ const movingArt=motion?.[o.sprite],f=movingArt&&MOTION_FRAMES[o.sprite]?.[o.frame];
+ const r=f?f.slice(0,4):ACTOR_SPRITES[o.sprite],w=f?o.width*f[4]:o.width,h=w*r[3]/r[2];
+ c.save();c.translate(o.x,o.y);c.save();c.scale(w*.57,w*.21);
+ const g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(39,45,23,.36)');g.addColorStop(1,'rgba(39,45,23,0)');c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore();
+ c.translate(0,o.reaction?-Math.abs(Math.sin(o.reaction*Math.PI*2))*3:0);if(o.flip)c.scale(-1,1);
+ c.drawImage(f?movingArt:art,...r,-w/2,-h,w,h);c.restore();
+}
+function paintTaskIcon(c,x,y,d,ready){
+ plaque(c,x,y,d,d,d*.24);
+ c.save();c.translate(x,y);
+ // Compact clipboard, native sapphire and parchment colours.
+ round(c,d*.23,d*.22,d*.54,d*.64,d*.085);c.fillStyle='#eac88c';c.fill();
+ c.strokeStyle='#ad7738';c.lineWidth=1;c.stroke();
+ round(c,d*.35,d*.13,d*.30,d*.18,d*.065);c.fillStyle='#dbac4e';c.fill();c.stroke();
+ for(let i=0;i<3;i++){
+  const yy=d*(.40+.15*i);
+  c.beginPath();c.moveTo(d*.30,yy);c.lineTo(d*.35,yy+d*.045);c.lineTo(d*.43,yy-d*.045);
+  c.strokeStyle='#487d43';c.lineCap='round';c.lineJoin='round';c.lineWidth=d*.055;c.stroke();
+  c.beginPath();c.moveTo(d*.50,yy);c.lineTo(d*.67,yy);c.strokeStyle='#a77e46';c.lineWidth=d*.035;c.stroke();
+ }
+ if(ready){c.beginPath();c.arc(d*.86,d*.12,d*.12,0,Math.PI*2);c.fillStyle='#f5c956';c.fill();c.strokeStyle='#825322';c.lineWidth=1;c.stroke();}
+ c.restore();
+}
 function addNode(parent,tag,txt,styles={}){
  const el=document.createElement(tag);if(txt!==undefined)el.textContent=txt;Object.assign(el.style,styles);parent.appendChild(el);return el;
 }
 function reducedMotion(){return globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches===true;}
 export function createIslandDevelopment({markDirty=()=>{},store,loadArt=loadImage}={}){
  store=storageOrDefault(store);
- let active=false,disposed=false,terrain,atlas,loading=false,failed=false,l,cam,loadGeneration=0;
+ let active=false,disposed=false,terrain,atlas,actorArt,motionArt={},loading=false,failed=false,l,cam,loadGeneration=0;
  let state=readIsland(store),balance=starBalance(state,store),signature='';
- let modal,animation,nextButton,upgradeTargets=[],viewTargets=[],drag=false,gesture=false,lastRefresh=0;
+ let modal,animation,taskButton,upgradeTargets=[],viewTargets=[],actorTargets=[],drag=false,gesture=false,lastRefresh=0;
+ let walkTime=0,lastMotion=0,lastMotionPaint=0,lastActorKey='',reactionId='',reactionUntil=0;
  const pointers=new Map();
  function repaint(){if(!disposed)markDirty();}
  function refresh(){
@@ -129,11 +189,16 @@ export function createIslandDevelopment({markDirty=()=>{},store,loadArt=loadImag
   state=next;balance=b;signature=sig;return true;
  }
  function ensureArt(){
-  if(terrain&&atlas||loading||disposed)return;
+  if(terrain&&atlas&&actorArt||loading||disposed)return;
   loading=true;failed=false;repaint();const generation=++loadGeneration;
-  Promise.all([loadArt('island-terrain-v1.webp'),loadArt('island-buildings-v1.webp')]).then(([t,a])=>{
-   if(disposed||!active||generation!==loadGeneration)return;terrain=t;atlas=a;failed=false;
+  Promise.all([loadArt('island-terrain-v2.webp'),loadArt('island-buildings-v1.webp'),loadArt('island-actors-v2.webp')]).then(([t,a,actors])=>{
+   if(disposed||!active||generation!==loadGeneration)return;terrain=t;atlas=a;actorArt=actors;failed=false;
    refresh();
+   // Motion textures are optional for startup and lazy-loaded only in island
+   // mode. If they fail, the same actors stay in their original idle poses.
+   for(const id of ['makar','buddy'])loadArt('island-'+id+'-walk-v2.webp').then(im=>{
+    if(active&&!disposed&&generation===loadGeneration){motionArt[id]=im;repaint();}
+   }).catch(()=>{});
    if(!state.introduced&&!state.built.house){
     if(!reducedMotion())animation={id:'hut',start:globalThis.performance?.now?.()??Date.now()};
     // Free starter home is recorded only after its art loads. No stars spent.
@@ -141,9 +206,9 @@ export function createIslandDevelopment({markDirty=()=>{},store,loadArt=loadImag
    }
   }).catch(()=>{if(!disposed&&active&&generation===loadGeneration)failed=true;}).finally(()=>{if(generation===loadGeneration){loading=false;repaint();}});
  }
- function enter(){active=true;refresh();ensureArt();}
+ function enter(){active=true;walkTime=0;lastMotion=clock();lastMotionPaint=0;lastActorKey='';reactionId='';reactionUntil=0;refresh();ensureArt();}
  function closeDialog(){const old=modal;modal=undefined;if(old){try{old.close?.();}catch{}old.remove();}}
- function leave(){active=false;pointers.clear();drag=false;gesture=false;closeDialog();animation=undefined;loadGeneration++;loading=false;terrain=atlas=undefined;}
+ function leave(){active=false;pointers.clear();drag=false;gesture=false;closeDialog();animation=undefined;loadGeneration++;loading=false;terrain=atlas=actorArt=undefined;motionArt={};}
  function focus(s){
   if(!cam||!s)return;
   // Keep the requested construction as close as possible to the play area,
@@ -160,22 +225,31 @@ export function createIslandDevelopment({markDirty=()=>{},store,loadArt=loadImag
   c.restore();viewTargets.push({site:s,box:[x-r*1.4,y-r*1.4,r*2.8,r*2.8],locked});
  }
  function paint(c,layout,showHud=true){
-  l=layout;if(!cam||cam.w!==l.w||cam.h!==l.h)cam=makeCamera(l.w,l.h,cam?.cx??445,cam?.cy??525,cam?.zoom??1);
-  viewTargets=[];upgradeTargets=[];nextButton=undefined;
-  if(!terrain||!atlas){
+  l=layout;if(!cam||cam.w!==l.w||cam.h!==l.h)cam=makeCamera(l.w,l.h,cam?.cx??START_CAMERA.x,cam?.cy??START_CAMERA.y,cam?.zoom??START_CAMERA.zoom);
+  viewTargets=[];upgradeTargets=[];actorTargets=[];taskButton=undefined;
+  if(!terrain||!atlas||!actorArt){
    c.fillStyle='#244b65';c.fillRect(0,0,l.w,l.h);
    text(c,failed?'Не удалось загрузить остров':'Готовим остров…',l.w/2,l.h*.48,l.u*.048);
    if(failed)text(c,'Коснитесь, чтобы повторить',l.w/2,l.h*.54,l.u*.035);
    return;
   }
   const [ox,oy]=mapPoint(cam,0,0);
-  c.drawImage(terrain,ox,oy,WORLD_W*cam.scale,WORLD_H*cam.scale);
+  c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+  c.drawImage(terrain,ox,oy,WORLD_W*cam.scale,WORLD_H*cam.scale);c.restore();
   c.save();c.translate(ox,oy);c.scale(cam.scale,cam.scale);
   if(!zoneUnlocked(state,2)){
-   const g=c.createLinearGradient(930,0,1240,0);g.addColorStop(0,'rgba(16,44,56,0)');g.addColorStop(1,'rgba(20,38,46,.43)');
-   c.save();c.beginPath();c.moveTo(920,0);c.lineTo(1536,0);c.lineTo(1536,710);c.lineTo(1070,690);c.lineTo(940,480);c.closePath();c.clip();c.fillStyle=g;c.fillRect(920,0,616,710);c.restore();
+   const s=SITES.find(s=>s.id==='workshop');
+   const g=c.createRadialGradient(s.x,s.y-45,32,s.x,s.y-45,145);
+   g.addColorStop(0,'rgba(16,35,41,.34)');g.addColorStop(1,'rgba(16,35,41,0)');
+   c.fillStyle=g;c.fillRect(s.x-145,s.y-190,290,290);
   }
-  const objects=[];
+  const canWalk=!!motionArt.makar&&!!motionArt.buddy&&!reducedMotion();
+  const reactionRemaining=Math.max(0,reactionUntil-clock());
+  const objects=ISLAND_ACTORS.map(actor=>{
+   const o=actorPose(actor,walkTime,canWalk);
+   if(reactionId===actor.id&&reactionRemaining>0){o.frame=5;o.reaction=1-reactionRemaining/1700;}
+   return o;
+  });
   if(!state.built.house)objects.push({...START_HUT,id:'hut'});
   for(const s of SITES){const v=selected(s,state);if(v)objects.push({id:s.id,x:s.x,y:s.y,sprite:v.sprite,width:v.width,site:s});}
   objects.sort((a,b)=>a.y-b.y);
@@ -189,7 +263,12 @@ export function createIslandDevelopment({markDirty=()=>{},store,loadArt=loadImag
      const a=Math.PI*2*i/8,rad=o.width*(.17+t*.36);c.save();c.globalAlpha=(1-t)*.65;c.beginPath();c.ellipse(o.x+Math.cos(a)*rad,o.y+Math.sin(a)*rad*.43,5+9*t,4+5*t,0,0,Math.PI*2);c.fillStyle='#e4c89b';c.fill();c.restore();
     }
    }
-   paintSprite(c,atlas,o.sprite,o.x,o.y,o.width,k,alpha);
+   if(o.actor){
+    paintActor(c,actorArt,o,motionArt);
+    const [x,y]=mapPoint(cam,o.x,o.y),w=o.width*cam.scale,h=w*(o.id==='makar'?2.1:1.5);
+    actorTargets.push({id:o.id,box:[x-w*.72,y-h,w*1.44,h+w*.18]});
+   }
+   else paintSprite(c,atlas,o.sprite,o.x,o.y,o.width,k,alpha);
    if(o.site?.choices.length>1){
     const r=SPRITES[o.sprite],h=o.width*r[3]/r[2],a=mapPoint(cam,o.x-o.width*.5,o.y-h*.90);
     upgradeTargets.push({site:o.site,box:[a[0],a[1],o.width*cam.scale,h*cam.scale]});
@@ -201,16 +280,48 @@ export function createIslandDevelopment({markDirty=()=>{},store,loadArt=loadImag
   if(next)marker(c,next);
   if(!zoneUnlocked(state,2))marker(c,SITES.find(s=>s.id==='workshop'),true);
   // Fixed compact HUD, independent of map camera. Existing top/dock and
-  // standard Play/Tasks/Events controls are painted above this layer.
+  // puzzle-only home controls are not rendered in island view.
   const u=l.u,tw=u*.19,th=u*.082,tx=l.x+u*.775,ty=l.toggle[1]+(l.toggle[3]-th)/2;
   plaque(c,tx,ty,tw,th,th*.46);star(c,tx+th*.58,ty+th/2,th*.30);text(c,balance,tx+tw*.65,ty+th/2,u*.043);
-  const w=u*.66,h=u*.086,x=l.x+(u-w)/2,y=Math.min(l.tasks[1],l.events[1])-h-u*.025;
-  if(next){
-   const v=next.choices[0];nextButton=[x,y,w,h];plaque(c,x,y,w,h,h*.32);
-   text(c,next.label,x+w*.43,y+h/2,u*.038);star(c,x+w*.76,y+h/2,h*.27);text(c,v.cost,x+w*.90,y+h/2,u*.036);
-  }else{
-   plaque(c,x,y,w,h,h*.32);text(c,'Новые участки скоро',x+w/2,y+h/2,u*.036);
+  // The map itself stays unobstructed: the construction queue lives in
+  // a small corner control, rather than a banner over the camp.
+  const d=u*.115,bx=l.x+u*.035,by=l.toggle[1]+l.toggle[3]+u*.018;
+  taskButton=[bx,by,d,d];paintTaskIcon(c,bx,by,d,!!next&&balance>=next.choices[0].cost);
+ }
+ function showTaskList(){
+  if(!active||disposed||modal||!atlas||typeof document==='undefined')return;
+  refresh();
+  const d=document.createElement('dialog');modal=d;d.className='makar-island-build-v1';
+  Object.assign(d.style,{padding:'0',border:'1.5px solid #a1bdcb',borderRadius:'20px',width:'min(88vw, 400px)',maxHeight:'76dvh',overflow:'auto',background:'linear-gradient(155deg,#49758e,#24465f 75%)',color:'#fff2d3',boxShadow:'0 12px 38px #122f4bb5',fontFamily:'"Makar Sapphire Soft","Arial Rounded MT Bold",system-ui,sans-serif',fontWeight:'900',position:'fixed',margin:'auto',zIndex:'10000'});
+  d.setAttribute('aria-label','Строительство');
+  const head=addNode(d,'div',undefined,{position:'sticky',top:'0',zIndex:'1',padding:'14px 44px 12px',fontSize:'22px',textAlign:'center',background:'linear-gradient(#608da9,#345e7a)',borderBottom:'1px solid #91acba'});
+  head.textContent='Строительство';
+  const close=addNode(head,'button','×',{position:'absolute',right:'10px',top:'8px',borderRadius:'50%',background:'#315875',color:'#fff2d3',border:'1px solid #a7c4d3',fontSize:'25px',width:'34px',height:'34px',lineHeight:'29px',fontWeight:'900'});
+  close.setAttribute('aria-label','Закрыть');close.onclick=closeDialog;
+  const body=addNode(d,'div',undefined,{padding:'12px 13px 16px'});
+  addNode(body,'div','★ '+balance,{textAlign:'center',fontSize:'20px',color:'#f9d57c',marginBottom:'12px'});
+  const next=nextSite(state);
+  for(const zone of [1,2]){
+   const sites=SITES.filter(s=>s.zone===zone),done=sites.filter(s=>state.built[s.id]).length;
+   const header=addNode(body,'div',zone===1?'Лагерь Макара':'Следующая территория',{display:'flex',justifyContent:'space-between',fontSize:'15px',color:'#e8d9b3',margin:'9px 0 6px'});
+   addNode(header,'span',done+'/'+sites.length,{color:'#f9d57c'});
+   for(const s of sites){
+    const old=state.built[s.id],current=next?.id===s.id,enabled=current||!!old&&s.choices.length>1;
+    const v=selected(s,state)||s.choices[0];
+    const row=addNode(body,'button',undefined,{display:'grid',gridTemplateColumns:'48px minmax(0,1fr) auto',alignItems:'center',gap:'8px',padding:'5px 10px 5px 5px',margin:'0 0 6px',width:'100%',minHeight:'57px',borderRadius:'12px',border:current?'1.5px solid #e6c771':'1px solid #789aaa',background:current?'linear-gradient(#527b90,#32576e)':'#284e66',color:'#fff2d3',font:'inherit',textAlign:'left',opacity:current||old?'1':'.58',cursor:enabled?'pointer':'default'});
+    row.disabled=!enabled;row.setAttribute('data-island-site',s.id);
+    const img=addNode(row,'canvas',undefined,{width:'48px',height:'44px'});
+    img.width=96;img.height=88;const ic=img.getContext('2d'),r=SPRITES[v.sprite],k=Math.min(92/r[2],84/r[3]);
+    ic.drawImage(atlas,...r,(96-r[2]*k)/2,(88-r[3]*k)/2,r[2]*k,r[3]*k);
+    const labels=addNode(row,'div',undefined,{minWidth:'0'});
+    addNode(labels,'div',s.label,{fontSize:'15px',lineHeight:'1.22'});
+    addNode(labels,'div',old?'Построено':current?'Следующее задание':'Закрыто',{fontSize:'11px',marginTop:'3px',color:old?'#c2deb0':current?'#f9d57c':'#b5c9d1'});
+    addNode(row,'span',old?'✓':current?'★ '+s.choices[0].cost:'★ '+s.choices[0].cost,{fontSize:'16px',color:old?'#abdf9a':'#f4d37e',whiteSpace:'nowrap'});
+    if(enabled)row.onclick=()=>{closeDialog();showDialog(s);};
+   }
   }
+  d.addEventListener('cancel',e=>{e.preventDefault();closeDialog();});d.addEventListener('close',()=>{if(modal===d)modal=undefined;d.remove();});
+  document.body.appendChild(d);try{d.showModal();}catch{d.setAttribute('open','');}
  }
  function showDialog(s){
   if(!active||disposed||modal||!atlas||!s)return;
@@ -267,10 +378,11 @@ export function createIslandDevelopment({markDirty=()=>{},store,loadArt=loadImag
  }
  function click(x,y){
   if(failed&&!loading){ensureArt();return;}
-  if(!terrain||!atlas)return;
-  const s=nextSite(state);
-  if(s&&inside(nextButton,x,y)){showDialog(s);return;}
+  if(!terrain||!atlas||!actorArt)return;
+  if(inside(taskButton,x,y)){showTaskList();return;}
   const target=viewTargets.find(t=>inside(t.box,x,y));if(target){showDialog(target.site);return;}
+  const actor=[...actorTargets].reverse().find(t=>inside(t.box,x,y));
+  if(actor){if(!reducedMotion()&&motionArt[actor.id]){reactionId=actor.id;reactionUntil=clock()+1700;repaint();}return;}
   const built=[...upgradeTargets].reverse().find(t=>inside(t.box,x,y));if(built)showDialog(built.site);
  }
  function pointer(phase,id,x,y){
@@ -303,12 +415,24 @@ export function createIslandDevelopment({markDirty=()=>{},store,loadArt=loadImag
  }
  function tick(){
   if(!active||disposed)return false;
-  const current=globalThis.performance?.now?.()??Date.now();
+  const current=clock();
   let changed=false;if(current-lastRefresh>400){lastRefresh=current;changed=refresh();}
+  // Cap island texture uploads to 20 fps; animation is suspended behind
+  // dialogs, in background tabs, with Reduce Motion, and outside this view.
+  const dt=Math.min(100,Math.max(0,current-lastMotion));lastMotion=current;
+  if(!modal&&!globalThis.document?.hidden&&!reducedMotion()&&motionArt.makar&&motionArt.buddy){
+   if(current>=reactionUntil){walkTime+=dt;reactionId='';}
+   if(current-lastMotionPaint>=50){
+    lastMotionPaint=current;
+    const actorKey=ISLAND_ACTORS.map(a=>{const p=actorPose(a,walkTime);return [Math.round(p.x*2),Math.round(p.y*2),p.frame,p.flip];}).flat().join(':')+(reactionId?':'+reactionId+':'+Math.floor((reactionUntil-current)/50):'');
+    if(actorKey!==lastActorKey){lastActorKey=actorKey;changed=true;}
+   }
+  }
   if(animation){const now=globalThis.performance?.now?.()??Date.now();if(now-animation.start>590)animation=undefined;return true;}
   return changed;
  }
  function paintWhenActive(c,layout,showHud){if(active)paint(c,layout,showHud);}
- function destroy(){disposed=true;leave();terrain=atlas=undefined;}
+ function destroy(){disposed=true;leave();terrain=atlas=actorArt=undefined;motionArt={};}
  return {enter,leave,paint:paintWhenActive,pointer,wheel,tick,destroy};
 }
+

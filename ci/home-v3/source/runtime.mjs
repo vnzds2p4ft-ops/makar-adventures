@@ -3,7 +3,7 @@
 import {HOME_VISUAL_TOTAL,homePuzzleGeometry,homeVisualOpen,homeVisualPiecePath,homeLockedSeams,captureHomePiece} from './home-puzzle.mjs?v=8';
 import {WORLDS,TABS,LABELS,worldFile,coverRect,layout,toggleParts,DOCK_STOPS,SWITCH_OPACITY,FOREGROUND_SCALE} from './layout.mjs?v=8';
 import {readAppearance,cleanAppearance,appearanceUrl} from './appearance.mjs';
-import {createIslandDevelopment} from './island-development.mjs?v=1';
+import {createIslandDevelopment} from './island-development.mjs?v=2';
 const REF_W=941,REF_H=1672;
 const fixed=['actions/sapphire-tasks','actions/sapphire-events','actions/sapphire-level','buttons/play-base','icons/coin','icons/heart','icons/settings','icons/puzzle','icons/island','icons/map','icons/ranking','icons/home','icons/team','icons/shop'];
 const imageUrl=name=>new URL('assets/'+name+'.webp'+(name==='scenes/atlantis-foreground'?'?v=13':name.startsWith('actions/sapphire-')?'?v=7':''),import.meta.url).href;
@@ -611,7 +611,8 @@ export async function createAdventureCraftedHome(canvas,world){
   }
   if(state.showDock!==false){
    paintTop(ctx,assets,l,state,profile,view);
-   const surface='sapphire';paintAction(ctx,assets,l,state,'tasks',surface);paintAction(ctx,assets,l,state,'events',surface);paintPlay(ctx,assets,l,state,surface);paintDock(ctx,assets,l,state,externalDock);
+   if(view!=='island'){const surface='sapphire';paintAction(ctx,assets,l,state,'tasks',surface);paintAction(ctx,assets,l,state,'events',surface);paintPlay(ctx,assets,l,state,surface);}
+   paintDock(ctx,assets,l,state,externalDock);
   }
   last=key;dirty=false;return true;
  }
@@ -646,6 +647,7 @@ export async function createAdventureCraftedHome(canvas,world){
   destroy(){if(disposed)return;disposed=true;island.destroy();releaseDock?.();canvas.removeEventListener('contextlost',markLost);profile={};releaseRockBand(assets['foreground/'+name]);releasePuzzleGhost(assets['backgrounds/'+name]);releasePuzzleGhost(assets['scenes/'+world+'-landscape']);for(const art of graded){art.width=1;art.height=1;}graded.length=0;for(const key of Object.keys(assets))delete assets[key];canvas.width=1;canvas.height=1;}
  };
 }
+
 
 
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {ISLAND_KEY,CAMPAIGN_KEY,LEGACY_CAMPAIGN_KEY,SITES,SPRITES,cleanIsland,earnedStars,readIsland,spentStars,starBalance,nextSite,zoneUnlocked,zoneComplete,quoteBuild,purchaseBuild,makeCamera,mapPoint,worldPoint,moveCamera,zoomCamera,WORLD_W,WORLD_H} from '../public/adventure-crafted/home-v3/island-development.mjs';
+import {ISLAND_KEY,CAMPAIGN_KEY,LEGACY_CAMPAIGN_KEY,SITES,SPRITES,cleanIsland,earnedStars,readIsland,spentStars,starBalance,nextSite,zoneUnlocked,zoneComplete,quoteBuild,purchaseBuild,makeCamera,mapPoint,worldPoint,moveCamera,zoomCamera,WORLD_W,WORLD_H,ISLAND_ACTORS,ACTOR_ROUTES,MOTION_FRAMES,ACTOR_CYCLE_MS,actorPose,START_CAMERA} from '../public/adventure-crafted/home-v3/island-development.mjs';
 const data=new Map(),store={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
 data.set(LEGACY_CAMPAIGN_KEY,JSON.stringify([1,1,2,'3',-4,201]));assert.equal(earnedStars(store),2);
 data.set(CAMPAIGN_KEY,JSON.stringify([1,1,2]));assert.equal(earnedStars(store),2);
@@ -26,7 +26,22 @@ const saved=store.getItem(ISLAND_KEY),badStore={getItem:store.getItem,setItem(){
 data.set(CAMPAIGN_KEY,JSON.stringify(Array.from({length:24},(_,i)=>i+1)));
 assert.equal(purchaseBuild('house','deluxe',badStore).reason,'storage');assert.equal(store.getItem(ISLAND_KEY),saved);
 assert.deepEqual(cleanIsland({version:1,built:{fountain:{selected:'standard',highest:'deluxe'}}}).built,{});
-for(const s of SITES)for(const c of s.choices){assert(SPRITES[c.sprite]);assert(Number.isInteger(c.cost));}
+for(const s of SITES)for(const c of s.choices){assert(SPRITES[c.sprite]);assert(Number.isInteger(c.cost));assert(s.x>=0&&s.x<=WORLD_W&&s.y>=0&&s.y<=WORLD_H);}
+assert.equal(ISLAND_KEY,'makar.island.development.v1');
+assert(WORLD_H>1024&&START_CAMERA.zoom>1);
+for(const a of ISLAND_ACTORS){
+ assert.equal(MOTION_FRAMES[a.id].length,8);
+ for(const [x,y,w,h,k] of MOTION_FRAMES[a.id])assert(x>=0&&y>=0&&x+w<=887&&y+h<=444&&k>0);
+ assert.deepEqual(ACTOR_ROUTES[a.id][0],[a.x,a.y]);
+ assert.deepEqual(ACTOR_ROUTES[a.id][0],ACTOR_ROUTES[a.id].at(-1));
+ let walking=false,emoting=false;
+ for(let t=0;t<ACTOR_CYCLE_MS;t+=50){
+  const p=actorPose(a,t);assert(p.x>=430&&p.x<=640&&p.y>=1170&&p.y<=1250);
+  assert(p.frame>=0&&p.frame<8);walking||=p.moving;emoting||=p.frame>=5;
+ }
+ assert(walking&&emoting);
+ const still=actorPose(a,8000,false);assert.equal(still.x,a.x);assert.equal(still.y,a.y);assert.equal(still.moving,false);
+}
 for(const [w,h] of [[390,844],[320,568],[844,390],[1024,1366]]){
  let c=makeCamera(w,h);assert(c.scale>0);
  for(const [dx,dy] of [[1e6,1e6],[-1e6,-1e6],[50,-80]]){
@@ -42,7 +57,12 @@ const base='public/adventure-crafted/home-v3/',runtime=fs.readFileSync(base+'run
 assert(runtime.includes('island.enter()')&&runtime.includes('island.leave()')&&runtime.includes('island.destroy()'));
 assert(runtime.includes('island.paint(ctx,l,state.showDock!==false)')&&!runtime.includes('function paintIsland(c,a,l,state)'));
 assert(home.includes('globalpointermove')&&home.includes('isIslandActive?.()')&&home.includes('this.hits.addChild(islandGesture)'));
-for(const f of ['island-terrain-v1.webp','island-buildings-v1.webp']){
+assert(runtime.includes("if(view!=='island'){const surface='sapphire';paintAction"));
+assert(home.includes('this.islandHomeControls.push(')&&home.includes("node.eventMode = island ? 'none' : 'static'")&&home.includes('this.syncIslandInputMode()'));
+const island=fs.readFileSync(base+'island-development.mjs','utf8');
+assert(island.includes('function showTaskList()')&&island.includes('inside(taskButton,x,y)')&&!island.includes('nextButton'));
+for(const f of ['island-terrain-v2.webp','island-buildings-v1.webp','island-actors-v2.webp','island-makar-walk-v2.webp','island-buddy-walk-v2.webp']){
  const b=fs.readFileSync(base+'assets/island/'+f);assert.equal(b.toString('ascii',0,4),'RIFF');assert.equal(b.toString('ascii',8,12),'WEBP');
 }
-console.log('Island V1 PASS: unique real victories, no replay farming, sequential construction, exact spending, reload, upgrade difference, no re-charge for owned options, storage failure, next zone gate, camera bounds and lazy runtime lifecycle.');
+console.log('Island V2 PASS: expanded terrain, task queue, safe actor routes and emotion frames, puzzle-only home controls; unique real victories, no replay farming, sequential construction, exact spending, reload, upgrade difference, no re-charge for owned options, storage failure, next zone gate, camera bounds and lazy runtime lifecycle.');
+
