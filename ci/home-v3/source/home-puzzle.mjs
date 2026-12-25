@@ -39,7 +39,7 @@ export function homeLockedSeams(c,chapter,open){
  }
  return count;
 }
-export function captureHomePiece(bg,mapping,id,chapter,makeCanvas){
+export function captureHomePiece(bg,mapping,id,chapter,makeCanvas,protect){
  const {rows,ch,top,depth,columns}=homePuzzleGeometry(chapter);
  if(!bg||!Number.isInteger(id)||id<0||id>=5*rows)return;
  const col=id%5,r=Math.floor(id/5),pad=Math.ceil(depth*.195)+3;
@@ -47,5 +47,6 @@ export function captureHomePiece(bg,mapping,id,chapter,makeCanvas){
  const width=Math.ceil(columns[col+1]+pad)-x,height=Math.ceil(top+(r+1)*ch+pad)-y;
  const canvas=makeCanvas(width,height),c=canvas.getContext('2d');
  c.save();c.translate(-x,-y);c.beginPath();homePiecePath(c,id,chapter);c.clip();
- c.drawImage(bg,...mapping);c.restore();return {canvas,x,y,width,height};
+ if(protect)protect(c);c.drawImage(bg,...mapping);c.restore();return {canvas,x,y,width,height};
 }
+

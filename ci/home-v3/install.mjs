@@ -39,6 +39,19 @@ for(const f of actionManifest){
  if(data.length!==f.bytes||digest(data)!==f.sha256||data.toString('ascii',0,4)!=='RIFF'||data.toString('ascii',8,12)!=='WEBP')throw Error('Stone action integrity: '+f.name);
  fs.writeFileSync(path.join(actionOut,f.name+'.webp'),data);
 }
+// Six independent landscapes and alpha foregrounds, plus shared controls, are
+// assembled from checked WebP chunks; no text or HUD is baked into the art.
+const sapphireDir=path.join(here,'source/new-art');
+const sapphireManifest=JSON.parse(fs.readFileSync(path.join(sapphireDir,'manifest.json'),'utf8'));
+const sapphireExpected=new Set([...['atlantis','jungle','safari','dinosaurs','egypt','ice'].flatMap(w=>['landscape','foreground'].map(l=>'scenes/'+w+'-'+l+'.webp')),'actions/sapphire-tasks.webp','actions/sapphire-events.webp','actions/sapphire-level.webp']);
+for(const f of sapphireManifest){
+ const rel=f.folder+'/'+f.name;
+ if(!sapphireExpected.delete(rel)||!f.parts.length||f.parts.some(p=>!p.startsWith(f.name+'.part-')||!/^[-a-z.0-9]+\.bin$/.test(p)))throw Error('Invalid sapphire art name '+rel);
+ const bytes=Buffer.concat(f.parts.map(p=>fs.readFileSync(path.join(sapphireDir,p))));
+ if(bytes.length!==f.bytes||digest(bytes)!==f.sha256||bytes.toString('ascii',0,4)!=='RIFF'||bytes.toString('ascii',8,12)!=='WEBP')throw Error('Sapphire art integrity '+rel);
+ const target=path.join(out,'assets',rel);fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,bytes);
+}
+if(sapphireExpected.size)throw Error('Missing sapphire art');
 // V3.4: fix transient standalone WebKit width/height drift before the Pixi
 // host allocates its canvas. Keep the existing event-driven resize watcher.
 const viewportFile=path.join(root,'src/utils/AtlantisViewport.mjs');
@@ -139,3 +152,4 @@ console.log('Home V3: verified artwork, live wallet, six chapter skins, appearan
 
 // Main Categories V4: matching sapphire surfaces and read-only chapter gallery.
 await import('./categories-v4-install.mjs');
+

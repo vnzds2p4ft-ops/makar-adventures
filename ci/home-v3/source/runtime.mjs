@@ -5,7 +5,7 @@ import {homePuzzleGeometry,homePiecePath,homeLockedSeams,captureHomePiece} from 
 import {WORLDS,TABS,LABELS,worldFile,coverRect,layout,toggleParts,DOCK_STOPS,SWITCH_OPACITY,FOREGROUND_SCALE} from './layout.mjs';
 import {readAppearance,cleanAppearance,appearanceUrl} from './appearance.mjs';
 const REF_W=941,REF_H=1672;
-const fixed=['actions/stone-tasks','actions/stone-events','actions/stone-level','buttons/play-base','icons/coin','icons/heart','icons/settings','icons/puzzle','icons/island','icons/map','icons/ranking','icons/home','icons/team','icons/shop'];
+const fixed=['actions/sapphire-tasks','actions/sapphire-events','actions/sapphire-level','buttons/play-base','icons/coin','icons/heart','icons/settings','icons/puzzle','icons/island','icons/map','icons/ranking','icons/home','icons/team','icons/shop'];
 const imageUrl=name=>new URL('assets/'+name+'.webp',import.meta.url).href;
 const image=url=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('V3 missing asset: '+url));im.src=url;});
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -236,14 +236,12 @@ function press(c,state,name,b,fn){
 }
 // Exact cover mapping for the live landscape and its earned-piece flights.
 function landscapeMapping(bg,l){
- const [x,y,w,h]=coverRect(bg.width,bg.height,l.w,l.h),sx=l.w/REF_W,sy=l.h/REF_H;
+ const [x,y,w,h]=l.composedScene?[0,0,l.w,l.h]:coverRect(bg.width,bg.height,l.w,l.h),sx=l.w/REF_W,sy=l.h/REF_H;
  return [x/sx,y/sy,w/sx,h/sy];
 }
-// Classic Home puzzle: a quiet translucent veil over the real picture,
-// with a single thin shadow line. Unlocked fragments are completely clear.
-// No per-world sand texture, colour readback or second outline.
-export const HOME_PUZZLE_VEIL='rgba(200,211,213,.26)';
-export const HOME_PUZZLE_SEAM='rgba(29,61,74,.26)';
+// Only the landscape participates in the puzzle; the independent foreground is painted afterwards.
+export const HOME_PUZZLE_VEIL='#cfc5ad';
+export const HOME_PUZZLE_SEAM='rgba(50,75,79,.44)';
 export function paintHomePuzzle(c,l,state){
  const chapter=state.chapter,total=scenePieceCount(chapter);
  const open=new Set((state.regions||[]).filter(id=>Number.isInteger(id)&&id>=0&&id<total));
@@ -251,20 +249,36 @@ export function paintHomePuzzle(c,l,state){
  c.save();c.scale(l.w/REF_W,l.h/REF_H);
  c.beginPath();for(let i=0;i<total;i++)if(!open.has(i))homePiecePath(c,i,chapter);
  c.fillStyle=HOME_PUZZLE_VEIL;c.fill();
+ // A subtle sand-grain and edge shade make the blank pieces physical rather
+ // than flat gray blocks. Draw texture only within the missing shapes.
+ if(c.createPattern&&c.rect&&typeof document!=='undefined'){
+  c.save();c.clip();const texture=matteGrain(c);
+  if(texture){c.fillStyle=texture;c.globalAlpha=.40;c.fillRect(0,0,REF_W,REF_H);}
+  c.restore();
+  c.save();c.lineWidth=2.1;c.strokeStyle='rgba(94,86,67,.28)';c.stroke();c.restore();
+ }
  c.beginPath();homeLockedSeams(c,chapter,open);c.lineCap='round';c.lineJoin='round';
  c.lineWidth=2;c.strokeStyle=HOME_PUZZLE_SEAM;c.stroke();c.restore();
 }
 // A shared satin-blue material, matching the unchanged bottom dock. The
 // top controls now use a single slender rim, not the old raised plastic frame.
+let grainTile;
+function matteGrain(c){
+ if(!c.createPattern||typeof document==='undefined')return null;
+ if(!grainTile){grainTile=Object.assign(document.createElement('canvas'),{width:80,height:80});const t=grainTile.getContext('2d'),d=t.createImageData(80,80);let seed=41;for(let i=0;i<d.data.length;i+=4){seed=(seed*1664525+1013904223)>>>0;const v=seed>>>24;d.data[i]=d.data[i+1]=d.data[i+2]=v<128?18:230;d.data[i+3]=Math.round(Math.abs(v-128)*.28);}t.putImageData(d,0,0);}
+ return c.createPattern(grainTile,'repeat');
+}
 function matteShell(c,b,radius,{bright=false,shadow=true,outline=true}={}){
  const [x,y,w,h]=b,dpr=Math.max(.5,Math.abs(c.getTransform?.().a||1));
  c.save();round(c,b,radius);
  if(shadow){c.shadowColor='rgba(12,33,53,.42)';c.shadowBlur=4*dpr;c.shadowOffsetY=2*dpr;}
- const g=c.createLinearGradient(0,y,0,y+h);
- if(bright){g.addColorStop(0,'#527da2');g.addColorStop(.40,'#3b6388');g.addColorStop(1,'#2b4b6c');}
- else{g.addColorStop(0,'#345a82');g.addColorStop(.55,'#284b71');g.addColorStop(1,'#203d60');}
+ const g=c.createLinearGradient(x,y,x+w*.14,y+h);
+ if(bright){g.addColorStop(0,'#6194b1');g.addColorStop(.40,'#4380a0');g.addColorStop(1,'#2d5c79');}
+ else{g.addColorStop(0,'#4f88a7');g.addColorStop(.46,'#377a9a');g.addColorStop(1,'#24506d');}
  c.fillStyle=g;c.fill();c.shadowColor='transparent';c.shadowBlur=0;c.shadowOffsetY=0;
- if(outline){c.strokeStyle='#1b3857';c.lineWidth=1.7;c.stroke();round(c,[x+.8,y+.8,w-1.6,h-1.6],Math.max(1,radius-.8));c.strokeStyle='rgba(158,189,214,.76)';c.lineWidth=.8;c.stroke();}
+ // Wide soft bevel with restrained highlight on the light-facing edge.
+ if(outline){c.strokeStyle='#214863';c.lineWidth=1.4;c.stroke();round(c,[x+1,y+1,w-2,h-2],Math.max(1,radius-1));const edge=c.createLinearGradient(x,y,x+w*.16,y+h);edge.addColorStop(0,'rgba(199,225,231,.70)');edge.addColorStop(.45,'rgba(119,167,190,.28)');edge.addColorStop(1,'rgba(18,53,76,.45)');c.strokeStyle=edge;c.lineWidth=1.25;c.stroke();}
+ c.save();round(c,[x+2,y+2,w-4,h-4],Math.max(1,radius-2));c.clip();const texture=matteGrain(c);if(texture){c.globalAlpha=.16;c.fillStyle=texture;c.fillRect(x,y,w,h);}c.restore();
  c.restore();
 }
 function paintTop(c,a,l,state,profile,view){
@@ -300,27 +314,51 @@ function paintTop(c,a,l,state,profile,view){
  }
  shadowedIcon(c,a['icons/puzzle'],parts.icons[0],true);shadowedIcon(c,a['icons/island'],parts.icons[1],true);
 }
-// The three original, reusable sandstone props use their own transparent
+// The three original, reusable sapphire props use their own transparent
 // silhouettes, not a second square button or a text label. Align each actual
 // sprite to the ledge while retaining the established independent hit target.
 function ledgeFit(img,b,depth=1){
  const [x,y,w,h]=b,scale=Math.min(w/img.width,h/(img.height*depth)),iw=img.width*scale,ih=img.height*scale*depth;
  return [x+(w-iw)/2,y+h-ih,iw,ih];
 }
-// Tighter, warm ambient occlusion at the base and a small directional cast
-// shadow. Avoid a large desaturated halo over the sunlit flat ledge.
+// All the props share the scene sun at the upper-left rear. Project their
+// actual alpha silhouettes diagonally down/right onto the ground plane,
+// then add a tight ambient-occlusion shape at the physical foot. Cache the
+// tinted source, not a rendered shadow with stale viewport coordinates.
+const stoneShadowMasks=new WeakMap();
+function stoneShadowMask(img,rgb){
+ if(typeof document==='undefined')return null;
+ let byTone=stoneShadowMasks.get(img);
+ if(!byTone){byTone=new Map();stoneShadowMasks.set(img,byTone);}
+ if(byTone.has(rgb))return byTone.get(rgb);
+ const k=Math.min(1,192/Math.max(img.width,img.height));
+ const mask=Object.assign(document.createElement('canvas'),{width:Math.max(1,Math.round(img.width*k)),height:Math.max(1,Math.round(img.height*k))});
+ const c=mask.getContext('2d');c.drawImage(img,0,0,mask.width,mask.height);
+ c.globalCompositeOperation='source-in';c.fillStyle='rgb('+rgb+')';c.fillRect(0,0,mask.width,mask.height);
+ byTone.set(rgb,mask);return mask;
+}
+export const STONE_CAST_DIRECTION=Object.freeze({right:.48,forward:.18});
 function groundedStone(c,img,b,surface){
  const [x,y,w,h]=b,dpr=Math.max(.5,Math.abs(c.getTransform?.().a||1));
- const rgb=surface==='ice'?'20,54,85':'70,32,10';
+ const rgb=surface==='sapphire'||surface==='ice'?'24,47,63':'70,32,10';
  const ellipse=(cx,cy,rx,ry,opacity)=>{
   c.save();c.translate(x+w*cx,y+h*cy);c.scale(w*rx,h*ry);
   const g=c.createRadialGradient(0,0,0,0,0,1);
   g.addColorStop(0,'rgba('+rgb+','+opacity+')');g.addColorStop(.48,'rgba('+rgb+','+(opacity*.76)+')');g.addColorStop(1,'rgba('+rgb+',0)');
   c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore();
  };
- ellipse(.55,1.008,.55,.155,.40);
+ const mask=stoneShadowMask(img,rgb);
+ if(mask){
+  // Top of an upright prop casts farthest from its foot. Inverse vertical
+  // projection keeps its base fixed on the rock, extending the rest forward.
+  const dx=h*STONE_CAST_DIRECTION.right,dy=h*STONE_CAST_DIRECTION.forward;
+  c.save();c.globalAlpha=.24;c.shadowColor='rgba('+rgb+',.40)';c.shadowBlur=h*.09*dpr;
+  c.transform(w/mask.width,0,-dx/mask.height,-dy/mask.height,x+dx,y+h+dy);
+  c.drawImage(mask,0,0);c.restore();
+ }
+ ellipse(.69,1.048,.59,.16,.32);
  ellipse(.51,.985,.46,.085,.73);
- c.save();c.shadowColor='rgba('+rgb+',.46)';c.shadowBlur=h*.046*dpr;c.shadowOffsetX=h*.024*dpr;c.shadowOffsetY=h*.043*dpr;
+ c.save();c.shadowColor='rgba('+rgb+',.36)';c.shadowBlur=h*.035*dpr;c.shadowOffsetX=h*.028*dpr;c.shadowOffsetY=h*.026*dpr;
  draw(c,img,b);c.restore();
 }
 // Level numbers are separately rendered, warm ivory raised lettering. The
@@ -335,27 +373,27 @@ function levelInk(c,value,x,y,size,maxWidth){
  y+=(asc-desc)/2;
  const dpr=Math.max(.5,Math.abs(c.getTransform?.().a||1));
  {
-  // Raised lapis-coloured numerals on the pale sandstone. A soft ivory
+  // Raised ivory numerals on the matte sapphire. A soft ivory
   // lip and a short warm contact shadow preserve contrast at phone size.
-  c.shadowColor='rgba(78,48,20,.44)';c.shadowBlur=size*.043*dpr;c.shadowOffsetY=size*.045*dpr;
-  c.strokeStyle='#9d794b';c.lineWidth=size*.062;c.strokeText(text,x,y+size*.042,maxWidth);
-  c.fillStyle='#9e7646';c.fillText(text,x,y+size*.042,maxWidth);
+  c.shadowColor='rgba(16,35,51,.60)';c.shadowBlur=size*.043*dpr;c.shadowOffsetY=size*.045*dpr;
+  c.strokeStyle='#4b554f';c.lineWidth=size*.062;c.strokeText(text,x,y+size*.042,maxWidth);
+  c.fillStyle='#73828a';c.fillText(text,x,y+size*.042,maxWidth);
   c.shadowColor='transparent';c.shadowBlur=0;c.shadowOffsetY=0;
-  c.strokeStyle='#f4d8ad';c.lineWidth=size*.04;c.strokeText(text,x,y,maxWidth);
-  const face=c.createLinearGradient(0,y-asc,0,y+desc);face.addColorStop(0,'#466f94');face.addColorStop(.45,'#2b4f73');face.addColorStop(1,'#1a3857');
+  c.strokeStyle='#fff0d1';c.lineWidth=size*.04;c.strokeText(text,x,y,maxWidth);
+  const face=c.createLinearGradient(0,y-asc,0,y+desc);face.addColorStop(0,'#fff3d9');face.addColorStop(.45,'#f7e4bf');face.addColorStop(1,'#d9bc8e');
   c.fillStyle=face;c.fillText(text,x,y,maxWidth);c.restore();
  }
 }
 function paintAction(c,a,l,state,name,surface){
- const hit=l[name],art=a['actions/stone-'+name],b=ledgeFit(art,hit);
+ const hit=l[name],art=a['actions/sapphire-'+name],b=ledgeFit(art,hit);
  press(c,state,name,hit,()=>groundedStone(c,art,b,surface));
 }
 function paintPlay(c,a,l,state,surface){
- const hit=l.play,art=a['actions/stone-level'],b=ledgeFit(art,hit,1.105);
+ const hit=l.play,art=a['actions/sapphire-level'],b=ledgeFit(art,hit);
  press(c,state,'play',hit,()=>{
   groundedStone(c,art,b,surface);
-  const x=b[0]+b[2]/2,y=b[1]+b[3]*.477;
-  levelInk(c,state.level,x,y,l.u*.113*FOREGROUND_SCALE,b[2]*.70);
+  const x=b[0]+b[2]*.413,y=b[1]+b[3]*.50;
+  levelInk(c,state.level,x,y,l.u*.083,b[2]*.61);
  });
 }
 function paintDock(c,a,l,state,externalDock=false){
@@ -368,8 +406,8 @@ function paintDock(c,a,l,state,externalDock=false){
  c.fillStyle=gradient;c.fillRect(...l.bar);
  for(let i=1;i<5;i++){
   const x=l.x+l.u*i/5,top=l.barY+barH*.12,height=barH*.77;
-  c.fillStyle='#213c5c';c.fillRect(x-l.u*.0015,top,l.u*.002,height);
-  c.fillStyle='#5e80a0';c.fillRect(x+l.u*.0005,top,l.u*.002,height);
+  c.fillStyle='#244e6b';c.fillRect(x-l.u*.0015,top,l.u*.002,height);
+  c.fillStyle='#83abc0';c.fillRect(x+l.u*.0005,top,l.u*.002,height);
  }
  for(let n=0;n<5;n++){if(n===2)continue;const name=TABS[n],b=[l.x+n*l.u*.2,l.barY,l.u*.2,barH];shadowedIcon(c,a['icons/'+(name==='rating'?'ranking':name)],inset(b,.15,.1,.7,.79));}
  {
@@ -377,8 +415,8 @@ function paintDock(c,a,l,state,externalDock=false){
   // A separate, softly bevelled active tab with a matte finish. Its lower
   // edge is flush with the full-width panel; no luminous plastic border.
   c.save();c.shadowColor='rgba(14,22,33,.57)';c.shadowBlur=5*dpr;c.shadowOffsetY=2*dpr;
-  round(c,[x+1,y+1,w-2,h-2],w*.20);const edge=c.createLinearGradient(0,y,0,y+h);edge.addColorStop(0,'#87a9c3');edge.addColorStop(.23,'#527899');edge.addColorStop(1,'#1b3857');c.fillStyle=edge;c.fill();c.shadowColor='transparent';
-  round(c,[x+3,y+3,w-6,h-6],w*.18);const lens=c.createLinearGradient(0,y,0,y+h);lens.addColorStop(0,'#527da2');lens.addColorStop(.35,'#3b6388');lens.addColorStop(1,'#2b4b6c');c.fillStyle=lens;c.fill();
+  round(c,[x+1,y+1,w-2,h-2],w*.20);const edge=c.createLinearGradient(0,y,0,y+h);edge.addColorStop(0,'#a0bfce');edge.addColorStop(.23,'#6c9db5');edge.addColorStop(1,'#1b3857');c.fillStyle=edge;c.fill();c.shadowColor='transparent';
+  round(c,[x+3,y+3,w-6,h-6],w*.18);const lens=c.createLinearGradient(0,y,0,y+h);lens.addColorStop(0,'#6194b1');lens.addColorStop(.35,'#4380a0');lens.addColorStop(1,'#2d5c79');c.fillStyle=lens;c.fill();
   c.strokeStyle='rgba(189,214,234,.30)';c.lineWidth=.85;c.stroke();c.restore();
  }
  shadowedIcon(c,a['icons/home'],inset(l.lens,.125,.06,.75,.62),true);
@@ -396,11 +434,11 @@ export async function createAdventureCraftedHome(canvas,world){
  if(!WORLDS.includes(world))throw Error('Unknown V3 world');
  const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw Error('V3 Canvas unavailable');
  const name=worldFile(world);
- const list=[...fixed,'backgrounds/'+name,'foreground/'+name];
+ const list=[...fixed,'backgrounds/'+name,'foreground/'+name,'scenes/'+world+'-landscape','scenes/'+world+'-foreground'];
  const assets=Object.fromEntries(await Promise.all(list.map(async key=>[key,await image(imageUrl(key))])));
  const graded=[];
  for(const key of list){
-  const kind=key.startsWith('backgrounds/')?'landscape':key.startsWith('foreground/')?'foreground':key.startsWith('actions/')?'stone':/^(panels|buttons)\//.test(key)?'chrome':null;
+  const kind=key.startsWith('backgrounds/')?'landscape':key.startsWith('foreground/')?'foreground':key.startsWith('actions/')?null:/^(panels|buttons)\//.test(key)?'chrome':null;
   if(!kind)continue;
   const art=gradeArt(assets[key],kind,key);if(art!==assets[key]){assets[key]=art;graded.push(art);}
  }
@@ -432,23 +470,24 @@ export async function createAdventureCraftedHome(canvas,world){
   const key=JSON.stringify([state,view,wanted]);
   if(!dirty&&!force&&last===key)return false;
   ctx.setTransform(viewport.sx,0,0,viewport.sy,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.clearRect(0,0,l.w,l.h);
-  const bg=assets['backgrounds/'+name];draw(ctx,bg,coverRect(bg.width,bg.height,l.w,l.h));
+  const composed=l.composedScene;const bg=composed?assets['scenes/'+world+'-landscape']:assets['backgrounds/'+name];draw(ctx,bg,composed?[0,0,l.w,l.h]:coverRect(bg.width,bg.height,l.w,l.h));
   if(view==='puzzle'){
    const count=scenePieceCount(state.chapter),open=new Set((state.regions||[]).filter(id=>Number.isInteger(id)&&id>=0&&id<count));
    if(open.size<count)paintHomePuzzle(ctx,l,state);
-   // Keep hero and rock textures above the translucent puzzle in every state.
-   paintHomeForeground(ctx,assets['foreground/'+name],l);
   }
+  // Same complete foreground for every puzzle state, outside the puzzle layer.
+  if(composed)draw(ctx,assets['scenes/'+world+'-foreground'],[0,0,l.w,l.h]);
+  else paintHomeForeground(ctx,assets['foreground/'+name],l);
   if(state.showDock!==false){
    paintTop(ctx,assets,l,state,profile,view);
    if(view==='island')paintIsland(ctx,assets,l,state);
-   const surface=world==='ice'?'ice':'rock';paintAction(ctx,assets,l,state,'tasks',surface);paintAction(ctx,assets,l,state,'events',surface);paintPlay(ctx,assets,l,state,surface);paintDock(ctx,assets,l,state,externalDock);
+   const surface=composed?'sapphire':world==='ice'?'ice':'rock';paintAction(ctx,assets,l,state,'tasks',surface);paintAction(ctx,assets,l,state,'events',surface);paintPlay(ctx,assets,l,state,surface);paintDock(ctx,assets,l,state,externalDock);
   }
   last=key;dirty=false;return true;
  }
  return {
   resize(w,h,safe,dpr=1){
-   const next=layout(w,h,safe),q=Math.min(Math.max(1,dpr||1),3,Math.sqrt(3200000/(w*h)));
+   const next=layout(w,h,safe,world),q=Math.min(Math.max(1,dpr||1),3,Math.sqrt(3200000/(w*h)));
    const cw=Math.max(1,Math.round(w*q)),ch=Math.max(1,Math.round(h*q)),key=JSON.stringify([w,h,safe,cw,ch]);
    if(viewport?.key===key)return false;
    canvas.width=cw;canvas.height=ch;l=next;viewport={sx:cw/w,sy:ch/h,key};return redraw(true);
@@ -460,7 +499,7 @@ export async function createAdventureCraftedHome(canvas,world){
   capturePuzzlePiece(id){
    if(!l||!state)return;
    if(view!=='puzzle'){view='puzzle';dirty=true;}
-   const bg=assets['backgrounds/'+name],mapping=landscapeMapping(bg,l),sx=l.w/REF_W,sy=l.h/REF_H;
+   const bg=l.composedScene?assets['scenes/'+world+'-landscape']:assets['backgrounds/'+name],mapping=landscapeMapping(bg,l),sx=l.w/REF_W,sy=l.h/REF_H;
    // Each reward flight gets an independent real colour piece clipped from
    // the same original picture; the translucent veil is never captured.
    const art=captureHomePiece(bg,mapping,id,state.chapter,(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h}));
@@ -474,5 +513,6 @@ export async function createAdventureCraftedHome(canvas,world){
   destroy(){if(disposed)return;disposed=true;releaseDock?.();canvas.removeEventListener('contextlost',markLost);profile={};releaseRockBand(assets['foreground/'+name]);for(const art of graded){art.width=1;art.height=1;}graded.length=0;for(const key of Object.keys(assets))delete assets[key];canvas.width=1;canvas.height=1;}
  };
 }
+
 
 

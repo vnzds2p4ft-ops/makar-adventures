@@ -1,0 +1,168 @@
+[
+  {
+    "name": "atlantis-foreground.webp",
+    "folder": "scenes",
+    "bytes": 294698,
+    "sha256": "78c885c268f4f731c3a45069617479868d963bf73f9a012936140186d812c53d",
+    "parts": [
+      "atlantis-foreground.webp.part-00.bin",
+      "atlantis-foreground.webp.part-01.bin",
+      "atlantis-foreground.webp.part-02.bin"
+    ]
+  },
+  {
+    "name": "atlantis-landscape.webp",
+    "folder": "scenes",
+    "bytes": 344778,
+    "sha256": "fe53c8b731bec9464506ce25a030f0906cbd02506acc0bb338e401d6d3305b12",
+    "parts": [
+      "atlantis-landscape.webp.part-00.bin",
+      "atlantis-landscape.webp.part-01.bin",
+      "atlantis-landscape.webp.part-02.bin",
+      "atlantis-landscape.webp.part-03.bin"
+    ]
+  },
+  {
+    "name": "dinosaurs-foreground.webp",
+    "folder": "scenes",
+    "bytes": 300604,
+    "sha256": "d83faecae27a3e92eb022d4a2df5f751173d3b009e1bac0248aeddd2d8efa396",
+    "parts": [
+      "dinosaurs-foreground.webp.part-00.bin",
+      "dinosaurs-foreground.webp.part-01.bin",
+      "dinosaurs-foreground.webp.part-02.bin"
+    ]
+  },
+  {
+    "name": "dinosaurs-landscape.webp",
+    "folder": "scenes",
+    "bytes": 395484,
+    "sha256": "9d2dd6dc2b66ee6303700a60eecd42d917d998bb19b53540a90ddcaa093e6e0d",
+    "parts": [
+      "dinosaurs-landscape.webp.part-00.bin",
+      "dinosaurs-landscape.webp.part-01.bin",
+      "dinosaurs-landscape.webp.part-02.bin",
+      "dinosaurs-landscape.webp.part-03.bin"
+    ]
+  },
+  {
+    "name": "egypt-foreground.webp",
+    "folder": "scenes",
+    "bytes": 299132,
+    "sha256": "6084e2263e15e092d799e66e29c8ef5d6acadcf7844935aa3dc9528921310b78",
+    "parts": [
+      "egypt-foreground.webp.part-00.bin",
+      "egypt-foreground.webp.part-01.bin",
+      "egypt-foreground.webp.part-02.bin"
+    ]
+  },
+  {
+    "name": "egypt-landscape.webp",
+    "folder": "scenes",
+    "bytes": 365138,
+    "sha256": "7ab0c0c8f62b83d2fa425939ae91d1b75923498e1f04c66cc39866ec950c58e1",
+    "parts": [
+      "egypt-landscape.webp.part-00.bin",
+      "egypt-landscape.webp.part-01.bin",
+      "egypt-landscape.webp.part-02.bin",
+      "egypt-landscape.webp.part-03.bin"
+    ]
+  },
+  {
+    "name": "ice-foreground.webp",
+    "folder": "scenes",
+    "bytes": 347006,
+    "sha256": "6edda346f17acf29949482535530c369d3281a0e15951b0b379faf8c20ee8a5e",
+    "parts": [
+      "ice-foreground.webp.part-00.bin",
+      "ice-foreground.webp.part-01.bin",
+      "ice-foreground.webp.part-02.bin",
+      "ice-foreground.webp.part-03.bin"
+    ]
+  },
+  {
+    "name": "ice-landscape.webp",
+    "folder": "scenes",
+    "bytes": 421994,
+    "sha256": "46e1e45b1a4946c6cf2808662a9afee8cecb407c24e76bc0bec43ebf3d4c05c0",
+    "parts": [
+      "ice-landscape.webp.part-00.bin",
+      "ice-landscape.webp.part-01.bin",
+      "ice-landscape.webp.part-02.bin",
+      "ice-landscape.webp.part-03.bin"
+    ]
+  },
+  {
+    "name": "jungle-foreground.webp",
+    "folder": "scenes",
+    "bytes": 291790,
+    "sha256": "d93ff3235aba1605785ffa8a17d1d5514ee9788fe003fd4f607ecce5de7eba8f",
+    "parts": [
+      "jungle-foreground.webp.part-00.bin",
+      "jungle-foreground.webp.part-01.bin",
+      "jungle-foreground.webp.part-02.bin"
+    ]
+  },
+  {
+    "name": "jungle-landscape.webp",
+    "folder": "scenes",
+    "bytes": 402474,
+    "sha256": "cb735950b7834ffccc50ef0f001916629e02f5908c87abc694408717e4dc79f2",
+    "parts": [
+      "jungle-landscape.webp.part-00.bin",
+      "jungle-landscape.webp.part-01.bin",
+      "jungle-landscape.webp.part-02.bin",
+      "jungle-landscape.webp.part-03.bin"
+    ]
+  },
+  {
+    "name": "safari-foreground.webp",
+    "folder": "scenes",
+    "bytes": 285054,
+    "sha256": "2649256d97132a9e49b9578f38061182c81c1dfbe3deaeab9b3f6aa9ba2530b0",
+    "parts": [
+      "safari-foreground.webp.part-00.bin",
+      "safari-foreground.webp.part-01.bin",
+      "safari-foreground.webp.part-02.bin"
+    ]
+  },
+  {
+    "name": "safari-landscape.webp",
+    "folder": "scenes",
+    "bytes": 414440,
+    "sha256": "8bfe1c78aadebd1827fe4cd02aa0e8230539341267d687c4b3acb41e0ad70059",
+    "parts": [
+      "safari-landscape.webp.part-00.bin",
+      "safari-landscape.webp.part-01.bin",
+      "safari-landscape.webp.part-02.bin",
+      "safari-landscape.webp.part-03.bin"
+    ]
+  },
+  {
+    "name": "sapphire-events.webp",
+    "folder": "actions",
+    "bytes": 39218,
+    "sha256": "e222f5ef0df0421cdd6cb20f18c2dcb43481d104808d4f4615441b4c570e2faa",
+    "parts": [
+      "sapphire-events.webp.part-00.bin"
+    ]
+  },
+  {
+    "name": "sapphire-level.webp",
+    "folder": "actions",
+    "bytes": 33838,
+    "sha256": "021ace7a304694fcc7063c10e9b3b5b01cc014781c12cf731a8a321f942f3587",
+    "parts": [
+      "sapphire-level.webp.part-00.bin"
+    ]
+  },
+  {
+    "name": "sapphire-tasks.webp",
+    "folder": "actions",
+    "bytes": 34414,
+    "sha256": "5fbd235503f991d441529bf3fda510f0aeb948619bffe86fdcd242f00308ccb4",
+    "parts": [
+      "sapphire-tasks.webp.part-00.bin"
+    ]
+  }
+]

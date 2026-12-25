@@ -16,8 +16,9 @@ function link(cls,text,href){const el=E('a',cls,text);el.href=href;return el}
 const art=(file,layer)=>new URL('../home-v3/assets/'+layer+'/'+file+'.webp',import.meta.url).href;
 function picture(card,large=false){
  const frame=E('div','mc-picture'+(large?' mc-picture-large':''));
- const bg=E('img','mc-picture-bg');bg.alt=card.name;bg.src=art(card.art,'backgrounds');bg.loading=card.current||large?'eager':'lazy';bg.decoding='async';bg.draggable=false;
- const fg=E('img','mc-picture-fg');fg.alt='';fg.src=art(card.art,'foreground');fg.loading=bg.loading;fg.decoding='async';fg.draggable=false;
+ const id=card.art.slice(3);
+ const bg=E('img','mc-picture-bg');bg.alt=card.name;bg.src=art(id+'-landscape','scenes');bg.loading=card.current||large?'eager':'lazy';bg.decoding='async';bg.draggable=false;
+ const fg=E('img','mc-picture-bg');fg.alt='';fg.src=art(id+'-foreground','scenes');fg.loading=bg.loading;fg.decoding='async';fg.draggable=false;fg.style.pointerEvents='none';
  frame.append(bg,fg);return frame;
 }
 export function mountChapterGallery({getSnapshot,providedHost,onAction,signal,qa,levelFor}){
@@ -117,4 +118,5 @@ export function mountChapterGallery({getSnapshot,providedHost,onAction,signal,qa
   return embedded?destroy:true;
  }catch(error){destroy();throw error}
 }
+
 
