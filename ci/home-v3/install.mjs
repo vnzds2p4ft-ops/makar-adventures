@@ -205,3 +205,6 @@ patch('scripts/adventure-crafted-19-output.mjs',
 
 // V8: keep native activity data and route lifecycles; unify only modal presentation.
 await import('./sapphire-modals-install.mjs');
+
+// Internal loading tips V1: match the current sapphire UI and board art.
+await import('./sapphire-loading-install.mjs');
