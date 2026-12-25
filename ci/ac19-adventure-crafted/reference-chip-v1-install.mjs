@@ -68,7 +68,16 @@ edit('src/ui/RigidChipArt.ts',text=>{
  return text;
 });
 edit('src/ui/SurfaceLighting44.ts',text=>{
- text=replaceOnce(text,"import { bombOrbitAlias } from './BonusArt214';","import { bombOrbitAlias } from './BonusArt214';\nimport { rigidChipAlias } from './RigidChipArt';",'shared model art import');
+ // Earlier overlays can combine or reformat the BonusArt214 import; the
+ // rigid-chip registration is independent of that import's spelling.
+ const rigidImport="import { rigidChipAlias } from './RigidChipArt';";
+ if(!text.includes(rigidImport)){
+  if(/from\s*['"]\.\/RigidChipArt['"]/.test(text))throw Error('Unexpected existing rigid chip import');
+  const imports=[...text.matchAll(/^import[\s\S]*?from\s*['"][^'"]+['"];[ \t]*$/gm)];
+  if(!imports.length)throw Error('Shared model art imports absent');
+  const last=imports.at(-1),pos=last.index+last[0].length;
+  text=text.slice(0,pos)+'\n'+rigidImport+text.slice(pos);
+ }
  text=replaceOnce(text,"export function surfaceTile44(name: string) {","export function surfaceTile44(name: string) {\n    // Goals, collected chips and the board share the identical baked 3D front.\n    const rigid = rigidChipAlias(name);\n    if (rigid) return rigid;",'shared model front');
  return text;
 });
