@@ -33,7 +33,7 @@ export function patchEconomy(s){
 }
 export function patchGame(s){
  if(s.includes(marker))return s;
- s='// '+marker+'\nimport { treasureReward, realTreasureCompletion } from "../match3/TreasureModel";\nimport { openTreasureDialog, type TreasureDialog } from "../ui/TreasureView";\n'+s;
+ s='// '+marker+'\nimport { treasureReward, realTreasureCompletion } from "../match3/TreasureModel";\nimport { openTreasureDialog, type TreasureDialog } from "../ui/TreasureView";\nimport { rewardQueue as miniTreasureQueue } from "../ui/RewardMotionModel";\n'+s;
  s=one(s,/(\n[ \t]*)(private clearVictory\(\)\s*\{)/,(_,indent,method)=>indent+`private treasureOffer=0;
     private treasureDialog?:TreasureDialog;`+indent+method+`
         this.treasureOffer=0;
@@ -54,7 +54,11 @@ export function patchGame(s){
             try{
                 this.treasureDialog=openTreasureDialog({
                     level,
-                    claim:steps=>economy.claimMiniTreasure(level,steps),
+                    claim:steps=>{
+                        const credited=economy.claimMiniTreasure(level,steps);
+                        if(credited!==undefined&&credited>0)miniTreasureQueue.add('home',{coins:credited});
+                        return credited;
+                    },
                     complete:()=>{
                         this.treasureDialog=undefined;
                         if(!this.victoryScene.visible)return;
@@ -72,18 +76,12 @@ export function patchGame(s){
         }`,'optional inter-level continuation');
  return s;
 }
-export function patchMotion(s){
- if(s.includes("'claimMiniTreasure'"))return s;
- // The existing reward observer will animate the actual positive coin delta.
- s=one(s,/('claimPainting',\s*)/, '$1\'claimMiniTreasure\',','existing reward observer');
- return one(s,/method==='finish'\?!!result:result===true/, "method==='finish'?!!result:method==='claimMiniTreasure'?typeof result==='number':result===true",'actual numeric credit');
-}
 if(process.argv.includes('--self-test'))console.log('Mini treasure installer import ready');
 else{
- const economy=path.join(root,'src/match3/Economy.ts'),screen=path.join(root,'src/screens/GameScreen.ts'),motion=path.join(root,'src/ui/RewardMotionModel.ts');
- const e=patchEconomy(fs.readFileSync(economy,'utf8')),g=patchGame(fs.readFileSync(screen,'utf8')),m=patchMotion(fs.readFileSync(motion,'utf8'));
- assert.equal(patchEconomy(e),e);assert.equal(patchGame(g),g);assert.equal(patchMotion(m),m);
- fs.writeFileSync(economy,e);fs.writeFileSync(screen,g);fs.writeFileSync(motion,m);
+ const economy=path.join(root,'src/match3/Economy.ts'),screen=path.join(root,'src/screens/GameScreen.ts');
+ const e=patchEconomy(fs.readFileSync(economy,'utf8')),g=patchGame(fs.readFileSync(screen,'utf8'));
+ assert.equal(patchEconomy(e),e);assert.equal(patchGame(g),g);
+ fs.writeFileSync(economy,e);fs.writeFileSync(screen,g);
  fs.writeFileSync(path.join(root,'src/match3/TreasureModel.ts'),source('TreasureModel.ts'));
  fs.writeFileSync(path.join(root,'src/ui/TreasureView.ts'),source('TreasureView.ts').replace("from './TreasureModel'","from '../match3/TreasureModel'"));
  const css=path.join(root,'public/golden-home-polish.css');if(!fs.readFileSync(css,'utf8').includes('makar-mini-treasure'))fs.appendFileSync(css,'\n'+source('treasure.css'));

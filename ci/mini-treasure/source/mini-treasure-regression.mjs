@@ -26,10 +26,10 @@ data.set('makar.campaign.completed.v2','[1,2,3,4,5]');assert(realTreasureComplet
 data.set('makar.campaign.completed.v2','not json');assert(!realTreasureCompletion(5,storage));
 if(installed){
  const compact=p=>fs.readFileSync(p,'utf8').replace(/\s+/g,'').replaceAll('"',"'");
- const economy=compact('src/match3/Economy.ts'),game=compact('src/screens/GameScreen.ts'),view=compact('src/ui/TreasureView.ts'),motion=compact('src/ui/RewardMotionModel.ts');
+ const economy=compact('src/match3/Economy.ts'),game=compact('src/screens/GameScreen.ts'),view=compact('src/ui/TreasureView.ts');
  assert(economy.includes('...TREASURE_RECEIPTS')&&economy.includes('claimMiniTreasure')&&economy.includes('state.rewards.claimed.push(receipt)')&&economy.includes('this.commitWallet(state)?credited:undefined'));
  assert(game.includes('!this.attempt.practice')&&game.includes('!realTreasureCompletion(spec.id)')&&game.includes('newTreasure&&reward&&realTreasureCompletion(spec.id)')&&game.includes('this.treasureDialog?.cancel()'));
- assert(view.includes('opt.claim(boardState.open)')&&view.includes('skip.onclick=()=>close(true)')&&motion.includes("'claimMiniTreasure'"));
+ assert(view.includes('opt.claim(boardState.open)')&&view.includes('skip.onclick=()=>close(true)')&&game.includes("miniTreasureQueue.add('home',{coins:credited})"));
  // Bundle the real installed Economy source (not a mock), including its existing
  // storage CAS and reload sanitizer. Nothing is written to the player's storage.
  const {build}=await import('esbuild');
