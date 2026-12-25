@@ -240,25 +240,43 @@ function landscapeMapping(bg,l){
  return [x/sx,y/sy,w/sx,h/sy];
 }
 // Only the landscape participates in the puzzle; the independent foreground is painted afterwards.
-export const HOME_PUZZLE_VEIL='#cfc5ad';
-export const HOME_PUZZLE_SEAM='rgba(50,75,79,.44)';
+export const HOME_PUZZLE_VEIL='rgba(222,204,166,.40)';
+export const HOME_PUZZLE_DESAT='rgba(128,128,128,.54)';
+export const HOME_PUZZLE_SEAM='rgba(54,72,72,.42)';
+export const HOME_PUZZLE_HIGHLIGHT='rgba(255,244,211,.42)';
+export const HOME_PUZZLE_INNER_RIM='rgba(64,72,64,.30)';
 export function paintHomePuzzle(c,l,state){
  const chapter=state.chapter,total=scenePieceCount(chapter);
  const open=new Set((state.regions||[]).filter(id=>Number.isInteger(id)&&id>=0&&id<total));
  if(open.size>=total)return;
  c.save();c.scale(l.w/REF_W,l.h/REF_H);
  c.beginPath();for(let i=0;i<total;i++)if(!open.has(i))homePiecePath(c,i,chapter);
+ // The landscape remains visible through a warm frosted veil, with a
+ // selective saturation reduction. No opaque tile covers the scenery.
+ c.save();c.globalCompositeOperation='saturation';c.fillStyle=HOME_PUZZLE_DESAT;c.fill();c.restore();
  c.fillStyle=HOME_PUZZLE_VEIL;c.fill();
- // A subtle sand-grain and edge shade make the blank pieces physical rather
- // than flat gray blocks. Draw texture only within the missing shapes.
- if(c.createPattern&&c.rect&&typeof document!=='undefined'){
-  c.save();c.clip();const texture=matteGrain(c);
-  if(texture){c.fillStyle=texture;c.globalAlpha=.40;c.fillRect(0,0,REF_W,REF_H);}
-  c.restore();
-  c.save();c.lineWidth=2.1;c.strokeStyle='rgba(94,86,67,.28)';c.stroke();c.restore();
+ c.save();c.clip();
+ // Warm upper-left lighting and a quiet cool lower-right shade give the
+ // missing mosaic a shallow recessed, sand-glass impression.
+ if(c.createLinearGradient&&c.fillRect){
+  const [x,y,w,h]=homePuzzleGeometry(chapter).box;
+  const g=c.createLinearGradient(x,y,x+w,y+h);
+  g.addColorStop(0,'rgba(255,235,194,.16)');
+  g.addColorStop(.48,'rgba(245,222,181,.025)');
+  g.addColorStop(1,'rgba(50,77,91,.11)');
+  c.fillStyle=g;c.fillRect(0,0,REF_W,REF_H);
  }
+ if(c.createPattern&&typeof document!=='undefined'){
+  const texture=matteGrain(c);if(texture){c.save();c.fillStyle=texture;c.globalAlpha=.32;c.fillRect(0,0,REF_W,REF_H);c.restore();}
+ }
+ // Two narrow strokes inside the empty silhouette, not a bold cartoon
+ // outline. The outer highlight and fine dark inner line stay on the tile.
+ c.lineJoin='round';c.lineCap='round';
+ c.lineWidth=4.2;c.strokeStyle=HOME_PUZZLE_HIGHLIGHT;c.stroke();
+ c.lineWidth=1.65;c.strokeStyle=HOME_PUZZLE_INNER_RIM;c.stroke();
+ c.restore();
  c.beginPath();homeLockedSeams(c,chapter,open);c.lineCap='round';c.lineJoin='round';
- c.lineWidth=2;c.strokeStyle=HOME_PUZZLE_SEAM;c.stroke();c.restore();
+ c.lineWidth=1.45;c.strokeStyle=HOME_PUZZLE_SEAM;c.stroke();c.restore();
 }
 // A shared satin-blue material, matching the unchanged bottom dock. The
 // top controls now use a single slender rim, not the old raised plastic frame.
@@ -338,7 +356,8 @@ function stoneShadowMask(img,rgb){
  byTone.set(rgb,mask);return mask;
 }
 export const STONE_CAST_DIRECTION=Object.freeze({right:.48,forward:.18});
-function groundedStone(c,img,b,surface){
+const STONE_FEET=Object.freeze({tasks:.35,events:.68,play:.34});
+function groundedStone(c,img,b,surface,kind){
  const [x,y,w,h]=b,dpr=Math.max(.5,Math.abs(c.getTransform?.().a||1));
  const rgb=surface==='sapphire'||surface==='ice'?'24,47,63':'70,32,10';
  const ellipse=(cx,cy,rx,ry,opacity)=>{
@@ -356,8 +375,10 @@ function groundedStone(c,img,b,surface){
   c.transform(w/mask.width,0,-dx/mask.height,-dy/mask.height,x+dx,y+h+dy);
   c.drawImage(mask,0,0);c.restore();
  }
- ellipse(.69,1.048,.59,.16,.32);
- ellipse(.51,.985,.46,.085,.73);
+ const foot=STONE_FEET[kind]??.51;
+ // Tilted objects touch the rock near the lowest part of their silhouette.
+ ellipse(foot+.20,1.048,.53,.14,.28);
+ ellipse(foot,.985,.37,.073,.70);
  c.save();c.shadowColor='rgba('+rgb+',.36)';c.shadowBlur=h*.035*dpr;c.shadowOffsetX=h*.028*dpr;c.shadowOffsetY=h*.026*dpr;
  draw(c,img,b);c.restore();
 }
@@ -386,14 +407,16 @@ function levelInk(c,value,x,y,size,maxWidth){
 }
 function paintAction(c,a,l,state,name,surface){
  const hit=l[name],art=a['actions/sapphire-'+name],b=ledgeFit(art,hit);
- press(c,state,name,hit,()=>groundedStone(c,art,b,surface));
+ press(c,state,name,hit,()=>groundedStone(c,art,b,surface,name));
 }
 function paintPlay(c,a,l,state,surface){
  const hit=l.play,art=a['actions/sapphire-level'],b=ledgeFit(art,hit);
  press(c,state,'play',hit,()=>{
-  groundedStone(c,art,b,surface);
-  const x=b[0]+b[2]*.413,y=b[1]+b[3]*.50;
-  levelInk(c,state.level,x,y,l.u*.083,b[2]*.61);
+  groundedStone(c,art,b,surface,'play');
+  const x=b[0]+b[2]*.46,y=b[1]+b[3]*.50;
+  // Follow the gentle tilt of the triangle's visible front face.
+  c.save();c.translate(x,y);c.transform(1,.025,-.045,1,0,0);
+  levelInk(c,state.level,0,0,l.u*.083,b[2]*.58);c.restore();
  });
 }
 function paintDock(c,a,l,state,externalDock=false){

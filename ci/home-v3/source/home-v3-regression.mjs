@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import {resolveAtlantisViewport} from '../src/utils/AtlantisViewport.mjs';
 import {layout,WORLDS,TABS,LABELS,worldFile,toggleParts,DOCK_BAR_RATIO,DOCK_LENS_RATIO,DOCK_STOPS,SWITCH_OPACITY,FOREGROUND_SCALE} from '../public/adventure-crafted/home-v3/layout.mjs';
 import {AVATARS,BANNERS,cleanAppearance,readAppearance,PROFILE_KEY} from '../public/adventure-crafted/home-v3/appearance.mjs';
-import {paintHomePuzzle,paintHomeForeground,resampleRockBand,releaseRockBand,HOME_PUZZLE_VEIL,HOME_PUZZLE_SEAM} from '../public/adventure-crafted/home-v3/runtime.mjs';
+import {paintHomePuzzle,paintHomeForeground,resampleRockBand,releaseRockBand,HOME_PUZZLE_VEIL,HOME_PUZZLE_DESAT,HOME_PUZZLE_SEAM,HOME_PUZZLE_HIGHLIGHT,HOME_PUZZLE_INNER_RIM} from '../public/adventure-crafted/home-v3/runtime.mjs';
 import {scenePieceCount,scenePieceOrder} from '../public/adventure-crafted/scene/scene.mjs';
 import {homePuzzleGeometry,homePiecePath,homeLockedSeams,captureHomePiece} from '../public/adventure-crafted/home-v3/home-puzzle.mjs';
 // Every locked piece uses the same path as its real-colour reward capture.
@@ -24,10 +24,11 @@ for(const chapter of [1,2,3,4,5,6]){
   homeLockedSeams(expected.c,chapter,open);
   for(let id=0;id<total;id++)if(!open.has(id))homePiecePath(missing.c,id,chapter);
   paintHomePuzzle(actual.c,{w:941,h:1672},{chapter,regions});
-  assert.equal(actual.depth,0);assert.equal(actual.draws.length,0);assert.equal(actual.clips.length,0);
+  assert.equal(actual.depth,0);assert.equal(actual.draws.length,0);assert.equal(actual.clips.length,count===total?0:1);
   if(count===total){assert.equal(actual.fills.length,0);assert.equal(actual.strokes.length,0);continue;}
-  assert.deepEqual(actual.fills,[{path:missing.path,color:HOME_PUZZLE_VEIL}]);
-  assert.deepEqual(actual.strokes,[{path:expected.path,width:2,color:HOME_PUZZLE_SEAM}]);
+  assert.deepEqual(actual.fills,[{path:missing.path,color:HOME_PUZZLE_DESAT},{path:missing.path,color:HOME_PUZZLE_VEIL}]);
+  assert.deepEqual(actual.clips,[missing.path]);
+  assert.deepEqual(actual.strokes,[{path:missing.path,width:4.2,color:HOME_PUZZLE_HIGHLIGHT},{path:missing.path,width:1.65,color:HOME_PUZZLE_INNER_RIM},{path:expected.path,width:1.45,color:HOME_PUZZLE_SEAM}]);
   assert.deepEqual(regions,order.slice(0,count));
  }
  for(let id=0;id<total;id++){
@@ -46,7 +47,7 @@ for(const [w,h] of [[390,844],[393,852],[430,932]]){
  assert(l.play[1]+l.play[3]<l.lens[1]);
  assert(l.play[2]<w*.25);assert(l.tasks[0]+l.tasks[2]<l.events[0]);
  const rec=pathRecorder();rec.c.rect=()=>{};paintHomePuzzle(rec.c,l,{chapter:chapter+1,regions:[0,1,2]});
- assert.equal(rec.clips.length,0);assert.equal(rec.depth,0);
+ assert.equal(rec.clips.length,1);assert.equal(rec.depth,0);
  }
 }
 assert(!layout(768,1024,{},'safari').composedScene);
@@ -216,9 +217,9 @@ assert(dock.includes('.ac-dock-art::before{display:none!important;content:none!i
 assert(runtime.includes('c.fillRect(...l.bar)')&&runtime.includes('c.rect(...cw);c.clip()'));
 const dockPaint=runtime.slice(runtime.indexOf('function paintDock'),runtime.indexOf('function paintDock')+800);
 assert(dockPaint.indexOf('if(externalDock)return;')<dockPaint.indexOf('c.fillRect(...l.bar)'),'only the DOM dock paints its bar');
-assert(runtime.includes('function groundedStone')&&runtime.includes('ellipse(.51,.985,.46,.085,.73)'));
+assert(runtime.includes('function groundedStone')&&runtime.includes('ellipse(foot,.985,.37,.073,.70)')&&runtime.includes('STONE_FEET'));
 assert(runtime.includes('function gradeArt')&&runtime.includes('c.putImageData(pixels,0,0)')&&runtime.includes('gradeArt(assets[key],kind,key)'));
-assert(playDraw.includes("a['actions/sapphire-level']")&&playDraw.includes('groundedStone(c,art,b,surface)')&&runtime.includes('matteShell(c,b,u*.037)'));
+assert(playDraw.includes("a['actions/sapphire-level']")&&playDraw.includes("groundedStone(c,art,b,surface,'play')")&&runtime.includes('matteShell(c,b,u*.037)'));
 const actionDraw=runtime.slice(runtime.indexOf('function paintAction'),runtime.indexOf('function paintPlay'));
 assert(actionDraw.includes("a['actions/sapphire-'+name]")&&actionDraw.includes('ledgeFit(art,hit)')&&!actionDraw.includes('ink(c,')&&!actionDraw.includes('side-base'));
 assert(runtime.includes('for(const art of graded){art.width=1;art.height=1;}')&&runtime.includes('captureHomePiece(bg,mapping,id,state.chapter,'));
