@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import {resolveAtlantisViewport} from '../src/utils/AtlantisViewport.mjs';
 import {layout,WORLDS,TABS,LABELS,worldFile,toggleParts,DOCK_BAR_RATIO,DOCK_LENS_RATIO,DOCK_STOPS,SWITCH_OPACITY} from '../public/adventure-crafted/home-v3/layout.mjs';
 import {AVATARS,BANNERS,cleanAppearance,readAppearance,PROFILE_KEY} from '../public/adventure-crafted/home-v3/appearance.mjs';
-import {createHomeSandLayer,paintHomePuzzle} from '../public/adventure-crafted/home-v3/runtime.mjs';
+import {createHomeSandLayer,paintHomePuzzle,paintHomeForeground} from '../public/adventure-crafted/home-v3/runtime.mjs';
 import {prepareAdventureCraftedScene,scenePuzzleGeometry,scenePieceCount,scenePieceOrder,sceneLockedSeams} from '../public/adventure-crafted/scene/scene.mjs';
 // Compare the new independent texture against the former AC.03.2 texture
 // on a deterministic mock canvas; no additional native graphics dependency.
@@ -55,6 +55,15 @@ const cases=[[320,568,{}],[375,667,{}],[390,844,{top:47,bottom:34}],[393,852,{to
 function overlaps(a,b){return a[0]+a[2]>b[0]+.01&&b[0]+b[2]>a[0]+.01&&a[1]+a[3]>b[1]+.01&&b[1]+b[3]>a[1]+.01;}
 for(const [w,h,safe] of cases){
  const l=layout(w,h,safe);
+ // Only the lower rock band is scaled; upper art and all hit positions stay put.
+ const fgImg={width:1137,height:1383},fgDraws=[];
+ paintHomeForeground({drawImage:(...a)=>fgDraws.push(a)},fgImg,l);
+ assert.equal(fgDraws.length,2);
+ const [fx,fy,fw,fh]=l.fg,cut=Math.floor(fgImg.height*.90),top=fh*cut/fgImg.height;
+ assert.deepEqual(fgDraws[0],[fgImg,0,0,1137,cut,fx,fy,fw,top]);
+ assert.deepEqual(fgDraws[1],[fgImg,0,cut,1137,1383-cut,fx,fy+top,fw,fh-top+l.u*.12]);
+ assert(fgDraws[1][6]+fgDraws[1][8]>=l.barY+l.u*.23);
+
  assert.equal(l.tabs.length,5);assert.equal(SWITCH_OPACITY,.40);assert(!l.hits.some(h=>h.name==='chapter'),'removed progress badge must not keep an invisible hit box');assert.equal(new Set(l.hits.map(x=>x.name)).size,l.hits.length);
  for(const {name,box:[x,y,bw,bh]} of l.hits){
   assert(x>=0&&y>=0&&x+bw<=w+.01&&y+bh<=h+.01,name+' outside viewport');
@@ -152,6 +161,8 @@ function checkDockLifecycle(skin){
 checkDockLifecycle(dock.split('/* HOME_V3_DOM_DOCK_SKIN */').at(-1));
 
 assert(dock.includes('--ac-dock-tail:0px;'));
+assert(dock.includes('--ac-dock-bar-height:calc(var(--ac-dock-width)*.185);'));
+assert(dock.includes('--ac-dock-lift:calc(var(--ac-dock-height) - var(--ac-dock-bar-height));'));
 assert(dock.includes('.ac-dock-art::before{display:none!important;content:none!important;background:none!important}'));
 assert(runtime.includes('c.fillRect(...l.bar)')&&runtime.includes('c.rect(...cw);c.clip()'));
 const dockPaint=runtime.slice(runtime.indexOf('function paintDock'),runtime.indexOf('function paintDock')+800);

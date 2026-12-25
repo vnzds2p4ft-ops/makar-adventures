@@ -10,6 +10,17 @@ const image=url=>new Promise((resolve,reject)=>{const im=new Image();im.onload=(
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const rect=(x,y,w,h)=>[x,y,w,h];
 function draw(c,img,b){if(img)c.drawImage(img,...b);}
+// The bottom alpha fringe of the chapter foreground must be hidden behind
+// the flat navigation bar even when iOS reports a shorter canvas viewport.
+// Keep Makar, Buddy and all three ledge contacts at their original scale;
+// extend only the lowest rock band, well below the level button.
+export function paintHomeForeground(c,img,l){
+ if(!img)return;
+ const [x,y,w,h]=l.fg,iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;
+ const split=Math.floor(ih*.90),top=h*split/ih,extra=l.u*.12;
+ c.drawImage(img,0,0,iw,split,x,y,w,top);
+ c.drawImage(img,0,split,iw,ih-split,x,y+top,w,h-top+extra);
+}
 function contain(c,img,[x,y,w,h]){
  if(!img)return;const s=Math.min(w/img.width,h/img.height);draw(c,img,[x+(w-img.width*s)/2,y+(h-img.height*s)/2,img.width*s,img.height*s]);
 }
@@ -402,7 +413,7 @@ export async function createAdventureCraftedHome(canvas,world){
    const count=scenePieceCount(state.chapter),open=new Set((state.regions||[]).filter(id=>Number.isInteger(id)&&id>=0&&id<count));
    if(open.size<count)paintHomePuzzle(ctx,l,state,sandFor(bg,state.chapter));else releaseSand();
    // Keep hero and rock textures above the puzzle's sand in every state.
-   draw(ctx,assets['foreground/'+name],l.fg);
+   paintHomeForeground(ctx,assets['foreground/'+name],l);
   }
   if(state.showDock!==false){
    paintTop(ctx,assets,l,state,profile,view);

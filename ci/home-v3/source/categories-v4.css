@@ -5,7 +5,7 @@
  --mc-surface:#e7edf2;--mc-ink:#23425f;--mc-text:#fff7e4;
  --mc-font:"Makar Sapphire Soft","Makar Adventure Ultra Puffy",system-ui,sans-serif;
  --mc-blue:linear-gradient(#527da2,#315779);--mc-green:linear-gradient(#78a852,#487537);
- --mc-amber:linear-gradient(#efd199,#c59c60);--mc-shadow:0 3px 5px #152b4755;
+ --mc-amber:linear-gradient(#efd199,#c59c60);--mc-shadow:0 3px 6px #14283f66,inset 0 1px 0 #ffffff40;
 }
 html.adventure-crafted-preview body dialog#makar-premium-map.ac-embedded-map.makar-category,
 html.adventure-crafted-preview body dialog#makar-premium-rankings.ac-rating.makar-category.premium-rating,
@@ -495,3 +495,45 @@ html.adventure-crafted-preview body dialog#makar-premium-shop.ac-shop.makar-cate
 }
 html.adventure-crafted-preview body dialog#makar-premium-shop.ac-shop.makar-category.premium-shop .shop43-product>.shop-button{grid-row:3;font-size:clamp(11px,3.25vw,15px)!important}
 html.adventure-crafted-preview body dialog#makar-premium-shop.ac-shop.makar-category.premium-shop .shop-card .shop-button:disabled{background:var(--mc-blue)!important}
+
+/* Categories V4.2 — content meets the flat bar, not the elevated lens.
+   The lens floats above the scroll surface; trailing scroll space keeps the
+   last interactive card completely reachable even behind the moving lens. */
+html.adventure-crafted-preview.makar-home-v3-dock body dialog#makar-premium-map.ac-embedded-map.makar-category,
+html.adventure-crafted-preview.makar-home-v3-dock body dialog#makar-premium-shop.ac-shop.makar-category.premium-shop{
+ padding-bottom:var(--ac-dock-bar-height,18.5vw)!important;
+}
+body.premium-map-page .mc-gallery{
+ padding-bottom:var(--ac-dock-bar-height,18.5vw)!important;
+}
+.mc-gallery .mc-scroll{
+ scroll-padding-bottom:calc(24px + var(--ac-dock-lift,5.3vw));
+}
+.mc-gallery .mc-chapters{
+ padding-bottom:calc(24px + var(--ac-dock-lift,5.3vw));
+}
+html.adventure-crafted-preview.makar-home-v3-dock body dialog#makar-premium-shop.ac-shop.makar-category.premium-shop .shop-content{
+ padding-bottom:calc(12px + var(--ac-dock-lift,5.3vw))!important;
+ scroll-padding-bottom:calc(12px + var(--ac-dock-lift,5.3vw))!important;
+}
+/* A restrained bevel and ambient shadow, using the existing sapphire palette. */
+html.adventure-crafted-preview body dialog:is(#makar-premium-rankings.ac-rating,#makar-premium-teams.ac-team,#makar-premium-shop.ac-shop).makar-category :is(.rating-header,.team-header,.shop-header),
+.mc-gallery .mc-header{
+ background:linear-gradient(180deg,#3b6284,#365b7e 51%,#315473)!important;
+ box-shadow:0 2px 5px #142b4266,inset 0 -1px #a0b9cf30!important;
+}
+.mc-gallery .mc-chapter-name{
+ background:linear-gradient(180deg,#3e6587,#365b7e 70%,#315575);
+ box-shadow:inset 0 1px #a5bfd64d;
+}
+.mc-gallery .mc-chapter{
+ box-shadow:0 4px 9px #142b4288,inset 0 1px #a5bfd640;
+}
+.mc-gallery .mc-chapter[data-state=current]{
+ box-shadow:0 4px 11px #142b42a6,inset 0 1px #f5dda14d;
+}
+html.adventure-crafted-preview body dialog#makar-premium-rankings.ac-rating.makar-category.premium-rating :is(.rating-tabs,.rating-filters) :is(.rating-tab,.rating-button),
+html.adventure-crafted-preview body dialog#makar-premium-teams.ac-team.makar-category.premium-team .team-tabs .team-tab,
+html.adventure-crafted-preview body dialog#makar-premium-shop.ac-shop.makar-category.premium-shop .shop-tabs .shop-tab{
+ box-shadow:0 1px 2px #142b4240,inset 0 1px #b6ccd626!important;
+}

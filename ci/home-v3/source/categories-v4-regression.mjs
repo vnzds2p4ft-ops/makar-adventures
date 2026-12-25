@@ -91,5 +91,10 @@ assert(repair.includes('grid-column:2;grid-row:1;inset:auto!important;clip-path:
 assert(repair.includes('width:100%!important;min-width:0!important;max-width:none!important;height:auto!important'));
 assert(repair.includes('padding-top:max(68px,calc(env(safe-area-inset-top,0px) + 16px))'));
 assert(repair.includes('background:var(--mc-blue)!important;border:1px solid #94b4ce!important'));
-console.log('Categories V4.1 PASS — 200 real campaign positions, six chapter illustrations, locked and QA level actions, cleanup, all four installed views, original rating controls.');
+const polish=css.slice(css.indexOf('/* Categories V4.2'));
+assert(polish.includes('padding-bottom:var(--ac-dock-bar-height,18.5vw)!important;'));
+assert(polish.includes('padding-bottom:calc(24px + var(--ac-dock-lift,5.3vw));'));
+assert(polish.includes('padding-bottom:calc(12px + var(--ac-dock-lift,5.3vw))!important;'));
+assert(polish.includes('scroll-padding-bottom:calc(12px + var(--ac-dock-lift,5.3vw))!important;'));
+console.log('Categories V4.2 PASS — 200 real campaign positions, six chapter illustrations, locked and QA level actions, cleanup, all four installed views, original rating controls.');
 
