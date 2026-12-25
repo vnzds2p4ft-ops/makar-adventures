@@ -785,3 +785,6 @@ await import('./home-v3/install.mjs');
 
 /* Original optional Atlantis treasure rooms and atomic one-time coin rewards. */
 await import('./mini-treasure/install.mjs');
+
+/* Final Sapphire Popups: shared gameplay tutorial and victory visual material. */
+await import('./sapphire-popups/install.mjs');
