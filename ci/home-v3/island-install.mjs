@@ -8,11 +8,11 @@ const here=path.dirname(fileURLToPath(import.meta.url));
 const root=path.resolve(here,'../../puzzling-potions');
 const source=n=>path.join(here,'source',n);
 const out=path.join(root,'public/adventure-crafted/home-v3');
-const expected=new Set(['island-terrain-v2.webp','island-buildings-v1.webp','island-actors-v2.webp','island-makar-walk-v2.webp','island-buddy-walk-v2.webp']);
+const expected=new Set(['island-terrain-v3.webp','island-terrain-v2.webp','island-buildings-v1.webp','island-actors-v2.webp','island-makar-walk-v2.webp','island-buddy-walk-v2.webp']);
 const manifest=JSON.parse(fs.readFileSync(source('island-assets.json'),'utf8'));
 const assetOut=path.join(out,'assets/island');fs.mkdirSync(assetOut,{recursive:true});
 for(const f of manifest){
- if(!expected.delete(f.name)||!Array.isArray(f.parts)||f.parts.length<1||f.parts.some(p=>!/^island-[a-z-]+-v[12]\.part-\d{2}\.bin$/.test(p)))throw Error('Invalid island asset manifest');
+ if(!expected.delete(f.name)||!Array.isArray(f.parts)||f.parts.length<1||f.parts.some(p=>!/^island-[a-z-]+-v[123]\.part-\d{2}\.bin$/.test(p)))throw Error('Invalid island asset manifest');
  const bytes=Buffer.concat(f.parts.map(p=>fs.readFileSync(source('island-art/'+p))));
  if(bytes.length!==f.bytes||createHash('sha256').update(bytes).digest('hex')!==f.sha256||bytes.toString('ascii',0,4)!=='RIFF'||bytes.toString('ascii',8,12)!=='WEBP')throw Error('Island asset integrity '+f.name);
  fs.writeFileSync(path.join(assetOut,f.name),bytes);
@@ -88,5 +88,4 @@ const pkgFile=path.join(root,'package.json'),pkg=JSON.parse(fs.readFileSync(pkgF
 const hook='node scripts/island-regression.mjs';
 if(!pkg.scripts.prebuild.includes(hook))pkg.scripts.prebuild=hook+' && '+pkg.scripts.prebuild;
 fs.writeFileSync(pkgFile,JSON.stringify(pkg,null,2)+'\n');
-console.log('Island V2: expanded portrait terrain, corner construction queue, independent actors, no puzzle controls and persisted first-win stars.');
-
+console.log('Island V2.2: complete island shoreline and open ocean camera, corner construction queue, independent actors, no puzzle controls and persisted first-win stars.');

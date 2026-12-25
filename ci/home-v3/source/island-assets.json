@@ -1,5 +1,20 @@
 [
   {
+    "name": "island-terrain-v3.webp",
+    "bytes": 527126,
+    "sha256": "f753b2c89698216068c38e37394e49de0c920c8f1fe70186c6883733578434c5",
+    "parts": [
+      "island-terrain-v3.part-00.bin",
+      "island-terrain-v3.part-01.bin",
+      "island-terrain-v3.part-02.bin",
+      "island-terrain-v3.part-03.bin",
+      "island-terrain-v3.part-04.bin",
+      "island-terrain-v3.part-05.bin",
+      "island-terrain-v3.part-06.bin",
+      "island-terrain-v3.part-07.bin"
+    ]
+  },
+  {
     "name": "island-terrain-v2.webp",
     "bytes": 958288,
     "sha256": "7ac43d745888d897701a2e685b923114267c73ed5609409f0405f93a1221a97e",

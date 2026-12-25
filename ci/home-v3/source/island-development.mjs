@@ -1,9 +1,18 @@
-// Island Development V2.1. Expanded portrait terrain and separately rendered actors. Independent construction state; no mutation of the
+// Island Development V2.2. Complete island and open ocean and separately rendered actors. Independent construction state; no mutation of the
 // player's campaign, ranking, puzzle, coin, crystal or life records.
 export const ISLAND_KEY='makar.island.development.v1';
 export const CAMPAIGN_KEY='makar.campaign.completed.v2';
 export const LEGACY_CAMPAIGN_KEY='makar.chapter1.completed';
 export const WORLD_W=1024,WORLD_H=1536;
+// Building/actor world coordinates are unchanged. Only the illustrated
+// shore and camera bounds extend into non-buildable ocean.
+export const ISLAND_ART=Object.freeze({x:-25,y:-320,w:1074,h:2080});
+export const OCEAN_BOUNDS=Object.freeze({left:-1500,top:-1700,right:WORLD_W+1500,bottom:WORLD_H+1700});
+const OVERVIEW_W=ISLAND_ART.w+380,OVERVIEW_H=ISLAND_ART.h+260;
+export function minimumZoom(w,h){
+ const base=Math.max(w/WORLD_W,h/WORLD_H);
+ return Math.min(1,Math.min(w/OVERVIEW_W,h/OVERVIEW_H)/base);
+}
 export const START_CAMERA=Object.freeze({x:510,y:965,zoom:1.24});
 const item=(id,label,cost,sprite,width)=>Object.freeze({id,label,cost,sprite,width});
 const site=(id,label,zone,x,y,choices)=>Object.freeze({id,label,zone,x,y,choices:Object.freeze(choices)});
@@ -155,16 +164,53 @@ export function purchaseBuild(id,choiceId,store){
  catch{return {...quote,ok:false,reason:'storage',state};}
  return {...quote,state:next,balance:starBalance(next,store)};
 }
+function cameraCenter(value,lo,hi,half){
+ return half*2>=hi-lo?(lo+hi)/2:clamp(value,lo+half,hi-half);
+}
 export function makeCamera(w,h,focusX=START_CAMERA.x,focusY=START_CAMERA.y,zoom=START_CAMERA.zoom){
- const scale=Math.max(w/WORLD_W,h/WORLD_H)*clamp(zoom,1,1.8);
- return {w,h,zoom:clamp(zoom,1,1.8),scale,cx:clamp(focusX,w/(scale*2),WORLD_W-w/(scale*2)),cy:clamp(focusY,h/(scale*2),WORLD_H-h/(scale*2))};
+ const z=clamp(zoom,minimumZoom(w,h),1.8),scale=Math.max(w/WORLD_W,h/WORLD_H)*z;
+ const b=OCEAN_BOUNDS;
+ return {w,h,zoom:z,scale,cx:cameraCenter(focusX,b.left,b.right,w/(scale*2)),cy:cameraCenter(focusY,b.top,b.bottom,h/(scale*2))};
 }
 export function mapPoint(camera,x,y){return [(x-camera.cx)*camera.scale+camera.w/2,(y-camera.cy)*camera.scale+camera.h/2];}
 export function worldPoint(camera,x,y){return [(x-camera.w/2)/camera.scale+camera.cx,(y-camera.h/2)/camera.scale+camera.cy];}
 export function moveCamera(camera,dx,dy){return makeCamera(camera.w,camera.h,camera.cx-dx/camera.scale,camera.cy-dy/camera.scale,camera.zoom);}
 export function zoomCamera(camera,zoom,x,y,moveX=x,moveY=y){
- const [wx,wy]=worldPoint(camera,x,y),scale=Math.max(camera.w/WORLD_W,camera.h/WORLD_H)*clamp(zoom,1,1.8);
+ const [wx,wy]=worldPoint(camera,x,y),scale=Math.max(camera.w/WORLD_W,camera.h/WORLD_H)*clamp(zoom,minimumZoom(camera.w,camera.h),1.8);
  return makeCamera(camera.w,camera.h,wx-(moveX-camera.w/2)/scale,wy-(moveY-camera.h/2)/scale,zoom);
+}
+// Derive the water tile from the same illustration, mirroring only deep
+// open water so its repeat has no hard seams. Cache both surfaces per visit.
+function makeOceanSurfaces(art){
+ if(!globalThis.document?.createElement)return {};
+ const tile=document.createElement('canvas');tile.width=400;tile.height=320;
+ const t=tile.getContext('2d');if(!t)return {};
+ for(let y=0;y<2;y++)for(let x=0;x<2;x++){
+  t.save();t.translate(x*400,y*320);t.scale(x?-1:1,y?-1:1);
+  t.drawImage(art,200,20,200,160,0,0,200,160);t.restore();
+ }
+ const shore=document.createElement('canvas');shore.width=art.naturalWidth;shore.height=art.naturalHeight;
+ const c=shore.getContext('2d');if(!c)return {tile};
+ c.drawImage(art,0,0);
+ // The generated coast is already closed. Blend only the outermost
+ // water pixels into the open sea; do not fade the cliffs or vegetation.
+ c.globalCompositeOperation='destination-in';
+ const w=shore.width,h=shore.height;
+ let g=c.createLinearGradient(0,0,w,0);
+ g.addColorStop(0,'transparent');g.addColorStop(5/w,'black');g.addColorStop(1-5/w,'black');g.addColorStop(1,'transparent');
+ c.fillStyle=g;c.fillRect(0,0,w,h);
+ g=c.createLinearGradient(0,0,0,h);
+ g.addColorStop(0,'transparent');g.addColorStop(95/h,'black');g.addColorStop(1-95/h,'black');g.addColorStop(1,'transparent');
+ c.fillStyle=g;c.fillRect(0,0,w,h);c.globalCompositeOperation='source-over';
+ return {tile,shore};
+}
+function paintOcean(c,cam,art,surfaces){
+ const [left,top]=worldPoint(cam,0,0),[right,bottom]=worldPoint(cam,cam.w,cam.h);
+ c.fillStyle='#086a89';
+ if(surfaces.tile)c.fillStyle=c.createPattern(surfaces.tile,'repeat')||c.fillStyle;
+ c.fillRect(left-2,top-2,right-left+4,bottom-top+4);
+ const a=ISLAND_ART;
+ c.drawImage(surfaces.shore||art,a.x,a.y,a.w,a.h);
 }
 function round(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
 function plaque(c,x,y,w,h,r=10){
@@ -180,7 +226,7 @@ function star(c,x,y,r){
  const g=c.createLinearGradient(0,y-r,0,y+r);g.addColorStop(0,'#fff1a4');g.addColorStop(.48,'#f6c649');g.addColorStop(1,'#bd7d22');c.fillStyle=g;c.strokeStyle='#9c641e';c.lineWidth=Math.max(.8,r*.10);c.fill();c.stroke();c.restore();
 }
 function loadImage(name){
- return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error('Island art unavailable'));img.src=new URL('assets/island/'+name+'?v=2',import.meta.url).href;});
+ return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error('Island art unavailable'));img.src=new URL('assets/island/'+name+'?v=3',import.meta.url).href;});
 }
 const inside=(b,x,y)=>b&&x>=b[0]&&x<=b[0]+b[2]&&y>=b[1]&&y<=b[1]+b[3];
 function selected(s,state){return s.choices.find(c=>c.id===state.built[s.id]?.selected);}
@@ -225,7 +271,7 @@ function addNode(parent,tag,txt,styles={}){
 function reducedMotion(){return globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches===true;}
 export function createIslandDevelopment({markDirty=()=>{},store,loadArt=loadImage}={}){
  store=storageOrDefault(store);
- let active=false,disposed=false,terrain,atlas,actorArt,motionArt={},loading=false,failed=false,l,cam,loadGeneration=0;
+ let active=false,disposed=false,terrain,atlas,actorArt,oceanSurfaces={},motionArt={},loading=false,failed=false,l,cam,loadGeneration=0;
  let state=readIsland(store),balance=starBalance(state,store),signature='';
  let modal,animation,taskButton,upgradeTargets=[],viewTargets=[],actorTargets=[],drag=false,gesture=false,lastRefresh=0;
  const actorTimes={makar:0,buddy:0},reactionUntil={makar:0,buddy:0};
@@ -240,8 +286,8 @@ export function createIslandDevelopment({markDirty=()=>{},store,loadArt=loadImag
  function ensureArt(){
   if(terrain&&atlas&&actorArt||loading||disposed)return;
   loading=true;failed=false;repaint();const generation=++loadGeneration;
-  Promise.all([loadArt('island-terrain-v2.webp'),loadArt('island-buildings-v1.webp'),loadArt('island-actors-v2.webp')]).then(([t,a,actors])=>{
-   if(disposed||!active||generation!==loadGeneration)return;terrain=t;atlas=a;actorArt=actors;failed=false;
+  Promise.all([loadArt('island-terrain-v3.webp'),loadArt('island-buildings-v1.webp'),loadArt('island-actors-v2.webp')]).then(([t,a,actors])=>{
+   if(disposed||!active||generation!==loadGeneration)return;terrain=t;atlas=a;actorArt=actors;oceanSurfaces=makeOceanSurfaces(t);failed=false;
    refresh();
    // Motion textures are optional for startup and lazy-loaded only in island
    // mode. If they fail, the same actors stay in their original idle poses.
@@ -257,11 +303,11 @@ export function createIslandDevelopment({markDirty=()=>{},store,loadArt=loadImag
  }
  function enter(){active=true;lastMotion=clock();lastMotionPaint=0;lastActorKey='';reactionUntil.makar=reactionUntil.buddy=0;refresh();ensureArt();}
  function closeDialog(){const old=modal;modal=undefined;if(old){try{old.close?.();}catch{}old.remove();}}
- function leave(){active=false;pointers.clear();drag=false;gesture=false;closeDialog();animation=undefined;loadGeneration++;loading=false;terrain=atlas=actorArt=undefined;motionArt={};}
+ function leave(){active=false;pointers.clear();drag=false;gesture=false;closeDialog();animation=undefined;loadGeneration++;loading=false;terrain=atlas=actorArt=undefined;oceanSurfaces={};motionArt={};}
  function focus(s){
   if(!cam||!s)return;
   // Keep the requested construction as close as possible to the play area,
-  // bounded by actual terrain (no exposed blank strips).
+  // with the extended camera allowed to cross the shoreline.
   cam=makeCamera(cam.w,cam.h,s.x,s.y,Math.max(1,cam.zoom));repaint();
  }
  function marker(c,s,locked=false){
@@ -292,8 +338,8 @@ export function createIslandDevelopment({markDirty=()=>{},store,loadArt=loadImag
   }
   const [ox,oy]=mapPoint(cam,0,0);
   c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
-  c.drawImage(terrain,ox,oy,WORLD_W*cam.scale,WORLD_H*cam.scale);c.restore();
-  c.save();c.translate(ox,oy);c.scale(cam.scale,cam.scale);
+  c.translate(ox,oy);c.scale(cam.scale,cam.scale);
+  paintOcean(c,cam,terrain,oceanSurfaces);
   if(!zoneUnlocked(state,2)){
    const s=SITES.find(s=>s.id==='workshop');
    const g=c.createRadialGradient(s.x,s.y-45,32,s.x,s.y-45,145);
@@ -484,7 +530,8 @@ export function createIslandDevelopment({markDirty=()=>{},store,loadArt=loadImag
   return changed;
  }
  function paintWhenActive(c,layout,showHud){if(active)paint(c,layout,showHud);}
- function destroy(){disposed=true;leave();terrain=atlas=actorArt=undefined;motionArt={};}
+ function destroy(){disposed=true;leave();terrain=atlas=actorArt=undefined;oceanSurfaces={};motionArt={};}
  return {enter,leave,paint:paintWhenActive,pointer,wheel,tick,destroy};
 }
+
 
