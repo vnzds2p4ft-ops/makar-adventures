@@ -349,6 +349,12 @@ function matteShell(c,b,radius,{bright=false,shadow=true,outline=true}={}){
  c.save();round(c,[x+2,y+2,w-4,h-4],Math.max(1,radius-2));c.clip();const texture=matteGrain(c);if(texture){c.globalAlpha=.16;c.fillStyle=texture;c.fillRect(x,y,w,h);}c.restore();
  c.restore();
 }
+function paintLevelBadge(c,l,state){
+ const b=l.levelBadge,[x,y,w,h]=b;
+ matteShell(c,b,l.u*.022,{shadow:true});
+ const level=Number.isFinite(Number(state.level))?Math.max(1,Math.trunc(Number(state.level))):1;
+ ink(c,'Уровень '+level,x+w/2,y+h/2,l.u*.0315,w*.88,'#fff9e9','#23415c');
+}
 function paintTop(c,a,l,state,profile,view){
  const u=l.u;
  {
@@ -362,6 +368,7 @@ function paintTop(c,a,l,state,profile,view){
   }
  }
  masked(c,profile.avatar,l.avatar,101,108,23);
+ paintLevelBadge(c,l,state);
  masked(c,profile.banner,l.banner,239,101,15);
  const cw=l.coinWell,lw=l.lifeWell;
  c.save();c.beginPath();c.rect(...cw);c.clip();
@@ -432,42 +439,14 @@ function groundedStone(c,img,b,surface,kind){
  c.save();c.shadowColor='rgba('+rgb+',.36)';c.shadowBlur=h*.035*dpr;c.shadowOffsetX=h*.028*dpr;c.shadowOffsetY=h*.026*dpr;
  draw(c,img,b);c.restore();
 }
-// Level numbers are separately rendered, warm ivory raised lettering. The
-// number shares the game font, but avoids the dark teal HUD outline/shadow.
-function levelInk(c,value,x,y,size,maxWidth){
- c.save();c.font='900 '+Math.max(9,size)+'px "Makar Sapphire Soft", "M PLUS Rounded 1c", Arial, sans-serif';
- c.textAlign='center';c.textBaseline='alphabetic';c.lineJoin='round';
- const text=String(value),m=c.measureText(text),sx=Math.min(1,maxWidth/Math.max(1,m.width));
- if(Number.isFinite(m.actualBoundingBoxLeft)&&Number.isFinite(m.actualBoundingBoxRight))x+=(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)*sx/2;
- const asc=Number.isFinite(m.actualBoundingBoxAscent)?m.actualBoundingBoxAscent:size*.72;
- const desc=Number.isFinite(m.actualBoundingBoxDescent)?m.actualBoundingBoxDescent:0;
- y+=(asc-desc)/2;
- const dpr=Math.max(.5,Math.abs(c.getTransform?.().a||1));
- {
-  // Raised ivory numerals on the matte sapphire. A soft ivory
-  // lip and a short warm contact shadow preserve contrast at phone size.
-  c.shadowColor='rgba(16,35,51,.60)';c.shadowBlur=size*.043*dpr;c.shadowOffsetY=size*.045*dpr;
-  c.strokeStyle='#4b554f';c.lineWidth=size*.062;c.strokeText(text,x,y+size*.042,maxWidth);
-  c.fillStyle='#73828a';c.fillText(text,x,y+size*.042,maxWidth);
-  c.shadowColor='transparent';c.shadowBlur=0;c.shadowOffsetY=0;
-  c.strokeStyle='#fff0d1';c.lineWidth=size*.04;c.strokeText(text,x,y,maxWidth);
-  const face=c.createLinearGradient(0,y-asc,0,y+desc);face.addColorStop(0,'#fff3d9');face.addColorStop(.45,'#f7e4bf');face.addColorStop(1,'#d9bc8e');
-  c.fillStyle=face;c.fillText(text,x,y,maxWidth);c.restore();
- }
-}
 function paintAction(c,a,l,state,name,surface){
  const hit=l[name],art=a['actions/sapphire-'+name],b=ledgeFit(art,hit);
  press(c,state,name,hit,()=>groundedStone(c,art,b,surface,name));
 }
 function paintPlay(c,a,l,state,surface){
  const hit=l.play,art=a['actions/sapphire-level'],b=ledgeFit(art,hit);
- press(c,state,'play',hit,()=>{
-  groundedStone(c,art,b,surface,'play');
-  const x=b[0]+b[2]*.46,y=b[1]+b[3]*.50;
-  // Follow the gentle tilt of the triangle's visible front face.
-  c.save();c.translate(x,y);c.transform(1,.025,-.045,1,0,0);
-  levelInk(c,state.level,0,0,l.u*.083,b[2]*.58);c.restore();
- });
+ // The silhouette itself is the Play symbol. No text, numbers or second icon.
+ press(c,state,'play',hit,()=>groundedStone(c,art,b,surface,'play'));
 }
 function paintDock(c,a,l,state,externalDock=false){
  // The persistent DOM dock is the only painter, including its opaque backing.

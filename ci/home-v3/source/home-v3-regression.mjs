@@ -124,6 +124,11 @@ for(const [w,h,safe] of cases){
   assert(bw>0&&bh>0,name+' invalid hit');
  }
  for(let i=0;i<l.hits.length;i++)for(let j=i+1;j<l.hits.length;j++)assert(!overlaps(l.hits[i].box,l.hits[j].box),l.hits[i].name+' overlaps '+l.hits[j].name);
+ const [bx,by,bw,bh]=l.levelBadge;
+ assert(Math.abs(bx+bw/2-l.avatar[0]-l.avatar[2]/2)<.001);
+ assert(by>=l.hud[1]+l.hud[3]*.888&&by>l.avatar[1]+l.avatar[3]);
+ assert(bx>=l.x&&bx+bw<l.toggle[0]&&by+bh<l.play[1]);
+ assert(!l.hits.some(hit=>overlaps(hit.box,l.levelBadge)));
  assert(l.hud[1]>= (safe.top||0));assert(l.usableBottom<=h-(safe.bottom||0)+.01);
  const baseHudY=Math.max(h*.0455,(safe.top||0)+l.u*.012);
  assert(Math.abs(l.hud[1]-baseHudY-Math.min(18,l.u*.046))<.001);
@@ -178,7 +183,11 @@ for(const marker of ['home-v3/runtime.mjs','adventure-crafted/home.mjs','request
 const profile=fs.readFileSync('src/match3/AdventureCraftedProfile.ts','utf8');assert(profile.includes(PROFILE_KEY));assert(profile.includes('takeCraftedProfileTab'));
 const runtime=fs.readFileSync('public/adventure-crafted/home-v3/runtime.mjs','utf8');
 const playDraw=runtime.slice(runtime.indexOf('function paintPlay'),runtime.indexOf('function paintDock'));
-assert(playDraw.includes('levelInk(c,state.level,x,y,'));assert(!playDraw.includes('Играть')&&!playDraw.includes('Уровень'));
+assert(!playDraw.includes('state.level')&&!playDraw.includes('ink(')&&!playDraw.includes('Играть')&&!playDraw.includes('Уровень'));
+const badgeDraw=runtime.slice(runtime.indexOf('function paintLevelBadge'),runtime.indexOf('function paintTop'));
+assert(badgeDraw.includes('l.levelBadge')&&badgeDraw.includes('state.level')&&badgeDraw.includes("'Уровень '+level"));
+assert(runtime.includes('paintLevelBadge(c,l,state);'));
+assert(!runtime.includes('function levelInk('));
 assert(runtime.includes('actualBoundingBoxAscent')&&runtime.includes('shadowedIcon(c,a[\'icons/puzzle\']'));
 const dock=fs.readFileSync('public/shared-dock.js','utf8');
 // Exercise the installed skin in a minimal DOM fixture, without requiring a
@@ -254,7 +263,7 @@ assert(dock.includes('.v3-lens-plate')&&dock.includes('#6194b1')&&dock.includes(
 assert(fs.readFileSync('public/golden-home-polish.css','utf8').includes('#19334f!important'));
 assert(dock.includes('nav.insertBefore(bar,inner)')&&dock.includes('border-radius:0!important'));
 for(const [,color] of DOCK_STOPS)assert(dock.includes(color),color+' dock colour drift');
-console.log('Home V3 PASS — 7 viewport/safe-area cases, full-bleed rectangular dock, inset-matched portraits, separated counters, foreground overlaps dock, 40% translucent switch chrome, no progress badge or ghost hit, matched thin-rim blue dock, centred number-only sapphire play triangle, separate hits, six world pairs, 36 saved appearance combinations, real action/puzzle hooks, 30 translucent organic puzzle states and all 170 matching piece captures, 20 directed transitions on one shared lens.');
+console.log('Home V3 PASS — 7 viewport/safe-area cases, full-bleed rectangular dock, inset-matched portraits, separated counters, foreground overlaps dock, 40% translucent switch chrome, no progress badge or ghost hit, matched thin-rim blue dock, text-free sapphire play triangle with independent level plaque under avatar, separate hits, six world pairs, 36 saved appearance combinations, real action/puzzle hooks, 30 translucent organic puzzle states and all 170 matching piece captures, 20 directed transitions on one shared lens.');
 
 
 
