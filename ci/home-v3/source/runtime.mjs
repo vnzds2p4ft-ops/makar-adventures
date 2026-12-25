@@ -499,10 +499,34 @@ function paintAction(c,a,l,state,name,surface){
  const hit=l[name],art=a['actions/sapphire-'+name],b=ledgeFit(art,hit);
  press(c,state,name,hit,()=>groundedStone(c,art,b,surface,name));
 }
+// The campaign already exposes green/yellow/orange difficulty. The approved
+// display colors map orange (hard) to red; difficulty mechanics are untouched.
+export function playGlowTone(difficulty){
+ const d=String(difficulty??'green').toLowerCase();
+ return d==='orange'||d==='red'||d==='hard'?'255,93,78':d==='yellow'||d==='medium'?'255,212,90':'120,226,108';
+}
+export function paintPlayGlow(c,img,b,difficulty){
+ const [x,y,w,h]=b,rgb=playGlowTone(difficulty),dpr=Math.max(.5,Math.abs(c.getTransform?.().a||1));
+ // Broad, fading reflected illumination on the stone behind the button.
+ // Render before the existing prop, never tint its actual surface.
+ c.save();c.globalCompositeOperation='screen';
+ c.translate(x+w*.49,y+h*.47);c.scale(w*.77,h*.76);
+ const g=c.createRadialGradient(0,0,0,0,0,1);
+ g.addColorStop(0,'rgba('+rgb+',.54)');g.addColorStop(.45,'rgba('+rgb+',.36)');g.addColorStop(.72,'rgba('+rgb+',.16)');g.addColorStop(1,'rgba('+rgb+',0)');
+ c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore();
+ // The cached actual alpha silhouette produces a close backlight, with
+ // no rectangular glow, no animation loop, and no new asset download.
+ const mask=stoneShadowMask(img,rgb);
+ if(mask){
+  c.save();c.globalCompositeOperation='screen';c.globalAlpha=.63;
+  c.shadowColor='rgba('+rgb+',.85)';c.shadowBlur=h*.115*dpr;
+  c.drawImage(mask,x-w*.027,y-h*.018,w*1.054,h*1.036);c.restore();
+ }
+}
 function paintPlay(c,a,l,state,surface){
  const hit=l.play,art=a['actions/sapphire-level'],b=ledgeFit(art,hit);
  // The silhouette itself is the Play symbol. No text, numbers or second icon.
- press(c,state,'play',hit,()=>groundedStone(c,art,b,surface,'play'));
+ press(c,state,'play',hit,()=>{paintPlayGlow(c,art,b,state.difficulty);groundedStone(c,art,b,surface,'play');});
 }
 function paintDock(c,a,l,state,externalDock=false){
  // The persistent DOM dock is the only painter, including its opaque backing.
