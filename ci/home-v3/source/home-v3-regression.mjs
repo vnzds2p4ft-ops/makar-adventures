@@ -4,12 +4,12 @@ import vm from 'node:vm';
 import {resolveAtlantisViewport} from '../src/utils/AtlantisViewport.mjs';
 import {layout,WORLDS,TABS,LABELS,worldFile,toggleParts,DOCK_BAR_RATIO,DOCK_LENS_RATIO,DOCK_STOPS,SWITCH_OPACITY,FOREGROUND_SCALE} from '../public/adventure-crafted/home-v3/layout.mjs';
 import {AVATARS,BANNERS,cleanAppearance,readAppearance,PROFILE_KEY} from '../public/adventure-crafted/home-v3/appearance.mjs';
-import {paintHomePuzzle,paintHomeForeground,resampleRockBand,releaseRockBand,HOME_PUZZLE_VEIL,HOME_PUZZLE_DESAT,HOME_PUZZLE_SEAM,HOME_PUZZLE_HIGHLIGHT,HOME_PUZZLE_INNER_RIM} from '../public/adventure-crafted/home-v3/runtime.mjs';
+import {paintHomePuzzle,paintHomeForeground,resampleRockBand,releaseRockBand,HOME_PUZZLE_VEIL,HOME_PUZZLE_DESAT,HOME_PUZZLE_SEAM,HOME_PUZZLE_HIGHLIGHT} from '../public/adventure-crafted/home-v3/runtime.mjs';
 import {scenePieceCount,scenePieceOrder} from '../public/adventure-crafted/scene/scene.mjs';
 import {homePuzzleGeometry,homePiecePath,homeLockedSeams,captureHomePiece} from '../public/adventure-crafted/home-v3/home-puzzle.mjs';
 // Every locked piece uses the same path as its real-colour reward capture.
-// The matte sand surface is only painted on locked pieces, and completed pieces are
-// drawn untouched by the overlay. Uniform columns restore the classic grid.
+// The translucent sand-coloured landscape is only painted on locked pieces.
+// Completed pieces are untouched; organic shared edges span the full width.
 function pathRecorder(){
  let path=[],depth=0;const fills=[],strokes=[],clips=[],draws=[];
  const c={save(){depth++},restore(){depth--},scale(){},translate(){},beginPath(){path=[]},moveTo(...a){path.push(['M',...a])},lineTo(...a){path.push(['L',...a])},bezierCurveTo(...a){path.push(['C',...a])},closePath(){path.push(['Z'])},clip(){clips.push(path.slice())},drawImage(...a){draws.push(a)},fill(){fills.push({path:path.slice(),color:this.fillStyle})},stroke(){strokes.push({path:path.slice(),width:this.lineWidth,color:this.strokeStyle})}};
@@ -17,8 +17,22 @@ function pathRecorder(){
 }
 for(const chapter of [1,2,3,4,5,6]){
  const total=scenePieceCount(chapter),order=scenePieceOrder(chapter),g=homePuzzleGeometry(chapter);
- assert.equal(g.rows*5,total);assert.equal(g.box[2],673);assert.equal(g.box[3],836);
- for(let col=0;col<5;col++)assert(Math.abs(g.columns[col+1]-g.columns[col]-g.box[2]/5)<.00001);
+ assert.equal(g.rows*5,total);assert.equal(g.box[0],0);assert.equal(g.box[2],941);
+ assert.equal(g.vertices.length,g.rows+1);assert(g.box[1]<380&&g.box[1]+g.box[3]>1230);
+ for(const row of g.vertices){
+  assert.equal(row.length,6);assert.equal(row[0][0],0);assert.equal(row[5][0],941);
+  assert(row.slice(1).every((p,i)=>p[0]>row[i][0]));
+  assert(new Set(row.map(p=>p[1])).size>1);
+ }
+ assert(new Set(g.vertices.map(row=>row[1][0])).size>1);
+ // Canonical seams share their endpoints exactly and no duplicate outer
+ // border is painted at the first level.
+ for(const edges of [...g.horizontal,...g.vertical])for(const edge of edges){
+  assert(edge.length>0);
+  for(let i=1;i<edge.length;i++)assert.deepEqual(edge[i-1].b,edge[i].a);
+ }
+ const allSeams=pathRecorder();
+ assert.equal(homeLockedSeams(allSeams.c,chapter,new Set()),(g.rows-1)*5+g.rows*4);
  for(const count of [0,1,16,total-1,total]){
   const regions=order.slice(0,count),open=new Set(regions),expected=pathRecorder(),actual=pathRecorder(),missing=pathRecorder();
   homeLockedSeams(expected.c,chapter,open);
@@ -28,7 +42,7 @@ for(const chapter of [1,2,3,4,5,6]){
   if(count===total){assert.equal(actual.fills.length,0);assert.equal(actual.strokes.length,0);continue;}
   assert.deepEqual(actual.fills,[{path:missing.path,color:HOME_PUZZLE_DESAT},{path:missing.path,color:HOME_PUZZLE_VEIL}]);
   assert.deepEqual(actual.clips,[missing.path]);
-  assert.deepEqual(actual.strokes,[{path:missing.path,width:4.2,color:HOME_PUZZLE_HIGHLIGHT},{path:missing.path,width:1.65,color:HOME_PUZZLE_INNER_RIM},{path:expected.path,width:1.45,color:HOME_PUZZLE_SEAM}]);
+  assert.deepEqual(actual.strokes,[{path:expected.path,width:1.55,color:HOME_PUZZLE_SEAM},{path:expected.path,width:.66,color:HOME_PUZZLE_HIGHLIGHT}]);
   assert.deepEqual(regions,order.slice(0,count));
  }
  for(let id=0;id<total;id++){
@@ -227,7 +241,7 @@ assert(runtime.includes('Math.sqrt(3200000/(w*h))')&&runtime.includes("imageSmoo
 assert(!runtime.includes('createHomeSandLayer')&&!runtime.includes('releaseSand()'));
 assert(runtime.includes('HOME_PUZZLE_VEIL')&&runtime.includes('HOME_PUZZLE_SEAM')&&runtime.includes('homeLockedSeams(c,chapter,open)'));
 assert(runtime.includes("assets['scenes/'+world+'-landscape']")&&runtime.includes("assets['scenes/'+world+'-foreground']"));
-assert(runtime.indexOf('paintHomePuzzle(ctx,l,state)')<runtime.indexOf("if(composed)draw(ctx,assets['scenes/'+world+'-foreground']"));
+assert(runtime.includes('paintHomePuzzle(ctx,l,state,bg)')&&runtime.indexOf('paintHomePuzzle(ctx,l,state,bg)')<runtime.indexOf("if(composed)draw(ctx,assets['scenes/'+world+'-foreground']"));
 assert(runtime.includes('landscapeMapping(bg,l)')&&runtime.includes('homePuzzleGeometry(state.chapter).box'));
 assert(!runtime.includes('rgba(255,239,180,.75)'));
 assert(runtime.includes('acquireV3HomeDock?.()')&&runtime.includes('if(externalDock)return;')&&runtime.includes('releaseDock?.()'));
@@ -240,7 +254,7 @@ assert(dock.includes('.v3-lens-plate')&&dock.includes('#6194b1')&&dock.includes(
 assert(fs.readFileSync('public/golden-home-polish.css','utf8').includes('#19334f!important'));
 assert(dock.includes('nav.insertBefore(bar,inner)')&&dock.includes('border-radius:0!important'));
 for(const [,color] of DOCK_STOPS)assert(dock.includes(color),color+' dock colour drift');
-console.log('Home V3 PASS — 7 viewport/safe-area cases, full-bleed rectangular dock, inset-matched portraits, separated counters, foreground overlaps dock, 40% translucent switch chrome, no progress badge or ghost hit, matched thin-rim blue dock, centred number-only sapphire play triangle, separate hits, six world pairs, 36 saved appearance combinations, real action/puzzle hooks, 30 sand-filled puzzle states and all 170 matching piece captures, 20 directed transitions on one shared lens.');
+console.log('Home V3 PASS — 7 viewport/safe-area cases, full-bleed rectangular dock, inset-matched portraits, separated counters, foreground overlaps dock, 40% translucent switch chrome, no progress badge or ghost hit, matched thin-rim blue dock, centred number-only sapphire play triangle, separate hits, six world pairs, 36 saved appearance combinations, real action/puzzle hooks, 30 translucent organic puzzle states and all 170 matching piece captures, 20 directed transitions on one shared lens.');
 
 
 

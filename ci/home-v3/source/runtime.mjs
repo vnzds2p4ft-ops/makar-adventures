@@ -240,43 +240,93 @@ function landscapeMapping(bg,l){
  return [x/sx,y/sy,w/sx,h/sy];
 }
 // Only the landscape participates in the puzzle; the independent foreground is painted afterwards.
-export const HOME_PUZZLE_VEIL='rgba(222,204,166,.40)';
-export const HOME_PUZZLE_DESAT='rgba(128,128,128,.54)';
-export const HOME_PUZZLE_SEAM='rgba(54,72,72,.42)';
-export const HOME_PUZZLE_HIGHLIGHT='rgba(255,244,211,.42)';
-export const HOME_PUZZLE_INNER_RIM='rgba(64,72,64,.30)';
-export function paintHomePuzzle(c,l,state){
+export const HOME_PUZZLE_VEIL='rgba(218,201,164,.28)';
+export const HOME_PUZZLE_DESAT='rgba(128,128,128,.43)';
+export const HOME_PUZZLE_SEAM='rgba(52,64,64,.34)';
+export const HOME_PUZZLE_HIGHLIGHT='rgba(255,242,209,.27)';
+// The upper and lower edges dissolve into the fully-coloured scenery.
+// The side edges extend to the screen, so there is no artificial frame.
+function puzzleFade(chapter){
+ const g=homePuzzleGeometry(chapter);
+ const start=Math.max(...g.vertices[0].map(p=>p[1]))+8;
+ const end=Math.min(...g.vertices[g.rows].map(p=>p[1]))-8;
+ return [start,start+111,end-122,end];
+}
+function fadeAmount(y,stops){
+ const t=clamp(Math.min((y-stops[0])/(stops[1]-stops[0]),(stops[3]-y)/(stops[3]-stops[2])),0,1);
+ return t*t*(3-2*t);
+}
+function fadeColor(c,chapter,rgb,alpha,fallback){
+ if(!c.createLinearGradient)return fallback;
+ const stops=puzzleFade(chapter),g=c.createLinearGradient(0,0,0,REF_H);
+ for(const [pos,a] of [[0,0],[stops[0],0],[stops[1],alpha],[stops[2],alpha],[stops[3],0],[REF_H,0]])
+  g.addColorStop(clamp(pos/REF_H,0,1),'rgba('+rgb+','+a+')');
+ return g;
+}
+// Cache a slightly softer, low-contrast, sand-coloured version of ONLY the
+// landscape. A single half-resolution texture per active chapter preserves
+// image detail and keeps the live redraw independent of pixel readback.
+const puzzleGhostCache=new WeakMap();
+function puzzleGhost(bg,l,chapter){
+ if(!bg||typeof document==='undefined')return null;
+ const map=landscapeMapping(bg,l),key=[chapter,...map.map(x=>x.toFixed(3))].join(':');
+ const previous=puzzleGhostCache.get(bg);
+ if(previous?.key===key)return previous.canvas;
+ if(previous?.canvas){previous.canvas.width=1;previous.canvas.height=1;}
+ let canvas;
+ try{
+  const w=470,h=836,stops=puzzleFade(chapter);
+  canvas=Object.assign(document.createElement('canvas'),{width:w,height:h});
+  const c=canvas.getContext('2d',{willReadFrequently:true});
+  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+  c.drawImage(bg,map[0]*w/REF_W,map[1]*h/REF_H,map[2]*w/REF_W,map[3]*h/REF_H);
+  const d=c.getImageData(0,0,w,h);
+  for(let iy=0;iy<h;iy++){
+   const fade=fadeAmount((iy+.5)*REF_H/h,stops),alpha=Math.round(255*.82*fade);
+   for(let ix=0;ix<w;ix++){
+    const i=(iy*w+ix)*4,r=d.data[i],g=d.data[i+1],b=d.data[i+2];
+    const lum=.2126*r+.7152*g+.0722*b;
+    // Compress saturation and contrast without replacing scenery with a
+    // flat beige tile. The revealed piece uses untouched original pixels.
+    d.data[i]=.46*r+.54*(.69*lum+96);
+    d.data[i+1]=.46*g+.54*(.69*lum+82);
+    d.data[i+2]=.46*b+.54*(.69*lum+59);
+    d.data[i+3]=alpha;
+   }
+  }
+  c.putImageData(d,0,0);
+  puzzleGhostCache.set(bg,{key,canvas});return canvas;
+ }catch{
+  if(canvas){canvas.width=1;canvas.height=1;}
+  puzzleGhostCache.set(bg,{key,canvas:null});return null;
+ }
+}
+function releasePuzzleGhost(bg){
+ const entry=bg&&puzzleGhostCache.get(bg);
+ if(entry?.canvas){entry.canvas.width=1;entry.canvas.height=1;}
+ if(bg)puzzleGhostCache.delete(bg);
+}
+export function paintHomePuzzle(c,l,state,bg){
  const chapter=state.chapter,total=scenePieceCount(chapter);
  const open=new Set((state.regions||[]).filter(id=>Number.isInteger(id)&&id>=0&&id<total));
  if(open.size>=total)return;
  c.save();c.scale(l.w/REF_W,l.h/REF_H);
  c.beginPath();for(let i=0;i<total;i++)if(!open.has(i))homePiecePath(c,i,chapter);
- // The landscape remains visible through a warm frosted veil, with a
- // selective saturation reduction. No opaque tile covers the scenery.
- c.save();c.globalCompositeOperation='saturation';c.fillStyle=HOME_PUZZLE_DESAT;c.fill();c.restore();
- c.fillStyle=HOME_PUZZLE_VEIL;c.fill();
  c.save();c.clip();
- // Warm upper-left lighting and a quiet cool lower-right shade give the
- // missing mosaic a shallow recessed, sand-glass impression.
- if(c.createLinearGradient&&c.fillRect){
-  const [x,y,w,h]=homePuzzleGeometry(chapter).box;
-  const g=c.createLinearGradient(x,y,x+w,y+h);
-  g.addColorStop(0,'rgba(255,235,194,.16)');
-  g.addColorStop(.48,'rgba(245,222,181,.025)');
-  g.addColorStop(1,'rgba(50,77,91,.11)');
-  c.fillStyle=g;c.fillRect(0,0,REF_W,REF_H);
+ const ghost=puzzleGhost(bg,l,chapter);
+ if(ghost)c.drawImage(ghost,0,0,REF_W,REF_H);
+ else{
+  c.save();c.globalCompositeOperation='saturation';
+  c.fillStyle=fadeColor(c,chapter,'128,128,128',.43,HOME_PUZZLE_DESAT);c.fill();c.restore();
+  c.fillStyle=fadeColor(c,chapter,'218,201,164',.28,HOME_PUZZLE_VEIL);c.fill();
  }
- if(c.createPattern&&typeof document!=='undefined'){
-  const texture=matteGrain(c);if(texture){c.save();c.fillStyle=texture;c.globalAlpha=.32;c.fillRect(0,0,REF_W,REF_H);c.restore();}
- }
- // Two narrow strokes inside the empty silhouette, not a bold cartoon
- // outline. The outer highlight and fine dark inner line stay on the tile.
- c.lineJoin='round';c.lineCap='round';
- c.lineWidth=4.2;c.strokeStyle=HOME_PUZZLE_HIGHLIGHT;c.stroke();
- c.lineWidth=1.65;c.strokeStyle=HOME_PUZZLE_INNER_RIM;c.stroke();
  c.restore();
+ // Only internal interlocking seams remain. No perimeter stroke and no
+ // broad bright outline: the double hairline fades with the same artwork.
  c.beginPath();homeLockedSeams(c,chapter,open);c.lineCap='round';c.lineJoin='round';
- c.lineWidth=1.45;c.strokeStyle=HOME_PUZZLE_SEAM;c.stroke();c.restore();
+ c.lineWidth=1.55;c.strokeStyle=fadeColor(c,chapter,'52,64,64',.34,HOME_PUZZLE_SEAM);c.stroke();
+ c.lineWidth=.66;c.strokeStyle=fadeColor(c,chapter,'255,242,209',.27,HOME_PUZZLE_HIGHLIGHT);c.stroke();
+ c.restore();
 }
 // A shared satin-blue material, matching the unchanged bottom dock. The
 // top controls now use a single slender rim, not the old raised plastic frame.
@@ -496,7 +546,7 @@ export async function createAdventureCraftedHome(canvas,world){
   const composed=l.composedScene;const bg=composed?assets['scenes/'+world+'-landscape']:assets['backgrounds/'+name];draw(ctx,bg,composed?[0,0,l.w,l.h]:coverRect(bg.width,bg.height,l.w,l.h));
   if(view==='puzzle'){
    const count=scenePieceCount(state.chapter),open=new Set((state.regions||[]).filter(id=>Number.isInteger(id)&&id>=0&&id<count));
-   if(open.size<count)paintHomePuzzle(ctx,l,state);
+   if(open.size<count)paintHomePuzzle(ctx,l,state,bg);
   }
   // Same complete foreground for every puzzle state, outside the puzzle layer.
   if(composed)draw(ctx,assets['scenes/'+world+'-foreground'],[0,0,l.w,l.h]);
@@ -533,7 +583,7 @@ export async function createAdventureCraftedHome(canvas,world){
    const badge=Object.assign(document.createElement('canvas'),{width:760,height:170}),c=badge.getContext('2d');draw(c,assets['buttons/play-base'],[0,0,760,170]);ink(c,'Картина собрана!',380,85,45,650);
    return {badge,bounds:{x:x*sx,y:y*sy,width:w*sx,height:h*sy}};
   },
-  destroy(){if(disposed)return;disposed=true;releaseDock?.();canvas.removeEventListener('contextlost',markLost);profile={};releaseRockBand(assets['foreground/'+name]);for(const art of graded){art.width=1;art.height=1;}graded.length=0;for(const key of Object.keys(assets))delete assets[key];canvas.width=1;canvas.height=1;}
+  destroy(){if(disposed)return;disposed=true;releaseDock?.();canvas.removeEventListener('contextlost',markLost);profile={};releaseRockBand(assets['foreground/'+name]);releasePuzzleGhost(assets['backgrounds/'+name]);releasePuzzleGhost(assets['scenes/'+world+'-landscape']);for(const art of graded){art.width=1;art.height=1;}graded.length=0;for(const key of Object.keys(assets))delete assets[key];canvas.width=1;canvas.height=1;}
  };
 }
 
