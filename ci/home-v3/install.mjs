@@ -160,9 +160,15 @@ for(const file of ['index.html','public/campaign.html','public/story.html','publ
  const target=path.join(root,file),html=fs.readFileSync(target,'utf8');
  let next=html.replace(/(app-icons\/makar-icon-(?:32|180)\.png|manifest\.webmanifest)\?v=4/g,'$1?v=6');
  if(file==='index.html'){
-  next=next.replace(/(launch-v3\/splash(?:\.webp|-1170x2532\.png))(?!\?)/g,'$1?v=6')
+  // AC.19.3 uses version-specific aliases in both native and web boot CSS.
+  // Redirect every splash surface to the approved V6 assets, not just the preload.
+  next=next.replaceAll('launch-v3/splash-ac193-1170x2532.png','launch-v3/splash-1170x2532.png')
+   .replaceAll('launch-v3/splash-ac193.webp','launch-v3/splash.webp')
+   .replace(/(launch-v3\/splash(?:\.webp|-1170x2532\.png))(?!\?)/g,'$1?v=6')
    .replaceAll('#12484c url','#19334f url')
    .replaceAll('content="#12484c"','content="#19334f"');
+  if(next.includes('launch-v3/splash-ac193')||!next.includes('launch-v3/splash.webp?v=6')||!next.includes('launch-v3/splash-1170x2532.png?v=6'))
+   throw Error('Final V6 launch references missing');
  }
  fs.writeFileSync(target,next);
 }
