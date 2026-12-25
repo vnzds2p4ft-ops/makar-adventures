@@ -1,5 +1,5 @@
 import { Texture } from 'pixi.js';
-import { sapphireHudCanvas, sapphireToolCanvas, sapphireTrayCanvas } from './SapphireGameplayArt';
+import { sapphireHudCanvas, sapphireToolCanvas, sapphireTrayCanvas, sapphireSettingCanvas, sapphireSettingsRailCanvas, type SapphireSettingKind } from './SapphireGameplayArt';
 // Shared presentation textures, created lazily once. Never alter source assets.
 const skins = new Map<string, Texture>();
 function make(w:number,h:number){
@@ -18,4 +18,15 @@ export function sapphireToolTexture(slot:number,fallback:Texture){
 }
 export function sapphireGearTexture(fallback:Texture){
     return memo('gear',fallback,()=>sapphireToolCanvas(make,fallback.source.resource as CanvasImageSource,fallback.width,fallback.height,true));
+}
+
+
+export function sapphireSettingsTexture(kind:SapphireSettingKind, enabled:boolean, fallback:Texture) {
+    return memo('setting-'+kind+'-'+enabled,fallback,()=>sapphireSettingCanvas(make,kind,enabled));
+}
+export function sapphireSettingsRailTexture() {
+    const existing=skins.get('settings-rail');if(existing)return existing;
+    if(typeof document==='undefined')return undefined;
+    try {const tex=Texture.from(sapphireSettingsRailCanvas(make));skins.set('settings-rail',tex);return tex;}
+    catch{return undefined;}
 }

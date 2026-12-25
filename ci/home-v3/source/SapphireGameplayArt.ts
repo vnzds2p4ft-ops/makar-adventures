@@ -6,7 +6,7 @@ export const sapphireGameplay = Object.freeze({
     // The medallion is centered at y=90-56+54=88. Its inner rim is 45.3.
     // Convert its opening into the animated portrait container coordinates.
     portraitClipCenter: (88 - 86) / 0.93, portraitClipRadius: 44.75 / 0.93,
-    gearDiameter: 44,
+    gearDiameter: 40, settingsDiameter: 46, settingsRailWidth: 56, settingsRailHeight: 224,
     goalsX: -115, movesX: 115,
     titleY: 68, movesY: 104,
     backing: 0x173e56, face: 0x285970, alternate: 0x245268,
@@ -194,4 +194,57 @@ export function sapphireToolCanvas(make:CanvasFactory,source:CanvasImageSource,w
     c.save();c.shadowColor='#112a3d99';c.shadowBlur=1.45*s;c.shadowOffsetY=1.2*s;
     c.drawImage(icon,0,0,68,H);c.restore();
     return canvas;
+}
+
+
+export type SapphireSettingKind = 'music' | 'sound' | 'vibration' | 'exit' | 'cancel';
+export function sapphireSettingKind(index:number):SapphireSettingKind {
+    return (['music','sound','vibration','exit'] as const)[index] ?? 'cancel';
+}
+export function sapphireSettingsRailCanvas(make:CanvasFactory) {
+    const W=sapphireGameplay.settingsRailWidth,H=sapphireGameplay.settingsRailHeight;
+    const canvas=make(W*3,H*3),c=canvas.getContext('2d')!;
+    c.scale(3,3);
+    shell(c,1.5,1.5,W-3,H-4.5,25);
+    well(c,4.5,4.5,W-9,H-10.5,22);
+    return canvas;
+}
+export function sapphireSettingCanvas(make:CanvasFactory,kind:SapphireSettingKind,enabled=true) {
+    const D=48,canvas=make(D*3,D*3),c=canvas.getContext('2d')!;
+    c.scale(3,3);
+    circle(c,24,25.3,22,'#142e43b0');
+    circle(c,24,23.5,22,grad(c,1.5,44,bevel),'#a9c7d3',.65);
+    const face=kind==='exit'
+        ? [[0,'#895f59'],[.55,'#704a49'],[1,'#4d3543']] as const
+        : enabled ? [[0,'#4b7b95'],[.5,'#34627c'],[1,'#23475f']] as const
+        : [[0,'#405a69'],[1,'#293e4d']] as const;
+    circle(c,24,23.5,18.6,grad(c,5,37,face),'#19394fa8',1.2);
+    circle(c,24,23.5,17.7,'#ffffff04','#b0c5d329',.55);
+    const gold=grad(c,10,28,enabled?[[0,'#ffe5a1'],[.48,'#f0ca7e'],[1,'#ca984d']]:[[0,'#c3c6b8'],[1,'#8d9a93']]);
+    c.save();c.translate(24,23.5);c.lineCap='round';c.lineJoin='round';
+    c.fillStyle=gold;c.strokeStyle=gold;c.lineWidth=3;
+    c.shadowColor='#142b3dac';c.shadowOffsetY=1;c.shadowBlur=1.4;
+    const line=(points:number[][])=>{c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();};
+    if(kind==='music'){
+        line([[-5,8],[-5,-9],[11,-13],[11,4]]);
+        c.beginPath();c.ellipse(-9,8,5.3,3.9,-.3,0,Math.PI*2);c.fill();
+        c.beginPath();c.ellipse(7,4,5.3,3.9,-.3,0,Math.PI*2);c.fill();
+        c.lineWidth=4;line([[-5,-6],[11,-10]]);
+    }else if(kind==='sound'){
+        c.beginPath();c.moveTo(-12,-4);c.lineTo(-6,-4);c.lineTo(2,-11);c.quadraticCurveTo(4,-12,4,-9);c.lineTo(4,9);c.quadraticCurveTo(4,12,2,11);c.lineTo(-6,4);c.lineTo(-12,4);c.closePath();c.fill();
+        c.lineWidth=2.6;
+        for(const r of [7,12]){c.beginPath();c.arc(1,0,r,-.8,.8);c.stroke();}
+    }else if(kind==='vibration'){
+        c.lineWidth=2.6;path(c,-6.4,-12,12.8,24,2.4);c.stroke();
+        line([[-2,8],[2,8]]);c.lineWidth=2.4;
+        line([[-11,-7],[-13,-4],[-11,0],[-13,4],[-11,7]]);
+        line([[11,-7],[13,-4],[11,0],[13,4],[11,7]]);
+    }else if(kind==='exit'){
+        c.lineWidth=2.8;line([[1,-12],[11,-12],[11,12],[1,12]]);
+        c.beginPath();c.moveTo(1,-10);c.lineTo(6,-8);c.lineTo(6,9);c.lineTo(1,12);c.closePath();c.fill();
+        c.lineWidth=3.1;line([[2,0],[-12,0],[-6,-6]]);line([[-12,0],[-6,6]]);
+    }else{
+        c.lineWidth=4.5;line([[-8,-8],[8,8]]);line([[-8,8],[8,-8]]);
+    }
+    c.restore();return canvas;
 }

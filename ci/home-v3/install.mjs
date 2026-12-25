@@ -217,3 +217,7 @@ await import('./sapphire-game-install.mjs');
 
 // Stabilize long iOS entry and match the sapphire medallion/gear fit.
 await import('./sapphire-stability-install.mjs');
+
+
+// Compact sapphire in-level settings rail; no gameplay or hit target changes.
+await import('./sapphire-settings-install.mjs');
