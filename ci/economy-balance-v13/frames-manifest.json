@@ -1,0 +1,32 @@
+[
+  {
+    "id": "pearl",
+    "bytes": 24437,
+    "sha256": "2be34f4154d15c634b8c6d949c24fc8b39dce256115b44b374dc482fe8d01fe0"
+  },
+  {
+    "id": "grove",
+    "bytes": 23211,
+    "sha256": "2981aec2fa116eab43db9a436b5215cb0d384bbae10534d5ec64ca5835a14d4a"
+  },
+  {
+    "id": "sun",
+    "bytes": 22912,
+    "sha256": "6daac40dfafc7a7864329bc276f3b8cd1aabc3b063e495d4a56f5ffc95d05e95"
+  },
+  {
+    "id": "amber",
+    "bytes": 22613,
+    "sha256": "949ebedefbcae1763e5c4e0a276ff6e0da8cf4d1cfa76dfb4dec877ae09e8f4f"
+  },
+  {
+    "id": "lapis",
+    "bytes": 24329,
+    "sha256": "7bcffee44d79b18214b9435221d6b0093650b28749cd2fdd60359400258200e1"
+  },
+  {
+    "id": "frost",
+    "bytes": 23947,
+    "sha256": "9942c693f5935395f677580a3df2dc55a880b76497e93fbde4e94bfe67009264"
+  }
+]

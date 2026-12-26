@@ -827,3 +827,6 @@ await import('./economy-balance-v11/install.mjs');
 
 /* Economy Balance 1.2: optional single-life and 30-minute coin offers, existing shop confirmation and prices retained. */
 await import('./economy-balance-v12/install.mjs');
+
+/* Economy Balance 1.3: original permanent cosmetic frames, atomic ownership and free equip. */
+await import('./economy-balance-v13/install.mjs');

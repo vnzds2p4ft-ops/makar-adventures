@@ -1,0 +1,8 @@
+[
+ {"id":"pearl","name":"Жемчуг Атлантиды","world":"atlantis","price":900,"dark":"#1d5261","main":"#4b9c9c","light":"#b6e2db","trim":"#e3c183","gem":"#7de8d7","motif":"pearl"},
+ {"id":"grove","name":"Лист джунглей","world":"jungle","price":1400,"dark":"#354c35","main":"#66955a","light":"#cad9a4","trim":"#cab17b","gem":"#b6df71","motif":"leaf"},
+ {"id":"sun","name":"Золото саванны","world":"safari","price":2200,"dark":"#795027","main":"#bd8a49","light":"#f2daa2","trim":"#ffcf79","gem":"#f8c05e","motif":"sun"},
+ {"id":"amber","name":"Янтарь древности","world":"dinosaurs","price":3200,"dark":"#663f38","main":"#bc7544","light":"#f2cb97","trim":"#d7a06a","gem":"#f5a84f","motif":"amber"},
+ {"id":"lapis","name":"Реликвия Египта","world":"egypt","price":4300,"dark":"#293c6b","main":"#557eaa","light":"#b7d1df","trim":"#f0c579","gem":"#84b8e7","motif":"lapis"},
+ {"id":"frost","name":"Ледяная корона","world":"ice","price":6000,"dark":"#365a85","main":"#79a9cf","light":"#e2f0fa","trim":"#c3e3f5","gem":"#b5ebff","motif":"frost"}
+]
