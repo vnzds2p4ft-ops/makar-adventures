@@ -3,7 +3,7 @@ name: Makar AC.19.1 — Adventure Crafted
 on:
   workflow_dispatch:
   push:
-    branches: [beta-6-test]
+    branches: [beta-6-test, level-balance-1.0]
 
 permissions:
   contents: read

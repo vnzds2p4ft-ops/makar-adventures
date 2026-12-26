@@ -54,6 +54,17 @@ export function patchTests(name, text) {
             text=text.replace(/CONTINUE_PRICE\s*\*\s*2\b/g,'(continuePrice(1)+continuePrice(2))');
             text=one(text,/(\.coins\s*===\s*)CONTINUE_PRICE\b/,'$1continuePrice(2)','remaining funds after first offer');
             break;
+        case 'adventure-crafted-207-regression.cjs':
+            // Repeat wins of an already three-starred level no longer pay base coins.
+            text=one(text,/assert\.equal\(e\.finish\(t, true, win\)\.coins,\s*10\);/,'assert.equal(e.finish(t, true, win).coins, 0);','no repeated win reward');
+            break;
+        case 'playtest-522-regression.cjs':
+            text=one(text,/assert\.equal\(wallet\.snapshot\(\)\.coins,\s*6070\)/,'assert.equal(wallet.snapshot().coins,5920)','isolated wallet: exact 400 coin shop debit');
+            break;
+        case 'shop95-regression.cjs':
+            text=one(text,/eq\(e\.snapshot\(\)\.coins,\s*750\)/,'eq(e.snapshot().coins,600)','purchase: exact 400 coin debit');
+            text=one(text,/eq\(new Economy\(store,\(\)=>1700000000000\)\.snapshot\(\)\.coins,\s*750\)/,'eq(new Economy(store,()=>1700000000000).snapshot().coins,600)','reload: exact 400 coin debit');
+            break;
         case 'ui-shop-43-regression.cjs':
             text=one(text,/(\bunlimited15\s*:\s*\{\s*currency\s*:\s*['"]coins['"]\s*,\s*price\s*:\s*)250\b/,(_,prefix)=>prefix+'400','shop UI price contract');
             break;
@@ -69,7 +80,7 @@ if(!process.argv.includes('--self-test')){
     const before=fs.readFileSync(econ,'utf8');
     if(!before.includes(MARK)){
         const outputs=new Map([[econ,patchEconomy(before)],[game,patchGame(fs.readFileSync(game,'utf8'))]]);
-        for(const name of ['economy-regression.cjs','economy-integrity-regression.cjs','rewards-regression.cjs','defeat-live-swap-regression.cjs','ui-shop-43-regression.cjs']){
+        for(const name of ['economy-regression.cjs','economy-integrity-regression.cjs','rewards-regression.cjs','defeat-live-swap-regression.cjs','ui-shop-43-regression.cjs','adventure-crafted-207-regression.cjs','playtest-522-regression.cjs','shop95-regression.cjs']){
             const file=path.join(root,'scripts',name);
             outputs.set(file,patchTests(name,fs.readFileSync(file,'utf8')));
         }
