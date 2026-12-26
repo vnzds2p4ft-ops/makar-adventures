@@ -78,7 +78,7 @@ patch(home,`        const mod = (await import(/* @vite-ignore */ moduleUrl)) as 
         const canvas = document.createElement('canvas');
         const runtime = await mod.createAdventureCraftedHome(canvas, world);`,`        const canvas = document.createElement('canvas');
         let runtime: Runtime;
-        const v3Url = new URL('adventure-crafted/home-v3/runtime.mjs?v=23', document.baseURI).href;
+        const v3Url = new URL('adventure-crafted/home-v3/runtime.mjs?v=24', document.baseURI).href;
         try {
             const v3 = (await import(/* @vite-ignore */ v3Url)) as Module;
             runtime = await v3.createAdventureCraftedHome(canvas, world);
@@ -111,8 +111,17 @@ export function requestCraftedProfileTab(tab: 'avatars' | 'banners') { requested
 export function takeCraftedProfileTab() { const tab = requestedTab; requestedTab = 'avatars'; return tab; }`);
 patch(home,"import { readCraftedProfileAppearance } from '../match3/AdventureCraftedProfile';","import { readCraftedProfileAppearance, requestCraftedProfileTab } from '../match3/AdventureCraftedProfile';");
 patch(home,"import type { CraftedAvatarId } from '../match3/AdventureCraftedProfile';","import type { CraftedAvatarId, CraftedBannerId } from '../match3/AdventureCraftedProfile';");
-patch(home,"    avatarId: CraftedAvatarId;","    avatarId: CraftedAvatarId;\n    bannerId: CraftedBannerId;");
+patch(home,"    avatarId: CraftedAvatarId;","    avatarId: CraftedAvatarId;\n    bannerId: CraftedBannerId;\n    eventRewardReady: boolean;");
 patch(home,"            avatarId: readCraftedProfileAppearance().avatarId,","            ...readCraftedProfileAppearance(),");
+// The same pure row projection drives the native activity modal (including
+// unclaimed pending receipts). Read the current wallet on the existing Home
+// refresh cycle instead of managing a second notification store or timer.
+patch(home,"import { economy } from '../utils/economy';","import { economy } from '../utils/economy';\nimport { craftedActivityRows } from '../match3/AdventureCraftedActivities';");
+patch(home,`        const state = {
+            ...craftedHomeState(level, economy.snapshot()),`,`        const wallet = economy.snapshot();
+        const state = {
+            ...craftedHomeState(level, wallet),
+            eventRewardReady: craftedActivityRows(wallet, Date.now(), 'events', 'chests').some((row) => row.status === 'ready'),`);
 patch(profileView,"    saveCraftedProfileAppearance,","    saveCraftedProfileAppearance,\n    takeCraftedProfileTab,");
 patch(profileView,"    private tab: Tab = 'avatars';","    private tab: Tab = takeCraftedProfileTab();");
 patch(profileView,"    buddy: 'Бадди',\n    monkey: 'Обезьянка',\n    parrot: 'Попугай',",`    papa: 'Папа',

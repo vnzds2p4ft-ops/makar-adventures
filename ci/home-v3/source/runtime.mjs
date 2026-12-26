@@ -564,9 +564,26 @@ function groundedStone(c,img,b,surface,kind){
  c.save();c.shadowColor='rgba('+rgb+',.36)';c.shadowBlur=h*.035*dpr;c.shadowOffsetX=h*.028*dpr;c.shadowOffsetY=h*.026*dpr;
  draw(c,img,b);c.restore();
 }
+// Small matte red reward dot attached to the actual calendar artwork.
+// It is a drawn indicator only: no independent hit target, timer or stored flag.
+export function paintEventRewardBadge(c,b,ready){
+ if(ready!==true)return false;
+ const [x,y,w,h]=b,r=Math.min(w,h)*.095,cx=x+w*.90,cy=y+h*.18;
+ const dpr=Math.max(.5,Math.abs(c.getTransform?.().a||1));
+ c.save();c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);
+ c.shadowColor='rgba(28,37,49,.50)';c.shadowBlur=r*.22*dpr;c.shadowOffsetY=r*.14*dpr;
+ const fill=c.createLinearGradient(cx-r*.28,cy-r,cx+r*.28,cy+r);
+ fill.addColorStop(0,'#ef7060');fill.addColorStop(.52,'#dc4544');fill.addColorStop(1,'#b82c33');
+ c.fillStyle=fill;c.fill();c.shadowColor='transparent';c.shadowBlur=0;c.shadowOffsetY=0;
+ c.lineWidth=r*.13;c.strokeStyle='#f5dcb0';c.stroke();c.restore();
+ return true;
+}
 function paintAction(c,a,l,state,name,surface){
  const hit=l[name],art=a['actions/sapphire-'+name],b=ledgeFit(art,hit);
- press(c,state,name,hit,()=>groundedStone(c,art,b,surface,name));
+ press(c,state,name,hit,()=>{
+  groundedStone(c,art,b,surface,name);
+  if(name==='events')paintEventRewardBadge(c,b,state.eventRewardReady);
+ });
 }
 // The campaign already exposes green/yellow/orange difficulty. The approved
 // display colors map orange (hard) to red; difficulty mechanics are untouched.

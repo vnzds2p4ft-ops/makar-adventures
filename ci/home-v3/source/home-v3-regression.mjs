@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import {resolveAtlantisViewport} from '../src/utils/AtlantisViewport.mjs';
 import {layout,WORLDS,TABS,LABELS,worldFile,toggleParts,DOCK_BAR_RATIO,DOCK_LENS_RATIO,DOCK_STOPS,SWITCH_OPACITY,FOREGROUND_SCALE} from '../public/adventure-crafted/home-v3/layout.mjs';
 import {AVATARS,BANNERS,cleanAppearance,readAppearance,PROFILE_KEY} from '../public/adventure-crafted/home-v3/appearance.mjs';
-import {paintSwitchGlyph,paintHomePuzzle,paintHomeForeground,resampleRockBand,releaseRockBand,HOME_PUZZLE_VEIL,HOME_PUZZLE_DESAT,HOME_PUZZLE_TONE,HOME_PUZZLE_SEAM,HOME_PUZZLE_GROOVE,HOME_PUZZLE_LINE_WIDTH,HOME_PUZZLE_GROOVE_WIDTH,HOME_PUZZLE_BEVEL,harmonizeTerrainPixels} from '../public/adventure-crafted/home-v3/runtime.mjs';
+import {paintEventRewardBadge,paintSwitchGlyph,paintHomePuzzle,paintHomeForeground,resampleRockBand,releaseRockBand,HOME_PUZZLE_VEIL,HOME_PUZZLE_DESAT,HOME_PUZZLE_TONE,HOME_PUZZLE_SEAM,HOME_PUZZLE_GROOVE,HOME_PUZZLE_LINE_WIDTH,HOME_PUZZLE_GROOVE_WIDTH,HOME_PUZZLE_BEVEL,harmonizeTerrainPixels} from '../public/adventure-crafted/home-v3/runtime.mjs';
 import {scenePieceCount,scenePieceOrder} from '../public/adventure-crafted/scene/scene.mjs';
 import {HOME_VISUAL_TOTAL,homeActiveCells,homeVisualOpen,homeVisualPiecePath,homePuzzleGeometry,homePiecePath,homeLockedSeams,captureHomePiece} from '../public/adventure-crafted/home-v3/home-puzzle.mjs';
 // Every locked piece uses the same path as its real-colour reward capture.
@@ -311,6 +311,19 @@ assert.equal(puzzleGlyph.depth,0);assert.equal(islandGlyph.depth,0);assert.equal
 assert.equal(puzzleGlyph.fills.length,1);assert.equal(islandGlyph.fills.length,1);
 assert.notDeepEqual(puzzleGlyph.fills[0].path,islandGlyph.fills[0].path);
 assert.notEqual(islandGlyph.fills[0].color,inactiveGlyph.fills[0].color);
+// Real badge draw: only a claimable reward creates the dot.
+let badgePaints=0,badgeArc;
+const badgeContext={save(){},restore(){},beginPath(){},arc(...args){badgeArc=args;},createLinearGradient(){return {addColorStop(){}};},fill(){badgePaints++;},stroke(){}};
+assert.equal(paintEventRewardBadge(badgeContext,[10,20,100,110],undefined),false);
+assert.equal(paintEventRewardBadge(badgeContext,[10,20,100,110],false),false);
+assert.equal(badgePaints,0);
+assert.equal(paintEventRewardBadge(badgeContext,[10,20,100,110],true),true);
+assert.equal(badgePaints,1);
+assert.deepEqual(badgeArc.slice(0,3),[100,39.8,9.5]);
+assert(runtime.includes("if(name==='events')paintEventRewardBadge(c,b,state.eventRewardReady)"));
+const badgeHome=fs.readFileSync('src/ui/AdventureCraftedHome.ts','utf8');
+assert(badgeHome.includes("import { craftedActivityRows } from '../match3/AdventureCraftedActivities'"));
+assert(/eventRewardReady:\s*craftedActivityRows\(\s*wallet,\s*Date\.now\(\),\s*['"]events['"],\s*['"]chests['"],?\s*\)\s*\.some\(\s*\(?row\)?\s*=>\s*row\.status\s*===\s*['"]ready['"],?\s*\)/.test(badgeHome));
 assert(!runtime.includes('l.chapter')&&!runtime.includes('__previewPalette'));
 assert(dock.includes('.v3-lens-plate')&&dock.includes('#6194b1')&&dock.includes('#2d5c79'));
 assert(fs.readFileSync('public/golden-home-polish.css','utf8').includes('#19334f!important'));
@@ -320,4 +333,4 @@ const manifest=JSON.parse(fs.readFileSync('public/manifest.webmanifest','utf8'))
 assert.equal(manifest.name,"Makar's Adventures");assert.equal(manifest.short_name,"Makar's Adventures");
 const index=fs.readFileSync('index.html','utf8');
 assert(index.includes("<title>Makar's Adventures</title>")&&index.includes("apple-mobile-web-app-title")&&index.includes("application-name")&&index.includes("manifest.webmanifest?v=7")&&index.includes("sapphire-launch-v7"));
-console.log('Home V3 PASS — 7 viewport/safe-area cases, full-bleed rectangular dock, inset-matched portraits, separated counters, foreground overlaps dock, 60% opaque switch chrome and original single-fill glyphs, no progress badge or ghost hit, matched thin-rim blue dock, text-free sapphire play triangle with independent level plaque under avatar, separate hits, six world pairs, 36 saved appearance combinations, real action/puzzle hooks, 30 recessed organic puzzle states with complete grid until final reveal and all 170 matching piece captures, 20 directed transitions on one shared lens.');
+console.log('Home V3 PASS — 7 viewport/safe-area cases, full-bleed rectangular dock, inset-matched portraits, separated counters, foreground overlaps dock, 60% opaque switch chrome, original single-fill glyphs and real claim-ready event dot, no progress badge or ghost hit, matched thin-rim blue dock, text-free sapphire play triangle with independent level plaque under avatar, separate hits, six world pairs, 36 saved appearance combinations, real action/puzzle hooks, 30 recessed organic puzzle states with complete grid until final reveal and all 170 matching piece captures, 20 directed transitions on one shared lens.');
