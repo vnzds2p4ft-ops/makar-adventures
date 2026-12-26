@@ -323,7 +323,7 @@ assert.deepEqual(badgeArc.slice(0,3),[100,39.8,9.5]);
 assert(runtime.includes("if(name==='events')paintEventRewardBadge(c,b,state.eventRewardReady)"));
 const badgeHome=fs.readFileSync('src/ui/AdventureCraftedHome.ts','utf8');
 assert(badgeHome.includes("import { craftedActivityRows } from '../match3/AdventureCraftedActivities'"));
-assert(/eventRewardReady:\s*craftedActivityRows\(\s*wallet,\s*Date\.now\(\),\s*['"]events['"],\s*['"]chests['"],?\s*\)\s*\.some\(\s*\(?row\)?\s*=>\s*row\.status\s*===\s*['"]ready['"],?\s*\)/.test(badgeHome));
+assert(/eventRewardReady:\s*!!wallet\.rewards\s*&&\s*!!wallet\.events\s*&&\s*craftedActivityRows\(\s*wallet,\s*Date\.now\(\),\s*['"]events['"],\s*['"]chests['"],?\s*\)\s*\.some\(\s*\(?row\)?\s*=>\s*row\.status\s*===\s*['"]ready['"],?\s*\)/.test(badgeHome));
 assert(!runtime.includes('l.chapter')&&!runtime.includes('__previewPalette'));
 assert(dock.includes('.v3-lens-plate')&&dock.includes('#6194b1')&&dock.includes('#2d5c79'));
 assert(fs.readFileSync('public/golden-home-polish.css','utf8').includes('#19334f!important'));
