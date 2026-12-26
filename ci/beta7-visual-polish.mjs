@@ -824,3 +824,6 @@ await import('./economy-stress-v1/install.mjs');
 
 /* Economy Balance 1.1: fixed display-tier campaign payouts; preserve prices, events and prior wallet receipts. */
 await import('./economy-balance-v11/install.mjs');
+
+/* Economy Balance 1.2: optional single-life and 30-minute coin offers, existing shop confirmation and prices retained. */
+await import('./economy-balance-v12/install.mjs');
