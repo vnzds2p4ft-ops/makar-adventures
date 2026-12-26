@@ -121,7 +121,7 @@ patch(home,`        const state = {
             ...craftedHomeState(level, economy.snapshot()),`,`        const wallet = economy.snapshot();
         const state = {
             ...craftedHomeState(level, wallet),
-            eventRewardReady: craftedActivityRows(wallet, Date.now(), 'events', 'chests').some((row) => row.status === 'ready'),`);
+            eventRewardReady: !!wallet.rewards && !!wallet.events && craftedActivityRows(wallet, Date.now(), 'events', 'chests').some((row) => row.status === 'ready'),`);
 patch(profileView,"    saveCraftedProfileAppearance,","    saveCraftedProfileAppearance,\n    takeCraftedProfileTab,");
 patch(profileView,"    private tab: Tab = 'avatars';","    private tab: Tab = takeCraftedProfileTab();");
 patch(profileView,"    buddy: 'Бадди',\n    monkey: 'Обезьянка',\n    parrot: 'Попугай',",`    papa: 'Папа',
