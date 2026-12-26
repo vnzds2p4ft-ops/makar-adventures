@@ -1,0 +1,44 @@
+{
+  "version": "Vine Wrap 2.1 production",
+  "frame": 192,
+  "columns": 4,
+  "frames": 13,
+  "assets": {
+    "vine-1.webp": {
+      "sha256": "11614b15c9e051a42e1e1ab00111e9d2ba31124eec8be812be501efaa67c4184",
+      "bytes": 4846,
+      "width": 192,
+      "height": 192
+    },
+    "vine-2.webp": {
+      "sha256": "4f67a370e1f299fb5c0396471a3ff72f348edd48ee51dd68c94bd4d519e8786c",
+      "bytes": 9172,
+      "width": 192,
+      "height": 192
+    },
+    "vine-3.webp": {
+      "sha256": "0c674946bb5b63443d569e344b01955bf9c2ae9c4b3388f872771a7866c6cd42",
+      "bytes": 12732,
+      "width": 192,
+      "height": 192
+    },
+    "vine-release-1.webp": {
+      "sha256": "607e520141c7a418be32a9b2a2a160c4a0a9249ea9cb9579136ab16d3154ac19",
+      "bytes": 36710,
+      "width": 768,
+      "height": 768
+    },
+    "vine-release-2.webp": {
+      "sha256": "e0be6e2dced3495fd6eee8a108aab974628a206229fda675eb73ebd72b456ffb",
+      "bytes": 77226,
+      "width": 768,
+      "height": 768
+    },
+    "vine-release-3.webp": {
+      "sha256": "5b89b363c8194c8d79ff7f8a05826626f4a1ffceb89b3a4d88abd74d25048c6d",
+      "bytes": 114344,
+      "width": 768,
+      "height": 768
+    }
+  }
+}

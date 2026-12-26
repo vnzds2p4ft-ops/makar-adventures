@@ -848,3 +848,6 @@ await import('./crate-destruction-v2/install.mjs');
 
 /* Ice Production 2.0: shared thin transparent cover for legacy and V2 ice; original gameplay unchanged. */
 await import('./ice-production-v2/install.mjs');
+
+/* Vine Wrap 2.1: approved thick coils, 13-frame material retraction, original live carrier/rules. */
+await import('./vine-production-v2/install.mjs');
