@@ -800,3 +800,6 @@ await import('./ac19-adventure-crafted/reference-chip-v1-install.mjs');
 
 /* Model Preview 1: original V8 bomb, V6 spear/TNT/sphere and V81 Phoenix models, after all board-art overlays. */
 await import('./models-preview-1/install.mjs');
+
+/* Flight-only Phoenix Hunter V24, original authored fully articulated bird. */
+await import('./phoenix-hunter-v24/install.mjs');

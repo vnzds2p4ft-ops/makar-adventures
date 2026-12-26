@@ -106,7 +106,7 @@ async function main(){
  ok(screen.includes('this.movesLabel.text = this.finaleMoves ?? this.level.moves'));
  ok(screen.indexOf('economy.finish(this.attempt')<screen.indexOf('void this.showVictory(spec.id'),'persist win first');
  ok(screen.includes('this.finaleMoves = undefined'),'reset countdown on cancellation/hide');
- ok(screen.includes('private async flyFinaleCharge')&&screen.includes('reveal = land()')&&screen.includes('fx.destroy(); art?.destroy()'),'comet impact and real local reveal; cleanup');
+ ok(screen.includes('private async flyFinaleCharge')&&/reveal\s*=\s*land\(\)/.test(screen)&&/fx\.destroy\(\);\s*art\?\.destroy\(\)/.test(screen),'comet impact and real local reveal; cleanup');
  const body=src.slice(src.indexOf('public async celebrateVictory('),src.indexOf('/** A forming bonus holds only'));
  ok(!/processSpecialMatches|processRegularMatches|onMove\?\.|runProcessRound/.test(body),'no post-win cascades or move spending');
  ok(/await this\.applyGravity\(\);\s*if \(active\(\)\) await this\.refillGrid\(\)/.test(body),'one sequential common refill');
