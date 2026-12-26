@@ -1,0 +1,32 @@
+[
+  {
+    "id": "atlantis",
+    "bytes": 50152,
+    "sha256": "48a67dd7857b1906f4e39f555a6f73d8c9362169b82fa45698cf8bf03632dbfd"
+  },
+  {
+    "id": "dinosaurs",
+    "bytes": 44776,
+    "sha256": "a152df051e5ba487fccd488cc5f36c9f8f8a15baea9ee24d245bc59bce6f8e6c"
+  },
+  {
+    "id": "egypt",
+    "bytes": 47414,
+    "sha256": "6ac55c18f6da9b4d45b86c1e49ce94e71a27a47f0f0ff9fec3e695c7994af704"
+  },
+  {
+    "id": "ice",
+    "bytes": 42280,
+    "sha256": "99725a346993cd504c0be2c6a245c24ad53a5632e7020298f282175c77da9c4d"
+  },
+  {
+    "id": "jungle",
+    "bytes": 55482,
+    "sha256": "b09270fe23559df7dd91c83af2f0ac6690dc0953f6caede374f78cba464e6526"
+  },
+  {
+    "id": "safari",
+    "bytes": 41524,
+    "sha256": "a63d2dbc509a42cf1a9fd356f56ea67f539c553623d554148f4c1ab934f4176a"
+  }
+]

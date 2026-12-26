@@ -30,7 +30,7 @@
 .ac-profile-grid.avatars{grid-template-columns:repeat(3,minmax(0,1fr))}
 .ac-profile-grid.banners{grid-template-columns:repeat(2,minmax(0,1fr))}
 .ac-profile-choice{position:relative;width:100%;aspect-ratio:1;border:2px solid #7eabc1;border-radius:15%;padding:2px;background:#2e637b;box-shadow:0 3px 5px #142c42a3,inset 0 1px 1px #d1e3e448;overflow:hidden}
-.ac-profile-grid.banners .ac-profile-choice{aspect-ratio:1.92;border-radius:12px}
+.ac-profile-grid.banners .ac-profile-choice{aspect-ratio:2.8;border-radius:12px}
 .ac-profile-choice img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .ac-profile-choice[aria-pressed=true]{border-color:#f2d084;box-shadow:0 0 0 1px #f2d084,0 3px 5px #162e48}
 .ac-profile-choice[aria-pressed=true]::after{content:'✓';position:absolute;bottom:4%;right:4%;display:grid;place-items:center;width:24%;aspect-ratio:1;border-radius:50%;color:#fff5da;background:linear-gradient(#6da76a,#2d7451);border:1.5px solid #f5d17e;font-size:1.1em;box-shadow:0 2px 3px #193b3c}

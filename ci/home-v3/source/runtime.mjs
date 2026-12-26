@@ -1,8 +1,8 @@
 // V3 Home: approved independently generated art and real game state.
 // Logical rewards remain in the original scene store; the visual mosaic is independent.
 import {HOME_VISUAL_TOTAL,homePuzzleGeometry,homeVisualOpen,homeVisualPiecePath,homeLockedSeams,captureHomePiece} from './home-puzzle.mjs?v=8';
-import {WORLDS,TABS,LABELS,worldFile,coverRect,layout,toggleParts,DOCK_STOPS,SWITCH_OPACITY,FOREGROUND_SCALE} from './layout.mjs?v=10';
-import {readAppearance,cleanAppearance,appearanceUrl} from './appearance.mjs';
+import {WORLDS,TABS,LABELS,worldFile,coverRect,layout,toggleParts,DOCK_STOPS,SWITCH_OPACITY,FOREGROUND_SCALE} from './layout.mjs?v=11';
+import {readAppearance,cleanAppearance,appearanceUrl} from './appearance.mjs?v=3';
 import {createIslandDevelopment,polishSceneArt} from './island-development.mjs?v=5';
 const REF_W=941,REF_H=1672;
 const fixed=['actions/sapphire-tasks','actions/sapphire-events','actions/sapphire-level','buttons/play-base','icons/coin','icons/heart','icons/settings','icons/map','icons/ranking','icons/home','icons/team','icons/shop'];
@@ -432,7 +432,7 @@ function paintTop(c,a,l,state,profile,view){
    c.fillStyle='rgba(156,185,209,.29)';c.fillRect(x,b[1]+b[3]*.18,.7,b[3]*.64);
   }
  }
- masked(c,profile.avatar,l.avatar,101,108,23);
+ masked(c,profile.avatar,l.avatar,110,110,20);
  paintLevelBadge(c,l,state);
  masked(c,profile.banner,l.banner,239,101,15);
  const cw=l.coinWell,lw=l.lifeWell;

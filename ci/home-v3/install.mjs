@@ -78,7 +78,7 @@ patch(home,`        const mod = (await import(/* @vite-ignore */ moduleUrl)) as 
         const canvas = document.createElement('canvas');
         const runtime = await mod.createAdventureCraftedHome(canvas, world);`,`        const canvas = document.createElement('canvas');
         let runtime: Runtime;
-        const v3Url = new URL('adventure-crafted/home-v3/runtime.mjs?v=24', document.baseURI).href;
+        const v3Url = new URL('adventure-crafted/home-v3/runtime.mjs?v=25', document.baseURI).href;
         try {
             const v3 = (await import(/* @vite-ignore */ v3Url)) as Module;
             runtime = await v3.createAdventureCraftedHome(canvas, world);
@@ -140,10 +140,22 @@ for(const id of ['papa','mama','marsya','emma','makar','mimi']){
  fs.writeFileSync(path.join(out,'assets/avatars',id+'.webp'),data);
  fs.writeFileSync(path.join(root,'public/adventure-crafted/profile','avatar-'+id+'.webp'),data);
 }
+// Six original world panoramas, framed for the live HUD and profile picker.
+// Check the generated asset manifest before overwriting the old archive art.
+const bannerManifest=JSON.parse(source('banner-sapphire.json'));
+const remainingBanners=new Set(['atlantis','jungle','safari','egypt','dinosaurs','ice']);
+for(const f of bannerManifest){
+ if(!remainingBanners.delete(f.id))throw Error('Invalid sapphire banner '+f.id);
+ const data=Buffer.from(source('banner-sapphire-'+f.id+'.b64').trim(),'base64');
+ if(data.length!==f.bytes||digest(data)!==f.sha256||data.toString('ascii',0,4)!=='RIFF'||data.toString('ascii',8,12)!=='WEBP')throw Error('Invalid sapphire banner '+f.id);
+ fs.writeFileSync(path.join(out,'assets/banners',f.id+'.webp'),data);
+ fs.writeFileSync(path.join(root,'public/adventure-crafted/profile','banner-'+f.id+'.webp'),data);
+}
+if(remainingBanners.size)throw Error('Missing sapphire banners');
 // Replace the legacy parchment profile with the shared matte sapphire skin.
 fs.writeFileSync(path.join(root,'public/adventure-crafted/profile/profile.css'),source('profile-sapphire.css'));
-patch(profileView,"ROOT + 'profile.css'","ROOT + 'profile.css?v=2'");
-patch(profileView,"kind + '-' + id + '.webp', document.baseURI","kind + '-' + id + '.webp' + (kind === 'avatar' ? '?v=2' : ''), document.baseURI");
+patch(profileView,"ROOT + 'profile.css'","ROOT + 'profile.css?v=3'");
+patch(profileView,"kind + '-' + id + '.webp', document.baseURI","kind + '-' + id + '.webp' + (kind === 'avatar' ? '?v=2' : '?v=3'), document.baseURI");
 // Update the existing real profile regression for the approved six-by-six
 // collection, without removing validation or the DOM selection test.
 const profileTest='scripts/adventure-crafted-132-profile-regression.cjs';

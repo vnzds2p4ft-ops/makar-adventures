@@ -57,7 +57,9 @@ export function layout(w,h,safe={},world){
  const play=composedScene?prop(.50,playBottom,sceneU*.245,stonePlayH):groupR(.365,playY,.27,playH);
  // Map the actual 721x197 HUD artwork's inner openings and dividers.
  const hudSlot=(sx,sy,sw,sh)=>[hud[0]+hud[2]*sx/721,hud[1]+hud[3]*sy/197,hud[2]*sw/721,hud[3]*sh/197];
- const avatar=hudSlot(43.5,44.5,101,108);
+ // Preserve the full square portrait rather than cropping its shoulders.
+ const avatarSize=u*.148,avatarCenter=hudSlot(94,98.5,0,0)[0];
+ const avatar=[avatarCenter-avatarSize/2,hud[1]+hud[3]*.103,avatarSize,avatarSize];
  const banner=hudSlot(439.5,47,239,101);
  const gear=r(.894,hudY+hudH*.79,.069,u*.069);
  // Attach the plaque to the lower HUD rim like the gear, not below it.

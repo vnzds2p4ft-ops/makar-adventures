@@ -191,7 +191,7 @@ for(const [w,h,safe] of cases){
  assert(l.coinWell[0]+l.coinWell[2]<l.lifeWell[0]);
  assert(l.lifeWell[0]+l.lifeWell[2]<l.banner[0]);
  const hudPixel=b=>[(b[0]-l.hud[0])*721/l.hud[2],(b[1]-l.hud[1])*197/l.hud[3],b[2]*721/l.hud[2],b[3]*197/l.hud[3]].map(n=>Math.round(n+1e-7));
- assert.deepEqual(hudPixel(l.avatar),[44,45,101,108]);assert.deepEqual(hudPixel(l.banner),[440,47,239,101]);
+ assert.equal(l.avatar[2],l.avatar[3]);assert(Math.abs(l.avatar[2]/l.u-.148)<1e-9);assert.deepEqual(hudPixel(l.banner),[440,47,239,101]);
  assert(Math.abs(l.bar[1]+l.bar[3]-h)<.001);
  assert(Math.abs(l.lens[1]+l.lens[3]-h)<.001);
  const noBottomInset=layout(w,h,{...safe,bottom:0});
