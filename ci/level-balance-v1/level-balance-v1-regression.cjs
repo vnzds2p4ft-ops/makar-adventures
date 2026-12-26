@@ -62,7 +62,7 @@ assert.deepEqual(O.campaignObstacleEncounter(73).items.map(o=>o.value),[2,2]);
 assert.deepEqual(O.campaignObstacleEncounter(80).items.map(o=>o.value),[3,2]);
 assert.deepEqual(P.obstaclePreview('parrot').items.map(o=>o.value),[3,3],'QA preset unchanged');
 const game=fs.readFileSync(path.join(root,'src/screens/GameScreen.ts'),'utf8');
-assert.match(game,/const spec\s*=\s*preview\s*\?\s*\{[^}]*moves:\s*preview\.moves[^}]*\}\s*:\s*encounter\s*\?\s*applyLevelBalanceV1\(/s);
+assert.match(game,/const (?:spec|levelBalanceSpec)\s*=\s*preview\s*\?\s*\{[^}]*moves:\s*preview\.moves[^}]*\}\s*:\s*encounter\s*\?\s*applyLevelBalanceV1\(/s);
 assert.match(game,/applyLevelBalanceV1\(\s*\{[^}]*moves:\s*encounter\.moves[^}]*\}\s*,\s*encounter\.mode\s*,?\s*\)\s*:\s*applyLevelBalanceV1\(selected\)/s);
 assert.match(game,/this\.level\.reset\(spec\)/);
 console.log('Level Balance 1.0: '+validated+' level definitions, '+encounters+' V2 fields, '+adjustedMoves+' budgets, '+adjustedGoals+' chip-goal adjustments; screening '+success+'/'+runCount+', '+unresolved+' capped/unresolved (not human win rates).');

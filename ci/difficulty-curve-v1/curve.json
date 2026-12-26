@@ -1,0 +1,4416 @@
+[
+  {
+    "id": 1,
+    "tier": "normal",
+    "previousMoves": 14,
+    "moves": 14,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-dragon",
+        "count": 18
+      },
+      {
+        "name": "piece-frog",
+        "count": 18
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 2,
+    "tier": "normal",
+    "previousMoves": 14,
+    "moves": 14,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-frog",
+        "count": 15
+      },
+      {
+        "name": "piece-newt",
+        "count": 18
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 3,
+    "tier": "normal",
+    "previousMoves": 14,
+    "moves": 14,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-newt",
+        "count": 16
+      },
+      {
+        "name": "piece-snake",
+        "count": 19
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 4,
+    "tier": "normal",
+    "previousMoves": 14,
+    "moves": 14,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-snake",
+        "count": 16
+      },
+      {
+        "name": "piece-dragon",
+        "count": 20
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 5,
+    "tier": "normal",
+    "previousMoves": 14,
+    "moves": 14,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-dragon",
+        "count": 16
+      },
+      {
+        "name": "piece-frog",
+        "count": 21
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 6,
+    "tier": "normal",
+    "previousMoves": 11,
+    "moves": 11,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-frog",
+        "count": 22
+      },
+      {
+        "name": "obstacle-ice",
+        "count": 4
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 7,
+    "tier": "normal",
+    "previousMoves": 12,
+    "moves": 12,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-newt",
+        "count": 23
+      },
+      {
+        "name": "obstacle-ice",
+        "count": 4
+      }
+    ],
+    "sampleN": 16
+  },
+  {
+    "id": 8,
+    "tier": "hard",
+    "previousMoves": 12,
+    "moves": 10,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-snake",
+        "count": 17
+      },
+      {
+        "name": "obstacle-vine",
+        "count": 5
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 9,
+    "tier": "normal",
+    "previousMoves": 13,
+    "moves": 13,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-dragon",
+        "count": 18
+      },
+      {
+        "name": "obstacle-vine",
+        "count": 5
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 10,
+    "tier": "normal",
+    "previousMoves": 11,
+    "moves": 11,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-frog",
+        "count": 18
+      },
+      {
+        "name": "obstacle-crate",
+        "count": 6
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 11,
+    "tier": "normal",
+    "previousMoves": 12,
+    "moves": 12,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-newt",
+        "count": 18
+      },
+      {
+        "name": "obstacle-crate",
+        "count": 6
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 12,
+    "tier": "normal",
+    "previousMoves": 17,
+    "moves": 17,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-snake",
+        "count": 19
+      },
+      {
+        "name": "obstacle-stone",
+        "count": 7
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 13,
+    "tier": "hard",
+    "previousMoves": 14,
+    "moves": 11,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-dragon",
+        "count": 19
+      },
+      {
+        "name": "obstacle-stone",
+        "count": 7
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 14,
+    "tier": "normal",
+    "previousMoves": 11,
+    "moves": 11,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-frog",
+        "count": 19
+      },
+      {
+        "name": "obstacle-ice",
+        "count": 8
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 15,
+    "tier": "hard",
+    "previousMoves": 12,
+    "moves": 10,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-newt",
+        "count": 20
+      },
+      {
+        "name": "obstacle-ice",
+        "count": 8
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 16,
+    "tier": "normal",
+    "previousMoves": 12,
+    "moves": 12,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "piece-snake",
+        "count": 20
+      },
+      {
+        "name": "obstacle-vine",
+        "count": 9
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 17,
+    "tier": "normal",
+    "previousMoves": 17,
+    "moves": 18,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "piece-dragon",
+        "count": 20
+      },
+      {
+        "name": "obstacle-vine",
+        "count": 9
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 18,
+    "tier": "normal",
+    "previousMoves": 14,
+    "moves": 14,
+    "mode": "crate",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "obstacle-v2-crate",
+        "count": 3
+      },
+      {
+        "name": "piece-snake",
+        "count": 13
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 19,
+    "tier": "hard",
+    "previousMoves": 15,
+    "moves": 14,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "piece-newt",
+        "count": 21
+      },
+      {
+        "name": "obstacle-crate",
+        "count": 10
+      }
+    ],
+    "sampleN": 64
+  },
+  {
+    "id": 20,
+    "tier": "normal",
+    "previousMoves": 33,
+    "moves": 33,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "piece-snake",
+        "count": 21
+      },
+      {
+        "name": "obstacle-stone",
+        "count": 11
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 21,
+    "tier": "normal",
+    "previousMoves": 16,
+    "moves": 16,
+    "mode": "water",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "obstacle-v2-magicWater",
+        "count": 15
+      },
+      {
+        "name": "piece-snake",
+        "count": 13
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 22,
+    "tier": "hard",
+    "previousMoves": 19,
+    "moves": 16,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "piece-frog",
+        "count": 22
+      },
+      {
+        "name": "obstacle-ice",
+        "count": 12
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 23,
+    "tier": "normal",
+    "previousMoves": 13,
+    "moves": 13,
+    "mode": "crate",
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "obstacle-v2-crate",
+        "count": 3
+      },
+      {
+        "name": "piece-frog",
+        "count": 20
+      }
+    ],
+    "sampleN": 16
+  },
+  {
+    "id": 24,
+    "tier": "normal",
+    "previousMoves": 14,
+    "moves": 14,
+    "mode": "moss",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "obstacle-v2-moss",
+        "count": 3
+      },
+      {
+        "name": "piece-newt",
+        "count": 14
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 25,
+    "tier": "hard",
+    "previousMoves": 15,
+    "moves": 13,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "piece-dragon",
+        "count": 23
+      },
+      {
+        "name": "obstacle-vine",
+        "count": 13
+      }
+    ],
+    "sampleN": 64
+  },
+  {
+    "id": 26,
+    "tier": "normal",
+    "previousMoves": 13,
+    "moves": 13,
+    "mode": "crate",
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "obstacle-v2-crate",
+        "count": 3
+      },
+      {
+        "name": "piece-dragon",
+        "count": 20
+      }
+    ],
+    "sampleN": 16
+  },
+  {
+    "id": 27,
+    "tier": "normal",
+    "previousMoves": 14,
+    "moves": 14,
+    "mode": "ice",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "obstacle-v2-iceV2",
+        "count": 3
+      },
+      {
+        "name": "piece-frog",
+        "count": 14
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 28,
+    "tier": "normal",
+    "previousMoves": 20,
+    "moves": 21,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "piece-snake",
+        "count": 24
+      },
+      {
+        "name": "obstacle-chain",
+        "count": 14
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 29,
+    "tier": "normal",
+    "previousMoves": 13,
+    "moves": 13,
+    "mode": "moss",
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "obstacle-v2-moss",
+        "count": 3
+      },
+      {
+        "name": "piece-snake",
+        "count": 20
+      }
+    ],
+    "sampleN": 16
+  },
+  {
+    "id": 30,
+    "tier": "expert",
+    "previousMoves": 19,
+    "moves": 17,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "piece-frog",
+        "count": 25
+      },
+      {
+        "name": "obstacle-chain",
+        "count": 14
+      }
+    ],
+    "sampleN": 32,
+    "refinement": "one additional move of challenge for the first chapter finale"
+  },
+  {
+    "id": 31,
+    "tier": "normal",
+    "previousMoves": 18,
+    "moves": 18,
+    "mode": "altar",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-ancientAltar",
+        "count": 3
+      },
+      {
+        "name": "piece-newt",
+        "count": 14
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 32,
+    "tier": "normal",
+    "previousMoves": 13,
+    "moves": 13,
+    "mode": "ice",
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-iceV2",
+        "count": 3
+      },
+      {
+        "name": "piece-snake",
+        "count": 20
+      }
+    ],
+    "sampleN": 16
+  },
+  {
+    "id": 33,
+    "tier": "hard",
+    "previousMoves": 18,
+    "moves": 15,
+    "mode": "mixed",
+    "intro": false,
+    "mixed": true,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-crate",
+        "count": 3
+      },
+      {
+        "name": "obstacle-v2-magicWater",
+        "count": 15
+      },
+      {
+        "name": "obstacle-v2-moss",
+        "count": 3
+      },
+      {
+        "name": "obstacle-v2-ancientAltar",
+        "count": 3
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 34,
+    "tier": "normal",
+    "previousMoves": 15,
+    "moves": 15,
+    "mode": "chest",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-gemChest",
+        "count": 2
+      },
+      {
+        "name": "piece-frog",
+        "count": 15
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 35,
+    "tier": "normal",
+    "previousMoves": 12,
+    "moves": 12,
+    "mode": "ice",
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-iceV2",
+        "count": 3
+      },
+      {
+        "name": "piece-newt",
+        "count": 15
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 36,
+    "tier": "hard",
+    "previousMoves": 12,
+    "moves": 10,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-frog",
+        "count": 25
+      },
+      {
+        "name": "obstacle-chain",
+        "count": 6
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 37,
+    "tier": "normal",
+    "previousMoves": 15,
+    "moves": 15,
+    "mode": "amphora",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-sealedAmphora",
+        "count": 3
+      },
+      {
+        "name": "piece-dragon",
+        "count": 15
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 38,
+    "tier": "normal",
+    "previousMoves": 13,
+    "moves": 13,
+    "mode": "crate",
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-crate",
+        "count": 3
+      },
+      {
+        "name": "piece-frog",
+        "count": 21
+      }
+    ],
+    "sampleN": 16
+  },
+  {
+    "id": 39,
+    "tier": "hard",
+    "previousMoves": 13,
+    "moves": 12,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-dragon",
+        "count": 26
+      },
+      {
+        "name": "obstacle-ice",
+        "count": 6
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 40,
+    "tier": "normal",
+    "previousMoves": 32,
+    "moves": 32,
+    "mode": "crystal",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "obstacle-v2-magicCrystal",
+        "count": 2
+      },
+      {
+        "name": "piece-dragon",
+        "count": 15
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 41,
+    "tier": "normal",
+    "previousMoves": 14,
+    "moves": 14,
+    "mode": "altar",
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "obstacle-v2-ancientAltar",
+        "count": 3
+      },
+      {
+        "name": "piece-frog",
+        "count": 15
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 42,
+    "tier": "expert",
+    "previousMoves": 10,
+    "moves": 9,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "piece-snake",
+        "count": 26
+      },
+      {
+        "name": "obstacle-stone",
+        "count": 3
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 43,
+    "tier": "normal",
+    "previousMoves": 10,
+    "moves": 10,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "piece-dragon",
+        "count": 21
+      },
+      {
+        "name": "obstacle-chain",
+        "count": 6
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 44,
+    "tier": "normal",
+    "previousMoves": 14,
+    "moves": 14,
+    "mode": "sand",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "obstacle-v2-sand",
+        "count": 3
+      },
+      {
+        "name": "piece-dragon",
+        "count": 16
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 45,
+    "tier": "normal",
+    "previousMoves": 12,
+    "moves": 12,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "piece-newt",
+        "count": 27
+      },
+      {
+        "name": "obstacle-flower",
+        "count": 3
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 46,
+    "tier": "hard",
+    "previousMoves": 38,
+    "moves": 34,
+    "mode": "mixed2",
+    "intro": false,
+    "mixed": true,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "obstacle-v2-gemChest",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-magicCrystal",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-sealedAmphora",
+        "count": 2
+      },
+      {
+        "name": "obstacle-v2-sand",
+        "count": 3
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 47,
+    "tier": "normal",
+    "previousMoves": 19,
+    "moves": 19,
+    "mode": "idol",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "obstacle-v2-rayIdol",
+        "count": 4
+      },
+      {
+        "name": "piece-snake",
+        "count": 16
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 48,
+    "tier": "normal",
+    "previousMoves": 10,
+    "moves": 10,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "piece-frog",
+        "count": 29
+      },
+      {
+        "name": "obstacle-colorLock",
+        "count": 5
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 49,
+    "tier": "hard",
+    "previousMoves": 11,
+    "moves": 9,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-dragon",
+        "count": 20
+      },
+      {
+        "name": "obstacle-ice",
+        "count": 4
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 50,
+    "tier": "normal",
+    "previousMoves": 15,
+    "moves": 15,
+    "mode": "egg",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-dinoEgg",
+        "count": 3
+      },
+      {
+        "name": "piece-snake",
+        "count": 16
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 51,
+    "tier": "hard",
+    "previousMoves": 12,
+    "moves": 10,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-newt",
+        "count": 22
+      },
+      {
+        "name": "obstacle-vine",
+        "count": 6
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 52,
+    "tier": "normal",
+    "previousMoves": 13,
+    "moves": 13,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-snake",
+        "count": 23
+      },
+      {
+        "name": "obstacle-flower",
+        "count": 4
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 53,
+    "tier": "normal",
+    "previousMoves": 14,
+    "moves": 14,
+    "mode": "turtle",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "obstacle-v2-turtle",
+        "count": 2
+      },
+      {
+        "name": "piece-newt",
+        "count": 16
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 54,
+    "tier": "normal",
+    "previousMoves": 22,
+    "moves": 22,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-frog",
+        "count": 25
+      },
+      {
+        "name": "obstacle-vegetation",
+        "count": 6
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 55,
+    "tier": "hard",
+    "previousMoves": 12,
+    "moves": 10,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-newt",
+        "count": 26
+      },
+      {
+        "name": "obstacle-chain",
+        "count": 4
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 56,
+    "tier": "normal",
+    "previousMoves": 13,
+    "moves": 13,
+    "mode": "moss",
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-moss",
+        "count": 3
+      },
+      {
+        "name": "piece-frog",
+        "count": 23
+      }
+    ],
+    "sampleN": 16
+  },
+  {
+    "id": 57,
+    "tier": "normal",
+    "previousMoves": 15,
+    "moves": 15,
+    "mode": "coconut",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-coconut",
+        "count": 3
+      },
+      {
+        "name": "piece-newt",
+        "count": 17
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 58,
+    "tier": "expert",
+    "previousMoves": 12,
+    "moves": 9,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "piece-frog",
+        "count": 29
+      },
+      {
+        "name": "obstacle-stone",
+        "count": 3
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 59,
+    "tier": "normal",
+    "previousMoves": 18,
+    "moves": 18,
+    "mode": "mixed3",
+    "intro": false,
+    "mixed": true,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-rayIdol",
+        "count": 2
+      },
+      {
+        "name": "obstacle-v2-dinoEgg",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-turtle",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-coconut",
+        "count": 1
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 60,
+    "tier": "normal",
+    "previousMoves": 15,
+    "moves": 15,
+    "mode": "trap",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-magicTrap",
+        "count": 2
+      },
+      {
+        "name": "piece-newt",
+        "count": 17
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 61,
+    "tier": "normal",
+    "previousMoves": 15,
+    "moves": 15,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-dragon",
+        "count": 33
+      },
+      {
+        "name": "obstacle-chain",
+        "count": 4
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 62,
+    "tier": "normal",
+    "previousMoves": 13,
+    "moves": 13,
+    "mode": "turtle",
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-turtle",
+        "count": 2
+      },
+      {
+        "name": "piece-dragon",
+        "count": 23
+      }
+    ],
+    "sampleN": 16
+  },
+  {
+    "id": 63,
+    "tier": "normal",
+    "previousMoves": 14,
+    "moves": 14,
+    "mode": "frost",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "obstacle-v2-frostTotem",
+        "count": 2
+      },
+      {
+        "name": "piece-frog",
+        "count": 17
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 64,
+    "tier": "hard",
+    "previousMoves": 12,
+    "moves": 10,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-snake",
+        "count": 27
+      },
+      {
+        "name": "obstacle-honey",
+        "count": 2
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 65,
+    "tier": "normal",
+    "previousMoves": 12,
+    "moves": 12,
+    "mode": "crate",
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-crate",
+        "count": 3
+      },
+      {
+        "name": "piece-snake",
+        "count": 17
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 66,
+    "tier": "normal",
+    "previousMoves": 15,
+    "moves": 15,
+    "mode": "vortex",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-sandVortex",
+        "count": 2
+      },
+      {
+        "name": "piece-dragon",
+        "count": 18
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 67,
+    "tier": "hard",
+    "previousMoves": 11,
+    "moves": 9,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-newt",
+        "count": 31
+      },
+      {
+        "name": "obstacle-colorLock",
+        "count": 4
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 68,
+    "tier": "normal",
+    "previousMoves": 13,
+    "moves": 13,
+    "mode": "ice",
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "obstacle-v2-iceV2",
+        "count": 3
+      },
+      {
+        "name": "piece-newt",
+        "count": 24
+      }
+    ],
+    "sampleN": 16
+  },
+  {
+    "id": 69,
+    "tier": "normal",
+    "previousMoves": 13,
+    "moves": 13,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-dragon",
+        "count": 26
+      },
+      {
+        "name": "obstacle-ice",
+        "count": 6
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 70,
+    "tier": "normal",
+    "previousMoves": 15,
+    "moves": 15,
+    "mode": "pearl",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-pearlShell",
+        "count": 3
+      },
+      {
+        "name": "piece-frog",
+        "count": 18
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 71,
+    "tier": "hard",
+    "previousMoves": 13,
+    "moves": 13,
+    "mode": "sand",
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-sand",
+        "count": 3
+      },
+      {
+        "name": "piece-newt",
+        "count": 24
+      }
+    ],
+    "sampleN": 16
+  },
+  {
+    "id": 72,
+    "tier": "normal",
+    "previousMoves": 18,
+    "moves": 18,
+    "mode": "mixed4",
+    "intro": false,
+    "mixed": true,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-magicTrap",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-frostTotem",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-sandVortex",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-pearlShell",
+        "count": 1
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 73,
+    "tier": "normal",
+    "previousMoves": 44,
+    "moves": 44,
+    "mode": "parrot",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "obstacle-v2-parrot",
+        "count": 2
+      },
+      {
+        "name": "piece-dragon",
+        "count": 18
+      }
+    ],
+    "sampleN": 72
+  },
+  {
+    "id": 74,
+    "tier": "normal",
+    "previousMoves": 13,
+    "moves": 13,
+    "mode": "pearl",
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-pearlShell",
+        "count": 3
+      },
+      {
+        "name": "piece-frog",
+        "count": 24
+      }
+    ],
+    "sampleN": 16
+  },
+  {
+    "id": 75,
+    "tier": "expert",
+    "previousMoves": 12,
+    "moves": 9,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-newt",
+        "count": 25
+      },
+      {
+        "name": "obstacle-chain",
+        "count": 6
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 76,
+    "tier": "normal",
+    "previousMoves": 15,
+    "moves": 15,
+    "mode": "seeds",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-seeds",
+        "count": 3
+      },
+      {
+        "name": "piece-snake",
+        "count": 18
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 77,
+    "tier": "normal",
+    "previousMoves": 44,
+    "moves": 46,
+    "mode": "crystal",
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-magicCrystal",
+        "count": 2
+      },
+      {
+        "name": "piece-dragon",
+        "count": 19
+      }
+    ],
+    "sampleN": 32,
+    "refinement": "extra reserve for the long-tail crystal encounter; cap in the independent probe"
+  },
+  {
+    "id": 78,
+    "tier": "hard",
+    "previousMoves": 10,
+    "moves": 9,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "piece-frog",
+        "count": 21
+      },
+      {
+        "name": "obstacle-stone",
+        "count": 3
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 79,
+    "tier": "normal",
+    "previousMoves": 15,
+    "moves": 15,
+    "mode": "statue",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-ancientStatue",
+        "count": 3
+      },
+      {
+        "name": "piece-newt",
+        "count": 19
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 80,
+    "tier": "normal",
+    "previousMoves": 40,
+    "moves": 40,
+    "mode": "parrot",
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-parrot",
+        "count": 2
+      },
+      {
+        "name": "piece-dragon",
+        "count": 19
+      }
+    ],
+    "sampleN": 72
+  },
+  {
+    "id": 81,
+    "tier": "normal",
+    "previousMoves": 19,
+    "moves": 19,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-dragon",
+        "count": 24
+      },
+      {
+        "name": "obstacle-chain",
+        "count": 6
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 82,
+    "tier": "hard",
+    "previousMoves": 12,
+    "moves": 10,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-frog",
+        "count": 25
+      },
+      {
+        "name": "obstacle-stone",
+        "count": 3
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 83,
+    "tier": "normal",
+    "previousMoves": 20,
+    "moves": 20,
+    "mode": "heart",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "obstacle-v2-atlantisHeart",
+        "count": 2
+      },
+      {
+        "name": "piece-snake",
+        "count": 19
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 84,
+    "tier": "normal",
+    "previousMoves": 10,
+    "moves": 10,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "piece-snake",
+        "count": 26
+      },
+      {
+        "name": "obstacle-honey",
+        "count": 2
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 85,
+    "tier": "expert",
+    "previousMoves": 47,
+    "moves": 37,
+    "mode": "mixed5",
+    "intro": false,
+    "mixed": true,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "obstacle-v2-parrot",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-seeds",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-ancientStatue",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-atlantisHeart",
+        "count": 1
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 86,
+    "tier": "normal",
+    "previousMoves": 14,
+    "moves": 14,
+    "mode": "disc",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "obstacle-v2-rotatingDisc",
+        "count": 2
+      },
+      {
+        "name": "piece-newt",
+        "count": 19
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 87,
+    "tier": "normal",
+    "previousMoves": 10,
+    "moves": 10,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "piece-newt",
+        "count": 23
+      },
+      {
+        "name": "obstacle-colorLock",
+        "count": 4
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 88,
+    "tier": "hard",
+    "previousMoves": 10,
+    "moves": 9,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "piece-snake",
+        "count": 24
+      },
+      {
+        "name": "obstacle-chain",
+        "count": 4
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 89,
+    "tier": "normal",
+    "previousMoves": 14,
+    "moves": 14,
+    "mode": "mushrooms",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "obstacle-v2-glowingMushrooms",
+        "count": 3
+      },
+      {
+        "name": "piece-frog",
+        "count": 20
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 90,
+    "tier": "hard",
+    "previousMoves": 14,
+    "moves": 12,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "piece-frog",
+        "count": 26
+      },
+      {
+        "name": "obstacle-crate",
+        "count": 6
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 91,
+    "tier": "normal",
+    "previousMoves": 11,
+    "moves": 11,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "piece-newt",
+        "count": 20
+      },
+      {
+        "name": "obstacle-vine",
+        "count": 4
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 92,
+    "tier": "normal",
+    "previousMoves": 14,
+    "moves": 14,
+    "mode": "cage",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "obstacle-v2-dinoCage",
+        "count": 2
+      },
+      {
+        "name": "piece-frog",
+        "count": 20
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 93,
+    "tier": "hard",
+    "previousMoves": 10,
+    "moves": 10,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "piece-dragon",
+        "count": 22
+      },
+      {
+        "name": "obstacle-crate",
+        "count": 6
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 94,
+    "tier": "normal",
+    "previousMoves": 11,
+    "moves": 13,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "piece-frog",
+        "count": 23
+      },
+      {
+        "name": "obstacle-vegetation",
+        "count": 4
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 95,
+    "tier": "normal",
+    "previousMoves": 13,
+    "moves": 13,
+    "mode": "sand",
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "obstacle-v2-sand",
+        "count": 3
+      },
+      {
+        "name": "piece-dragon",
+        "count": 26
+      }
+    ],
+    "sampleN": 16
+  },
+  {
+    "id": 96,
+    "tier": "normal",
+    "previousMoves": 19,
+    "moves": 19,
+    "mode": "wind",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "obstacle-v2-windTotem",
+        "count": 4
+      },
+      {
+        "name": "piece-frog",
+        "count": 20
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 97,
+    "tier": "hard",
+    "previousMoves": 10,
+    "moves": 10,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "piece-dragon",
+        "count": 26
+      },
+      {
+        "name": "obstacle-chain",
+        "count": 4
+      }
+    ],
+    "sampleN": 32,
+    "refinement": "restore V1 budget after independent low margin"
+  },
+  {
+    "id": 98,
+    "tier": "normal",
+    "previousMoves": 16,
+    "moves": 16,
+    "mode": "mixed6",
+    "intro": false,
+    "mixed": true,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "obstacle-v2-rotatingDisc",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-glowingMushrooms",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-dinoCage",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-windTotem",
+        "count": 2
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 99,
+    "tier": "normal",
+    "previousMoves": 14,
+    "moves": 14,
+    "mode": "seeker",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "obstacle-v2-pearlShell",
+        "count": 2
+      },
+      {
+        "name": "obstacle-v2-seeds",
+        "count": 1
+      },
+      {
+        "name": "piece-dragon",
+        "count": 21
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 100,
+    "tier": "hard",
+    "previousMoves": 10,
+    "moves": 9,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "piece-snake",
+        "count": 22
+      },
+      {
+        "name": "obstacle-chain",
+        "count": 4
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 101,
+    "tier": "normal",
+    "previousMoves": 13,
+    "moves": 13,
+    "mode": "seeds",
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-seeds",
+        "count": 3
+      },
+      {
+        "name": "piece-snake",
+        "count": 27
+      }
+    ],
+    "sampleN": 16
+  },
+  {
+    "id": 102,
+    "tier": "normal",
+    "previousMoves": 22,
+    "moves": 22,
+    "mode": "storm",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-stormCrystal",
+        "count": 4
+      },
+      {
+        "name": "piece-dragon",
+        "count": 21
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 103,
+    "tier": "expert",
+    "previousMoves": 13,
+    "moves": 9,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-frog",
+        "count": 26
+      },
+      {
+        "name": "obstacle-crate",
+        "count": 6
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 104,
+    "tier": "normal",
+    "previousMoves": 12,
+    "moves": 12,
+    "mode": "turtle",
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-turtle",
+        "count": 2
+      },
+      {
+        "name": "piece-newt",
+        "count": 21
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 105,
+    "tier": "normal",
+    "previousMoves": 18,
+    "moves": 18,
+    "mode": "shock",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-shockTotem",
+        "count": 4
+      },
+      {
+        "name": "piece-snake",
+        "count": 21
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 106,
+    "tier": "hard",
+    "previousMoves": 13,
+    "moves": 11,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-snake",
+        "count": 27
+      },
+      {
+        "name": "obstacle-chain",
+        "count": 5
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 107,
+    "tier": "normal",
+    "previousMoves": 16,
+    "moves": 16,
+    "mode": "altar",
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-ancientAltar",
+        "count": 3
+      },
+      {
+        "name": "piece-frog",
+        "count": 21
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 108,
+    "tier": "hard",
+    "previousMoves": 12,
+    "moves": 12,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-snake",
+        "count": 23
+      },
+      {
+        "name": "obstacle-flower",
+        "count": 7
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 109,
+    "tier": "normal",
+    "previousMoves": 18,
+    "moves": 18,
+    "mode": "treasury",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-treasury",
+        "count": 2
+      },
+      {
+        "name": "piece-snake",
+        "count": 21
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 110,
+    "tier": "normal",
+    "previousMoves": 18,
+    "moves": 19,
+    "mode": "storm",
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "obstacle-v2-stormCrystal",
+        "count": 4
+      },
+      {
+        "name": "piece-frog",
+        "count": 22
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 111,
+    "tier": "hard",
+    "previousMoves": 34,
+    "moves": 29,
+    "mode": "mixed7",
+    "intro": false,
+    "mixed": true,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-stormCrystal",
+        "count": 2
+      },
+      {
+        "name": "obstacle-v2-shockTotem",
+        "count": 2
+      },
+      {
+        "name": "obstacle-v2-treasury",
+        "count": 1
+      },
+      {
+        "name": "piece-newt",
+        "count": 22
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 112,
+    "tier": "normal",
+    "previousMoves": 15,
+    "moves": 15,
+    "mode": "vine",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-fruitVine",
+        "count": 3
+      },
+      {
+        "name": "piece-snake",
+        "count": 22
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 113,
+    "tier": "normal",
+    "previousMoves": 16,
+    "moves": 18,
+    "mode": "heart",
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-atlantisHeart",
+        "count": 2
+      },
+      {
+        "name": "piece-dragon",
+        "count": 22
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 114,
+    "tier": "hard",
+    "previousMoves": 11,
+    "moves": 9,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-snake",
+        "count": 21
+      },
+      {
+        "name": "obstacle-chain",
+        "count": 5
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 115,
+    "tier": "normal",
+    "previousMoves": 16,
+    "moves": 16,
+    "mode": "sarcophagus",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "obstacle-v2-sarcophagus",
+        "count": 2
+      },
+      {
+        "name": "piece-newt",
+        "count": 22
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 116,
+    "tier": "normal",
+    "previousMoves": 13,
+    "moves": 13,
+    "mode": "frost",
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-frostTotem",
+        "count": 2
+      },
+      {
+        "name": "piece-snake",
+        "count": 28
+      }
+    ],
+    "sampleN": 16
+  },
+  {
+    "id": 117,
+    "tier": "hard",
+    "previousMoves": 13,
+    "moves": 11,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-frog",
+        "count": 24
+      },
+      {
+        "name": "obstacle-chain",
+        "count": 5
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 118,
+    "tier": "normal",
+    "previousMoves": 15,
+    "moves": 15,
+    "mode": "golem",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-ancientGolem",
+        "count": 2
+      },
+      {
+        "name": "piece-frog",
+        "count": 22
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 119,
+    "tier": "expert",
+    "previousMoves": 16,
+    "moves": 11,
+    "mode": "idol",
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-rayIdol",
+        "count": 4
+      },
+      {
+        "name": "piece-newt",
+        "count": 22
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 120,
+    "tier": "normal",
+    "previousMoves": 14,
+    "moves": 14,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "piece-snake",
+        "count": 27
+      },
+      {
+        "name": "obstacle-stone",
+        "count": 4
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 121,
+    "tier": "normal",
+    "previousMoves": 13,
+    "moves": 13,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-snake",
+        "count": 29
+      },
+      {
+        "name": "piece-frog",
+        "count": 34
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 122,
+    "tier": "normal",
+    "previousMoves": 15,
+    "moves": 15,
+    "mode": "guardian",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-iceGuardian",
+        "count": 2
+      },
+      {
+        "name": "piece-newt",
+        "count": 23
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 123,
+    "tier": "hard",
+    "previousMoves": 13,
+    "moves": 11,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-frog",
+        "count": 24
+      },
+      {
+        "name": "obstacle-chain",
+        "count": 4
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 124,
+    "tier": "normal",
+    "previousMoves": 17,
+    "moves": 17,
+    "mode": "mixed8",
+    "intro": false,
+    "mixed": true,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-fruitVine",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-sarcophagus",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-ancientGolem",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-iceGuardian",
+        "count": 1
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 125,
+    "tier": "normal",
+    "previousMoves": 16,
+    "moves": 16,
+    "mode": "runes",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "obstacle-v2-pairedRune",
+        "count": 2
+      },
+      {
+        "name": "piece-frog",
+        "count": 23
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 126,
+    "tier": "hard",
+    "previousMoves": 12,
+    "moves": 10,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-newt",
+        "count": 27
+      },
+      {
+        "name": "obstacle-shell",
+        "count": 3
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 127,
+    "tier": "normal",
+    "previousMoves": 19,
+    "moves": 19,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-frog",
+        "count": 28
+      },
+      {
+        "name": "obstacle-chain",
+        "count": 5
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 128,
+    "tier": "normal",
+    "previousMoves": 15,
+    "moves": 15,
+    "mode": "chains",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-reinforcedChain",
+        "count": 3
+      },
+      {
+        "name": "piece-dragon",
+        "count": 23
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 129,
+    "tier": "hard",
+    "previousMoves": 12,
+    "moves": 10,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-snake",
+        "count": 29
+      },
+      {
+        "name": "obstacle-colorLock",
+        "count": 4
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 130,
+    "tier": "normal",
+    "previousMoves": 12,
+    "moves": 12,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "piece-newt",
+        "count": 23
+      },
+      {
+        "name": "obstacle-stone",
+        "count": 4
+      }
+    ],
+    "sampleN": 64
+  },
+  {
+    "id": 131,
+    "tier": "normal",
+    "previousMoves": 15,
+    "moves": 15,
+    "mode": "worm",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-sandWorm",
+        "count": 2
+      },
+      {
+        "name": "piece-dragon",
+        "count": 23
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 132,
+    "tier": "normal",
+    "previousMoves": 17,
+    "moves": 17,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-snake",
+        "count": 33
+      },
+      {
+        "name": "obstacle-shell",
+        "count": 3
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 133,
+    "tier": "expert",
+    "previousMoves": 12,
+    "moves": 9,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-newt",
+        "count": 26
+      },
+      {
+        "name": "obstacle-chain",
+        "count": 5
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 134,
+    "tier": "normal",
+    "previousMoves": 45,
+    "moves": 45,
+    "mode": "crystal",
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-magicCrystal",
+        "count": 2
+      },
+      {
+        "name": "piece-snake",
+        "count": 24
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 135,
+    "tier": "normal",
+    "previousMoves": 16,
+    "moves": 16,
+    "mode": "lightning",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "obstacle-v2-lightningOrb",
+        "count": 4
+      },
+      {
+        "name": "piece-dragon",
+        "count": 24
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 136,
+    "tier": "hard",
+    "previousMoves": 11,
+    "moves": 9,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-snake",
+        "count": 21
+      },
+      {
+        "name": "obstacle-crate",
+        "count": 5
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 137,
+    "tier": "normal",
+    "previousMoves": 17,
+    "moves": 17,
+    "mode": "mixed9",
+    "intro": false,
+    "mixed": true,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-pairedRune",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-reinforcedChain",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-sandWorm",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-lightningOrb",
+        "count": 2
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 138,
+    "tier": "normal",
+    "previousMoves": 15,
+    "moves": 15,
+    "mode": "magma",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-magma",
+        "count": 3
+      },
+      {
+        "name": "piece-snake",
+        "count": 24
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 139,
+    "tier": "hard",
+    "previousMoves": 15,
+    "moves": 12,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-dragon",
+        "count": 31
+      },
+      {
+        "name": "obstacle-colorLock",
+        "count": 4
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 140,
+    "tier": "normal",
+    "previousMoves": 14,
+    "moves": 14,
+    "mode": "runes",
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "obstacle-v2-pairedRune",
+        "count": 2
+      },
+      {
+        "name": "piece-newt",
+        "count": 24
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 141,
+    "tier": "normal",
+    "previousMoves": 18,
+    "moves": 18,
+    "mode": "regeneration",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-regeneratingCrystal",
+        "count": 2
+      },
+      {
+        "name": "piece-snake",
+        "count": 24
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 142,
+    "tier": "hard",
+    "previousMoves": 12,
+    "moves": 10,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-dragon",
+        "count": 27
+      },
+      {
+        "name": "obstacle-chain",
+        "count": 6
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 143,
+    "tier": "normal",
+    "previousMoves": 16,
+    "moves": 16,
+    "mode": "treasury",
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-treasury",
+        "count": 2
+      },
+      {
+        "name": "piece-frog",
+        "count": 25
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 144,
+    "tier": "normal",
+    "previousMoves": 15,
+    "moves": 15,
+    "mode": "sandamphora",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-sandAmphora",
+        "count": 3
+      },
+      {
+        "name": "piece-newt",
+        "count": 25
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 145,
+    "tier": "hard",
+    "previousMoves": 13,
+    "moves": 11,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "piece-frog",
+        "count": 22
+      },
+      {
+        "name": "obstacle-stone",
+        "count": 4
+      }
+    ],
+    "sampleN": 64
+  },
+  {
+    "id": 146,
+    "tier": "normal",
+    "previousMoves": 19,
+    "moves": 19,
+    "mode": "wind",
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-windTotem",
+        "count": 4
+      },
+      {
+        "name": "piece-dragon",
+        "count": 25
+      },
+      {
+        "name": "piece-frog",
+        "count": 16
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 147,
+    "tier": "hard",
+    "previousMoves": 13,
+    "moves": 11,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-snake",
+        "count": 31
+      },
+      {
+        "name": "obstacle-lock",
+        "count": 5
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 148,
+    "tier": "normal",
+    "previousMoves": 15,
+    "moves": 15,
+    "mode": "barrier",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-magicBarrier",
+        "count": 4
+      },
+      {
+        "name": "piece-newt",
+        "count": 25
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 149,
+    "tier": "normal",
+    "previousMoves": 12,
+    "moves": 12,
+    "mode": "statue",
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-ancientStatue",
+        "count": 3
+      },
+      {
+        "name": "piece-snake",
+        "count": 25
+      },
+      {
+        "name": "piece-dragon",
+        "count": 16
+      }
+    ],
+    "sampleN": 32,
+    "refinement": "statue-only repeat was consistently too easy for expert"
+  },
+  {
+    "id": 150,
+    "tier": "expert",
+    "previousMoves": 15,
+    "moves": 12,
+    "mode": "mixed10",
+    "intro": false,
+    "mixed": true,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "obstacle-v2-magma",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-regeneratingCrystal",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-sandAmphora",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-magicBarrier",
+        "count": 1
+      }
+    ],
+    "sampleN": 32,
+    "refinement": "move chapter-final challenge onto its four-goal mixed encounter"
+  },
+  {
+    "id": 151,
+    "tier": "normal",
+    "previousMoves": 15,
+    "moves": 15,
+    "mode": "platform",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-movingPlatform",
+        "count": 2
+      },
+      {
+        "name": "piece-newt",
+        "count": 25
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 152,
+    "tier": "normal",
+    "previousMoves": 12,
+    "moves": 12,
+    "mode": "frost",
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-frostTotem",
+        "count": 2
+      },
+      {
+        "name": "piece-snake",
+        "count": 25
+      },
+      {
+        "name": "piece-dragon",
+        "count": 16
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 153,
+    "tier": "hard",
+    "previousMoves": 13,
+    "moves": 11,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-snake",
+        "count": 26
+      },
+      {
+        "name": "obstacle-ice",
+        "count": 6
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 154,
+    "tier": "normal",
+    "previousMoves": 18,
+    "moves": 18,
+    "mode": "wateraltar",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-waterAltar",
+        "count": 2
+      },
+      {
+        "name": "piece-frog",
+        "count": 26
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 155,
+    "tier": "normal",
+    "previousMoves": 12,
+    "moves": 12,
+    "mode": "egg",
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "obstacle-v2-dinoEgg",
+        "count": 3
+      },
+      {
+        "name": "piece-newt",
+        "count": 26
+      },
+      {
+        "name": "piece-snake",
+        "count": 17
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 156,
+    "tier": "hard",
+    "previousMoves": 20,
+    "moves": 17,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-frog",
+        "count": 29
+      },
+      {
+        "name": "obstacle-ice",
+        "count": 6
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 157,
+    "tier": "normal",
+    "previousMoves": 19,
+    "moves": 19,
+    "mode": "prism",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-prismCrystal",
+        "count": 2
+      },
+      {
+        "name": "piece-dragon",
+        "count": 26
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 158,
+    "tier": "normal",
+    "previousMoves": 12,
+    "moves": 12,
+    "mode": "chest",
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-gemChest",
+        "count": 2
+      },
+      {
+        "name": "piece-frog",
+        "count": 26
+      },
+      {
+        "name": "piece-newt",
+        "count": 17
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 159,
+    "tier": "hard",
+    "previousMoves": 14,
+    "moves": 11,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-snake",
+        "count": 24
+      },
+      {
+        "name": "obstacle-chain",
+        "count": 6
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 160,
+    "tier": "normal",
+    "previousMoves": 11,
+    "moves": 13,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "piece-frog",
+        "count": 25
+      },
+      {
+        "name": "obstacle-stone",
+        "count": 4
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 161,
+    "tier": "normal",
+    "previousMoves": 16,
+    "moves": 16,
+    "mode": "patrol",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-movingGuardian",
+        "count": 2
+      },
+      {
+        "name": "piece-frog",
+        "count": 26
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 162,
+    "tier": "normal",
+    "previousMoves": 14,
+    "moves": 14,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-frog",
+        "count": 27
+      },
+      {
+        "name": "obstacle-ice",
+        "count": 6
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 163,
+    "tier": "expert",
+    "previousMoves": 22,
+    "moves": 16,
+    "mode": "mixed11",
+    "intro": false,
+    "mixed": true,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-movingPlatform",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-waterAltar",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-prismCrystal",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-movingGuardian",
+        "count": 1
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 164,
+    "tier": "normal",
+    "previousMoves": 15,
+    "moves": 15,
+    "mode": "chameleon",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-chameleon",
+        "count": 2
+      },
+      {
+        "name": "piece-dragon",
+        "count": 26
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 165,
+    "tier": "normal",
+    "previousMoves": 12,
+    "moves": 12,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "piece-snake",
+        "count": 30
+      },
+      {
+        "name": "obstacle-crate",
+        "count": 5
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 166,
+    "tier": "hard",
+    "previousMoves": 13,
+    "moves": 12,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-frog",
+        "count": 30
+      },
+      {
+        "name": "obstacle-chain",
+        "count": 4
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 167,
+    "tier": "normal",
+    "previousMoves": 18,
+    "moves": 18,
+    "mode": "magicvortex",
+    "intro": true,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-magicVortex",
+        "count": 2
+      },
+      {
+        "name": "piece-snake",
+        "count": 27
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 168,
+    "tier": "normal",
+    "previousMoves": 14,
+    "moves": 14,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-frog",
+        "count": 25
+      },
+      {
+        "name": "obstacle-chain",
+        "count": 6
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 169,
+    "tier": "normal",
+    "previousMoves": 17,
+    "moves": 17,
+    "mode": "mixed12",
+    "intro": false,
+    "mixed": true,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-chameleon",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-magicVortex",
+        "count": 1
+      },
+      {
+        "name": "piece-frog",
+        "count": 27
+      },
+      {
+        "name": "piece-newt",
+        "count": 18
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 170,
+    "tier": "hard",
+    "previousMoves": 13,
+    "moves": 12,
+    "mode": "coconut",
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "obstacle-v2-coconut",
+        "count": 3
+      },
+      {
+        "name": "piece-snake",
+        "count": 32
+      },
+      {
+        "name": "piece-dragon",
+        "count": 18
+      }
+    ],
+    "sampleN": 16
+  },
+  {
+    "id": 171,
+    "tier": "normal",
+    "previousMoves": 14,
+    "moves": 14,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-dragon",
+        "count": 28
+      },
+      {
+        "name": "piece-frog",
+        "count": 28
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 172,
+    "tier": "hard",
+    "previousMoves": 15,
+    "moves": 12,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-snake",
+        "count": 29
+      },
+      {
+        "name": "obstacle-flower",
+        "count": 7
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 173,
+    "tier": "normal",
+    "previousMoves": 12,
+    "moves": 12,
+    "mode": "sand",
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-sand",
+        "count": 3
+      },
+      {
+        "name": "piece-newt",
+        "count": 27
+      },
+      {
+        "name": "piece-snake",
+        "count": 18
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 174,
+    "tier": "normal",
+    "previousMoves": 12,
+    "moves": 12,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-frog",
+        "count": 23
+      },
+      {
+        "name": "obstacle-chain",
+        "count": 7
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 175,
+    "tier": "normal",
+    "previousMoves": 10,
+    "moves": 10,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "piece-dragon",
+        "count": 24
+      },
+      {
+        "name": "obstacle-colorLock",
+        "count": 5
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 176,
+    "tier": "hard",
+    "previousMoves": 12,
+    "moves": 10,
+    "mode": "vine",
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-fruitVine",
+        "count": 3
+      },
+      {
+        "name": "piece-frog",
+        "count": 28
+      },
+      {
+        "name": "piece-newt",
+        "count": 19
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 177,
+    "tier": "normal",
+    "previousMoves": 30,
+    "moves": 32,
+    "mode": "mixed7",
+    "intro": false,
+    "mixed": true,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-stormCrystal",
+        "count": 2
+      },
+      {
+        "name": "obstacle-v2-shockTotem",
+        "count": 2
+      },
+      {
+        "name": "obstacle-v2-treasury",
+        "count": 1
+      },
+      {
+        "name": "piece-newt",
+        "count": 28
+      }
+    ],
+    "sampleN": 64
+  },
+  {
+    "id": 178,
+    "tier": "expert",
+    "previousMoves": 14,
+    "moves": 10,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-frog",
+        "count": 27
+      },
+      {
+        "name": "obstacle-ice",
+        "count": 7
+      }
+    ],
+    "sampleN": 32,
+    "refinement": "tighten one move to distinguish expert from ordinary stage"
+  },
+  {
+    "id": 179,
+    "tier": "normal",
+    "previousMoves": 12,
+    "moves": 12,
+    "mode": "ice",
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-iceV2",
+        "count": 3
+      },
+      {
+        "name": "piece-dragon",
+        "count": 28
+      },
+      {
+        "name": "piece-frog",
+        "count": 19
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 180,
+    "tier": "normal",
+    "previousMoves": 14,
+    "moves": 14,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "piece-snake",
+        "count": 29
+      },
+      {
+        "name": "obstacle-shell",
+        "count": 5
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 181,
+    "tier": "hard",
+    "previousMoves": 21,
+    "moves": 18,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-frog",
+        "count": 30
+      },
+      {
+        "name": "piece-snake",
+        "count": 29
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 182,
+    "tier": "normal",
+    "previousMoves": 17,
+    "moves": 17,
+    "mode": "mixed8",
+    "intro": false,
+    "mixed": true,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-fruitVine",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-sarcophagus",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-ancientGolem",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-iceGuardian",
+        "count": 1
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 183,
+    "tier": "normal",
+    "previousMoves": 13,
+    "moves": 13,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-snake",
+        "count": 24
+      },
+      {
+        "name": "obstacle-crate",
+        "count": 6
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 184,
+    "tier": "normal",
+    "previousMoves": 13,
+    "moves": 13,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-newt",
+        "count": 25
+      },
+      {
+        "name": "obstacle-shell",
+        "count": 4
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 185,
+    "tier": "hard",
+    "previousMoves": 14,
+    "moves": 11,
+    "mode": "magicvortex",
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "obstacle-v2-magicVortex",
+        "count": 2
+      },
+      {
+        "name": "piece-snake",
+        "count": 28
+      },
+      {
+        "name": "piece-dragon",
+        "count": 20
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 186,
+    "tier": "normal",
+    "previousMoves": 17,
+    "moves": 17,
+    "mode": "mixed9",
+    "intro": false,
+    "mixed": true,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-pairedRune",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-reinforcedChain",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-sandWorm",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-lightningOrb",
+        "count": 2
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 187,
+    "tier": "normal",
+    "previousMoves": 19,
+    "moves": 19,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-snake",
+        "count": 28
+      },
+      {
+        "name": "obstacle-ice",
+        "count": 8
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 188,
+    "tier": "hard",
+    "previousMoves": 24,
+    "moves": 20,
+    "mode": "heart",
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-atlantisHeart",
+        "count": 2
+      },
+      {
+        "name": "piece-newt",
+        "count": 29
+      },
+      {
+        "name": "piece-snake",
+        "count": 20
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 189,
+    "tier": "normal",
+    "previousMoves": 11,
+    "moves": 11,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-frog",
+        "count": 30
+      },
+      {
+        "name": "obstacle-colorLock",
+        "count": 5
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 190,
+    "tier": "normal",
+    "previousMoves": 15,
+    "moves": 15,
+    "mode": "mixed10",
+    "intro": false,
+    "mixed": true,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "obstacle-v2-magma",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-regeneratingCrystal",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-sandAmphora",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-magicBarrier",
+        "count": 1
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 191,
+    "tier": "normal",
+    "previousMoves": 16,
+    "moves": 16,
+    "mode": "wateraltar",
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-waterAltar",
+        "count": 2
+      },
+      {
+        "name": "piece-newt",
+        "count": 29
+      },
+      {
+        "name": "piece-snake",
+        "count": 20
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 192,
+    "tier": "hard",
+    "previousMoves": 13,
+    "moves": 11,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-newt",
+        "count": 25
+      },
+      {
+        "name": "obstacle-ice",
+        "count": 8
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 193,
+    "tier": "normal",
+    "previousMoves": 12,
+    "moves": 12,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-newt",
+        "count": 26
+      },
+      {
+        "name": "obstacle-chain",
+        "count": 7
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 194,
+    "tier": "normal",
+    "previousMoves": 25,
+    "moves": 25,
+    "mode": "mixed11",
+    "intro": false,
+    "mixed": true,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-movingPlatform",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-waterAltar",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-prismCrystal",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-movingGuardian",
+        "count": 1
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 195,
+    "tier": "hard",
+    "previousMoves": 12,
+    "moves": 11,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "piece-newt",
+        "count": 28
+      },
+      {
+        "name": "obstacle-shell",
+        "count": 5
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 196,
+    "tier": "normal",
+    "previousMoves": 15,
+    "moves": 15,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-newt",
+        "count": 29
+      },
+      {
+        "name": "obstacle-crate",
+        "count": 6
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 197,
+    "tier": "normal",
+    "previousMoves": 14,
+    "moves": 14,
+    "mode": "magma",
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-magma",
+        "count": 3
+      },
+      {
+        "name": "piece-dragon",
+        "count": 29
+      },
+      {
+        "name": "piece-frog",
+        "count": 21
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 198,
+    "tier": "normal",
+    "previousMoves": 15,
+    "moves": 15,
+    "mode": "mixed12",
+    "intro": false,
+    "mixed": true,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "obstacle-v2-chameleon",
+        "count": 2
+      },
+      {
+        "name": "obstacle-v2-magicVortex",
+        "count": 2
+      },
+      {
+        "name": "piece-frog",
+        "count": 29
+      },
+      {
+        "name": "piece-newt",
+        "count": 21
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 199,
+    "tier": "normal",
+    "previousMoves": 14,
+    "moves": 14,
+    "mode": null,
+    "intro": false,
+    "mixed": false,
+    "mechanicalHard": false,
+    "goals": [
+      {
+        "name": "piece-newt",
+        "count": 24
+      },
+      {
+        "name": "obstacle-chain",
+        "count": 7
+      }
+    ],
+    "sampleN": 32
+  },
+  {
+    "id": 200,
+    "tier": "expert",
+    "previousMoves": 30,
+    "moves": 21,
+    "mode": "mixed11",
+    "intro": false,
+    "mixed": true,
+    "mechanicalHard": true,
+    "goals": [
+      {
+        "name": "obstacle-v2-movingPlatform",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-waterAltar",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-prismCrystal",
+        "count": 1
+      },
+      {
+        "name": "obstacle-v2-movingGuardian",
+        "count": 1
+      }
+    ],
+    "sampleN": 64
+  }
+]
