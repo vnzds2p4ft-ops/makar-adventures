@@ -818,3 +818,6 @@ await import('./difficulty-curve-v1/install.mjs');
 
 /* Progression 1.0: reconcile campaign, diary, painting, island and existing reward receipts. */
 await import('./progression-v1/install.mjs');
+
+/* Economy & Progression Stress 1.0: resample verified trials and assert exact live wallet/progression settlement. */
+await import('./economy-stress-v1/install.mjs');
