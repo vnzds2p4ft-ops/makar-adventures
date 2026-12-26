@@ -312,14 +312,16 @@ assert.equal(puzzleGlyph.fills.length,1);assert.equal(islandGlyph.fills.length,1
 assert.notDeepEqual(puzzleGlyph.fills[0].path,islandGlyph.fills[0].path);
 assert.notEqual(islandGlyph.fills[0].color,inactiveGlyph.fills[0].color);
 // Real badge draw: only a claimable reward creates the dot.
-let badgePaints=0,badgeArc;
-const badgeContext={save(){},restore(){},beginPath(){},arc(...args){badgeArc=args;},createLinearGradient(){return {addColorStop(){}};},fill(){badgePaints++;},stroke(){}};
+let badgePaints=0;const badgeArcs=[];
+const badgeContext={save(){},restore(){},beginPath(){},arc(...args){badgeArcs.push(args);},createLinearGradient(){return {addColorStop(){}};},fill(){badgePaints++;},stroke(){}};
 assert.equal(paintEventRewardBadge(badgeContext,[10,20,100,110],undefined),false);
 assert.equal(paintEventRewardBadge(badgeContext,[10,20,100,110],false),false);
 assert.equal(badgePaints,0);
 assert.equal(paintEventRewardBadge(badgeContext,[10,20,100,110],true),true);
-assert.equal(badgePaints,1);
-assert.deepEqual(badgeArc.slice(0,3),[100,39.8,9.5]);
+assert.equal(badgePaints,4);
+assert.equal(badgeArcs.length,4);
+assert.deepEqual(badgeArcs[0].slice(0,3),[98.5,42.55,8.7]);
+assert(badgeArcs[1][2]<badgeArcs[0][2]&&badgeArcs[2][2]<badgeArcs[1][2]);
 assert(runtime.includes("if(name==='events')paintEventRewardBadge(c,b,state.eventRewardReady)"));
 const badgeHome=fs.readFileSync('src/ui/AdventureCraftedHome.ts','utf8');
 assert(badgeHome.includes("import { craftedActivityRows } from '../match3/AdventureCraftedActivities'"));
@@ -334,3 +336,4 @@ assert.equal(manifest.name,"Makar's Adventures");assert.equal(manifest.short_nam
 const index=fs.readFileSync('index.html','utf8');
 assert(index.includes("<title>Makar's Adventures</title>")&&index.includes("apple-mobile-web-app-title")&&index.includes("application-name")&&index.includes("manifest.webmanifest?v=7")&&index.includes("sapphire-launch-v7"));
 console.log('Home V3 PASS — 7 viewport/safe-area cases, full-bleed rectangular dock, inset-matched portraits, separated counters, foreground overlaps dock, 60% opaque switch chrome, original single-fill glyphs and real claim-ready event dot, no progress badge or ghost hit, matched thin-rim blue dock, text-free sapphire play triangle with independent level plaque under avatar, separate hits, six world pairs, 36 saved appearance combinations, real action/puzzle hooks, 30 recessed organic puzzle states with complete grid until final reveal and all 170 matching piece captures, 20 directed transitions on one shared lens.');
+

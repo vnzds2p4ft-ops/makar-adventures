@@ -3,7 +3,7 @@
 import {HOME_VISUAL_TOTAL,homePuzzleGeometry,homeVisualOpen,homeVisualPiecePath,homeLockedSeams,captureHomePiece} from './home-puzzle.mjs?v=8';
 import {WORLDS,TABS,LABELS,worldFile,coverRect,layout,toggleParts,DOCK_STOPS,SWITCH_OPACITY,FOREGROUND_SCALE} from './layout.mjs?v=11';
 import {readAppearance,cleanAppearance,appearanceUrl} from './appearance.mjs?v=3';
-import {createBannerMotion} from './banner-motion.mjs?v=1';
+import {createBannerMotion} from './banner-motion.mjs?v=2';
 import {createIslandDevelopment,polishSceneArt} from './island-development.mjs?v=5';
 const REF_W=941,REF_H=1672;
 const fixed=['actions/sapphire-tasks','actions/sapphire-events','actions/sapphire-level','buttons/play-base','icons/coin','icons/heart','icons/settings','icons/map','icons/ranking','icons/home','icons/team','icons/shop'];
@@ -565,18 +565,32 @@ function groundedStone(c,img,b,surface,kind){
  c.save();c.shadowColor='rgba('+rgb+',.36)';c.shadowBlur=h*.035*dpr;c.shadowOffsetX=h*.028*dpr;c.shadowOffsetY=h*.026*dpr;
  draw(c,img,b);c.restore();
 }
-// Small matte red reward dot attached to the actual calendar artwork.
-// It is a drawn indicator only: no independent hit target, timer or stored flag.
+// A small red cabochon mounted in the same warm brass as the calendar
+// rings. No new button, independent hit target, timer or stored flag.
 export function paintEventRewardBadge(c,b,ready){
  if(ready!==true)return false;
- const [x,y,w,h]=b,r=Math.min(w,h)*.095,cx=x+w*.90,cy=y+h*.18;
+ const [x,y,w,h]=b,r=Math.min(w,h)*.087,cx=x+w*.885,cy=y+h*.205;
  const dpr=Math.max(.5,Math.abs(c.getTransform?.().a||1));
- c.save();c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);
- c.shadowColor='rgba(28,37,49,.50)';c.shadowBlur=r*.22*dpr;c.shadowOffsetY=r*.14*dpr;
- const fill=c.createLinearGradient(cx-r*.28,cy-r,cx+r*.28,cy+r);
- fill.addColorStop(0,'#ef7060');fill.addColorStop(.52,'#dc4544');fill.addColorStop(1,'#b82c33');
- c.fillStyle=fill;c.fill();c.shadowColor='transparent';c.shadowBlur=0;c.shadowOffsetY=0;
- c.lineWidth=r*.13;c.strokeStyle='#f5dcb0';c.stroke();c.restore();
+ c.save();
+ // Dark relief and warm rim follow the scene's upper-left illumination.
+ c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);
+ c.shadowColor='rgba(27,34,42,.65)';c.shadowBlur=r*.23*dpr;c.shadowOffsetY=r*.18*dpr;
+ c.fillStyle='#70501e';c.fill();
+ c.shadowColor='transparent';c.shadowBlur=0;c.shadowOffsetY=0;
+ c.beginPath();c.arc(cx,cy,r*.95,0,Math.PI*2);
+ const brass=c.createLinearGradient(cx-r*.55,cy-r,cx+r*.55,cy+r);
+ brass.addColorStop(0,'#fff0b9');brass.addColorStop(.34,'#e9bd65');
+ brass.addColorStop(.62,'#b98031');brass.addColorStop(1,'#f1cb83');
+ c.fillStyle=brass;c.fill();
+ // Muted cranberry-red enamel, inset into the gold ring instead of a flat
+ // red sticker. Soft directional highlights give it the prop's own depth.
+ c.beginPath();c.arc(cx,cy,r*.755,0,Math.PI*2);
+ const enamel=c.createLinearGradient(cx-r*.36,cy-r*.70,cx+r*.30,cy+r*.78);
+ enamel.addColorStop(0,'#f88a75');enamel.addColorStop(.23,'#e74738');
+ enamel.addColorStop(.62,'#c52d29');enamel.addColorStop(1,'#8f211c');
+ c.fillStyle=enamel;c.fill();c.lineWidth=r*.065;c.strokeStyle='#9d4827';c.stroke();
+ c.beginPath();c.arc(cx-r*.22,cy-r*.25,r*.12,0,Math.PI*2);
+ c.fillStyle='rgba(255,234,207,.72)';c.fill();c.restore();
  return true;
 }
 function paintAction(c,a,l,state,name,surface){

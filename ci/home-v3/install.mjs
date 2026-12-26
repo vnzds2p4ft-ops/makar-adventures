@@ -78,7 +78,7 @@ patch(home,`        const mod = (await import(/* @vite-ignore */ moduleUrl)) as 
         const canvas = document.createElement('canvas');
         const runtime = await mod.createAdventureCraftedHome(canvas, world);`,`        const canvas = document.createElement('canvas');
         let runtime: Runtime;
-        const v3Url = new URL('adventure-crafted/home-v3/runtime.mjs?v=26', document.baseURI).href;
+        const v3Url = new URL('adventure-crafted/home-v3/runtime.mjs?v=27', document.baseURI).href;
         try {
             const v3 = (await import(/* @vite-ignore */ v3Url)) as Module;
             runtime = await v3.createAdventureCraftedHome(canvas, world);

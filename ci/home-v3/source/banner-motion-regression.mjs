@@ -1,6 +1,20 @@
 import assert from 'node:assert/strict';
-import {createBannerMotion,BANNER_WIDTH,BANNER_HEIGHT,BANNER_FRAME_MS} from '../public/adventure-crafted/home-v3/banner-motion.mjs';
+import {createBannerMotion,BANNER_WIDTH,BANNER_HEIGHT,BANNER_FRAME_MS,descendingFlow} from '../public/adventure-crafted/home-v3/banner-motion.mjs';
 import {patchHomeBanner} from './banner-host-patch.mjs';
+// Every visible optical sample travels down. The only negative displacement
+// is a hidden wrap whose crossfade weight is effectively zero.
+for(const period of [.61,.64,.68,.72,.82]){
+ let prev=descendingFlow(0,period,.17,13);
+ for(let i=1;i<=4000;i++){
+  const f=descendingFlow(i*.001,period,.17,13);
+  assert(Math.abs(f.firstAlpha+f.secondAlpha-1)<1e-10);
+  if(f.first<prev.first)assert(f.firstAlpha<.0001&&prev.firstAlpha<.0001);
+  else assert(f.first>prev.first);
+  if(f.second<prev.second)assert(f.secondAlpha<.0001&&prev.secondAlpha<.0001);
+  else assert(f.second>prev.second);
+  prev=f;
+ }
+}
 const calls=[],surfaces=[];
 const graphics=new Proxy({}, {get(target,k){if(k==='createRadialGradient'||k==='createLinearGradient')return()=>({addColorStop(){}});return target[k]||((...v)=>{if(k==='drawImage')calls.push(v);});},set(target,k,v){target[k]=v;return true;}});
 const make=(width,height)=>{const c={width,height,getContext:()=>graphics};surfaces.push(c);return c;};
@@ -43,4 +57,4 @@ assert(patched.includes('this.addChildAt(sprite, this.getChildIndex(this.hits))'
 assert(patched.includes('if (frame.changed) this.bannerMotionTexture?.source.update()'));
 assert(patched.includes('this.releaseBannerMotion();\n        this.runtime.destroy();'));
 assert(patched.includes("sprite.eventMode = 'none'"));
-console.log('Sapphire Banner Motion PASS — six checked scenes, frame cap, 4 small reusable canvases, visibility suspension, resource release, independent non-interactive Pixi texture.');
+console.log('Sapphire Banner Motion PASS — six checked scenes, monotonic down-flow with invisible reset, frame cap, 4 small reusable canvases, visibility suspension, resource release, independent non-interactive Pixi texture.');
