@@ -1,0 +1,13 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {patchHomeBanner} from './source/banner-host-patch.mjs';
+const here=path.dirname(fileURLToPath(import.meta.url)),root=path.resolve(here,'../../puzzling-potions'),out=path.join(root,'public/adventure-crafted/home-v3');
+fs.copyFileSync(path.join(here,'source/banner-motion.mjs'),path.join(out,'banner-motion.mjs'));
+const host=path.join(root,'src/ui/AdventureCraftedHome.ts');fs.writeFileSync(host,patchHomeBanner(fs.readFileSync(host,'utf8')));
+fs.copyFileSync(path.join(here,'source/banner-motion-regression.mjs'),path.join(root,'scripts/banner-motion-regression.mjs'));
+fs.copyFileSync(path.join(here,'source/banner-host-patch.mjs'),path.join(root,'scripts/banner-host-patch.mjs'));
+const pkgFile=path.join(root,'package.json'),pkg=JSON.parse(fs.readFileSync(pkgFile,'utf8')),hook='node scripts/banner-motion-regression.mjs';
+if(!pkg.scripts.prebuild.includes(hook))pkg.scripts.prebuild=hook+' && '+pkg.scripts.prebuild;
+fs.writeFileSync(pkgFile,JSON.stringify(pkg,null,2)+'\n');
+console.log('Sapphire banners: independent 448x154 animated texture, static fallback and reduced motion.');

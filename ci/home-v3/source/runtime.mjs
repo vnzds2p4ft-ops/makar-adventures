@@ -3,6 +3,7 @@
 import {HOME_VISUAL_TOTAL,homePuzzleGeometry,homeVisualOpen,homeVisualPiecePath,homeLockedSeams,captureHomePiece} from './home-puzzle.mjs?v=8';
 import {WORLDS,TABS,LABELS,worldFile,coverRect,layout,toggleParts,DOCK_STOPS,SWITCH_OPACITY,FOREGROUND_SCALE} from './layout.mjs?v=11';
 import {readAppearance,cleanAppearance,appearanceUrl} from './appearance.mjs?v=3';
+import {createBannerMotion} from './banner-motion.mjs?v=1';
 import {createIslandDevelopment,polishSceneArt} from './island-development.mjs?v=5';
 const REF_W=941,REF_H=1672;
 const fixed=['actions/sapphire-tasks','actions/sapphire-events','actions/sapphire-level','buttons/play-base','icons/coin','icons/heart','icons/settings','icons/map','icons/ranking','icons/home','icons/team','icons/shop'];
@@ -665,6 +666,7 @@ export async function createAdventureCraftedHome(canvas,world){
  let view='puzzle',l,viewport,state,last='',dirty=true,disposed=false,lost=false,profile={};
  const island=createIslandDevelopment({markDirty:()=>{if(!disposed)dirty=true;}});
  let wanted=readAppearance();const loaded={};
+ const bannerMotion=createBannerMotion();
  // The rounded game typeface is already bundled; repaint when WebKit finishes
  // loading it, without blocking the first home-screen frame.
  if(document.fonts?.load){
@@ -672,7 +674,7 @@ export async function createAdventureCraftedHome(canvas,world){
  }
  // Only current chapter and chosen appearance are decoded. Other portraits
  // are loaded by the chooser when it opens, not with the game.
- await Promise.all(['avatar','banner'].map(async kind=>{loaded[kind]=wanted[kind];profile[kind]=await image(appearanceUrl(kind,wanted[kind]));}));
+ await Promise.all(['avatar','banner'].map(async kind=>{loaded[kind]=wanted[kind];profile[kind]=await image(appearanceUrl(kind,wanted[kind]));if(kind==='banner')profile.bannerId=wanted[kind];}));
  const markLost=()=>{lost=true;};canvas.addEventListener('contextlost',markLost);
  const releaseDock=globalThis.window?.makarDock?.acquireV3HomeDock?.();
  const externalDock=typeof releaseDock==='function';
@@ -681,7 +683,7 @@ export async function createAdventureCraftedHome(canvas,world){
   for(const kind of ['avatar','banner']){
    const id=wanted[kind];if(loaded[kind]===id)continue;
    loaded[kind]=id;
-   image(appearanceUrl(kind,id)).then(im=>{if(!disposed&&loaded[kind]===id){profile[kind]=im;dirty=true;}}).catch(()=>{if(loaded[kind]===id)delete loaded[kind];});
+   image(appearanceUrl(kind,id)).then(im=>{if(!disposed&&loaded[kind]===id){profile[kind]=im;if(kind==='banner')profile.bannerId=id;dirty=true;}}).catch(()=>{if(loaded[kind]===id)delete loaded[kind];});
   }
  }
  function redraw(force=false){
@@ -718,6 +720,7 @@ export async function createAdventureCraftedHome(canvas,world){
   islandPointer(phase,id,x,y){if(view!=='island'||state?.showDock===false)return false;return island.pointer(phase,id,x,y)?redraw():false;},
   islandWheel(x,y,delta){if(view!=='island'||state?.showDock===false)return false;return island.wheel(x,y,delta)?redraw():false;},
   animate(){if(view==='island'&&island.tick())dirty=true;return dirty?redraw():false;},
+  bannerFrame(now,enabled){return bannerMotion.frame(now,enabled&&!disposed&&!lost&&!!state&&state.showDock!==false,profile.banner,profile.bannerId,l?.banner);},
   hitBoxes(){return l?l.hits:[];},
   capturePuzzlePiece(id){
    if(!l||!state)return;
@@ -733,6 +736,7 @@ export async function createAdventureCraftedHome(canvas,world){
    const badge=Object.assign(document.createElement('canvas'),{width:760,height:170}),c=badge.getContext('2d');draw(c,assets['buttons/play-base'],[0,0,760,170]);ink(c,'Картина собрана!',380,85,45,650);
    return {badge,bounds:{x:x*sx,y:y*sy,width:w*sx,height:h*sy}};
   },
-  destroy(){if(disposed)return;disposed=true;island.destroy();releaseDock?.();canvas.removeEventListener('contextlost',markLost);profile={};releaseRockBand(assets['foreground/'+name]);releasePuzzleGhost(assets['backgrounds/'+name]);releasePuzzleGhost(assets['scenes/'+world+'-landscape']);for(const art of graded){art.width=1;art.height=1;}graded.length=0;for(const key of Object.keys(assets))delete assets[key];canvas.width=1;canvas.height=1;}
+  destroy(){if(disposed)return;disposed=true;bannerMotion.destroy();island.destroy();releaseDock?.();canvas.removeEventListener('contextlost',markLost);profile={};releaseRockBand(assets['foreground/'+name]);releasePuzzleGhost(assets['backgrounds/'+name]);releasePuzzleGhost(assets['scenes/'+world+'-landscape']);for(const art of graded){art.width=1;art.height=1;}graded.length=0;for(const key of Object.keys(assets))delete assets[key];canvas.width=1;canvas.height=1;}
  };
 }
+
