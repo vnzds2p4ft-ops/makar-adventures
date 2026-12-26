@@ -845,3 +845,6 @@ await import('./obstacle-3d-production-v2/install.mjs');
 
 /* Crate Destruction 2.0: original model-derived debris, individual hit poses and bounded cleanup. */
 await import('./crate-destruction-v2/install.mjs');
+
+/* Ice Production 2.0: shared thin transparent cover for legacy and V2 ice; original gameplay unchanged. */
+await import('./ice-production-v2/install.mjs');
