@@ -4,7 +4,7 @@ from pathlib import Path
 import sys,hashlib,json
 src=Path(sys.argv[1]);dst=Path(__file__).parent;manifest={}
 def write(im,name):
-    p=dst/name;im.save(p,format='WEBP',quality=92,method=6,exact=True)
+    p=dst/name;im.save(p,format='WEBP',quality=87,method=6,exact=True)
     data=p.read_bytes();manifest[name]={'sha256':hashlib.sha256(data).hexdigest(),'bytes':len(data),'width':im.width,'height':im.height}
 for hp in (1,2):
     im=Image.open(src/f'iceV2-{hp}.png').convert('RGBA')
@@ -19,5 +19,5 @@ for i in range(4):
     im=Image.open(src/f'shard-{i}.png').convert('RGBA').resize((96,96),Image.Resampling.LANCZOS)
     atlas.alpha_composite(im,(i%2*96,i//2*96))
 write(atlas,'ice-shards.webp')
-(dst/'manifest.json').write_text(json.dumps({'version':'Ice Production 2.0','assets':manifest},indent=2)+'\n')
+(dst/'manifest.json').write_text(json.dumps({'version':'Ice Production 2.1','assets':manifest},indent=2)+'\n')
 print(manifest)

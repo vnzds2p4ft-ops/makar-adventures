@@ -141,13 +141,19 @@ const old={
     'iceV2-1.webp':'7fe6ce7471475ad25353b4ef076f3da9b4df4df6e31eb8350dc321b1830ca54f',
     'iceV2-2.webp':'91914af806585fdfb73faa84a5c43626e2d05a0f716d872b049a98c89c5e58b5'
 };
+// Accept the prior 2.0 release when reapplying on an already-installed source tree.
+const previous20={
+    'iceV2-1.webp':'e51a05e0883087bbf692511d62a5e1737e5149683bd0ca40f286a4c0c70d69a9',
+    'iceV2-2.webp':'a320176fb2ec92cbb09e4d03973b329a6f1e5c59cd8fe58611ef243ba820dd0d',
+    'ice-shards.webp':'dec92be8fce85386ef854cd4868a0f59e8dfd37e59072d5d991ff12b40ef36a2'
+};
 const hash=b=>createHash('sha256').update(b).digest('hex');
 for(const name of ['iceV2-1.webp','iceV2-2.webp','ice-shards.webp']){
     const bytes=fs.readFileSync(path.join(here,name)),meta=manifest.assets[name];
     assert.equal(hash(bytes),meta.sha256,name);assert.equal(bytes.length,meta.bytes);
     assert.equal(bytes.readUIntLE(24,3)+1,192);assert.equal(bytes.readUIntLE(27,3)+1,192);assert(bytes[20]&0x10);
     const p='public/adventure-crafted/obstacles2509/'+name,target=path.join(root,p);
-    if(fs.existsSync(target)){const h=hash(fs.readFileSync(target));assert(h===meta.sha256||h===old[name],'Unexpected prior ice asset '+name);}
+    if(fs.existsSync(target)){const h=hash(fs.readFileSync(target));assert(h===meta.sha256||h===old[name]||h===previous20[name],'Unexpected prior ice asset '+name);}
     else assert(!old[name],'Missing original ice asset '+name);
     pending.set(p,bytes);
 }

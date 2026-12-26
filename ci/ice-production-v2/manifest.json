@@ -1,21 +1,21 @@
 {
-  "version": "Ice Production 2.0",
+  "version": "Ice Production 2.1",
   "assets": {
     "iceV2-1.webp": {
-      "sha256": "e51a05e0883087bbf692511d62a5e1737e5149683bd0ca40f286a4c0c70d69a9",
-      "bytes": 15762,
+      "sha256": "5257dc84cfd9869c2f70bc0bfb05b08c368b13ce59efd76fcbb639bf1ab66707",
+      "bytes": 20440,
       "width": 192,
       "height": 192
     },
     "iceV2-2.webp": {
-      "sha256": "a320176fb2ec92cbb09e4d03973b329a6f1e5c59cd8fe58611ef243ba820dd0d",
-      "bytes": 11674,
+      "sha256": "1927e4d8011e6b51e42c097445a3e71d30a105c13f2247e36e8731d2773289aa",
+      "bytes": 19520,
       "width": 192,
       "height": 192
     },
     "ice-shards.webp": {
-      "sha256": "dec92be8fce85386ef854cd4868a0f59e8dfd37e59072d5d991ff12b40ef36a2",
-      "bytes": 13558,
+      "sha256": "c7a1620047bf20bc899fdaac102a257e88394de95b730caf1bc4b51308b9fbb8",
+      "bytes": 10268,
       "width": 192,
       "height": 192
     }
