@@ -806,3 +806,6 @@ await import('./phoenix-hunter-v24/install.mjs');
 
 /* Test chamber picker: apply only after all historical overlays. */
 await import('./mini-treasure/qa-install.mjs');
+
+/* Economy 1.0: shared escalating continue prices, balanced rewards, preserve existing saves. */
+await import('./economy-v1/install.mjs');
