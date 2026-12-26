@@ -839,3 +839,6 @@ await import('./economy-reliability-v1/install.mjs');
 
 /* Release Regression Cleanup 1.0: approved current fixture contracts, all checks remain enabled. */
 await import('./release-regression-cleanup-v1/install.mjs');
+
+/* Obstacle 3D Production 2.0: original crate model renders; stage mechanics unchanged. */
+await import('./obstacle-3d-production-v2/install.mjs');

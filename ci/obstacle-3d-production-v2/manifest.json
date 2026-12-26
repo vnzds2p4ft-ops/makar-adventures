@@ -1,0 +1,48 @@
+{
+  "version": "Obstacle 3D Production 2.0 — Crate V1",
+  "source": "render-crate.py",
+  "masterSize": 512,
+  "stages": {
+    "crate-1.webp": "fractured slat and rail",
+    "crate-2.webp": "damaged reinforcement",
+    "crate-3.webp": "intact crossed reinforcement"
+  },
+  "assets": {
+    "crate-1.webp": {
+      "sha256": "1d15fe38f8f9929a1af0943358c5c7548df6c1c3f861b02bcc515d842bcc5407",
+      "bytes": 10566,
+      "width": 192,
+      "height": 192,
+      "alphaBounds": [
+        7,
+        5,
+        185,
+        187
+      ]
+    },
+    "crate-2.webp": {
+      "sha256": "65fb502021e2d6427910892ae92ef1a21f8e2bff5b2692490180c476c4e38400",
+      "bytes": 10794,
+      "width": 192,
+      "height": 192,
+      "alphaBounds": [
+        7,
+        5,
+        185,
+        187
+      ]
+    },
+    "crate-3.webp": {
+      "sha256": "a20b33127ab87c8513fa4841ed3cdcb41c125d9540e74c177ccfd4d83825638a",
+      "bytes": 10972,
+      "width": 192,
+      "height": 192,
+      "alphaBounds": [
+        7,
+        5,
+        185,
+        187
+      ]
+    }
+  }
+}
