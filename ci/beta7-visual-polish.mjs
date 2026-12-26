@@ -833,3 +833,6 @@ await import('./economy-balance-v13/install.mjs');
 
 /* Final economy/progression audit: integrated receipts and preservation of authentic treasure eligibility. */
 await import('./economy-final-audit-v1/install.mjs');
+
+/* Economy Reliability 1.0: durable campaign victory and visible event difficulty. */
+await import('./economy-reliability-v1/install.mjs');
