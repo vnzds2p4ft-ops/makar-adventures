@@ -8,6 +8,10 @@ function check(v,label){assert.ok(v,label);n++}
 const dirs=process.argv.includes('--dist')?['public','dist']:['public'];
 const files=Object.values(manifest.models);
 check(files.length===7,'seven physical atlases');
+for(const model of ['spear-horizontal','spear-vertical']){
+ const m=manifest.models[model];
+ check(m.rotation==='longitudinal'&&m.file==='rigid-'+model+'-preview-2.webp','axial spear asset: '+model);
+}
 for(const dir of dirs){
  const prefix=path.join(root,dir,'adventure-crafted/bonuses');
  for(const m of files){
@@ -16,6 +20,13 @@ for(const dir of dirs){
   check(b.toString('ascii',0,4)==='RIFF'&&b.toString('ascii',8,12)==='WEBP'&&b.toString('ascii',12,16)==='VP8X'&&(b[20]&0x10),'transparent WebP');
   check(1+b.readUIntLE(24,3)===m.width&&1+b.readUIntLE(27,3)===m.height,'exact atlas dimensions');
   check(m.frames===96&&m.bounds.length===96&&m.bounds.every(([x,y,x2,y2])=>x>=1&&y>=1&&x2<m.frameSize&&y2<m.frameSize),'all 96 sealed frames fit');
+  if(m.rotation==='longitudinal'){
+   const vertical=m.file.includes('spear-vertical');
+   const span=m.bounds.map(([x,y,x2,y2])=>vertical?y2-y:x2-x);
+   const cross=m.bounds.map(([x,y,x2,y2])=>vertical?x2-x:y2-y);
+   check(Math.min(...span)>=100&&Math.max(...span)-Math.min(...span)<=2,'spear retains its long axis in all views: '+m.file);
+   check(Math.max(...cross)-Math.min(...cross)>=3,'visible axial 3D rotation: '+m.file);
+  }
  }
  const sphere=JSON.parse(fs.readFileSync(path.join(prefix,'sphere-geometry-model-preview.json'),'utf8'));
  check(sphere.canvas===256&&sphere.ringWidth>sphere.coreWidth&&sphere.maxScale===sphere.ringWidth/sphere.coreWidth,'sphere registered proportions');

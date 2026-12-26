@@ -52,7 +52,7 @@ async function loadRigidModels() {`,'model state');
  if(begin<0||end<0)throw Error('Model preview V80 registration not found');
  src=src.slice(0,begin)+`            const originalFile = 'rigid-' + model + '-2501b.webp';
             const isPhoenix = model === 'phoenix-coral' || model === 'phoenix-aqua';
-            const modelFile = 'rigid-' + model + '-preview-1.webp';
+            const modelFile = 'rigid-' + model + (model === 'spear-horizontal' || model === 'spear-vertical' ? '-preview-2.webp' : '-preview-1.webp');
             let sourceKey = key;
             try {
                 await Assets.load({ alias: key, src: new URL('adventure-crafted/bonuses/' + modelFile, document.baseURI).href });
