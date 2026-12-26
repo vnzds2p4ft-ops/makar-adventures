@@ -815,3 +815,6 @@ await import('./level-balance-v1/install.mjs');
 
 /* Difficulty Curve 1.0: fixed challenge cadence, after Level Balance; existing reward tiers unchanged. */
 await import('./difficulty-curve-v1/install.mjs');
+
+/* Progression 1.0: reconcile campaign, diary, painting, island and existing reward receipts. */
+await import('./progression-v1/install.mjs');
