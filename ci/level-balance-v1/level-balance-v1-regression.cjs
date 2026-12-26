@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{stripTypeScriptTypes}=require('node:module');
 const ci=process.env.LEVEL_BALANCE_CI || path.resolve(__dirname,'../../ci/level-balance-v1');
 const root=process.env.LEVEL_BALANCE_ROOT || path.resolve(__dirname,'..');
-const {definition,hash,C,F,O,P}=require(path.resolve(ci,'probe.cjs'));
+const {definition,hash,C,F,O,P,runtimeModule}=require(path.resolve(ci,'probe.cjs'));
 const evidence=JSON.parse(fs.readFileSync(path.join(ci,'evidence.json'),'utf8'));
 const plan=JSON.parse(fs.readFileSync(path.join(ci,'calibration.json'),'utf8'));
 function pure(file,bindings={}){
@@ -9,8 +9,8 @@ function pure(file,bindings={}){
  s=s.replace(/^import\s[\s\S]*?;\s*$/gm,'').replace(/^export\s*\{[^}]+\}\s*from[^;]+;/gm,'').replace(/^export\s+/gm,'');
  return new Function(...Object.keys(bindings),stripTypeScriptTypes(s,{mode:'transform'})+'\nreturn {'+names.join(',')+'}')(...Object.values(bindings));
 }
-const {applyLevelBalanceV1,levelBalanceV1}=pure(path.join(root,'src/match3/LevelBalanceV1.ts'));
-const {MakarLevel}=pure(path.join(root,'src/match3/MakarLevel.ts'),{firstLevel:C.firstLevel});
+const {applyLevelBalanceV1,levelBalanceV1}=runtimeModule('LevelBalanceV1')??pure(path.join(root,'src/match3/LevelBalanceV1.ts'));
+const {MakarLevel}=runtimeModule('MakarLevel')??pure(path.join(root,'src/match3/MakarLevel.ts'),{firstLevel:C.firstLevel});
 assert.equal(C.campaignSize,200);assert.equal(levelBalanceV1.length,200);assert.equal(plan.length,200);assert.equal(evidence.levels.length,200);
 let encounters=0,adjustedMoves=0,adjustedGoals=0,validated=0,runCount=0,success=0,unresolved=0;
 for(let id=1;id<=200;id++){

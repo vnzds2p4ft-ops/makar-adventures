@@ -57,6 +57,7 @@ jobs:
           npx --no-install prettier --write src/ui/AtlantisLiveHome.ts
 
       - name: Source asset audit
+        id: source_audit
         run: npm run test:build-assets
 
       - name: Model regressions
@@ -75,23 +76,29 @@ jobs:
           fi
 
       - name: Server tests
+        if: ${{ success() || (failure() && github.ref_name == 'level-balance-1.0' && steps.source_audit.outcome == 'success') }}
         run: python3 -m unittest discover -s server -p 'test_*.py'
         env:
           PYTHONPATH: server
 
       - name: Format check
+        if: ${{ success() || (failure() && github.ref_name == 'level-balance-1.0' && steps.source_audit.outcome == 'success') }}
         run: npm run format:check
 
       - name: Lint
+        if: ${{ success() || (failure() && github.ref_name == 'level-balance-1.0' && steps.source_audit.outcome == 'success') }}
         run: npm run lint
 
       - name: Type check
+        if: ${{ success() || (failure() && github.ref_name == 'level-balance-1.0' && steps.source_audit.outcome == 'success') }}
         run: npm run types
 
       - name: Production build with prebuild and asset generation
+        if: ${{ success() || (failure() && github.ref_name == 'level-balance-1.0' && steps.source_audit.outcome == 'success') }}
         run: npm run build
 
       - name: Audit bundled assets
+        if: ${{ success() || (failure() && github.ref_name == 'level-balance-1.0' && steps.source_audit.outcome == 'success') }}
         run: npm run test:build-output
 
       - name: Upload verified build

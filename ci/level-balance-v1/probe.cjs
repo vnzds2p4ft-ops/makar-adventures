@@ -4,7 +4,19 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{stripTypeScriptTypes}=require('node:module');
 const root=process.env.LEVEL_BALANCE_ROOT||path.resolve(__dirname,'../../puzzling-potions');
 const src=path.join(root,'src/match3');
+// In the real build, use TypeScript's own module resolution and imports instead
+// of removing imports. Later obstacle overlays share obstacleRule() across
+// modules, which the recovered lightweight fixture alone does not exercise.
+const projectRequire=require('node:module').createRequire(path.join(root,'package.json'));
+let ts;
+try{ts=projectRequire('typescript');}catch(e){if(e.code!=='MODULE_NOT_FOUND')throw e;}
+if(ts)require.extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{
+ compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}
+}).outputText,f);
+function runtimeModule(name){return ts?projectRequire(path.join(src,name+'.ts')):undefined;}
 function load(name,bindings={}){
+ if(ts)return runtimeModule(name);
+
  const raw=fs.readFileSync(path.join(src,name+'.ts'),'utf8');
  const exports=[...raw.matchAll(/^export\s+(?:const|let|class|function)\s+(\w+)/gm)].map(m=>m[1]);
  const source=raw.replace(/^import\s[\s\S]*?;\s*$/gm,'').replace(/^export\s+/gm,'');
@@ -166,4 +178,4 @@ function main(){
  fs.writeFileSync(process.env.OUTPUT||'level-balance-probe.json',JSON.stringify({first,last,trials:n,offset,cap,data},null,2)+'\n');
 }
 if(require.main===module)main();
-module.exports={definition,play,hash,C,F,O,P};
+module.exports={definition,play,hash,C,F,O,P,runtimeModule};
