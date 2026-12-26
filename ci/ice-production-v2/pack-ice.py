@@ -19,5 +19,5 @@ for i in range(4):
     im=Image.open(src/f'shard-{i}.png').convert('RGBA').resize((96,96),Image.Resampling.LANCZOS)
     atlas.alpha_composite(im,(i%2*96,i//2*96))
 write(atlas,'ice-shards.webp')
-(dst/'manifest.json').write_text(json.dumps({'version':'Ice Production 2.1','assets':manifest},indent=2)+'\n')
+(dst/'manifest.json').write_text(json.dumps({'version':'Ice Production 2.2','assets':manifest},indent=2)+'\n')
 print(manifest)

@@ -147,13 +147,18 @@ const previous20={
     'iceV2-2.webp':'a320176fb2ec92cbb09e4d03973b329a6f1e5c59cd8fe58611ef243ba820dd0d',
     'ice-shards.webp':'dec92be8fce85386ef854cd4868a0f59e8dfd37e59072d5d991ff12b40ef36a2'
 };
+const previous21={
+    'iceV2-1.webp':'5257dc84cfd9869c2f70bc0bfb05b08c368b13ce59efd76fcbb639bf1ab66707',
+    'iceV2-2.webp':'1927e4d8011e6b51e42c097445a3e71d30a105c13f2247e36e8731d2773289aa',
+    'ice-shards.webp':'c7a1620047bf20bc899fdaac102a257e88394de95b730caf1bc4b51308b9fbb8'
+};
 const hash=b=>createHash('sha256').update(b).digest('hex');
 for(const name of ['iceV2-1.webp','iceV2-2.webp','ice-shards.webp']){
     const bytes=fs.readFileSync(path.join(here,name)),meta=manifest.assets[name];
     assert.equal(hash(bytes),meta.sha256,name);assert.equal(bytes.length,meta.bytes);
     assert.equal(bytes.readUIntLE(24,3)+1,192);assert.equal(bytes.readUIntLE(27,3)+1,192);assert(bytes[20]&0x10);
     const p='public/adventure-crafted/obstacles2509/'+name,target=path.join(root,p);
-    if(fs.existsSync(target)){const h=hash(fs.readFileSync(target));assert(h===meta.sha256||h===old[name]||h===previous20[name],'Unexpected prior ice asset '+name);}
+    if(fs.existsSync(target)){const h=hash(fs.readFileSync(target));assert(h===meta.sha256||h===old[name]||h===previous20[name]||h===previous21[name],'Unexpected prior ice asset '+name);}
     else assert(!old[name],'Missing original ice asset '+name);
     pending.set(p,bytes);
 }
@@ -166,4 +171,4 @@ pending.set('package.json',JSON.stringify(data,null,2)+'\n');
 for(const name of ['IceFractureMotion.ts','IceProductionV2.ts'])pending.set('src/ui/'+name,fs.readFileSync(path.join(here,name)));
 pending.set('scripts/ice-production-v2-regression.cjs',fs.readFileSync(path.join(here,'ice-production-v2-regression.cjs')));
 for(const [p,b] of pending)fs.writeFileSync(path.join(root,p),b);
-console.log('Ice Production 2.0: legacy + V2 transparent covers, two damage stages, shared preloading and bounded ice shards; original gameplay unchanged.');
+console.log('Square Ice Production 2.2: legacy + V2 transparent covers, two damage stages, shared preloading and bounded ice shards; original gameplay unchanged.');
