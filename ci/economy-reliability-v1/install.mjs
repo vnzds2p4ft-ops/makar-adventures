@@ -86,9 +86,10 @@ function patchGame(s){
  s=once(s,/public prepare\(\) \{/,`public prepare() {
         if (this.victorySavePending && this.attempt) economy.cancel(this.attempt);
         this.clearVictorySaveRecovery();`,'reset stale recovery state');
- s=once(s,/if \(this\.attempt\) economy\.abandon\(this\.attempt\);/,`if (this.attempt) {
-            if (this.victorySavePending) economy.cancel(this.attempt);
-            else economy.abandon(this.attempt);
+ s=once(s,/public async hide\(\)\s*\{/,`public async hide() {
+        if (this.victorySavePending && this.attempt) {
+            economy.cancel(this.attempt);
+            this.attempt = undefined;
         }
         this.clearVictorySaveRecovery();`,'navigation cleanup');
  // Extract only the committed-result path, so re-saving never re-runs board settlement.
