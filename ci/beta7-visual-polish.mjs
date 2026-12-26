@@ -803,3 +803,6 @@ await import('./models-preview-1/install.mjs');
 
 /* Flight-only Phoenix Hunter V24, original authored fully articulated bird. */
 await import('./phoenix-hunter-v24/install.mjs');
+
+/* Test chamber picker: apply only after all historical overlays. */
+await import('./mini-treasure/qa-install.mjs');
