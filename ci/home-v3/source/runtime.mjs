@@ -244,16 +244,19 @@ function landscapeMapping(bg,l){
 // Only the landscape participates in the puzzle; the independent foreground is painted afterwards.
 export const HOME_PUZZLE_VEIL='rgba(217,213,191,.20)';
 export const HOME_PUZZLE_DESAT='rgba(151,151,151,.33)';
-export const HOME_PUZZLE_SEAM='rgba(29,69,81,.53)';
-export const HOME_PUZZLE_HIGHLIGHT='rgba(246,244,214,.37)';
-export const HOME_PUZZLE_LINE_WIDTH=1.85;
-export const HOME_PUZZLE_LIGHT_WIDTH=.76;
+export const HOME_PUZZLE_SEAM='rgba(22,55,69,.43)';
+export const HOME_PUZZLE_GROOVE='rgba(16,43,55,.22)';
+export const HOME_PUZZLE_LINE_WIDTH=2.05;
+export const HOME_PUZZLE_GROOVE_WIDTH=.78;
+// Sunlight comes from the upper left. A missing tile is recessed: its
+// near (upper/left) wall is in shadow, its far (lower/right) wall catches light.
 export const HOME_PUZZLE_BEVEL=Object.freeze([
- Object.freeze({dx:-2.3,dy:-2.8,width:6.4,color:'rgba(21,50,61,.25)'}),
- Object.freeze({dx:-1.4,dy:-1.8,width:3.2,color:'rgba(17,47,62,.32)'}),
- Object.freeze({dx:2.4,dy:2.9,width:5.4,color:'rgba(255,248,221,.28)'}),
- Object.freeze({dx:1.5,dy:1.8,width:2.4,color:'rgba(255,250,230,.48)'}),
+ Object.freeze({dx:2.3,dy:2.8,width:6.4,color:'rgba(21,50,61,.22)'}),
+ Object.freeze({dx:1.4,dy:1.8,width:3.2,color:'rgba(17,47,62,.30)'}),
+ Object.freeze({dx:-2.4,dy:-2.9,width:5.4,color:'rgba(255,248,221,.16)'}),
+ Object.freeze({dx:-1.5,dy:-1.8,width:2.4,color:'rgba(255,250,230,.27)'}),
 ]);
+const FULL_PUZZLE_GRID=new Set();
 // Only the locked cells get the more visible translucent sand-toned wash.
 // Prefilled edge and scattered cells are genuinely full colour.
 // Cache a lightly desaturated, contrast-preserving warm version of ONLY the
@@ -313,9 +316,9 @@ export function paintHomePuzzle(c,l,state,bg){
   c.fillStyle=HOME_PUZZLE_VEIL;c.fill();
  }
  c.restore();
- // Each unrevealed piece has a shallow, inset matte bevel. The shifted
- // path is clipped to its own silhouette: brighter from the upper-left
- // sunlight, darker along the lower-right edge. No relief on solved art.
+ // Missing pieces are shallow depressions, not raised glass tiles.
+ // Clip the shadow and reflected light into the empty piece. Solved tiles
+ // stay at the original image plane and receive only the fine shared grid.
  for(let id=0;id<HOME_VISUAL_TOTAL;id++){
   if(open.has(id))continue;
   c.save();c.beginPath();homeVisualPiecePath(c,id,chapter);c.clip();
@@ -327,10 +330,12 @@ export function paintHomePuzzle(c,l,state,bg){
   }
   c.restore();
  }
- // Keep shared interlocks crisp without a bright outer perimeter.
- c.beginPath();homeLockedSeams(c,chapter,open);c.lineCap='round';c.lineJoin='round';
+ // Show the complete jigsaw grid, including seams between solved pieces,
+ // until the last logical piece is collected. The early exit above then
+ // removes EVERY contour and the landscape is left entirely untouched.
+ c.beginPath();homeLockedSeams(c,chapter,FULL_PUZZLE_GRID);c.lineCap='round';c.lineJoin='round';
  c.lineWidth=HOME_PUZZLE_LINE_WIDTH;c.strokeStyle=HOME_PUZZLE_SEAM;c.stroke();
- c.lineWidth=HOME_PUZZLE_LIGHT_WIDTH;c.strokeStyle=HOME_PUZZLE_HIGHLIGHT;c.stroke();
+ c.lineWidth=HOME_PUZZLE_GROOVE_WIDTH;c.strokeStyle=HOME_PUZZLE_GROOVE;c.stroke();
  c.restore();
 }
 // A shared satin-blue material, matching the unchanged bottom dock. The
