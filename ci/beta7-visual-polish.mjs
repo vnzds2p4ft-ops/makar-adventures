@@ -835,5 +835,7 @@ await import('./economy-balance-v13/install.mjs');
 await import('./economy-final-audit-v1/install.mjs');
 
 /* Economy Reliability 1.0: durable campaign victory and visible event difficulty. */
-await import('./release-regression-cleanup-v1/probe.mjs');
 await import('./economy-reliability-v1/install.mjs');
+
+/* Release Regression Cleanup 1.0: approved current fixture contracts, all checks remain enabled. */
+await import('./release-regression-cleanup-v1/install.mjs');
