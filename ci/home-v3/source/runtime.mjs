@@ -242,8 +242,11 @@ function landscapeMapping(bg,l){
  return [x/sx,y/sy,w/sx,h/sy];
 }
 // Only the landscape participates in the puzzle; the independent foreground is painted afterwards.
-export const HOME_PUZZLE_VEIL='rgba(43,58,65,.14)';
-export const HOME_PUZZLE_DESAT='rgba(151,151,151,.24)';
+export const HOME_PUZZLE_VEIL='rgba(43,58,65,.20)';
+export const HOME_PUZZLE_DESAT='rgba(151,151,151,.38)';
+// Empty pockets retain the original scenery, but with distinctly subdued
+// luminance and chroma; assembled pieces remain full-colour original art.
+export const HOME_PUZZLE_TONE=Object.freeze({chroma:.58,luminance:.84,opacity:.96});
 // Hairline joints in matte printed pieces, not ink drawn over scenery.
 // The wide low-alpha pass eases the edge into the image.
 export const HOME_PUZZLE_SEAM='rgba(25,49,56,.075)';
@@ -264,7 +267,7 @@ export const HOME_PUZZLE_BEVEL=Object.freeze([
 const FULL_PUZZLE_GRID=new Set();
 // Only missing cells get a quiet, warm, matte underprint.
 // Prefilled edge and scattered cells are genuinely full colour.
-// Cache a lightly desaturated, contrast-preserving warm version of ONLY the
+// Cache a muted, contrast-preserving warm version of ONLY the
 // landscape. A single half-resolution texture per active chapter preserves
 // image detail and keeps the live redraw independent of pixel readback.
 const puzzleGhostCache=new WeakMap();
@@ -282,16 +285,17 @@ function puzzleGhost(bg,l,chapter){
   c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
   c.drawImage(bg,map[0]*w/REF_W,map[1]*h/REF_H,map[2]*w/REF_W,map[3]*h/REF_H);
   const d=c.getImageData(0,0,w,h);
+  const {chroma,luminance,opacity}=HOME_PUZZLE_TONE,neutral=1-chroma,alpha=Math.round(255*opacity);
   for(let iy=0;iy<h;iy++){
-   const alpha=Math.round(255*.94);
    for(let ix=0;ix<w;ix++){
     const i=(iy*w+ix)*4,r=d.data[i],g=d.data[i+1],b=d.data[i+2];
     const lum=.2126*r+.7152*g+.0722*b;
-    // Preserve the local colours and luminance relationships. A missing
-    // piece exposes a lightly subdued matte underprint, not frosted glass.
-    d.data[i]=.89*(.72*r+.28*lum)+8;
-    d.data[i+1]=.89*(.72*g+.28*lum)+7;
-    d.data[i+2]=.89*(.72*b+.28*lum)+5;
+    // Keep the local colours and luminance relationships. The darker,
+    // less saturated underprint reads as a recessed missing piece without
+    // a stronger seam, specular reflection or flat grey overlay.
+    d.data[i]=luminance*(chroma*r+neutral*lum)+8;
+    d.data[i+1]=luminance*(chroma*g+neutral*lum)+7;
+    d.data[i+2]=luminance*(chroma*b+neutral*lum)+5;
     d.data[i+3]=alpha;
    }
   }

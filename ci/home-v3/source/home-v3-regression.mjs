@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import {resolveAtlantisViewport} from '../src/utils/AtlantisViewport.mjs';
 import {layout,WORLDS,TABS,LABELS,worldFile,toggleParts,DOCK_BAR_RATIO,DOCK_LENS_RATIO,DOCK_STOPS,SWITCH_OPACITY,FOREGROUND_SCALE} from '../public/adventure-crafted/home-v3/layout.mjs';
 import {AVATARS,BANNERS,cleanAppearance,readAppearance,PROFILE_KEY} from '../public/adventure-crafted/home-v3/appearance.mjs';
-import {paintHomePuzzle,paintHomeForeground,resampleRockBand,releaseRockBand,HOME_PUZZLE_VEIL,HOME_PUZZLE_DESAT,HOME_PUZZLE_SEAM,HOME_PUZZLE_GROOVE,HOME_PUZZLE_LINE_WIDTH,HOME_PUZZLE_GROOVE_WIDTH,HOME_PUZZLE_BEVEL,harmonizeTerrainPixels} from '../public/adventure-crafted/home-v3/runtime.mjs';
+import {paintHomePuzzle,paintHomeForeground,resampleRockBand,releaseRockBand,HOME_PUZZLE_VEIL,HOME_PUZZLE_DESAT,HOME_PUZZLE_TONE,HOME_PUZZLE_SEAM,HOME_PUZZLE_GROOVE,HOME_PUZZLE_LINE_WIDTH,HOME_PUZZLE_GROOVE_WIDTH,HOME_PUZZLE_BEVEL,harmonizeTerrainPixels} from '../public/adventure-crafted/home-v3/runtime.mjs';
 import {scenePieceCount,scenePieceOrder} from '../public/adventure-crafted/scene/scene.mjs';
 import {HOME_VISUAL_TOTAL,homeActiveCells,homeVisualOpen,homeVisualPiecePath,homePuzzleGeometry,homePiecePath,homeLockedSeams,captureHomePiece} from '../public/adventure-crafted/home-v3/home-puzzle.mjs';
 // Every locked piece uses the same path as its real-colour reward capture.
@@ -22,6 +22,10 @@ assert(HOME_PUZZLE_BEVEL.slice(0,3).every(e=>e.dx>0&&e.dy>0));
 assert(HOME_PUZZLE_BEVEL.slice(3).every(e=>e.dx<0&&e.dy<0));
 // No heavy drawn seam or specular glass rim.
 assert(HOME_PUZZLE_GROOVE_WIDTH<=1.05);
+// The contrast is carried by the matte underprint, not darker grid lines.
+assert(HOME_PUZZLE_TONE.chroma>=.55&&HOME_PUZZLE_TONE.chroma<=.63);
+assert(HOME_PUZZLE_TONE.luminance>=.81&&HOME_PUZZLE_TONE.luminance<=.85);
+assert(HOME_PUZZLE_TONE.opacity>=.94&&HOME_PUZZLE_TONE.opacity<=1);
 const opacity=color=>Number(color.slice(color.lastIndexOf(',')+1,-1));
 assert(opacity(HOME_PUZZLE_SEAM)<=.10&&opacity(HOME_PUZZLE_GROOVE)<=.26);
 assert(HOME_PUZZLE_BEVEL.slice(3).every(e=>opacity(e.color)<=.10));
