@@ -830,3 +830,6 @@ await import('./economy-balance-v12/install.mjs');
 
 /* Economy Balance 1.3: original permanent cosmetic frames, atomic ownership and free equip. */
 await import('./economy-balance-v13/install.mjs');
+
+/* Final economy/progression audit: integrated receipts and preservation of authentic treasure eligibility. */
+await import('./economy-final-audit-v1/install.mjs');
