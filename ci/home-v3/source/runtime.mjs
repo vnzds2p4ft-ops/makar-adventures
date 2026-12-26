@@ -242,22 +242,27 @@ function landscapeMapping(bg,l){
  return [x/sx,y/sy,w/sx,h/sy];
 }
 // Only the landscape participates in the puzzle; the independent foreground is painted afterwards.
-export const HOME_PUZZLE_VEIL='rgba(217,213,191,.20)';
-export const HOME_PUZZLE_DESAT='rgba(151,151,151,.33)';
-export const HOME_PUZZLE_SEAM='rgba(22,55,69,.43)';
-export const HOME_PUZZLE_GROOVE='rgba(16,43,55,.22)';
-export const HOME_PUZZLE_LINE_WIDTH=2.05;
-export const HOME_PUZZLE_GROOVE_WIDTH=.78;
+export const HOME_PUZZLE_VEIL='rgba(43,58,65,.14)';
+export const HOME_PUZZLE_DESAT='rgba(151,151,151,.24)';
+// Hairline joints in matte printed pieces, not ink drawn over scenery.
+// The wide low-alpha pass eases the edge into the image.
+export const HOME_PUZZLE_SEAM='rgba(25,49,56,.075)';
+export const HOME_PUZZLE_GROOVE='rgba(24,47,54,.24)';
+export const HOME_PUZZLE_LINE_WIDTH=2.8;
+export const HOME_PUZZLE_GROOVE_WIDTH=1.0;
 // Sunlight comes from the upper left. A missing tile is recessed: its
 // near (upper/left) wall is in shadow, its far (lower/right) wall catches light.
 export const HOME_PUZZLE_BEVEL=Object.freeze([
- Object.freeze({dx:2.3,dy:2.8,width:6.4,color:'rgba(21,50,61,.22)'}),
- Object.freeze({dx:1.4,dy:1.8,width:3.2,color:'rgba(17,47,62,.30)'}),
- Object.freeze({dx:-2.4,dy:-2.9,width:5.4,color:'rgba(255,248,221,.16)'}),
- Object.freeze({dx:-1.5,dy:-1.8,width:2.4,color:'rgba(255,250,230,.27)'}),
+ // Soft stacked contact shadow, falling only into the missing area.
+ Object.freeze({dx:2.4,dy:3.0,width:10.0,color:'rgba(22,39,45,.065)'}),
+ Object.freeze({dx:1.8,dy:2.2,width:6.0,color:'rgba(22,39,45,.105)'}),
+ Object.freeze({dx:.85,dy:1.15,width:2.9,color:'rgba(22,39,45,.145)'}),
+ // Faint reflected ambient light, never a specular white rim.
+ Object.freeze({dx:-1.8,dy:-2.2,width:5.6,color:'rgba(235,223,193,.055)'}),
+ Object.freeze({dx:-.7,dy:-.95,width:1.8,color:'rgba(235,223,193,.08)'}),
 ]);
 const FULL_PUZZLE_GRID=new Set();
-// Only the locked cells get the more visible translucent sand-toned wash.
+// Only missing cells get a quiet, warm, matte underprint.
 // Prefilled edge and scattered cells are genuinely full colour.
 // Cache a lightly desaturated, contrast-preserving warm version of ONLY the
 // landscape. A single half-resolution texture per active chapter preserves
@@ -278,15 +283,15 @@ function puzzleGhost(bg,l,chapter){
   c.drawImage(bg,map[0]*w/REF_W,map[1]*h/REF_H,map[2]*w/REF_W,map[3]*h/REF_H);
   const d=c.getImageData(0,0,w,h);
   for(let iy=0;iy<h;iy++){
-   const alpha=Math.round(255*.88);
+   const alpha=Math.round(255*.94);
    for(let ix=0;ix<w;ix++){
     const i=(iy*w+ix)*4,r=d.data[i],g=d.data[i+1],b=d.data[i+2];
     const lum=.2126*r+.7152*g+.0722*b;
-    // Compress saturation and contrast without replacing scenery with a
-    // flat beige tile. The revealed piece uses untouched original pixels.
-    d.data[i]=.57*r+.43*(.85*lum+60);
-    d.data[i+1]=.57*g+.43*(.85*lum+52);
-    d.data[i+2]=.57*b+.43*(.85*lum+39);
+    // Preserve the local colours and luminance relationships. A missing
+    // piece exposes a lightly subdued matte underprint, not frosted glass.
+    d.data[i]=.89*(.72*r+.28*lum)+8;
+    d.data[i+1]=.89*(.72*g+.28*lum)+7;
+    d.data[i+2]=.89*(.72*b+.28*lum)+5;
     d.data[i+3]=alpha;
    }
   }

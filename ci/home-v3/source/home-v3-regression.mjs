@@ -8,7 +8,7 @@ import {paintHomePuzzle,paintHomeForeground,resampleRockBand,releaseRockBand,HOM
 import {scenePieceCount,scenePieceOrder} from '../public/adventure-crafted/scene/scene.mjs';
 import {HOME_VISUAL_TOTAL,homeActiveCells,homeVisualOpen,homeVisualPiecePath,homePuzzleGeometry,homePiecePath,homeLockedSeams,captureHomePiece} from '../public/adventure-crafted/home-v3/home-puzzle.mjs';
 // Every locked piece uses the same path as its real-colour reward capture.
-// The translucent sand-coloured landscape is only painted on locked pieces.
+// The subdued matte landscape is only painted on locked pieces.
 // Completed pieces retain their original color and a fine complete grid;
 // after completion neither seams nor the recessed shadow remain.
 function pathRecorder(){
@@ -18,8 +18,13 @@ function pathRecorder(){
 }
 // Recessed, rather than embossed, illumination: translated dark strokes
 // fall inside the top-left edge; light falls inside the bottom-right edge.
-assert(HOME_PUZZLE_BEVEL.slice(0,2).every(e=>e.dx>0&&e.dy>0));
-assert(HOME_PUZZLE_BEVEL.slice(2).every(e=>e.dx<0&&e.dy<0));
+assert(HOME_PUZZLE_BEVEL.slice(0,3).every(e=>e.dx>0&&e.dy>0));
+assert(HOME_PUZZLE_BEVEL.slice(3).every(e=>e.dx<0&&e.dy<0));
+// No heavy drawn seam or specular glass rim.
+assert(HOME_PUZZLE_GROOVE_WIDTH<=1.05);
+const opacity=color=>Number(color.slice(color.lastIndexOf(',')+1,-1));
+assert(opacity(HOME_PUZZLE_SEAM)<=.10&&opacity(HOME_PUZZLE_GROOVE)<=.26);
+assert(HOME_PUZZLE_BEVEL.slice(3).every(e=>opacity(e.color)<=.10));
 for(const chapter of [1,2,3,4,5,6]){
  const total=scenePieceCount(chapter),order=scenePieceOrder(chapter),g=homePuzzleGeometry(chapter);
  assert.equal(g.rows*g.cols,HOME_VISUAL_TOTAL);assert.equal(g.cols,7);assert.equal(g.rows,10);assert.deepEqual(g.box,[0,0,941,1672]);
