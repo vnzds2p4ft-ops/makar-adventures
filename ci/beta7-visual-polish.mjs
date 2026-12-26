@@ -842,3 +842,6 @@ await import('./release-regression-cleanup-v1/install.mjs');
 
 /* Obstacle 3D Production 2.0: original crate model renders; stage mechanics unchanged. */
 await import('./obstacle-3d-production-v2/install.mjs');
+
+/* Crate Destruction 2.0: original model-derived debris, individual hit poses and bounded cleanup. */
+await import('./crate-destruction-v2/install.mjs');
