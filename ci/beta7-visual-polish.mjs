@@ -809,3 +809,6 @@ await import('./mini-treasure/qa-install.mjs');
 
 /* Economy 1.0: shared escalating continue prices, balanced rewards, preserve existing saves. */
 await import('./economy-v1/install.mjs');
+
+/* Level Balance 1.0: fixed live budgets and goals for 200 levels, after Economy and obstacle progression. */
+await import('./level-balance-v1/install.mjs');
