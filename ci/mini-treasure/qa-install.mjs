@@ -5,10 +5,10 @@ import {fileURLToPath} from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../puzzling-potions');
 const file=path.join(root,'src/match3/DevelopmentPlaytest.ts');
 let src=fs.readFileSync(file,'utf8');
-const anchor=/\bdialog\.showModal\(\)/g;
+const anchor=/\bdialog\.append\(\s*btn\(\s*['"]Закрыть['"]\s*,\s*close\s*\)\s*\)/g;
 if(!src.includes('qa-treasure')){
  if([...src.matchAll(anchor)].length!==1)throw Error('Treasure QA: expected one playtest dialog mount');
- src=src.replace(anchor,()=>`const treasureSection = document.createElement('div');
+ src=src.replace(anchor,(closeAction)=>`const treasureSection = document.createElement('div');
     const treasureLabel = document.createElement('label');
     treasureLabel.htmlFor = 'qa-treasure';
     treasureLabel.textContent = 'Тайники Атлантиды';
@@ -39,8 +39,8 @@ if(!src.includes('qa-treasure')){
         }).finally(() => { treasureOpening = false; });
     }, true);
     treasureSection.append(treasureLabel, treasure, treasureButton);
-    dialog.insertBefore(treasureSection, dialog.lastElementChild);
-    dialog.showModal()`);
+    dialog.append(treasureSection);
+    ${closeAction}`);
  fs.writeFileSync(file,src);
 }
 const regression=path.join(root,'scripts/playtest-522-regression.cjs');
