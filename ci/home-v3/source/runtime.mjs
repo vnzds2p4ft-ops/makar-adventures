@@ -1,11 +1,11 @@
 // V3 Home: approved independently generated art and real game state.
 // Logical rewards remain in the original scene store; the visual mosaic is independent.
 import {HOME_VISUAL_TOTAL,homePuzzleGeometry,homeVisualOpen,homeVisualPiecePath,homeLockedSeams,captureHomePiece} from './home-puzzle.mjs?v=8';
-import {WORLDS,TABS,LABELS,worldFile,coverRect,layout,toggleParts,DOCK_STOPS,SWITCH_OPACITY,FOREGROUND_SCALE} from './layout.mjs?v=9';
+import {WORLDS,TABS,LABELS,worldFile,coverRect,layout,toggleParts,DOCK_STOPS,SWITCH_OPACITY,FOREGROUND_SCALE} from './layout.mjs?v=10';
 import {readAppearance,cleanAppearance,appearanceUrl} from './appearance.mjs';
 import {createIslandDevelopment} from './island-development.mjs?v=4';
 const REF_W=941,REF_H=1672;
-const fixed=['actions/sapphire-tasks','actions/sapphire-events','actions/sapphire-level','buttons/play-base','icons/coin','icons/heart','icons/settings','icons/puzzle','icons/island','icons/map','icons/ranking','icons/home','icons/team','icons/shop'];
+const fixed=['actions/sapphire-tasks','actions/sapphire-events','actions/sapphire-level','buttons/play-base','icons/coin','icons/heart','icons/settings','icons/map','icons/ranking','icons/home','icons/team','icons/shop'];
 const imageUrl=name=>new URL('assets/'+name+'.webp'+(name==='scenes/atlantis-foreground'?'?v=13':name.startsWith('actions/sapphire-')?'?v=7':''),import.meta.url).href;
 const image=url=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('V3 missing asset: '+url));im.src=url;});
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -374,6 +374,52 @@ function paintLevelBadge(c,l,state){
  const level=Number.isFinite(Number(state.level))?Math.max(1,Math.trunc(Number(state.level))):1;
  ink(c,'Уровень '+level,x+w/2,y+h/2,l.u*.0315,w*.88,'#fff9e9','#23415c');
 }
+// Original compact UI pictograms. One matte silhouette per segment;
+// no busy 3D artwork, textured terrain, or external image dependency.
+export function paintSwitchGlyph(c,kind,b,selected=false){
+ const dpr=Math.max(.5,Math.abs(c.getTransform?.().a||1));
+ c.save();c.shadowColor='rgba(14,39,57,.42)';c.shadowBlur=b[3]*.035*dpr;c.shadowOffsetY=b[3]*.035*dpr;
+ c.translate(b[0],b[1]);c.scale(b[2]/64,b[3]/64);
+ c.fillStyle=selected?'#ffe0a0':'#e9e6cf';
+ c.beginPath();
+ if(kind==='puzzle'){
+  // Recognizable jigsaw: two rounded tabs and two sockets, upright.
+  c.moveTo(10,19);c.quadraticCurveTo(10,15,14,15);c.lineTo(24,15);
+  c.bezierCurveTo(21,8,25,4,32,4);c.bezierCurveTo(39,4,43,8,40,15);
+  c.lineTo(50,15);c.quadraticCurveTo(54,15,54,19);c.lineTo(54,25);
+  c.bezierCurveTo(60,23,63,27,63,33);c.bezierCurveTo(63,39,59,43,54,41);
+  c.lineTo(54,50);c.quadraticCurveTo(54,54,50,54);c.lineTo(40,54);
+  c.bezierCurveTo(42,48,38,44,32,44);c.bezierCurveTo(26,44,22,48,24,54);
+  c.lineTo(14,54);c.quadraticCurveTo(10,54,10,50);c.lineTo(10,41);
+  c.bezierCurveTo(17,43,21,39,21,33);c.bezierCurveTo(21,27,17,23,10,25);c.closePath();
+ }else{
+  // Palm and a small curved island silhouette; readable at 22–28 px.
+  c.moveTo(29,48);c.bezierCurveTo(32,37,35,26,36,17);c.lineTo(42,18);
+  c.bezierCurveTo(40,29,39,40,39,48);c.closePath();
+  c.moveTo(37,19);
+  c.bezierCurveTo(26,18,20,22,16,30);c.bezierCurveTo(14,19,21,12,32,11);
+  c.bezierCurveTo(25,8,18,10,13,13);c.bezierCurveTo(18,3,30,3,37,10);
+  c.bezierCurveTo(44,1,57,6,60,14);c.bezierCurveTo(53,11,47,12,43,15);
+  c.bezierCurveTo(54,15,60,22,60,31);c.bezierCurveTo(55,23,48,20,41,20);
+  c.bezierCurveTo(42,25,41,30,38,34);c.bezierCurveTo(36,28,35,24,37,19);c.closePath();
+  c.moveTo(5,53);c.bezierCurveTo(12,44,25,43,33,45);c.bezierCurveTo(44,43,55,47,60,53);
+  c.quadraticCurveTo(62,57,57,58);c.bezierCurveTo(41,61,21,61,8,58);c.quadraticCurveTo(3,57,5,53);c.closePath();
+ }
+ c.fill();c.restore();
+}
+export function paintHomeSwitch(c,t,view){
+ const parts=toggleParts(t,view);
+ // Composite the full blue switch chrome at 60% opacity; both pictograms
+ // remain opaque and the active thumb remains independently recognizable.
+ const dpr=Math.max(1,Math.abs(c.getTransform?.().a||1));
+ const layer=Object.assign(document.createElement('canvas'),{width:Math.ceil(t[2]*dpr),height:Math.ceil(t[3]*dpr)}),lc=layer.getContext('2d');
+ lc.scale(layer.width/t[2],layer.height/t[3]);lc.translate(-t[0],-t[1]);
+ matteShell(lc,inset(t,.026,.07,.948,.86),t[3]*.43,{shadow:false});
+ matteShell(lc,parts.thumb,parts.thumb[3]*.5,{bright:true,shadow:false});
+ c.save();c.globalAlpha=SWITCH_OPACITY;draw(c,layer,t);c.restore();layer.width=1;layer.height=1;
+ paintSwitchGlyph(c,'puzzle',parts.icons[0],view==='puzzle');
+ paintSwitchGlyph(c,'island',parts.icons[1],view==='island');
+}
 function paintTop(c,a,l,state,profile,view){
  const u=l.u;
  {
@@ -395,18 +441,7 @@ function paintTop(c,a,l,state,profile,view){
  c.save();c.beginPath();c.rect(...lw);c.clip();
  shadowedIcon(c,a['icons/heart'],inset(lw,.02,.045,.52,.91));ink(c,state.unlimitedLives?'∞':state.lives,lw[0]+lw[2]*.77,lw[1]+lw[3]*.5,u*.047,lw[2]*.39);c.restore();
  press(c,state,'gear',l.gear,()=>{matteShell(c,inset(l.gear,.045,.045,.91,.91),l.gear[2]*.5,{bright:true});shadowedIcon(c,a['icons/settings'],inset(l.gear,.18,.18,.64,.64));});
- const t=l.toggle,parts=toggleParts(t,view);
- {
-  // Composite the entire switch chrome at 40% opacity; the pictograms
-  // are drawn afterwards at full opacity, and the active segment stays visible.
-  const dpr=Math.max(1,Math.abs(c.getTransform?.().a||1));
-  const layer=Object.assign(document.createElement('canvas'),{width:Math.ceil(t[2]*dpr),height:Math.ceil(t[3]*dpr)}),lc=layer.getContext('2d');
-  lc.scale(layer.width/t[2],layer.height/t[3]);lc.translate(-t[0],-t[1]);
-  matteShell(lc,inset(t,.026,.07,.948,.86),t[3]*.43,{shadow:false});
-  matteShell(lc,parts.thumb,parts.thumb[3]*.5,{bright:true,shadow:false});
-  c.save();c.globalAlpha=SWITCH_OPACITY;draw(c,layer,t);c.restore();layer.width=1;layer.height=1;
- }
- shadowedIcon(c,a['icons/puzzle'],parts.icons[0],true);shadowedIcon(c,a['icons/island'],parts.icons[1],true);
+ paintHomeSwitch(c,l.toggle,view);
 }
 // The three original, reusable sapphire props use their own transparent
 // silhouettes, not a second square button or a text label. Align each actual

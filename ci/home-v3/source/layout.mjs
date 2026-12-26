@@ -3,7 +3,7 @@
 export const WORLDS=Object.freeze(['atlantis','jungle','safari','dinosaurs','egypt','ice']);
 export const TABS=Object.freeze(['map','rating','home','team','shop']);
 export const LABELS=Object.freeze(['Карта','Рейтинг','Главная','Команда','Магазин']);
-export const DOCK_BAR_RATIO=.185,DOCK_LENS_RATIO=.238,SWITCH_OPACITY=.40;
+export const DOCK_BAR_RATIO=.185,DOCK_LENS_RATIO=.238,SWITCH_OPACITY=.60;
 export const FOREGROUND_SCALE=.85;
 // Colours matched to the original flat panel, with no transparent margins.
 export const DOCK_STOPS=Object.freeze([[0,'#6191ac'],[.023,'#a4c4d3'],[.052,'#6298b4'],[.095,'#4a85a5'],[.18,'#3c7899'],[.56,'#336987'],[.90,'#2b5777'],[1,'#244963']]);

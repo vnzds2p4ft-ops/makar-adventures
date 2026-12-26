@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import {resolveAtlantisViewport} from '../src/utils/AtlantisViewport.mjs';
 import {layout,WORLDS,TABS,LABELS,worldFile,toggleParts,DOCK_BAR_RATIO,DOCK_LENS_RATIO,DOCK_STOPS,SWITCH_OPACITY,FOREGROUND_SCALE} from '../public/adventure-crafted/home-v3/layout.mjs';
 import {AVATARS,BANNERS,cleanAppearance,readAppearance,PROFILE_KEY} from '../public/adventure-crafted/home-v3/appearance.mjs';
-import {paintHomePuzzle,paintHomeForeground,resampleRockBand,releaseRockBand,HOME_PUZZLE_VEIL,HOME_PUZZLE_DESAT,HOME_PUZZLE_TONE,HOME_PUZZLE_SEAM,HOME_PUZZLE_GROOVE,HOME_PUZZLE_LINE_WIDTH,HOME_PUZZLE_GROOVE_WIDTH,HOME_PUZZLE_BEVEL,harmonizeTerrainPixels} from '../public/adventure-crafted/home-v3/runtime.mjs';
+import {paintSwitchGlyph,paintHomePuzzle,paintHomeForeground,resampleRockBand,releaseRockBand,HOME_PUZZLE_VEIL,HOME_PUZZLE_DESAT,HOME_PUZZLE_TONE,HOME_PUZZLE_SEAM,HOME_PUZZLE_GROOVE,HOME_PUZZLE_LINE_WIDTH,HOME_PUZZLE_GROOVE_WIDTH,HOME_PUZZLE_BEVEL,harmonizeTerrainPixels} from '../public/adventure-crafted/home-v3/runtime.mjs';
 import {scenePieceCount,scenePieceOrder} from '../public/adventure-crafted/scene/scene.mjs';
 import {HOME_VISUAL_TOTAL,homeActiveCells,homeVisualOpen,homeVisualPiecePath,homePuzzleGeometry,homePiecePath,homeLockedSeams,captureHomePiece} from '../public/adventure-crafted/home-v3/home-puzzle.mjs';
 // Every locked piece uses the same path as its real-colour reward capture.
@@ -13,7 +13,7 @@ import {HOME_VISUAL_TOTAL,homeActiveCells,homeVisualOpen,homeVisualPiecePath,hom
 // after completion neither seams nor the recessed shadow remain.
 function pathRecorder(){
  let path=[],depth=0;const fills=[],strokes=[],clips=[],draws=[];
- const c={save(){depth++},restore(){depth--},scale(){},translate(){},beginPath(){path=[]},moveTo(...a){path.push(['M',...a])},lineTo(...a){path.push(['L',...a])},bezierCurveTo(...a){path.push(['C',...a])},closePath(){path.push(['Z'])},clip(){clips.push(path.slice())},drawImage(...a){draws.push(a)},fill(){fills.push({path:path.slice(),color:this.fillStyle})},stroke(){strokes.push({path:path.slice(),width:this.lineWidth,color:this.strokeStyle})}};
+ const c={save(){depth++},restore(){depth--},scale(){},translate(){},beginPath(){path=[]},moveTo(...a){path.push(['M',...a])},lineTo(...a){path.push(['L',...a])},quadraticCurveTo(...a){path.push(['Q',...a])},bezierCurveTo(...a){path.push(['C',...a])},closePath(){path.push(['Z'])},clip(){clips.push(path.slice())},drawImage(...a){draws.push(a)},fill(){fills.push({path:path.slice(),color:this.fillStyle})},stroke(){strokes.push({path:path.slice(),width:this.lineWidth,color:this.strokeStyle})}};
  return {c,strokes,fills,clips,draws,get path(){return path},get depth(){return depth}};
 }
 // Recessed, rather than embossed, illumination: translated dark strokes
@@ -156,7 +156,7 @@ for(const [w,h,safe] of cases){
  assert.equal(fgDraws.length,2);assert.equal(fgDraws.at(-1)[0],fgImg);
  releaseRockBand(fgImg);
  for(const action of ['tasks','events','play'])assert(l[action][1]+l[action][3]<=fy+top+.01);
- assert.equal(l.tabs.length,5);assert.equal(SWITCH_OPACITY,.40);assert(!l.hits.some(h=>h.name==='chapter'),'removed progress badge must not keep an invisible hit box');assert.equal(new Set(l.hits.map(x=>x.name)).size,l.hits.length);
+ assert.equal(l.tabs.length,5);assert.equal(SWITCH_OPACITY,.60);assert(!l.hits.some(h=>h.name==='chapter'),'removed progress badge must not keep an invisible hit box');assert.equal(new Set(l.hits.map(x=>x.name)).size,l.hits.length);
  for(const {name,box:[x,y,bw,bh]} of l.hits){
   assert(x>=0&&y>=0&&x+bw<=w+.01&&y+bh<=h+.01,name+' outside viewport');
   assert(bw>0&&bh>0,name+' invalid hit');
@@ -227,7 +227,7 @@ const badgeDraw=runtime.slice(runtime.indexOf('function paintLevelBadge'),runtim
 assert(badgeDraw.includes('l.levelBadge')&&badgeDraw.includes('state.level')&&badgeDraw.includes("'Уровень '+level"));
 assert(runtime.includes('paintLevelBadge(c,l,state);'));
 assert(!runtime.includes('function levelInk('));
-assert(runtime.includes('actualBoundingBoxAscent')&&runtime.includes('shadowedIcon(c,a[\'icons/puzzle\']'));
+assert(runtime.includes('actualBoundingBoxAscent')&&runtime.includes("paintHomeSwitch(c,l.toggle,view)"));
 const dock=fs.readFileSync('public/shared-dock.js','utf8');
 // Exercise the installed skin in a minimal DOM fixture, without requiring a
 // browser package in the Render build. Verify every directed tab transition
@@ -301,7 +301,16 @@ assert(runtime.includes('acquireV3HomeDock?.()')&&runtime.includes('if(externalD
 assert(dock.includes('controller.acquireV3HomeDock')&&dock.includes('visible||sharedHome')&&dock.includes('transition:transform .28s')&&dock.includes('translate3d(var(--v3-lens-x'));
 assert(!runtime.includes('rgba(31,47,49,.32)')&&runtime.includes('foreground:[.15,.975],stone:[-.26,.94]'));
 assert(runtime.includes('c.globalAlpha=SWITCH_OPACITY;draw(c,layer,t);c.restore()'));
-assert(runtime.indexOf('c.globalAlpha=SWITCH_OPACITY')<runtime.indexOf("shadowedIcon(c,a['icons/puzzle']"));
+assert(runtime.indexOf('c.globalAlpha=SWITCH_OPACITY')<runtime.indexOf("paintSwitchGlyph(c,'puzzle'"));
+assert(runtime.includes("paintSwitchGlyph(c,'island'")&&!runtime.includes("shadowedIcon(c,a['icons/puzzle']"));
+const puzzleGlyph=pathRecorder(),islandGlyph=pathRecorder(),inactiveGlyph=pathRecorder();
+paintSwitchGlyph(puzzleGlyph.c,'puzzle',[0,0,32,32],true);
+paintSwitchGlyph(islandGlyph.c,'island',[0,0,32,32],true);
+paintSwitchGlyph(inactiveGlyph.c,'island',[0,0,32,32],false);
+assert.equal(puzzleGlyph.depth,0);assert.equal(islandGlyph.depth,0);assert.equal(inactiveGlyph.depth,0);
+assert.equal(puzzleGlyph.fills.length,1);assert.equal(islandGlyph.fills.length,1);
+assert.notDeepEqual(puzzleGlyph.fills[0].path,islandGlyph.fills[0].path);
+assert.notEqual(islandGlyph.fills[0].color,inactiveGlyph.fills[0].color);
 assert(!runtime.includes('l.chapter')&&!runtime.includes('__previewPalette'));
 assert(dock.includes('.v3-lens-plate')&&dock.includes('#6194b1')&&dock.includes('#2d5c79'));
 assert(fs.readFileSync('public/golden-home-polish.css','utf8').includes('#19334f!important'));
@@ -311,4 +320,4 @@ const manifest=JSON.parse(fs.readFileSync('public/manifest.webmanifest','utf8'))
 assert.equal(manifest.name,"Makar's Adventures");assert.equal(manifest.short_name,"Makar's Adventures");
 const index=fs.readFileSync('index.html','utf8');
 assert(index.includes("<title>Makar's Adventures</title>")&&index.includes("apple-mobile-web-app-title")&&index.includes("application-name")&&index.includes("manifest.webmanifest?v=7")&&index.includes("sapphire-launch-v7"));
-console.log('Home V3 PASS — 7 viewport/safe-area cases, full-bleed rectangular dock, inset-matched portraits, separated counters, foreground overlaps dock, 40% translucent switch chrome, no progress badge or ghost hit, matched thin-rim blue dock, text-free sapphire play triangle with independent level plaque under avatar, separate hits, six world pairs, 36 saved appearance combinations, real action/puzzle hooks, 30 recessed organic puzzle states with complete grid until final reveal and all 170 matching piece captures, 20 directed transitions on one shared lens.');
+console.log('Home V3 PASS — 7 viewport/safe-area cases, full-bleed rectangular dock, inset-matched portraits, separated counters, foreground overlaps dock, 60% opaque switch chrome and original single-fill glyphs, no progress badge or ghost hit, matched thin-rim blue dock, text-free sapphire play triangle with independent level plaque under avatar, separate hits, six world pairs, 36 saved appearance combinations, real action/puzzle hooks, 30 recessed organic puzzle states with complete grid until final reveal and all 170 matching piece captures, 20 directed transitions on one shared lens.');
