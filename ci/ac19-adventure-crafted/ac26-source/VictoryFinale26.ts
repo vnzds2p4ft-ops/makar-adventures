@@ -54,54 +54,64 @@ export async function runVictoryFinale26(h: FinaleHooks, moves: number, charges:
     if (!h.active()) return;
     const flights: Promise<boolean>[] = [];
     let cancelled = false;
+    // Space the individual countdown pulses; adapt only for unusually large
+    // surpluses so the victory sequence doesn't become a long cutscene.
+    const launchGap = count <= 8 ? 225 : count <= 16 ? 175 : Math.max(82, Math.floor(2800 / count));
     for (let i = 0; i < count && h.active(); i++) {
         h.countdown(count-i-1);
         const charge = charges[i];
         if (charge) flights.push(Promise.resolve().then(() => h.active() ? h.launch(charge) : false).catch(() => false));
-        if (i+1<count && !(await h.wait(105))) { cancelled = true; break; }
+        if (i+1<count && !(await h.wait(launchGap))) { cancelled = true; break; }
     }
     const landed = await Promise.all(flights);
     if (cancelled || !h.active()) return;
+    // A readable beat after the last flash: all the bonuses are on the board
+    // before any of them start charging.
+    if (count && !(await h.wait(340))) return;
+    if (!h.active()) return;
     const overflow = charges.filter((c,i)=>c.virtual || !landed[i]);
     const issued = new Set<string>();
     let fired = 0;
-    // Actual popPiece reserves its own cell synchronously and naturally triggers
-    // existing chained bonuses. Re-check each launch, not stale sprite references.
-    const drain = async () => {
+    let extra = 0;
+    // Launch existing and newly formed specials in one overlapping volley.
+    // Synchronously reserving cells inside popPiece makes chained hits safe.
+    // Very crowded boards use bounded volleys to preserve mobile stability.
+    const drain = async (includeOverflow: boolean) => {
         while (!cancelled && h.active()) {
-            const pending = h.specials().filter(p=>!issued.has(key(p)) && h.playable(p)).slice(0,3);
-            if (!pending.length) break;
-            const waves: Promise<void>[]=[];
-            for (const p of pending) {
-                if (!h.active()) break;
-                if (h.playable(p) && !issued.has(key(p))) {
+            const pending = h.specials().filter(p=>!issued.has(key(p)) && h.playable(p)).slice(0,16);
+            const extras = includeOverflow ? overflow.slice(extra,extra+16-pending.length) : [];
+            if (!pending.length && !extras.length) break;
+            const actions: (() => Promise<void>)[] = pending.map(p=>async()=>{
+                if (h.active() && h.playable(p) && !issued.has(key(p))) {
                     issued.add(key(p)); fired++;
-                    waves.push(h.activate(p));
+                    await h.activate(p);
                 }
-                if (!(await h.wait(42))) { cancelled = true; break; }
+            });
+            actions.push(...extras.map(charge=>async()=>{
+                if (h.active()) { fired++; await h.detonate(charge); }
+            }));
+            extra += extras.length;
+            const waves: Promise<void>[]=[];
+            for(let i=0;i<actions.length;i++){
+                if (!h.active()) { cancelled=true; break; }
+                waves.push(actions[i]());
+                if ((i+1)%4===0 && i+1<actions.length && !(await h.wait(30))) {
+                    cancelled=true; break;
+                }
             }
-            // Even cancellation drains started promises; the board epoch guards writes.
+            // Start the entire volley before waiting for any long explosion.
             await Promise.allSettled(waves);
         }
     };
-    await drain();
-    for (const charge of overflow) {
-        if (cancelled || !h.active()) return;
-        // Placement already happened visually during countdown. Trigger the
-        // reserved extra payload in place, without spawning a post-countdown chip.
-        fired++;
-        await Promise.allSettled([h.detonate(charge)]);
-    }
-    // Waves can free blocked bonuses. Once all ordinary chains have settled,
-    // release a remaining held special as a victory-only payload, preserving
-    // the blocker and the already-committed reward (not an ordinary move).
-    await drain();
+    await drain(true);
+    // Waves can free blocked bonuses. Release held leftovers without
+    // destroying the blocker or running ordinary match processing.
     while (!cancelled && h.active() && h.held && h.activateHeld) {
         const next = h.specials().find(p => !issued.has(key(p)) && h.held!(p));
         if (!next) break;
         issued.add(key(next)); fired++;
         await Promise.allSettled([h.activateHeld(next)]);
-        await drain();
+        await drain(false);
     }
     if (fired && !cancelled && h.active()) await h.settle();
 }

@@ -47,7 +47,20 @@ async function main(){
   const f=fixture(moves,free,{chain,held:true});await runVictoryFinale26(f.board,moves,f.plan);
   eq(f.events.filter(e=>e[0]==='count').map(e=>e[1]),Array.from({length:moves},(_,i)=>moves-1-i));
   eq(f.events.filter(e=>e[0]==='flight').length,moves);eq(f.events.filter(e=>e[0]==='virtual').length,Math.max(0,moves-free));
-  eq(f.fired.size,2+Math.min(moves,free));eq(f.stored.size,0);eq(f.result().settled,1);ok(f.result().high<=3);
+  eq(f.fired.size,2+Math.min(moves,free));eq(f.stored.size,0);eq(f.result().settled,1);ok(f.result().high<=16);
+ }
+ // Every countdown is readable, last landing has an anticipation beat, and
+ // the entire ordinary volley starts before the first animation resolves.
+ {
+  const f=fixture(5,5),pending=[],waits=[];
+  f.board.wait=async ms=>{waits.push(ms);return true;};
+  f.board.activate=c=>{ok(f.stored.delete(key(c)));pending.push(key(c));return new Promise(resolve=>{
+    if(release.length===0) setTimeout(()=>{if(!firstWave)firstWave=pending.length;while(release.length)release.shift()();},0);
+    release.push(resolve);
+  });};
+  const release=[];let firstWave=0;
+  await runVictoryFinale26(f.board,5,f.plan);
+  eq(firstWave,7);eq(waits.slice(0,5),[225,225,225,225,340]);eq(waits.slice(5),[30]);eq(f.result().settled,1);
  }
  const f=fixture(8,7,{failure:true});await runVictoryFinale26(f.board,8,f.plan);eq(f.events.filter(x=>x[0]==='virtual').length,2,'failed physical placement also gets one payload');
  for (const option of ['cancelFlight','cancelWait','cancelActivate']){
@@ -81,18 +94,19 @@ async function main(){
  for(let r=0;r<grid.length;r++)for(let c=0;c<grid[r].length;c++)if(grid[r][c]>0)pieces.set(key(p(r,c)),{getGridPosition:()=>p(r,c),isLocked:()=>false});
  const frozen=c=>key(c)==='1:1',protectedCell=c=>key(c)==='1:2';
  const board={grid,typesMap:types,commonTypes:[1,2],getAnimationEpoch:()=>1,getTypeByPosition:c=>grid[c.row]?.[c.column]||0,isFrozen:frozen,isProtectedBonus:protectedCell,getPieceByPosition:c=>pieces.get(key(c)),get pieces(){return [...pieces.values()]},waitForSpecial:async()=>true,
-  spawnPiece:async(c,t,fromMatch,origin,finale)=>{ok(!fromMatch&&finale,'real unmasked HUD flight');eq(origin,{x:3,y:4});ok(!frozen(c)&&!protectedCell(c)&&grid[c.row][c.column]===1,'replaces only ordinary free chips');grid[c.row][c.column]=t;events.push(['spawn',key(c)]);},
+  spawnPiece:async(c,t,fromMatch,origin)=>{ok(!fromMatch&&origin===undefined,'real bonus grows at impact without a second HUD flight');ok(events.at(-1)?.[0]==='impact');ok(!frozen(c)&&!protectedCell(c)&&grid[c.row][c.column]===1,'replaces only ordinary free chips');grid[c.row][c.column]=t;events.push(['spawn',key(c)]);},
   popPiece:async c=>{ok(events.filter(e=>e[0]==='spawn').length===4,'all physical charges before popping');ok(grid[c.row][c.column]>=8);grid[c.row][c.column]=0;events.push(['fire',key(c)]);}};
  const process={match3:{board,special:{specialTypes:available,isSpecial:t=>available.includes(t),trigger:async(t,c)=>events.push(['virtual',t,key(c)])}},
   applyGravity:async()=>events.push(['gravity']),refillGrid:async()=>events.push(['refill']),
   processRegularMatches(){throw Error('post-win match')},processSpecialMatches(){throw Error('post-win bonus creation')}};
- await celebrate.call(process,()=>true,7,n=>countdown.push(n),()=>({x:3,y:4}),async c=>events.push(['overflowFlight',key(c.cell)]));
- eq(countdown,[6,5,4,3,2,1,0]);eq(events.filter(e=>e[0]==='spawn').length,4);eq(events.filter(e=>e[0]==='overflowFlight').length,3);eq(events.filter(e=>e[0]==='virtual').length,3);eq(events.filter(e=>e[0]==='fire').length,5);eq(events.slice(-2).map(e=>e[0]),['gravity','refill']);
+ await celebrate.call(process,()=>true,7,n=>countdown.push(n),async (c,live,land)=>{ok(live());events.push(['impact',key(c.cell)]);if(c.virtual)events.push(['overflowFlight',key(c.cell)]);return await land();});
+ eq(countdown,[6,5,4,3,2,1,0]);eq(events.filter(e=>e[0]==='spawn').length,4);eq(events.filter(e=>e[0]==='impact').length,7);eq(events.filter(e=>e[0]==='overflowFlight').length,3);eq(events.filter(e=>e[0]==='virtual').length,3);eq(events.filter(e=>e[0]==='fire').length,5);eq(events.slice(-2).map(e=>e[0]),['gravity','refill']);
  eq(grid[0][2],-1);eq(grid[1][1],1);eq(grid[1][2],1);
  const screen=fs.readFileSync('src/screens/GameScreen.ts','utf8'),src=fs.readFileSync('src/match3/Match3Process.ts','utf8');
  ok(screen.includes('this.movesLabel.text = this.finaleMoves ?? this.level.moves'));
  ok(screen.indexOf('economy.finish(this.attempt')<screen.indexOf('void this.showVictory(spec.id'),'persist win first');
  ok(screen.includes('this.finaleMoves = undefined'),'reset countdown on cancellation/hide');
+ ok(screen.includes('private async flyFinaleCharge')&&screen.includes('reveal = land()')&&screen.includes('fx.destroy(); art?.destroy()'),'comet impact and real local reveal; cleanup');
  const body=src.slice(src.indexOf('public async celebrateVictory('),src.indexOf('/** A forming bonus holds only'));
  ok(!/processSpecialMatches|processRegularMatches|onMove\?\.|runProcessRound/.test(body),'no post-win cascades or move spending');
  ok(/await this\.applyGravity\(\);\s*if \(active\(\)\) await this\.refillGrid\(\)/.test(body),'one sequential common refill');

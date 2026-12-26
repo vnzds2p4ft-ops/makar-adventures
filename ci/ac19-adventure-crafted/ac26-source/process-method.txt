@@ -2,8 +2,7 @@
         stillCurrent: () => boolean,
         moves: number,
         countdown: (left: number) => void,
-        flightOrigin: () => { x: number; y: number },
-        flyOverflow: (charge: FinaleCharge, active: () => boolean) => Promise<void>,
+        flyCharge: (charge: FinaleCharge, active: () => boolean, land: () => Promise<boolean>) => Promise<boolean>,
     ) {
         const board = this.match3.board;
         const epoch = board.getAnimationEpoch();
@@ -28,16 +27,18 @@
             countdown,
             launch: async (charge) => {
                 if (!active()) return false;
-                if (charge.virtual) {
-                    await flyOverflow(charge,active);
-                    return false;
-                }
-                try {
-                    await board.spawnPiece(charge.cell,charge.type,false,flightOrigin(),true);
-                } catch (error) {
-                    console.warn('[AC.26] Finale flight fallback',error);
-                }
-                return active() && board.getTypeByPosition(charge.cell)===charge.type;
+                const land = async () => {
+                    if (!active() || charge.virtual) return false;
+                    try {
+                        // No second flight: the visual comet is already at
+                        // the target. The actual bonus grows right in its cell.
+                        await board.spawnPiece(charge.cell,charge.type,false);
+                    } catch (error) {
+                        console.warn('[AC.26] Finale landing fallback',error);
+                    }
+                    return active() && board.getTypeByPosition(charge.cell)===charge.type;
+                };
+                return await flyCharge(charge,active,land);
             },
             specials: () => board.pieces.map(p => p.getGridPosition()).filter(isSpecial),
             playable,
@@ -54,4 +55,3 @@
             },
         },moves,charges);
     }
-

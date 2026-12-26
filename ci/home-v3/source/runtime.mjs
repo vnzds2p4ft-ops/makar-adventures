@@ -1,7 +1,7 @@
 // V3 Home: approved independently generated art and real game state.
 // Logical rewards remain in the original scene store; the visual mosaic is independent.
 import {HOME_VISUAL_TOTAL,homePuzzleGeometry,homeVisualOpen,homeVisualPiecePath,homeLockedSeams,captureHomePiece} from './home-puzzle.mjs?v=8';
-import {WORLDS,TABS,LABELS,worldFile,coverRect,layout,toggleParts,DOCK_STOPS,SWITCH_OPACITY,FOREGROUND_SCALE} from './layout.mjs?v=8';
+import {WORLDS,TABS,LABELS,worldFile,coverRect,layout,toggleParts,DOCK_STOPS,SWITCH_OPACITY,FOREGROUND_SCALE} from './layout.mjs?v=9';
 import {readAppearance,cleanAppearance,appearanceUrl} from './appearance.mjs';
 import {createIslandDevelopment} from './island-development.mjs?v=4';
 const REF_W=941,REF_H=1672;
@@ -242,12 +242,18 @@ function landscapeMapping(bg,l){
  return [x/sx,y/sy,w/sx,h/sy];
 }
 // Only the landscape participates in the puzzle; the independent foreground is painted afterwards.
-export const HOME_PUZZLE_VEIL='rgba(224,210,179,.24)';
-export const HOME_PUZZLE_DESAT='rgba(128,128,128,.42)';
-export const HOME_PUZZLE_SEAM='rgba(43,65,70,.48)';
-export const HOME_PUZZLE_HIGHLIGHT='rgba(255,245,217,.36)';
+export const HOME_PUZZLE_VEIL='rgba(217,213,191,.20)';
+export const HOME_PUZZLE_DESAT='rgba(151,151,151,.33)';
+export const HOME_PUZZLE_SEAM='rgba(29,69,81,.53)';
+export const HOME_PUZZLE_HIGHLIGHT='rgba(246,244,214,.37)';
 export const HOME_PUZZLE_LINE_WIDTH=1.85;
 export const HOME_PUZZLE_LIGHT_WIDTH=.76;
+export const HOME_PUZZLE_BEVEL=Object.freeze([
+ Object.freeze({dx:-2.3,dy:-2.8,width:6.4,color:'rgba(21,50,61,.25)'}),
+ Object.freeze({dx:-1.4,dy:-1.8,width:3.2,color:'rgba(17,47,62,.32)'}),
+ Object.freeze({dx:2.4,dy:2.9,width:5.4,color:'rgba(255,248,221,.28)'}),
+ Object.freeze({dx:1.5,dy:1.8,width:2.4,color:'rgba(255,250,230,.48)'}),
+]);
 // Only the locked cells get the more visible translucent sand-toned wash.
 // Prefilled edge and scattered cells are genuinely full colour.
 // Cache a lightly desaturated, contrast-preserving warm version of ONLY the
@@ -275,9 +281,9 @@ function puzzleGhost(bg,l,chapter){
     const lum=.2126*r+.7152*g+.0722*b;
     // Compress saturation and contrast without replacing scenery with a
     // flat beige tile. The revealed piece uses untouched original pixels.
-    d.data[i]=.48*r+.52*(.85*lum+60);
-    d.data[i+1]=.48*g+.52*(.85*lum+52);
-    d.data[i+2]=.48*b+.52*(.85*lum+39);
+    d.data[i]=.57*r+.43*(.85*lum+60);
+    d.data[i+1]=.57*g+.43*(.85*lum+52);
+    d.data[i+2]=.57*b+.43*(.85*lum+39);
     d.data[i+3]=alpha;
    }
   }
@@ -307,8 +313,21 @@ export function paintHomePuzzle(c,l,state,bg){
   c.fillStyle=HOME_PUZZLE_VEIL;c.fill();
  }
  c.restore();
- // Only internal interlocking seams remain. No perimeter stroke and no
- // broad bright outline: the double hairline fades with the same artwork.
+ // Each unrevealed piece has a shallow, inset matte bevel. The shifted
+ // path is clipped to its own silhouette: brighter from the upper-left
+ // sunlight, darker along the lower-right edge. No relief on solved art.
+ for(let id=0;id<HOME_VISUAL_TOTAL;id++){
+  if(open.has(id))continue;
+  c.save();c.beginPath();homeVisualPiecePath(c,id,chapter);c.clip();
+  c.lineCap='round';c.lineJoin='round';
+  for(const edge of HOME_PUZZLE_BEVEL){
+   c.save();c.translate(edge.dx,edge.dy);
+   c.beginPath();homeVisualPiecePath(c,id,chapter);
+   c.lineWidth=edge.width;c.strokeStyle=edge.color;c.stroke();c.restore();
+  }
+  c.restore();
+ }
+ // Keep shared interlocks crisp without a bright outer perimeter.
  c.beginPath();homeLockedSeams(c,chapter,open);c.lineCap='round';c.lineJoin='round';
  c.lineWidth=HOME_PUZZLE_LINE_WIDTH;c.strokeStyle=HOME_PUZZLE_SEAM;c.stroke();
  c.lineWidth=HOME_PUZZLE_LIGHT_WIDTH;c.strokeStyle=HOME_PUZZLE_HIGHLIGHT;c.stroke();
@@ -337,7 +356,7 @@ function matteShell(c,b,radius,{bright=false,shadow=true,outline=true}={}){
 }
 function paintLevelBadge(c,l,state){
  const b=l.levelBadge,[x,y,w,h]=b;
- matteShell(c,b,l.u*.022,{shadow:true});
+ matteShell(c,b,l.u*.022,{bright:true,shadow:true});
  const level=Number.isFinite(Number(state.level))?Math.max(1,Math.trunc(Number(state.level))):1;
  ink(c,'Уровень '+level,x+w/2,y+h/2,l.u*.0315,w*.88,'#fff9e9','#23415c');
 }
@@ -647,8 +666,3 @@ export async function createAdventureCraftedHome(canvas,world){
   destroy(){if(disposed)return;disposed=true;island.destroy();releaseDock?.();canvas.removeEventListener('contextlost',markLost);profile={};releaseRockBand(assets['foreground/'+name]);releasePuzzleGhost(assets['backgrounds/'+name]);releasePuzzleGhost(assets['scenes/'+world+'-landscape']);for(const art of graded){art.width=1;art.height=1;}graded.length=0;for(const key of Object.keys(assets))delete assets[key];canvas.width=1;canvas.height=1;}
  };
 }
-
-
-
-
-

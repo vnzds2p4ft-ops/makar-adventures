@@ -58,11 +58,12 @@ export function layout(w,h,safe={},world){
  // Map the actual 721x197 HUD artwork's inner openings and dividers.
  const hudSlot=(sx,sy,sw,sh)=>[hud[0]+hud[2]*sx/721,hud[1]+hud[3]*sy/197,hud[2]*sw/721,hud[3]*sh/197];
  const avatar=hudSlot(43.5,44.5,101,108);
- // A compact informational plaque sits below the visible HUD and is
- // centred on the portrait. It does not occupy a navigation hit target.
- const levelBadge=[avatar[0]+avatar[2]/2-u*.112,hudY+hudH*.888+u*.008,u*.224,u*.058];
  const banner=hudSlot(439.5,47,239,101);
  const gear=r(.894,hudY+hudH*.79,.069,u*.069);
+ // Attach the plaque to the lower HUD rim like the gear, not below it.
+ // Both controls share a visual centreline, and the plaque clears the avatar.
+ const badgeH=u*.058;
+ const levelBadge=[avatar[0]+avatar[2]/2-u*.112,gear[1]+(gear[3]-badgeH)/2,u*.224,badgeH];
  const coinWell=hudSlot(164,51,135,95);
  const lifeWell=hudSlot(312,51,104,95);
  const islandCard=r(.12,Math.max(toggleY+toggle[3]+u*.07,sideY-u*.43),.76,u*.32);
@@ -70,6 +71,3 @@ export function layout(w,h,safe={},world){
  const hits=[{name:'avatar',box:avatar},{name:'banner',box:banner},{name:'coinWell',box:coinWell},{name:'lifeWell',box:lifeWell},{name:'gear',box:[gear[0]-u*.02,gear[1],gear[2]+u*.04,gear[3]+u*.015]},{name:'puzzleView',box:[toggle[0],toggle[1],toggle[2]/2,toggle[3]]},{name:'islandView',box:[toggle[0]+toggle[2]/2,toggle[1],toggle[2]/2,toggle[3]]},{name:'tasks',box:tasks},{name:'events',box:events},{name:'play',box:play},...tabs];
  return {w,h,u,x,top,bottom,composedScene,sceneFrame,hud,toggle,avatar,levelBadge,banner,gear,coinWell,lifeWell,islandCard,fg,tasks,events,play,bar:[0,barY,w,barH],lens:r(.3875,lensY,.225,lensH),barY,usableBottom,dockBottom,tabs,hits};
 }
-
-
-

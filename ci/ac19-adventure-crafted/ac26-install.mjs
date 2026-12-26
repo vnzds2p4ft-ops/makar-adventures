@@ -22,17 +22,6 @@ edit(process,"import { runGrandFinale } from './GrandFinale';","import { planVic
   fs.writeFileSync(p,text.slice(0,start)+next+text.slice(end));
  }
 }
-edit(board,'        deviceOrigin?: { x: number; y: number },\n    ) {','        deviceOrigin?: { x: number; y: number },\n        finaleFlight = false,\n    ) {');
-edit(board,'        } else await piece.animateSpawn(deviceOrigin);',`        } else if (finaleFlight && deviceOrigin && special) {
-            // Both layers share board coordinates. The flight starts outside
-            // the board mask; return the same real sprite on landing.
-            const epoch = this.animationEpoch;
-            this.formationLayer.addChild(piece);
-            try { await piece.animateSpawn(deviceOrigin); }
-            finally {
-                if (epoch===this.animationEpoch && this.pieces.includes(piece)) this.piecesContainer.addChild(piece);
-            }
-        } else await piece.animateSpawn(deviceOrigin);`);
 edit(board,'    /**\n     * Pop a list of pieces all together',source('held-method.txt')+'    /**\n     * Pop a list of pieces all together');
 edit(screen,"import { surfaceTile44 } from '../ui/SurfaceLighting44';","import { surfaceTile44 } from '../ui/SurfaceLighting44';\nimport { approvedBonusAlias } from '../ui/BonusArt214';\nimport type { FinaleCharge } from '../match3/VictoryFinale26';");
 edit(screen,'    private victoryHasMotion = false;','    private finaleMoves?: number;\n    private victoryHasMotion = false;');
@@ -46,8 +35,7 @@ edit(screen,'            await this.match3.process.celebrateVictory(active);',` 
                 active,
                 this.level.moves,
                 left => { if (active()) { this.finaleMoves = left; this.updateHud(); } },
-                () => this.match3.board.piecesContainer.toLocal(this.movesLabel.getGlobalPosition()),
-                (charge,live) => this.flyFinaleOverflow(charge,live),
+                (charge,live,land) => this.flyFinaleCharge(charge,live,land),
             );
             if (active()) this.obstaclesV2.adapter.finish();`);
 edit(screen,"        if (!active()) return;\n        this.comboLabel.text = '';","        if (!active()) return;\n        this.finaleMoves = 0;\n        this.updateHud();\n        this.comboLabel.text = '';");

@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import {resolveAtlantisViewport} from '../src/utils/AtlantisViewport.mjs';
 import {layout,WORLDS,TABS,LABELS,worldFile,toggleParts,DOCK_BAR_RATIO,DOCK_LENS_RATIO,DOCK_STOPS,SWITCH_OPACITY,FOREGROUND_SCALE} from '../public/adventure-crafted/home-v3/layout.mjs';
 import {AVATARS,BANNERS,cleanAppearance,readAppearance,PROFILE_KEY} from '../public/adventure-crafted/home-v3/appearance.mjs';
-import {paintHomePuzzle,paintHomeForeground,resampleRockBand,releaseRockBand,HOME_PUZZLE_VEIL,HOME_PUZZLE_DESAT,HOME_PUZZLE_SEAM,HOME_PUZZLE_HIGHLIGHT,HOME_PUZZLE_LINE_WIDTH,HOME_PUZZLE_LIGHT_WIDTH,harmonizeTerrainPixels} from '../public/adventure-crafted/home-v3/runtime.mjs';
+import {paintHomePuzzle,paintHomeForeground,resampleRockBand,releaseRockBand,HOME_PUZZLE_VEIL,HOME_PUZZLE_DESAT,HOME_PUZZLE_SEAM,HOME_PUZZLE_HIGHLIGHT,HOME_PUZZLE_LINE_WIDTH,HOME_PUZZLE_LIGHT_WIDTH,HOME_PUZZLE_BEVEL,harmonizeTerrainPixels} from '../public/adventure-crafted/home-v3/runtime.mjs';
 import {scenePieceCount,scenePieceOrder} from '../public/adventure-crafted/scene/scene.mjs';
 import {HOME_VISUAL_TOTAL,homeActiveCells,homeVisualOpen,homeVisualPiecePath,homePuzzleGeometry,homePiecePath,homeLockedSeams,captureHomePiece} from '../public/adventure-crafted/home-v3/home-puzzle.mjs';
 // Every locked piece uses the same path as its real-colour reward capture.
@@ -46,11 +46,13 @@ for(const chapter of [1,2,3,4,5,6]){
   assert.equal(open.size,70-total+count);
   for(let id=0;id<70;id++)if(!open.has(id))homeVisualPiecePath(missing.c,id,chapter);
   paintHomePuzzle(actual.c,{w:941,h:1672},{chapter,regions});
-  assert.equal(actual.depth,0);assert.equal(actual.draws.length,0);assert.equal(actual.clips.length,count===total?0:1);
+  assert.equal(actual.depth,0);assert.equal(actual.draws.length,0);assert.equal(actual.clips.length,count===total?0:1+total-count);
   if(count===total){assert.equal(actual.fills.length,0);assert.equal(actual.strokes.length,0);continue;}
   assert.deepEqual(actual.fills,[{path:missing.path,color:HOME_PUZZLE_DESAT},{path:missing.path,color:HOME_PUZZLE_VEIL}]);
-  assert.deepEqual(actual.clips,[missing.path]);
-  assert.deepEqual(actual.strokes,[{path:expected.path,width:HOME_PUZZLE_LINE_WIDTH,color:HOME_PUZZLE_SEAM},{path:expected.path,width:HOME_PUZZLE_LIGHT_WIDTH,color:HOME_PUZZLE_HIGHLIGHT}]);
+  const locked=Array.from({length:70},(_,id)=>id).filter(id=>!open.has(id)).map(id=>{const rec=pathRecorder();homeVisualPiecePath(rec.c,id,chapter);return rec.path;});
+  assert.deepEqual(actual.clips,[missing.path,...locked]);
+  assert.deepEqual(actual.strokes.slice(0,-2),locked.flatMap(path=>HOME_PUZZLE_BEVEL.map(edge=>({path,width:edge.width,color:edge.color}))));
+  assert.deepEqual(actual.strokes.slice(-2),[{path:expected.path,width:HOME_PUZZLE_LINE_WIDTH,color:HOME_PUZZLE_SEAM},{path:expected.path,width:HOME_PUZZLE_LIGHT_WIDTH,color:HOME_PUZZLE_HIGHLIGHT}]);
   assert.deepEqual(regions,order.slice(0,count));
  }
  for(let id=0;id<total;id++){
@@ -80,7 +82,7 @@ for(const [w,h] of [[390,844],[393,852],[430,932],[390,645],[375,610]]){
  assert(l.play[1]+l.play[3]<l.lens[1]);
  assert(l.play[2]<w*.25);assert(l.tasks[0]+l.tasks[2]<l.events[0]);
  const rec=pathRecorder();rec.c.rect=()=>{};paintHomePuzzle(rec.c,l,{chapter:chapter+1,regions:[0,1,2]});
- assert.equal(rec.clips.length,1);assert.equal(rec.depth,0);
+ assert.equal(rec.clips.length,1+HOME_VISUAL_TOTAL-homeVisualOpen(chapter+1,[0,1,2]).size);assert.equal(rec.depth,0);
  }
 }
 assert(layout(768,1024,{},'safari').composedScene);
@@ -145,7 +147,8 @@ for(const [w,h,safe] of cases){
  for(let i=0;i<l.hits.length;i++)for(let j=i+1;j<l.hits.length;j++)assert(!overlaps(l.hits[i].box,l.hits[j].box),l.hits[i].name+' overlaps '+l.hits[j].name);
  const [bx,by,bw,bh]=l.levelBadge;
  assert(Math.abs(bx+bw/2-l.avatar[0]-l.avatar[2]/2)<.001);
- assert(by>=l.hud[1]+l.hud[3]*.888&&by>l.avatar[1]+l.avatar[3]);
+ assert(Math.abs(by+bh/2-l.gear[1]-l.gear[3]/2)<.001);
+ assert(by<l.hud[1]+l.hud[3]*.888&&by+bh>l.hud[1]+l.hud[3]*.888&&by>l.avatar[1]+l.avatar[3]);
  assert(bx>=l.x&&bx+bw<l.toggle[0]&&by+bh<l.play[1]);
  assert(!l.hits.some(hit=>overlaps(hit.box,l.levelBadge)));
  assert(l.hud[1]>= (safe.top||0));assert(l.usableBottom<=h-(safe.bottom||0)+.01);
@@ -292,6 +295,3 @@ assert.equal(manifest.name,"Makar's Adventures");assert.equal(manifest.short_nam
 const index=fs.readFileSync('index.html','utf8');
 assert(index.includes("<title>Makar's Adventures</title>")&&index.includes("apple-mobile-web-app-title")&&index.includes("application-name")&&index.includes("manifest.webmanifest?v=7")&&index.includes("sapphire-launch-v7"));
 console.log('Home V3 PASS — 7 viewport/safe-area cases, full-bleed rectangular dock, inset-matched portraits, separated counters, foreground overlaps dock, 40% translucent switch chrome, no progress badge or ghost hit, matched thin-rim blue dock, text-free sapphire play triangle with independent level plaque under avatar, separate hits, six world pairs, 36 saved appearance combinations, real action/puzzle hooks, 30 translucent organic puzzle states and all 170 matching piece captures, 20 directed transitions on one shared lens.');
-
-
-

@@ -1,26 +1,74 @@
-    /** Overflow is possible on a very crowded board. Show the reserved
-     * charge fly in without replacing a locked or already occupied bonus. */
-    private async flyFinaleOverflow(charge: FinaleCharge, active: () => boolean) {
-        if (!active() || reducedEffects()) return;
+    /** A readable HUD-to-cell comet. The real bonus appears at impact;
+     * crowded-board overflow shows a short-lived reserved bonus silhouette. */
+    private async flyFinaleCharge(charge: FinaleCharge, active: () => boolean, land: () => Promise<boolean>) {
+        if (!active()) return false;
         const board = this.match3.board, epoch = board.getAnimationEpoch();
         const start = this.toLocal(this.movesLabel.getGlobalPosition());
         const target = this.toLocal(board.piecesContainer.toGlobal(board.getViewPositionByGridPosition(charge.cell)));
-        const name = board.typesMap[charge.type];
-        const art = Sprite.from(approvedBonusAlias(name) ?? surfaceTile44(name));
-        art.anchor.set(.5);
-        art.eventMode = 'none';
-        const base = Math.max(12,board.tileSize * this.match3.scale.x * .82);
-        art.width=art.height=base*.35;
-        art.position.copyFrom(start);
-        this.addChild(art);
+        const size = Math.max(14,board.tileSize * this.match3.scale.x);
+        const reduced = reducedEffects();
+        const fx = new Graphics();
+        fx.eventMode = 'none';
+        const art = charge.virtual ? Sprite.from(approvedBonusAlias(board.typesMap[charge.type]) ?? surfaceTile44(board.typesMap[charge.type])) : undefined;
+        if (art) {
+            art.anchor.set(.5); art.position.copyFrom(target); art.eventMode='none';
+            art.alpha=0; this.addChild(art);
+        }
+        this.addChild(fx);
+        const point = (t: number) => {
+            const k = Math.max(0,Math.min(1,t));
+            return {x:start.x+(target.x-start.x)*k-size*.75*Math.sin(Math.PI*k),
+                y:start.y+(target.y-start.y)*k-size*.26*Math.sin(Math.PI*k)};
+        };
+        let reveal: Promise<boolean> | undefined;
         try {
-            for (let i=1;i<=10;i++) {
-                if (!active() || !(await board.waitForSpecial(18,epoch)) || !active()) return;
-                const t=i/10, ease=1-(1-t)**2;
-                art.position.set(start.x+(target.x-start.x)*ease,start.y+(target.y-start.y)*ease-24*Math.sin(Math.PI*t));
-                art.width=art.height=base*(.35+.65*ease);
-                art.alpha=i===10?.35:1;
+            const steps = reduced ? 16 : 30;
+            for (let i=0;i<=steps;i++) {
+                if (!active()) return false;
+                const t=i/steps;
+                const head=point(t);
+                fx.clear();
+                // Three concentric, gently tapering light trails. Their
+                // colours belong to the Atlantis gold-and-aqua palette.
+                const trail=Math.min(.30,t);
+                for (let j=0;j<8;j++) {
+                    const a=point(t-trail*(1-j/8)),b=point(t-trail*(1-(j+1)/8));
+                    const f=(j+1)/8;
+                    fx.moveTo(a.x,a.y).lineTo(b.x,b.y).stroke({color:0x36d3d8,width:size*(.045+.115*f),alpha:.28*f,cap:'round'});
+                    fx.moveTo(a.x,a.y).lineTo(b.x,b.y).stroke({color:0xffd577,width:size*(.018+.055*f),alpha:.94*f,cap:'round'});
+                    fx.moveTo(a.x,a.y).lineTo(b.x,b.y).stroke({color:0xfff8d4,width:size*.022*f,alpha:f,cap:'round'});
+                }
+                fx.circle(head.x,head.y,size*.135).fill({color:0x69e5da,alpha:.23});
+                fx.circle(head.x,head.y,size*.075).fill({color:0xffd36b,alpha:.9});
+                fx.circle(head.x,head.y,size*.038).fill(0xfff9dc);
+                if (i<3) fx.circle(start.x,start.y,size*(.08+i*.035)).stroke({color:0xffeb9e,width:size*.035,alpha:.7-i*.18});
+                if (i<steps && !(await board.waitForSpecial(16,epoch))) return false;
             }
-        } finally { art.destroy(); }
+            if (!active()) return false;
+            // Impact and bonus growth begin on the exact same frame.
+            reveal = land();
+            const impactSteps=reduced?8:14;
+            for(let i=0;i<=impactSteps;i++){
+                if(!active()) return false;
+                const t=i/impactSteps, fade=1-t;
+                fx.clear();
+                fx.circle(target.x,target.y,size*(.11+.32*t)).fill({color:0xffd47c,alpha:.27*fade});
+                fx.circle(target.x,target.y,size*(.07+.39*t)).stroke({color:0xffecae,width:size*.036,alpha:.90*fade});
+                fx.circle(target.x,target.y,size*.13*(1-t)).fill({color:0xfffbe7,alpha:.93*fade});
+                if(!reduced) for(let j=0;j<6;j++){
+                    const a=j*Math.PI/3+.24, r=size*(.12+.40*t);
+                    fx.circle(target.x+Math.cos(a)*r,target.y+Math.sin(a)*r,size*.026*(.4+.6*fade)).fill({color:0xfff2b5,alpha:fade});
+                }
+                if(art){
+                    art.width=art.height=size*(.5+.34*Math.min(1,t*3));
+                    art.alpha=Math.min(1,t*5)*Math.min(1,fade*2);
+                }
+                if(i<impactSteps && !(await board.waitForSpecial(16,epoch))) return false;
+            }
+            return await reveal;
+        } finally {
+            fx.destroy(); art?.destroy();
+            if (reveal) await Promise.allSettled([reveal]);
+        }
     }
 
