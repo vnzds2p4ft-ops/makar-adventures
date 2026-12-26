@@ -101,9 +101,9 @@ async function loadRigidModels() {`,'model state');
 edit('src/match3/Match3Piece.ts',src=>{
  // Add the model-specific wick helper to the existing visual import.
  src=once(src,'    bombOrbitAlias,','    bombOrbitAlias,\n    previewModelWick,','wick import');
- src=once(src,'        const tip = this.birthMotion?.bomb3d','        const tip = previewModelWick(this.name, reduced ? 0 : (this.birthMotion?.turns ?? 0)) ?? (this.birthMotion?.bomb3d','idle fuse position');
+ src=once(src,'        const tip = this.birthMotion?.bomb3d','        const tip = (typeof previewModelWick === \'function\' ? previewModelWick(this.name, reduced ? 0 : (this.birthMotion?.turns ?? 0)) : undefined) ?? (this.birthMotion?.bomb3d','idle fuse position');
  src=once(src,'              : p;\n        const x = w * tip.x,','              : p);\n        const x = w * tip.x,','idle fuse fallback');
- src=once(src,'            const pose = bombFusePose(t, tnt),',`            const modelTip = previewModelWick(tnt ? 'special-tnt' : 'special-blast', 0);
+ src=once(src,'            const pose = bombFusePose(t, tnt),',`            const modelTip = typeof previewModelWick === 'function' ? previewModelWick(tnt ? 'special-tnt' : 'special-blast', 0) : undefined;
             const legacyPose = bombFusePose(t, tnt), legacyFront = bombFusePose(0, tnt);
             const pose = modelTip ? { ...legacyPose, x: modelTip.x + legacyPose.x - legacyFront.x, y: modelTip.y + legacyPose.y - legacyFront.y } : legacyPose,`,'charge fuse');
  // A rigid texture already contains its approved color grade; never tint it
