@@ -821,3 +821,6 @@ await import('./progression-v1/install.mjs');
 
 /* Economy & Progression Stress 1.0: resample verified trials and assert exact live wallet/progression settlement. */
 await import('./economy-stress-v1/install.mjs');
+
+/* Economy Balance 1.1: fixed display-tier campaign payouts; preserve prices, events and prior wallet receipts. */
+await import('./economy-balance-v11/install.mjs');
