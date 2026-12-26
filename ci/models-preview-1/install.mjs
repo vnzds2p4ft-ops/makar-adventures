@@ -103,7 +103,9 @@ edit('src/match3/Match3Piece.ts',src=>{
  src=once(src,'    bombOrbitAlias,','    bombOrbitAlias,\n    previewModelWick,','wick import');
  src=once(src,'        const tip = this.birthMotion?.bomb3d','        const tip = previewModelWick(this.name, reduced ? 0 : (this.birthMotion?.turns ?? 0)) ?? (this.birthMotion?.bomb3d','idle fuse position');
  src=once(src,'              : p;\n        const x = w * tip.x,','              : p);\n        const x = w * tip.x,','idle fuse fallback');
- src=once(src,'            const pose = bombFusePose(t, tnt),','            const pose = { ...bombFusePose(t, tnt), ...previewModelWick(tnt ? \'special-tnt\' : \'special-blast\', 0) },','charge fuse');
+ src=once(src,'            const pose = bombFusePose(t, tnt),',`            const modelTip = previewModelWick(tnt ? 'special-tnt' : 'special-blast', 0);
+            const legacyPose = bombFusePose(t, tnt), legacyFront = bombFusePose(0, tnt);
+            const pose = modelTip ? { ...legacyPose, x: modelTip.x + legacyPose.x - legacyFront.x, y: modelTip.y + legacyPose.y - legacyFront.y } : legacyPose,`,'charge fuse');
  // A rigid texture already contains its approved color grade; never tint it
  // when setting the initial pose. Keep non-rigid fallback tints unchanged.
  src=once(src,'        if (rigidFront) this.image.texture = Texture.from(rigidFront);\n        this.rigidTntArt = opts.name',
@@ -125,6 +127,10 @@ edit('scripts/ac2506-sphere-geometry-regression.cjs',src=>{
  src=once(src,'art.coreWidth===156&&art.ringWidth===202',`art.coreWidth===${sphere.coreWidth}&&art.ringWidth===${sphere.ringWidth}`,'expected physical geometry');
  return src;
 });
+edit('scripts/ac2407-combo-wave-regression.cjs',src=>once(src,
+ 'upper.height>ringSize*1.2&&upper.height===upper.width',
+ 'upper.height>ringSize&&Math.abs(upper.height-tile*motion.doubleSphereChargePose(.7).height)<1e-8&&upper.height===upper.width',
+ 'double sphere reaches exact model-derived diameter'));
 edit('scripts/sphere-phoenix-motion-regression.cjs',src=>once(src,'core.height>base*1.25','core.height>base*(1+0.85*(SPHERE_CORE_MAX_SCALE-1))','relative diameter assertion'));
 // Supersede the V80-only URL test with a seven-model test. Older atlas
 // files stay intact and the rest of the build checks still run.
