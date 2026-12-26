@@ -797,3 +797,6 @@ await import('./phoenix-v80/install.mjs');
 
 /* Reference Chips 1: approved original four-chip art, applied after all gameplay and Phoenix overlays. */
 await import('./ac19-adventure-crafted/reference-chip-v1-install.mjs');
+
+/* Model Preview 1: original V8 bomb, V6 spear/TNT/sphere and V81 Phoenix models, after all board-art overlays. */
+await import('./models-preview-1/install.mjs');

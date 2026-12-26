@@ -1,0 +1,20 @@
+{
+  "canvas": 256,
+  "coreWidth": 192,
+  "ringWidth": 230,
+  "maxScale": 1.1979166666666667,
+  "idleCompositeMeanAbsoluteDifference": [
+    0.6334276386335796,
+    0.43519825654871336,
+    0.8946503283930762,
+    0.0862579345703125
+  ],
+  "assets": {
+    "sphere-preview-1-core.png": "229287a91c2501d416c3fc9ff9bcb1e5b7928f8ffbb821f84830b2133c77a752",
+    "sphere-preview-1-ring.png": "8e74e5df7086eed2028284895410e7015ec534065b3c20b6c5934c50bde00301",
+    "sphere-preview-1-ring-back.png": "60491f8d1c965e0363aae848bb43287550ce7c9ac92796123e81898a976d55e0",
+    "sphere-preview-1-upper.png": "ea6d1969ecd0b864e142e6af5741c2226322108f59fe1767cd77fbea1a82a05f",
+    "sphere-preview-1-lower.png": "365d2b7234811f200e5290859348e400777b2716977d7126634c8ab18d42a25e",
+    "rigid-sphere-preview-1.webp": "873e5444ce984d444b62f2ebf51eb9dc7f42e8ecb2c4743e5ce95d844adec9e6"
+  }
+}
