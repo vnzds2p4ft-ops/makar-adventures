@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {ISLAND_KEY,CAMPAIGN_KEY,LEGACY_CAMPAIGN_KEY,SITES,SPRITES,cleanIsland,earnedStars,readIsland,spentStars,starBalance,nextSite,zoneUnlocked,zoneComplete,quoteBuild,purchaseBuild,makeCamera,mapPoint,worldPoint,moveCamera,zoomCamera,WORLD_W,WORLD_H,WORLD_X,WORLD_Y,TERRAIN_W,TERRAIN_H,MIN_ZOOM,MAX_ZOOM,minimumZoom,SEA_SHIP_PATH,SEA_SHIP_CYCLE_MS,shipPose,dolphinPoses,SEA_SPRITES,DOLPHIN_POOLS,DOLPHIN_JUMP_MS,ISLAND_ACTORS,ACTOR_ROUTES,MOTION_FRAMES,ACTOR_SCHEDULES,ACTOR_CYCLE_MS,actorPose,START_CAMERA,START_HUT,CAMP_PATH,CAMP_PATH_WIDTH,constructionPose,FIRE_FRAMES,FIRE_FRAME_MS} from '../public/adventure-crafted/home-v3/island-development.mjs';
+import {ISLAND_KEY,CAMPAIGN_KEY,LEGACY_CAMPAIGN_KEY,SITES,SPRITES,cleanIsland,earnedStars,readIsland,spentStars,starBalance,nextSite,islandOpenTerritories,zoneUnlocked,zoneComplete,quoteBuild,purchaseBuild,makeCamera,mapPoint,worldPoint,moveCamera,zoomCamera,WORLD_W,WORLD_H,WORLD_X,WORLD_Y,TERRAIN_W,TERRAIN_H,MIN_ZOOM,MAX_ZOOM,minimumZoom,SEA_SHIP_PATH,SEA_SHIP_CYCLE_MS,shipPose,dolphinPoses,SEA_SPRITES,DOLPHIN_POOLS,DOLPHIN_JUMP_MS,ISLAND_ACTORS,ACTOR_ROUTES,MOTION_FRAMES,ACTOR_SCHEDULES,ACTOR_CYCLE_MS,actorPose,START_CAMERA,START_HUT,CAMP_PATH,CAMP_PATH_WIDTH,constructionPose,FIRE_FRAMES,FIRE_FRAME_MS} from '../public/adventure-crafted/home-v3/island-development.mjs';
 const data=new Map(),store={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
 data.set(LEGACY_CAMPAIGN_KEY,JSON.stringify([1,1,2,'3',-4,201]));assert.equal(earnedStars(store),2);
 data.set(CAMPAIGN_KEY,JSON.stringify([1,1,2]));assert.equal(earnedStars(store),2);
-let state=readIsland(store);assert.equal(starBalance(state,store),2);assert.equal(spentStars(state),0);assert.equal(nextSite(state).id,'campfire');assert(!zoneUnlocked(state,2));
+let state=readIsland(store);assert.equal(starBalance(state,store),2);assert.equal(spentStars(state),0);assert.equal(nextSite(state).id,'campfire');assert(!zoneUnlocked(state,2));assert.deepEqual(islandOpenTerritories(state),['camp']);
 assert.equal(purchaseBuild('fountain','standard',store).reason,'locked');
 assert(purchaseBuild('campfire','standard',store).ok);assert.equal(purchaseBuild('campfire','standard',store).reason,'same');
 assert(purchaseBuild('bench','standard',store).ok);assert.equal(starBalance(readIsland(store),store),0);
@@ -13,7 +13,7 @@ assert.equal(earnedStars(store),2);assert.equal(JSON.parse(store.getItem(CAMPAIG
 data.set(CAMPAIGN_KEY,JSON.stringify(Array.from({length:22},(_,i)=>i+1)));
 for(const id of ['path','garden','fountain','pier','house'])assert(purchaseBuild(id,'standard',store).ok,id);
 state=readIsland(store);assert.equal(spentStars(state),18);assert.equal(starBalance(state,store),4);
-assert(zoneComplete(state,1));assert(zoneUnlocked(state,2));assert.equal(nextSite(state).id,'workshop');
+assert.deepEqual(islandOpenTerritories(state),['camp','garden','plaza','beach','workshop']);assert(zoneComplete(state,1));assert(zoneUnlocked(state,2));assert.equal(nextSite(state).id,'workshop');
 assert.equal(quoteBuild(state,'fountain','deluxe',store).cost,1);
 assert(purchaseBuild('fountain','deluxe',store).ok);assert.equal(starBalance(readIsland(store),store),3);
 assert(purchaseBuild('fountain','standard',store).ok);assert.equal(starBalance(readIsland(store),store),3);

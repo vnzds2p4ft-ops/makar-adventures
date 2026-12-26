@@ -1,0 +1,48 @@
+/* Sapphire profile – original game UI, shared matte palette. */
+.ac-profile-root{position:fixed;inset:0;z-index:2147482000;box-sizing:border-box;overflow:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px);background:radial-gradient(ellipse at 50% 3%,#527e94 0,#315a73 38%,#203c56 100%);color:#fff2d4;font:900 clamp(13px,3.6vw,19px)/1.3 "Makar Sapphire Soft","M PLUS Rounded 1c","Arial Rounded MT Bold",system-ui,sans-serif}
+.ac-profile-root *{box-sizing:border-box}
+.ac-profile-root button{font:inherit;cursor:pointer;touch-action:manipulation;color:inherit}
+.ac-profile-root button:focus-visible{outline:2px solid #ffe29a;outline-offset:3px}
+.ac-profile-page{width:100%;max-width:540px;margin:auto;min-height:100%;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(env(safe-area-inset-bottom,0px) + 20px);display:flex;flex-direction:column;gap:12px}
+.ac-profile-header{position:relative;display:flex;align-items:center;justify-content:center;min-height:64px;margin:0 0 2px;padding:5px 50px;border-bottom:1px solid #79a6b970}
+.ac-profile-sr{margin:0;font-size:clamp(25px,6.7vw,36px);line-height:1.15;text-shadow:0 2px 2px #152d43}
+.ac-profile-close{position:absolute;right:0;top:50%;transform:translateY(-50%);width:44px;height:44px;border:1.5px solid #a1c1d0;border-radius:50%;background:linear-gradient(#608da6,#335c79);box-shadow:inset 0 1px 2px #cee1df60,0 3px 4px #102c4675}
+.ac-profile-close::before{content:'×';font-size:31px;line-height:1;display:block;margin-top:-2px;text-shadow:0 2px #1c394b}
+.ac-profile-frame{border:1.5px solid #91b5c9;border-radius:20px;background:linear-gradient(145deg,#466f88,#2b4e69 85%);box-shadow:inset 0 1px 0 #bedce246,0 4px 7px #142f4773}
+.ac-profile-card{position:relative;min-height:137px;aspect-ratio:2.45;overflow:hidden;padding:11px 10px 9px;display:grid;grid-template-columns:23% 38% 1fr;grid-template-rows:1fr 28px;gap:7px;align-items:center}
+.ac-profile-card-art{position:absolute;inset:0 0 auto auto;width:61%;height:79%;overflow:hidden;mask-image:linear-gradient(to right,transparent,#000 33%);-webkit-mask-image:linear-gradient(to right,transparent,#000 33%);pointer-events:none}
+.ac-profile-card-art img{width:100%;height:100%;object-fit:cover;animation:ac-profile-pan 9s ease-in-out infinite alternate}
+@keyframes ac-profile-pan{from{transform:scale(1.04) translateX(1%)}to{transform:scale(1.12) translateX(-1%)}}
+@media(prefers-reduced-motion:reduce){.ac-profile-card-art img{animation:none}}
+.ac-profile-current{width:100%;aspect-ratio:1;border:2px solid #91c3d2;border-radius:18%;object-fit:cover;position:relative;box-shadow:0 2px 5px #152e43}
+.ac-profile-identity{position:relative;z-index:1;min-width:0;align-self:center}
+.ac-profile-name-row{display:flex;align-items:center;gap:5px;font-size:1.08em;text-shadow:0 1px 3px #102a40}
+.ac-profile-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ac-profile-pencil{min-width:27px;min-height:27px;border:1px solid #8db2c4;border-radius:8px;background:#31566f;padding:0 5px;flex-shrink:0}
+.ac-profile-level{display:inline-block;border-radius:999px;background:#1f425d;color:#fff3d4;white-space:nowrap;padding:.25em .6em;font-size:.8em;margin-top:.35em;border:1px solid #80a5b8}
+.ac-profile-team{grid-column:1/-1;align-self:stretch;display:flex;align-items:center;justify-content:center;position:relative;background:#233f56d9;border:1px solid #799aa9;border-radius:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8em;color:#cfe3e8}
+.ac-profile-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.ac-profile-tabs button{min-height:43px;white-space:nowrap;font-size:clamp(10px,2.75vw,14px);padding:2px;border:1px solid #769caf;border-radius:10px;background:linear-gradient(#395f7b,#294b65);text-shadow:0 1px 2px #142c43;box-shadow:inset 0 1px #d3e4e022}
+.ac-profile-tabs button[aria-pressed=true]{background:linear-gradient(#5b8ba3,#3b6984);border-color:#b4d0db;box-shadow:inset 0 -3px #e5c878,inset 0 1px #cbebea55}
+.ac-profile-body{padding:16px 13px 18px;min-height:0}
+.ac-profile-body h2{font-size:1.28em;text-align:center;margin:0 0 15px;color:#fff3d5;text-shadow:0 1px 2px #152e42}
+.ac-profile-grid{display:grid;gap:10px}
+.ac-profile-grid.avatars{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ac-profile-grid.banners{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ac-profile-choice{position:relative;width:100%;aspect-ratio:1;border:2px solid #7eabc1;border-radius:15%;padding:2px;background:#2e637b;box-shadow:0 3px 5px #142c42a3,inset 0 1px 1px #d1e3e448;overflow:hidden}
+.ac-profile-grid.banners .ac-profile-choice{aspect-ratio:1.92;border-radius:12px}
+.ac-profile-choice img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.ac-profile-choice[aria-pressed=true]{border-color:#f2d084;box-shadow:0 0 0 1px #f2d084,0 3px 5px #162e48}
+.ac-profile-choice[aria-pressed=true]::after{content:'✓';position:absolute;bottom:4%;right:4%;display:grid;place-items:center;width:24%;aspect-ratio:1;border-radius:50%;color:#fff5da;background:linear-gradient(#6da76a,#2d7451);border:1.5px solid #f5d17e;font-size:1.1em;box-shadow:0 2px 3px #193b3c}
+.ac-profile-grid.banners .ac-profile-choice[aria-pressed=true]::after{width:14%}
+.ac-profile-footer{display:none}
+.ac-profile-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ac-profile-metric,.ac-profile-achievement{background:linear-gradient(#355f79,#254963);border:1px solid #7296a9;border-radius:12px;padding:10px;text-align:center;color:#d6e6e8}
+.ac-profile-metric strong{display:block;color:#fff0c8;font-size:1.65em;line-height:1.1;margin-bottom:4px}
+.ac-profile-metric span{font-size:.85em}
+.ac-profile-achievement{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px;text-align:left}
+.ac-profile-achievement span:last-child{color:#f3d083}
+.ac-profile-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;justify-content:center}
+.ac-profile-actions button{border:1px solid #a7c8cf;border-radius:12px;color:#fff3d5;background:linear-gradient(#5d8fa3,#3c6c83);padding:11px 10px;flex:1;min-width:40%;text-shadow:0 1px 2px #214259}
+.ac-profile-note:not(:empty){padding:.5em;text-align:center;font-size:.9em;color:#ffd390}
+@media(max-width:330px){.ac-profile-page{padding-inline:8px;gap:9px}.ac-profile-body{padding:12px 9px}.ac-profile-grid{gap:7px}}

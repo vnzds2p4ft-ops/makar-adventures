@@ -83,7 +83,25 @@ export function showPlaytestPicker(defaultLevel:number,realSize:number){
     const btn=(text:string,fn:()=>void,green=false)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=fn;
         b.style.cssText='box-sizing:border-box;width:100%;min-height:44px;margin:4px 0;border:2px solid '+(green?'#c89c43':'#b58246')+';border-radius:11px;font:800 16px system-ui;color:'+(green?'#fff6d8':'#59331d')+';background:'+(green?'linear-gradient(#249d79,#08745f)':'linear-gradient(#fff0ca,#e6bb78)')+';cursor:pointer';return b;};
     const close=()=>dialog.close();
+    const treasureLabel=label('Тайники Атлантиды','qa-treasure');
+    const treasure=document.createElement('select');treasure.id='qa-treasure';treasure.style.cssText=controls;
+    for(let n=5;n<=200;n+=5){
+        const o=document.createElement('option');o.value=String(n);o.textContent='Тайник '+(n/5)+' · '+(n%15===0?15:10)+' монет';treasure.append(o);
+    }
+    treasure.value=String(Math.max(5,Math.min(200,Math.ceil(initial/5)*5)));
+    let opening=false;
+    const openTreasure=btn('Проверить тайник с замками',()=>{
+        if(opening||!playtestAvailable())return;
+        opening=true;
+        void Promise.all([import('../ui/TreasureView'),import('./TreasureModel')]).then(([{openTreasureDialog},{treasureReward}])=>{
+            const room=Number(treasure.value);
+            // Preview settlement never calls the real economy or changes campaign progress.
+            openTreasureDialog({level:room,preview:true,claim:()=>treasureReward(room),complete:()=>{}});
+            close();
+        }).catch(()=>{status.textContent='Не удалось открыть тайник. Попробуй ещё раз.';}).finally(()=>{opening=false;});
+    },true);
     dialog.append(title,intro,label('Глава','qa-chapter'),chapter,label('Уровень','qa-level'),level,status,btn('Показать главную главы',()=>navigatePlaytest(selected())),btn('▶  Играть уровень',()=>navigatePlaytest(selected(),true),true));
+    dialog.append(treasureLabel,treasure,openTreasure);
     if(playtestActive())dialog.append(btn('Выйти из тестового режима',()=>navigatePlaytest(undefined)));
     dialog.append(btn('Закрыть',close));dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();
 }

@@ -3,7 +3,7 @@
 import {HOME_VISUAL_TOTAL,homePuzzleGeometry,homeVisualOpen,homeVisualPiecePath,homeLockedSeams,captureHomePiece} from './home-puzzle.mjs?v=8';
 import {WORLDS,TABS,LABELS,worldFile,coverRect,layout,toggleParts,DOCK_STOPS,SWITCH_OPACITY,FOREGROUND_SCALE} from './layout.mjs?v=10';
 import {readAppearance,cleanAppearance,appearanceUrl} from './appearance.mjs';
-import {createIslandDevelopment} from './island-development.mjs?v=4';
+import {createIslandDevelopment,polishSceneArt} from './island-development.mjs?v=5';
 const REF_W=941,REF_H=1672;
 const fixed=['actions/sapphire-tasks','actions/sapphire-events','actions/sapphire-level','buttons/play-base','icons/coin','icons/heart','icons/settings','icons/map','icons/ranking','icons/home','icons/team','icons/shop'];
 const imageUrl=name=>new URL('assets/'+name+'.webp'+(name==='scenes/atlantis-foreground'?'?v=13':name.startsWith('actions/sapphire-')?'?v=7':''),import.meta.url).href;
@@ -648,6 +648,10 @@ export async function createAdventureCraftedHome(canvas,world){
  const list=[...fixed,'scenes/'+world+'-landscape','scenes/'+world+'-foreground'];
  const assets=Object.fromEntries(await Promise.all(list.map(async key=>[key,await image(imageUrl(key))])));
  const graded=[];
+ // Crisp, native-resolution landscape: the exact same texture feeds the puzzle and flight captures.
+ const landscapeKey='scenes/'+world+'-landscape',originalLandscape=assets[landscapeKey];
+ const crispLandscape=polishSceneArt(originalLandscape);
+ if(crispLandscape!==originalLandscape){assets[landscapeKey]=crispLandscape;graded.push(crispLandscape);}
  for(const key of list){
   const kind=key.startsWith('backgrounds/')?'landscape':key.startsWith('foreground/')?'foreground':key.startsWith('actions/')?null:/^(panels|buttons)\//.test(key)?'chrome':null;
   if(!kind)continue;

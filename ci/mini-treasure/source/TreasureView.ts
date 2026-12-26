@@ -1,7 +1,7 @@
 // A light, original Atlantis lock chamber. Canvas artwork is procedural/interactive:
 // no new full-screen image or continuous particle loop while waiting for input.
 import { treasurePuzzle,startTreasure,pullTreasure,type Point,type Transfer } from './TreasureModel';
-type Options={level:number;claim:(steps:readonly string[])=>number|undefined;complete:()=>void};
+type Options={level:number;preview?:boolean;claim:(steps:readonly string[])=>number|undefined;complete:()=>void};
 export type TreasureDialog={cancel:()=>void};
 const W=320,H=445;
 function rounded(c:CanvasRenderingContext2D,x:number,y:number,w:number,h:number,r:number){c.beginPath();c.roundRect(x,y,w,h,r);}
@@ -36,7 +36,7 @@ export function openTreasureDialog(opt:Options):TreasureDialog {
     const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true;
     const heading=el(dialog,'header','mini-title');el(heading,'span','mini-title-text','Тайник Атлантиды');
     const badge=el(heading,'span','mini-value','+ '+puzzle.reward+' M');
-    const note=el(dialog,'p','mini-note','Небольшая загадка за дополнительные монеты');
+    const note=el(dialog,'p','mini-note',opt.preview?'Тест: награда не меняет баланс':'Небольшая загадка за дополнительные монеты');
     const section=el(dialog,'section','mini-board-wrap');
     const canvas=el(section,'canvas','mini-board');canvas.width=W*2;canvas.height=H*2;canvas.setAttribute('aria-hidden','true');
     const context=canvas.getContext('2d');if(!context)throw Error('Treasure canvas unavailable');const c=context;c.scale(2,2);
@@ -103,9 +103,9 @@ export function openTreasureDialog(opt:Options):TreasureDialog {
     function finish(){
         if(closed)return;
         if(!settled){
-            let delta:number|undefined;try{delta=opt.claim(boardState.open);}catch{/* The optional visual reward must remain recoverable. */}
+            let delta:number|undefined;try{delta=opt.preview?puzzle.reward:opt.claim(boardState.open);}catch{/* The optional visual reward must remain recoverable. */}
             if(delta===undefined){note.textContent='Не удалось сохранить награду. Попробуй ещё раз.';next.textContent='Повторить начисление';next.hidden=false;retry.hidden=true;return;}
-            settled=true;badge.textContent='+'+delta+' M';note.textContent=delta>0?'Получено '+delta+' монет!':'Тайник открыт!';
+            settled=true;badge.textContent='+'+delta+' M';note.textContent=opt.preview?'Тест пройден · +'+delta+' монет (без начисления)':delta>0?'Получено '+delta+' монет!':'Тайник открыт!';
         }
         retry.hidden=true;skip.hidden=true;next.textContent='Продолжить';next.hidden=false;updatePins();
     }

@@ -32,4 +32,7 @@ const jump=D.playtestUrl(clean.href,30,true);assert.equal(jump.searchParams.get(
 global.location=new URL('https://example.com/?qaLevel=200');
 delete require.cache[require.resolve('../src/match3/DevelopmentPlaytest.ts')];
 const prod=require('../src/match3/DevelopmentPlaytest.ts');assert(!prod.playtestAvailable());assert(!prod.playtestActive());assert.equal(prod.previewCompletedCount(6),6);
+const pickerSource=fs.readFileSync('src/match3/DevelopmentPlaytest.ts','utf8');
+assert(pickerSource.includes('qa-treasure')&&/preview\s*:\s*true/.test(pickerSource)&&pickerSource.includes('treasureReward(room)'));
+assert(!pickerSource.includes('claimMiniTreasure'));
 console.log('Development Playtest 5.2.2: all 200 addresses, six chapters, 100 exact levels, isolated wallet/boosters and campaign, safe normal-mode route.');

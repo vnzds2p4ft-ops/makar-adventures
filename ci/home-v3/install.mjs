@@ -133,6 +133,17 @@ patch(profileView,"    buddy: 'Бадди',\n    monkey: 'Обезьянка',\n
 for(const [kind,ids] of [['avatar',['papa','mama','marsya','emma','makar','mimi']],['banner',['atlantis','jungle','safari','dinosaurs','egypt','ice']]]){
  for(const id of ids)fs.copyFileSync(path.join(out,'assets',kind==='avatar'?'avatars':'banners',id+'.webp'),path.join(root,'public/adventure-crafted/profile',kind+'-'+id+'.webp'));
 }
+// New common aquamarine avatars, same six appearance IDs. Archive integrity remains untouched.
+for(const id of ['papa','mama','marsya','emma','makar','mimi']){
+ const data=Buffer.from(source('avatar-sapphire-'+id+'.b64').trim(),'base64');
+ if(data.toString('ascii',0,4)!=='RIFF'||data.toString('ascii',8,12)!=='WEBP')throw Error('Invalid sapphire avatar '+id);
+ fs.writeFileSync(path.join(out,'assets/avatars',id+'.webp'),data);
+ fs.writeFileSync(path.join(root,'public/adventure-crafted/profile','avatar-'+id+'.webp'),data);
+}
+// Replace the legacy parchment profile with the shared matte sapphire skin.
+fs.writeFileSync(path.join(root,'public/adventure-crafted/profile/profile.css'),source('profile-sapphire.css'));
+patch(profileView,"ROOT + 'profile.css'","ROOT + 'profile.css?v=2'");
+patch(profileView,"kind + '-' + id + '.webp', document.baseURI","kind + '-' + id + '.webp' + (kind === 'avatar' ? '?v=2' : ''), document.baseURI");
 // Update the existing real profile regression for the approved six-by-six
 // collection, without removing validation or the DOM selection test.
 const profileTest='scripts/adventure-crafted-132-profile-regression.cjs';

@@ -13,5 +13,5 @@ export function readAppearance(){
 export function appearanceUrl(kind,id){
  const items=kind==='avatar'?AVATARS:BANNERS;
  if(!items.includes(id))throw Error('Unknown profile appearance');
- return new URL('assets/'+(kind==='avatar'?'avatars':'banners')+'/'+id+'.webp',import.meta.url).href;
+ return new URL('assets/'+(kind==='avatar'?'avatars':'banners')+'/'+id+'.webp'+(kind==='avatar'?'?v=2':''),import.meta.url).href;
 }
