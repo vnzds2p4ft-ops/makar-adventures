@@ -851,3 +851,6 @@ await import('./ice-production-v2/install.mjs');
 
 /* Vine Wrap 2.1: approved thick coils, 13-frame material retraction, original live carrier/rules. */
 await import('./vine-production-v2/install.mjs');
+
+/* Gameplay Palette A: approved cool Atlantis scene and neutral slate cell color. */
+await import('./board-visual-a-v1/install.mjs');
