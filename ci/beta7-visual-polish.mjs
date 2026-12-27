@@ -926,3 +926,6 @@ await import("./level-variety-v1/install.mjs");
 
 /* Level Playtest 1.0: independent audit and final guarded move allowances. */
 await import("./level-playtest-v1/install.mjs");
+
+/* Level Onboarding 1.0: actual campaign introduction and optional recipe guidance. */
+await import("./level-onboarding-v1/install.mjs");
