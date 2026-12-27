@@ -44,7 +44,7 @@ function play(spec,seed,policy,cap){
  try{
   const legacy=new S.ObstacleState();legacy.reset(spec.obstacles);
   const adapter=new P.ObstaclePreviewAdapter(changes),field=adapter.field;
-  adapter.reset(spec.encounter?.mode,spec.encounter?.items);
+  adapter.reset(spec.encounter?.mode,spec.encounter?.items,spec.mask);
   let grid=U.match3CreateGrid(9,7,types,spec.mask),used=0,reshuffles=0,maxCascade=0,openings=0;
   const coords=all.filter(p=>U.match3IsValidPosition(grid,p));
   const pairs=coords.flatMap(a=>[{row:a.row+1,column:a.column},{row:a.row,column:a.column+1}].filter(b=>U.match3IsValidPosition(grid,b)).map(b=>[a,b]));

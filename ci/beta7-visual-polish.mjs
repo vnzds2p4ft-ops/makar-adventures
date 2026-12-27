@@ -920,3 +920,6 @@ await import("./obstacle-vine-direct-v1/install.mjs");
 
 /* Level Design 1.0: fixed, validated campaign adjustments for the revised ordinary vine. */
 await import("./level-design-v1/install.mjs");
+
+/* Level Variety 1.0: original silhouette and repeat encounter formation design. */
+await import("./level-variety-v1/install.mjs");
