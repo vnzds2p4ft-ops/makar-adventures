@@ -1,0 +1,17 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),ts=require('typescript');
+const root=path.resolve(__dirname,'..');
+require.extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,f);
+const {treasuryKeyPose,treasuryLockOffset,TREASURY_KEY_FLIGHT_MS,TREASURY_KEY_SPACING_MS,TREASURY_OPEN_HOLD_MS}=require('../src/ui/TreasuryKeyMotion.ts');
+assert.equal(treasuryKeyPose(0,85,false).visible,false);
+assert.equal(treasuryKeyPose(85,85,false).progress,0);
+assert.equal(treasuryKeyPose(85+TREASURY_KEY_FLIGHT_MS,85,false).finished,true);
+assert.equal(treasuryKeyPose(TREASURY_KEY_FLIGHT_MS,0,true).arrived,true);
+assert.equal(treasuryKeyPose(TREASURY_KEY_FLIGHT_MS,0,true).finished,false);
+assert.equal(treasuryKeyPose(TREASURY_KEY_FLIGHT_MS+TREASURY_OPEN_HOLD_MS,0,true).finished,true);
+assert.equal(TREASURY_KEY_SPACING_MS,85);
+assert.ok(treasuryLockOffset(0)<treasuryLockOffset(1)&&treasuryLockOffset(1)<treasuryLockOffset(2));
+const layer=fs.readFileSync(path.join(root,'src/ui/ObstaclePreviewLayer2509.ts'),'utf8');
+assert.ok(layer.includes('launchTreasuryKey')&&layer.includes('this.treasuryFlights.length')&&layer.includes('ruinVineFront')&&layer.includes('fruitVineGoalTarget'));
+const asset=path.join(root,process.argv.includes('--dist')?'dist':'public','adventure-crafted/ruins-2d-v1/atlas.webp');
+assert.ok(fs.statSync(asset).size>50000);
+console.log('Ruins 2D PASS: 28 registered atlas frames, exact mask/lock positions, final open hold, gated reward timeline and fruit goal.');

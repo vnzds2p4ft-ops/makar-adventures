@@ -890,3 +890,6 @@ await import("./reward-obstacles-v1/install.mjs");
 
 /* Devices 2D 1.0: five approved obstacles and seeker return. */
 await import("./devices-2d-v1/install.mjs");
+
+/* Ruins 2D 1.0: approved shock totem, treasury, fruit vine, sarcophagus and golem. */
+await import("./ruins-2d-v1/install.mjs");
