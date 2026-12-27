@@ -872,3 +872,6 @@ await import("./treasure-region-v2/install.mjs");
 
 /* Amphora Water 2.1: registered ceramic stages, liquid drain and falling fragments. */
 await import("./amphora-water-v21/install.mjs");
+
+/* Crystal Growth 1.0: approved four-color staged crystal with match energy and HUD flight. */
+await import("./crystal-growth-v1/install.mjs");
