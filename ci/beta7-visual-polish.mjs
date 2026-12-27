@@ -899,3 +899,6 @@ await import("./guardians-2d-v1/install.mjs");
 
 /* Elemental 2D 1.0: approved magma, regenerating crystal, sand amphora, colored barrier and moving platform. */
 await import("./elemental-2d-v1/install.mjs");
+
+/* Finale 2D 1.0: approved water altar, prism, moving guardian, chameleon and magic vortex. */
+await import("./finale-2d-v1/install.mjs");
