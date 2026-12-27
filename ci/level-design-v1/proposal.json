@@ -1,0 +1,10 @@
+{
+  "8":{"moves":12,"hp":[1,2,1,2,3],"reason":"First wrapped-vine lesson: display all three durability states and allow a comfortable introduction."},
+  "9":{"moves":15,"reason":"Full three-stage vines immediately after the lesson."},
+  "16":{"moves":20,"reason":"Nine full-strength vines with extra safety margin for the ordinary tier."},
+  "17":{"moves":26,"hp":[2,3,2,2,1,3,1,2,2],"reason":"Relieve edge carriers on the centre-hole field; keep its mask, all nine positions and two full-strength vines."},
+  "25":{"moves":24,"reason":"Thirteen full-strength vines; preserve the hard challenge."},
+  "51":{"moves":18,"reason":"Six full-strength vines, several at the boundary."},
+  "91":{"moves":14,"reason":"Four vine targets mixed with the existing ice obstacles."},
+  "103":{"moves":10,"reason":"Small relief for the expert field with auxiliary vines; retain primary crate goals."}
+}

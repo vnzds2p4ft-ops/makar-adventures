@@ -917,3 +917,6 @@ await import("./obstacle-final-qa-v1/install.mjs");
 
 /* Vine Direct 1.0: matched carrier or direct bonus only, repeat final QA. */
 await import("./obstacle-vine-direct-v1/install.mjs");
+
+/* Level Design 1.0: fixed, validated campaign adjustments for the revised ordinary vine. */
+await import("./level-design-v1/install.mjs");
