@@ -26,7 +26,7 @@ class Texture{constructor(o){Object.assign(this,o,{width:o.orig.width,height:o.o
 let requests=0,failStone=true;const prior=Module._load;
 global.document={baseURI:'https://test.invalid/'};
 Module._load=function(id,...r){if(id==='pixi.js')return {Container,Sprite,Rectangle,Texture,Assets:{async load({alias}){requests++;if(failStone&&alias.includes('stone'))throw Error('expected cosmetic test failure');const [width,height]=alias.split('-').at(-1).split('x').map(Number);return{width,height,source:{alias}};}}};return prior.call(this,id,...r)};
-const {loadObstacle2DArt,obstacle2DTexture,obstacle2DReady,Obstacle2DPlayback,OBSTACLE_2D_LIMIT}=require('../src/ui/Obstacle2DProduction.ts');
+const {loadObstacle2DArt,obstacle2DTexture,obstacle2DReady,obstacle2DPlacement,Obstacle2DPlayback,OBSTACLE_2D_LIMIT}=require('../src/ui/Obstacle2DProduction.ts');
 (async()=>{
  await loadObstacle2DArt(['vine']);assert.equal(requests,0);
  await Promise.all([loadObstacle2DArt(['ice','iceV2']),loadObstacle2DArt(['ice'])]);assert.equal(requests,2);
@@ -34,6 +34,13 @@ const {loadObstacle2DArt,obstacle2DTexture,obstacle2DReady,Obstacle2DPlayback,OB
  await loadObstacle2DArt(['crate','stone']);assert.equal(requests,6);assert.equal(obstacle2DTexture('stone',1),undefined);
  failStone=false;await loadObstacle2DArt(['stone']);assert.equal(requests,7);assert.ok(obstacle2DTexture('stone',1));
  await loadObstacle2DArt(['ice','crate','stone']);assert.equal(requests,7);
+ for(const [kind,key,target] of [['stone','stone-1.webp',.98],['ice','ice-2.webp',1],['crate','crate-3.webp',.98]]){
+    const [, ,w,h,x,y]=manifest.assets[key].layout[0],fit=obstacle2DPlacement(kind,50);
+    assert.ok(Math.abs(Math.max(w,h)*fit.scale-50*target)<1e-9);
+    assert.ok(Math.abs(fit.anchorX*160-(x+w/2))<1e-9);
+    assert.ok(Math.abs(fit.anchorY*160-(y+h/2))<1e-9);
+ }
+ assert.deepEqual(obstacle2DPlacement('ice',50),obstacle2DPlacement('iceV2',50));
  const host=new Container(),player=new Obstacle2DPlayback(host);
  const transitions=[['stone',1,0],['ice',2,1],['ice',1,0],['crate',3,2],['crate',2,1],['crate',1,0]];
  for(const [kind,hp,after] of transitions){

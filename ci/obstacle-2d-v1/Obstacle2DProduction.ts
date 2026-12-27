@@ -7,6 +7,23 @@ export const OBSTACLE_2D_LIMIT = 36;
 const FRAME_COUNT = 30;
 const sheets = new Map<string, Texture[]>();
 const pending = new Map<string, Promise<void>>();
+// Fit the full-health visible silhouette, not the transparent logical frame.
+// Same anchor and scale for every HP and every pose, so a damaged plant never grows.
+export function obstacle2DPlacement(kind: string, tile: number) {
+    const family = kind === 'iceV2' ? 'ice' : kind;
+    const fullKey = Object.keys(OBSTACLE_2D_LAYOUT)
+        .filter(key => key.startsWith(family + '-'))
+        .sort((a,b) => Number(b.split('-').at(-1)) - Number(a.split('-').at(-1)))[0];
+    const full = fullKey ? OBSTACLE_2D_LAYOUT[fullKey].layout[0] : undefined;
+    if (!full) return { scale: tile / OBSTACLE_2D_SIZE, anchorX: .5, anchorY: .5 };
+    const [, , w, h, x, y] = full;
+    const visibleTarget = family === 'ice' ? 1 : .98;
+    return {
+        scale: tile * visibleTarget / Math.max(w, h),
+        anchorX: (x + w / 2) / OBSTACLE_2D_SIZE,
+        anchorY: (y + h / 2) / OBSTACLE_2D_SIZE,
+    };
+}
 
 function stageKey(kind: string, hp: number): string | undefined {
     const normalized = kind === 'iceV2' ? 'ice' : kind;
@@ -84,9 +101,10 @@ export class Obstacle2DPlayback {
         if (!frames || !obstacle2DReady(kind, before, after) || this.active.size >= OBSTACLE_2D_LIMIT ||
             (stillHere && !stillHere()) || (next && next.destroyed)) return false;
         const sprite = new Sprite(frames[0]);
-        sprite.anchor.set(0.5);
+        const placement = obstacle2DPlacement(kind, tile);
+        sprite.anchor.set(placement.anchorX, placement.anchorY);
         sprite.position.set(x, y);
-        sprite.scale.set(tile * 1.02 / OBSTACLE_2D_SIZE);
+        sprite.scale.set(placement.scale);
         sprite.eventMode = 'none';
         this.parent.addChild(sprite);
         if (next) next.alpha = 0;

@@ -13,7 +13,7 @@ function edit(p,fn){const s=read(p);if(!s.includes(marker))pending.set(p,marker+
 
 edit('src/ui/ObstacleLayer.ts',s=>{
     s=once(s,"import { VineReleaseV2, vineOverlayTexture } from './VineProductionV2';",
-        "import { VineReleaseV2, vineOverlayTexture } from './VineProductionV2';\nimport { Obstacle2DPlayback, obstacle2DReady, obstacle2DTexture } from './Obstacle2DProduction';",'legacy import');
+        "import { VineReleaseV2, vineOverlayTexture } from './VineProductionV2';\nimport { Obstacle2DPlayback, obstacle2DReady, obstacle2DTexture, obstacle2DPlacement } from './Obstacle2DProduction';",'legacy import');
     s=once(s,'    private readonly vineFx = new VineReleaseV2(this.obstacleEffects);','    private readonly vineFx = new VineReleaseV2(this.obstacleEffects);\n    private readonly obstacle2DFx = new Obstacle2DPlayback(this.obstacleEffects);','legacy controller');
     s=once(s,"    public override destroy(options?: Parameters<Container['destroy']>[0]) {\n        this.vineFx.clear();","    public override destroy(options?: Parameters<Container['destroy']>[0]) {\n        this.obstacle2DFx.clear();\n        this.vineFx.clear();",'legacy teardown');
     s=once(s,'    reset(items: ObstacleSpec[]) {\n        this.vineFx.clear();','    reset(items: ObstacleSpec[]) {\n        this.obstacle2DFx.clear();\n        this.vineFx.clear();','legacy reset');
@@ -54,8 +54,9 @@ edit('src/ui/ObstacleLayer.ts',s=>{
     return once(s,"        const flatVine = o.kind === 'vine' ? vineOverlayTexture(o.hp, this.board.getPieceByPosition(o)?.name) : undefined;",`        const painted = obstacle2DTexture(o.kind, o.hp);
         if (painted) {
             const icon = new Sprite(painted);
-            icon.anchor.set(0.5);
-            icon.scale.set((s * 1.02) / Math.max(1, painted.width, painted.height));
+            const placement = obstacle2DPlacement(o.kind, s);
+            icon.anchor.set(placement.anchorX, placement.anchorY);
+            icon.scale.set(placement.scale);
             icon.eventMode = 'none';
             this.markerHp.set(c, o.hp);
             this.coverPiece(o);
@@ -73,10 +74,16 @@ edit('src/ui/ObstaclePreviewArt2509.ts',s=>{
 });
 
 edit('src/ui/ObstaclePreviewLayer2509.ts',s=>{
-    s=once(s,"import { IceFractureV2 } from './IceProductionV2';","import { IceFractureV2 } from './IceProductionV2';\nimport { Obstacle2DPlayback, obstacle2DReady, obstacle2DTexture } from './Obstacle2DProduction';",'V2 import');
+    s=once(s,"import { IceFractureV2 } from './IceProductionV2';","import { IceFractureV2 } from './IceProductionV2';\nimport { Obstacle2DPlayback, obstacle2DReady, obstacle2DTexture, obstacle2DPlacement } from './Obstacle2DProduction';",'V2 import');
     s=once(s,'private readonly iceFx = new IceFractureV2(this);','private readonly iceFx = new IceFractureV2(this);\n    private readonly obstacle2DFx = new Obstacle2DPlayback(this);','V2 controller');
     s=once(s,'    private clearArt() {\n        this.crateFx.clear();','    private clearArt() {\n        this.obstacle2DFx.clear();\n        this.crateFx.clear();','V2 reset and refresh');
     s=once(s,"    public get active() {","    public override destroy(options?: Parameters<Container['destroy']>[0]) {\n        this.obstacle2DFx.clear();\n        super.destroy(options);\n    }\n    public get active() {",'V2 teardown');
+    s=once(s,'            sprite.scale.set(scale);\n            // Ground meshes were lit with the same fixed camera and fit inside the tile.',`            if (texture === obstacle2DTexture(o.kind, o.value)) {
+                const placement = obstacle2DPlacement(o.kind, s);
+                sprite.anchor.set(placement.anchorX, placement.anchorY);
+                sprite.scale.set(placement.scale);
+            } else sprite.scale.set(scale);
+            // Ground meshes were lit with the same fixed camera and fit inside the tile.`,'V2 full-cell stable art');
     s=once(s,"sprite.y = ground || o.kind === 'iceV2' ? 0 : -s * 0.035;","sprite.y = ground || o.kind === 'iceV2' || texture === obstacle2DTexture(o.kind, o.value) ? 0 : -s * 0.035;",'flat painted crate centered');
     s=once(s,"            const iceHit = change.kind === 'iceV2' && change.action === 'damage';","            const iceHit = change.kind === 'iceV2' && change.action === 'damage';\n            const paintedHit = change.action === 'damage' && obstacle2DReady(change.kind, change.before, change.after);\n            if (paintedHit) this.obstacle2DFx.finish(id);",'confirmed V2 hit');
     s=once(s,'                if (animate && !iceHit && this.motions.length < 96) {','                if (animate && !iceHit && !paintedHit && this.motions.length < 96) {','no duplicate stage animation');
