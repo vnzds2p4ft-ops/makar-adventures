@@ -878,3 +878,6 @@ await import("./crystal-growth-v1/install.mjs");
 
 /* Sand Production 1.0: fixed two-stage dry sand, gravity-driven grains, registered cell layers. */
 await import("./sand-production-v1/install.mjs");
+
+/* Frontier 2.0: permanent idol rays, turn-phased dinosaur egg, bottom-exit turtle and coconut art. */
+await import("./frontier-obstacles-v2/install.mjs");
