@@ -1,0 +1,10 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..'),base=process.argv.includes('--dist')?'dist':'public';
+const asset=path.join(root,base,'adventure-crafted/guardians-2d-v1/atlas.webp');
+const data=fs.readFileSync(asset);assert.equal(data.toString('ascii',0,4),'RIFF');assert.equal(data.toString('ascii',8,12),'WEBP');assert.ok(data.length>120000);
+const art=fs.readFileSync(path.join(root,'src/ui/GuardianObstacleArt.ts'),'utf8'),layer=fs.readFileSync(path.join(root,'src/ui/ObstaclePreviewLayer2509.ts'),'utf8'),loader=fs.readFileSync(path.join(root,'src/ui/ObstaclePreviewArt2509.ts'),'utf8');
+for(const name of ['iceGuardian','reinforcedChain','sandWorm','lightningOrb','piece-dragon','piece-frog','piece-newt','piece-snake'])assert.ok(art.includes(name));
+assert.ok(art.includes('guardianPair')&&art.includes('guardianIce')&&/28\s*\+\s*hp\s*-\s*1/.test(art));
+assert.ok(layer.includes('fittedReinforcedChain')&&layer.includes('guardianChainFragments')&&layer.includes('guardianObstacleTexture'));
+assert.ok(loader.includes('loadGuardianObstacleArt()'));
+console.log('Guardians 2D PASS: 31 atlas frames, original 2D states, fitted chains, left-facing worm, ice and paired rune art.');

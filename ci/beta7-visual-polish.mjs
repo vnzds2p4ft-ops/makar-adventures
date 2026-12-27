@@ -893,3 +893,6 @@ await import("./devices-2d-v1/install.mjs");
 
 /* Ruins 2D 1.0: approved shock totem, treasury, fruit vine, sarcophagus and golem. */
 await import("./ruins-2d-v1/install.mjs");
+
+/* Guardians 2D 1.0: approved ice guardian, paired runes, fitted reinforced chains, sand worm and lightning orb. */
+await import("./guardians-2d-v1/install.mjs");
