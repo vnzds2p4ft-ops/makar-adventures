@@ -29,7 +29,7 @@ async function loadStage(key: string) {
         try {
             const atlas = await Assets.load<Texture>({
                 alias: 'vine-wrap-2d-' + key + '-' + entry.width + 'x' + entry.height,
-                src: new URL(path + entry.file + '?v=vine-wrap-2d-1', document.baseURI).href,
+                src: new URL(path + entry.file + '?v=vine-wrap-2d-2', document.baseURI).href,
             });
             if (atlas.width !== entry.width || atlas.height !== entry.height || entry.layout.length !== VINE_RELEASE_FRAME_COUNT) throw Error('vine atlas dimensions');
             sheets.set(key, entry.layout.map(([x,y,w,h,ox,oy]) => new Texture({

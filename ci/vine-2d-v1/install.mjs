@@ -45,4 +45,4 @@ for(const f of ['VineReleaseMotion.ts','VineProductionV2.ts','Vine2DLayout.ts'])
  // old 13-frame visual assertions with the new 300-frame acceptance suite.
 queue('scripts/vine-production-v2-regression.cjs',fs.readFileSync(path.join(here,'vine-2d-regression.cjs')));
 for(const [f,b] of pending){const p=path.join(root,f);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,b);}
-console.log('Vine 2D 1.0 installed: 4 painted shape overlays, 3 hits, 25 timed 2D poses per hit; compact atlas and original live carrier.');
+console.log('Vine 2D 2.0 installed: contoured arc-length withdrawal, original four stationary overlays, 25 timed 2D poses per hit; unchanged rules.');
