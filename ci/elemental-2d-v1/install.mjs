@@ -22,7 +22,7 @@ edit('src/ui/ObstaclePreviewLayer2509.ts',s=>{
  }
  // Stable owner mark: a key and its vault share the same distinct mark.`);
  s=one(s,"o.phase !== 'cooldown' &&","o.phase !== 'cooldown' && !(o.kind==='movingPlatform'&&elementalObstacleTexture(o.kind,o.value,undefined,o.direction)) &&");
- s=one(s,'?? harmony61Front(o.kind, o.value))','?? elementalGroundFront(o.kind,o.value,o.direction) ?? harmony61Front(o.kind, o.value))');
+ s=one(s,'?? harmony61Front(o.kind, o.value)','?? elementalGroundFront(o.kind,o.value,o.direction) ?? harmony61Front(o.kind, o.value)');
  s=one(s,'mark.art.position.set(start.x, start.y);','mark.art.position.set(start.x, start.y);this.syncHarmonyFront(mark);');
  s=one(s,'crawl.mark.art.scale.set(1);','crawl.mark.art.scale.set(1);this.syncHarmonyFront(crawl.mark);');
  s=one(s,'crawl.mark.art.scale.set(1 + Math.sin(Math.PI * t) * 0.035);','crawl.mark.art.scale.set(1 + Math.sin(Math.PI * t) * 0.035);this.syncHarmonyFront(crawl.mark);');

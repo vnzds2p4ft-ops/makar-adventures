@@ -60,7 +60,7 @@ edit('src/ui/ObstaclePreviewLayer2509.ts',s=>{
  s=one(s,'const texture = v2Texture(change.kind, 0);','const texture = v2Texture(change.kind, 0, change.color);');
  s=one(s,"change.kind === 'pearlShell' && change.after === 0 &&","(change.kind === 'pearlShell' || change.kind==='seeds') && change.after === 0 &&");
  s=one(s,"const texture = v2Texture('pearlShell', 0);","const texture = v2Texture(change.kind, 0);");
- s=one(s,'target: this.pearlGoalTarget?.() ?? { x: 0, y: -this.board.getHeight() / 2 - 14 },',"target: (change.kind==='seeds'?this.seedsGoalTarget?.():this.pearlGoalTarget?.()) ?? {x:0,y:-this.board.getHeight()/2-14},");
+ s=one(s,/target\s*:\s*this\.pearlGoalTarget\?\.\(\)\s*\?\?\s*\{\s*x\s*:\s*0,\s*y\s*:\s*-this\.board\.getHeight\(\)\s*\/\s*2\s*-\s*14\s*\}\s*,?/,"target: (change.kind==='seeds'?this.seedsGoalTarget?.():this.pearlGoalTarget?.()) ?? {x:0,y:-this.board.getHeight()/2-14},");
  s=one(s,"finalTexture && change.kind !== 'pearlShell'","finalTexture && change.kind !== 'pearlShell' && change.kind !== 'seeds'");
  s=one(s,"value: change.kind === 'seeds' ? 0 : change.after,","value: change.after,");
  s=one(s,/'ancientStatue',\s*'rotatingDisc',\s*'glowingMushrooms',/,"'rotatingDisc','glowingMushrooms',");

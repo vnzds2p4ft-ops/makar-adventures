@@ -33,7 +33,7 @@ edit('src/ui/ObstaclePreviewLayer2509.ts',s=>{
  s=one(s,'art.addChild(link);','art.addChild(link); treasuryOwnerMark=link;');
  s=one(s,"(o.kind === 'glowingMushrooms' ? deviceMushroomFront(o.value) : o.kind === 'seeds' ? rewardSeedFront(o.value) : undefined) ?? harmony61Front(o.kind, o.value)","(o.kind==='fruitVine'?ruinVineFront(o.value):o.kind==='treasuryKey'?ruinKeyFront():o.kind === 'glowingMushrooms' ? deviceMushroomFront(o.value) : o.kind === 'seeds' ? rewardSeedFront(o.value) : undefined) ?? harmony61Front(o.kind, o.value)");
  s=one(s,'front.addChild(edge); this.addChild(front);',`front.addChild(edge);if(o.kind==='treasuryKey'&&ruinKeyFront()){if(sprite)sprite.visible=false;if(treasuryOwnerMark)front.addChild(treasuryOwnerMark);} this.addChild(front);`);
- s=one(s,"for (const radius of [0.46, 0.92, 1.35])\n                art.circle(origin.x, origin.y, s * radius).stroke({ color: 0xffe0a0, width: s * 0.07, alpha: 0.8 });","art.destroy();this.rewardFx.wave(origin,s*1.55,0xffbc63);return;");
+ s=one(s,/for\s*\(const radius of\s*\[0?\.46,\s*0?\.92,\s*1\.35\]\)\s*art\.circle\(origin\.x,\s*origin\.y,\s*s\s*\*\s*radius\)\.stroke\(\{\s*color:\s*0xffe0a0,\s*width:\s*s\s*\*\s*0?\.07,\s*alpha:\s*0?\.8\s*\}\);/,"art.destroy();this.rewardFx.wave(origin,s*1.55,0xffbc63);return;");
  s=one(s,'private changes(changes: FieldChange[]) {',`private launchTreasuryKey(change:FieldChange,mark:Mark,index:number){
  const texture=v2TreasuryKeyTexture(index),mask=change.keyMask??0;
  if(!texture||!change.source||!ruinTreasuryTexture(mask))return false;

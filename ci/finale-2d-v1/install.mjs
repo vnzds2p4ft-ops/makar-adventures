@@ -35,7 +35,7 @@ edit('src/ui/ObstaclePreviewLayer2509.ts',s=>{
  }
 `);
  s=one(s,"change.kind !== 'rotatingDisc' &&", "change.kind !== 'rotatingDisc' && !(['damage','refract','flood','charge'].includes(change.action)&&finaleObstacleTexture(change.kind,change.before,change.color,change.direction)) &&");
- s=one(s,/"?['"]movingGuardian['"],\s*['"]chameleon['"],\s*['"]magicVortex['"],\s*\]\.includes\(change\.kind\)\)\)/, "'movingGuardian','chameleon','magicVortex',].includes(change.kind)&&!finaleObstacleTexture(change.kind,change.before,change.color,change.direction)))");
+ s=one(s,/"?['"]movingGuardian['"],\s*['"]chameleon['"],\s*['"]magicVortex['"],?\s*\]\.includes\(change\.kind\)\)\)/, "'movingGuardian','chameleon','magicVortex',].includes(change.kind)&&!finaleObstacleTexture(change.kind,change.before,change.color,change.direction)))");
  // The final water/prism authored stage uses the existing flood/refract motion. The final guardian/chameleon/vortex is pure debris.
  return s;
 });

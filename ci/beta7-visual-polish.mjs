@@ -902,3 +902,6 @@ await import("./elemental-2d-v1/install.mjs");
 
 /* Finale 2D 1.0: approved water altar, prism, moving guardian, chameleon and magic vortex. */
 await import("./finale-2d-v1/install.mjs");
+
+/* Obstacle Polish 1.0: bounded indicator geometry, direct cell queries, safe impact lifecycle. */
+await import("./obstacle-polish-v1/install.mjs");
