@@ -1,0 +1,78 @@
+{
+  "version": "5.3",
+  "basis": "Approved Harmony 5.0 stone, 5.3 flower & vegetation, 5.2 organic fragments",
+  "assets": {
+    "flower-1.webp": {
+      "width": 256,
+      "height": 256,
+      "bytes": 28542,
+      "sha256": "2990b30c78322452d5dc0256f4ce8a992a009c21d37dcc6db1cd9fcaf3dd6a64"
+    },
+    "flower-2.webp": {
+      "width": 256,
+      "height": 256,
+      "bytes": 46568,
+      "sha256": "79c0158ed885bdd1d8f64ba895e5996b3ebc84e05584270f6926baf3918cd259"
+    },
+    "flower-3.webp": {
+      "width": 256,
+      "height": 256,
+      "bytes": 56236,
+      "sha256": "8271bca1ec9a001e94dc7d093df2892cbbb9b3ca7e7b3ee614fc7b53d093e0bc"
+    },
+    "leaf.webp": {
+      "width": 128,
+      "height": 128,
+      "bytes": 16686,
+      "sha256": "3261066725189343bd05086882a9b2d6c934f9f58d710fa2838e7a9db8f2c873"
+    },
+    "petal.webp": {
+      "width": 128,
+      "height": 128,
+      "bytes": 15654,
+      "sha256": "5033d7bcca9b9bb1d11e94dad6997ec3a3df1769d0df4212aaacdc9ad43b7784"
+    },
+    "stone-1.webp": {
+      "width": 256,
+      "height": 256,
+      "bytes": 45514,
+      "sha256": "a3908827109f7aa48ffc3410ff15be2bdde2a36effc190a946299139fd597567"
+    },
+    "stone-2.webp": {
+      "width": 256,
+      "height": 256,
+      "bytes": 44960,
+      "sha256": "c4b5ec6d9d22330e502ac8a211b144883d0889077d385efc1709a97fde054354"
+    },
+    "stone-3.webp": {
+      "width": 256,
+      "height": 256,
+      "bytes": 43642,
+      "sha256": "f62a704dc610a45e20a9c8d9e938d1ed5133497d99963513f95ff733dae7d71b"
+    },
+    "twig.webp": {
+      "width": 128,
+      "height": 128,
+      "bytes": 14132,
+      "sha256": "bc5c29303d6af05fc141454bc462fbf12c64b32ace82714db5efd55911a1c77d"
+    },
+    "vegetation-1.webp": {
+      "width": 256,
+      "height": 256,
+      "bytes": 26608,
+      "sha256": "e337b7de24cb0232c93d0138c3764b3a1b1019db5a4cfc0d1fe64433c094951b"
+    },
+    "vegetation-2.webp": {
+      "width": 256,
+      "height": 256,
+      "bytes": 54228,
+      "sha256": "3326d9eee0d029b4ffd7b60608c16b48f2d391cfeb29cff8053a33f0d6e6f7d8"
+    },
+    "vegetation-3.webp": {
+      "width": 256,
+      "height": 256,
+      "bytes": 69728,
+      "sha256": "2e3df9806f3ba91b7d00c8cc442da709fb50b0f9f1299b2fc040d881d9ca4943"
+    }
+  }
+}

@@ -857,3 +857,6 @@ await import('./shell-honey-production-v1/install.mjs');
 
 /* Obstacle Harmony 4.0: approved original 2D sprites, live crate reveal and fitted chip wraps. */
 await import('./obstacle-harmony-v4/install.mjs');
+
+/* Obstacle Harmony 5.3: approved full-cell plants, stone stages and downward whole-organic debris. */
+await import('./obstacle-harmony-v5/install.mjs');
