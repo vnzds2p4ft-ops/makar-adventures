@@ -896,3 +896,6 @@ await import("./ruins-2d-v1/install.mjs");
 
 /* Guardians 2D 1.0: approved ice guardian, paired runes, fitted reinforced chains, sand worm and lightning orb. */
 await import("./guardians-2d-v1/install.mjs");
+
+/* Elemental 2D 1.0: approved magma, regenerating crystal, sand amphora, colored barrier and moving platform. */
+await import("./elemental-2d-v1/install.mjs");
