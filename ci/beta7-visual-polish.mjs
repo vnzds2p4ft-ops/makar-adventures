@@ -905,3 +905,6 @@ await import("./finale-2d-v1/install.mjs");
 
 /* Obstacle Polish 1.0: bounded indicator geometry, direct cell queries, safe impact lifecycle. */
 await import("./obstacle-polish-v1/install.mjs");
+
+/* Obstacle Interaction 1.0: explicit device/native impacts and ordered chain reactions. */
+await import("./obstacle-interaction-v1/install.mjs");
