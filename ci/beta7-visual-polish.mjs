@@ -851,3 +851,6 @@ await import('./ice-production-v2/install.mjs');
 
 /* Vine Wrap 2.1: approved thick coils, 13-frame material retraction, original live carrier/rules. */
 await import('./vine-production-v2/install.mjs');
+
+/* Shell & Honey 2D Production 1.0: approved original frames and seam-free dynamic material. */
+await import('./shell-honey-production-v1/install.mjs');
