@@ -869,3 +869,6 @@ await import("./obstacle-harmony-v61/install.mjs");
 
 /* Treasure Chest 2.0: color collection opens real temporary board regions. */
 await import("./treasure-region-v2/install.mjs");
+
+/* Amphora Water 2.1: registered ceramic stages, liquid drain and falling fragments. */
+await import("./amphora-water-v21/install.mjs");
