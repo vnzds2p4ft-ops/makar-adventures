@@ -1,0 +1,45 @@
+    // Approved V4 art is loaded after the preceding legacy/fallback assertions.
+    const {loadObstacleHarmonyArt,harmonyCrate,harmonyLock,harmonyWrap,HarmonyWrapRelease}=require('../src/ui/ObstacleHarmonyV4.ts');
+    await Promise.all([loadObstacleHarmonyArt(['crate','lock','chain','vine']),loadObstacleHarmonyArt(['crate','lock','chain','vine'])]);
+    const cr=host(),cl=cr.layer;cr.piece.name='piece-frog';
+    reduced=true;cl.reset([{...p,kind:'crate',hp:3}]);cl.refreshHarmonyArt();
+    const carrier=cr.piece;
+    assert.equal(cl.markers.get(key).children[0].texture,harmonyCrate(3));
+    assert.equal(carrier.visible,false);assert.equal(carrier.locked,true);
+    const batch4=new Set();cl.hit(p,true,batch4);
+    assert.equal(cl.markers.get(key).children[0].texture,harmonyCrate(2));
+    assert.equal(carrier.visible,true);assert.equal(carrier.locked,true);assert.equal(cl.iceMatchable(p),false);
+    cl.hit(p,true,batch4);assert.equal(cl.markers.get(key).children[0].texture,harmonyCrate(2));
+    cl.hit(p,true,new Set());assert.equal(cl.markers.get(key).children[0].texture,harmonyCrate(1));
+    assert.equal(carrier.visible,true);assert.equal(carrier.locked,true);assert.equal(cr.goals(),0);
+    cl.hit(p,true,new Set());assert.equal(carrier.visible,true);assert.equal(carrier.locked,false);
+    assert.equal(cr.goals(),1);assert.equal(cl.markers.size,0);cl.hit(p,true);assert.equal(cr.goals(),1);
+    const shapes=['piece-dragon','piece-frog','piece-newt','piece-snake'];
+    for(const name of shapes){
+        const w=host(),wl=w.layer;w.piece.name=name;wl.reset([{...p,kind:'chain',hp:1}]);
+        assert.equal(wl.markers.get(key).children[0].texture,harmonyWrap('chain',1,name));
+        assert.equal(w.piece.visible,true);assert.equal(w.piece.locked,true);
+        wl.hit(p,true,new Set());assert.equal(w.goals(),1);assert.equal(w.piece.locked,false);
+        wl.reset([{...p,kind:'vine',hp:3}]);reduced=false;
+        assert.equal(wl.markers.get(key).children[0].texture,harmonyWrap('vine',3,name));
+        wl.hit(p,true,new Set());assert.equal(wl.markers.get(key).children[0].texture,harmonyWrap('vine',2,name));
+        assert.equal(wl.harmonyFx.activeCount,1);assert.equal(wl.markers.get(key).alpha,0);wl.tick(50);
+        assert.ok(wl.markers.get(key).alpha>0);wl.hit(p,true,new Set());
+        assert.equal(wl.harmonyFx.activeCount,1);assert.equal(wl.markers.get(key).children[0].texture,harmonyWrap('vine',1,name));
+        for(let i=0;i<5;i++)wl.tick(50);
+        assert.equal(wl.harmonyFx.activeCount,0);assert.equal(wl.markers.get(key).alpha,1);
+        wl.hit(p,true,new Set());assert.equal(w.piece.locked,false);
+        wl.reset([]);assert.equal(wl.harmonyFx.activeCount,0);assert.equal(wl.obstacleEffects.children.length,0);
+        reduced=true;
+    }
+    for(const color of [undefined,'red','blue','green']){
+        const l=host();l.piece.name='piece-dragon';
+        l.layer.reset([{...p,kind:color?'colorLock':'lock',hp:1,color}]);
+        assert.equal(l.layer.markers.get(key).children[0].texture,harmonyLock(color));assert.equal(l.piece.visible,false);
+        assert.equal(l.piece.locked,true);l.layer.reset([]);assert.equal(l.piece.visible,true);assert.equal(l.piece.locked,false);
+    }
+    const release=new HarmonyWrapRelease(new Container());let still=true;const next=new Container();
+    release.start('cell',harmonyWrap('vine',3,'piece-dragon'),'piece-dragon',0,0,50,next,()=>still);
+    still=false;release.tick(16);assert.equal(release.activeCount,0);assert.equal(next.alpha,1);
+    reduced=false;
+    console.log('Harmony V4 legacy: same carrier across 3 crate stages, four fitted wraps, colors, rapid hits, reset and reduced-motion verified.');

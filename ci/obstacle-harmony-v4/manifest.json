@@ -1,0 +1,143 @@
+{
+  "release": "Obstacle Harmony 4.0",
+  "assets": {
+    "chain-dragon.webp": {
+      "sha256": "d73116875611fcf83dc714daa514907ede4c68c8acf6d9cbf66da2c8fb30cb56",
+      "bytes": 6014,
+      "width": 224,
+      "height": 224
+    },
+    "chain-frog.webp": {
+      "sha256": "7c00703538178cd03a3a09b0dfb55cb7001fdf4ad08bb5d67f2218688ad02a9f",
+      "bytes": 6162,
+      "width": 224,
+      "height": 224
+    },
+    "chain-newt.webp": {
+      "sha256": "3f37e35abaa0ad22a193710523c4a73b4a3500390a37b7bb60cc272008fde199",
+      "bytes": 6066,
+      "width": 224,
+      "height": 224
+    },
+    "chain-snake.webp": {
+      "sha256": "82ff2466851cd055bb5d1553ddf5bceefe65efcd91912597fd52680a2011b28d",
+      "bytes": 5494,
+      "width": 224,
+      "height": 224
+    },
+    "crate-1.webp": {
+      "sha256": "afc91742b1886fb2b6faacf4df992a0d09cfdb2de3fd6109be294351ef0d5e40",
+      "bytes": 7374,
+      "width": 192,
+      "height": 192
+    },
+    "crate-2.webp": {
+      "sha256": "c2adc6ddb4e3d50902880ee7cebbd3063e8c7f33d981f1ac443113cd8735cf69",
+      "bytes": 12828,
+      "width": 192,
+      "height": 192
+    },
+    "crate-3.webp": {
+      "sha256": "356ec9c1efdf8f1606cb36e24c6d9415b565779ede2ee68edee305a297cf685a",
+      "bytes": 10118,
+      "width": 192,
+      "height": 192
+    },
+    "lock-blue.webp": {
+      "sha256": "3bebc3333106c465d845445d742f153f49d8ec946ddead0b597905870ed1a18f",
+      "bytes": 12122,
+      "width": 192,
+      "height": 192
+    },
+    "lock-green.webp": {
+      "sha256": "e5d5a87fed6b312310efc37aa2042243e394a220609955ff41a09647e0251c5d",
+      "bytes": 11528,
+      "width": 192,
+      "height": 192
+    },
+    "lock-red.webp": {
+      "sha256": "53a6ff08c78df1d372dc7f706a689359d5a54dc83bc4bfb486cc4daf5cc5b45a",
+      "bytes": 11322,
+      "width": 192,
+      "height": 192
+    },
+    "lock.webp": {
+      "sha256": "4b729b8770e55cd3d33b2c9d979482957b221f59c83d8105ccff3ac436bafd42",
+      "bytes": 11602,
+      "width": 192,
+      "height": 192
+    },
+    "vine-1-dragon.webp": {
+      "sha256": "923befdfa704ba5ead442dd509c259702213a55477e059891a1b48adc8870ab7",
+      "bytes": 5838,
+      "width": 224,
+      "height": 224
+    },
+    "vine-1-frog.webp": {
+      "sha256": "d7b6de17d3b00fac16db165e9d1efc5cd808b69e2a92307e66b4c23304387325",
+      "bytes": 4486,
+      "width": 224,
+      "height": 224
+    },
+    "vine-1-newt.webp": {
+      "sha256": "37f8c0a6cfe10ebafdeb0b0cb8817d5136e83dc9463873735bc41c8e5267a567",
+      "bytes": 5828,
+      "width": 224,
+      "height": 224
+    },
+    "vine-1-snake.webp": {
+      "sha256": "e7d967a8ccbabb5d477eac33ba816624e8402e6c7f655f3123ca097047edb1d3",
+      "bytes": 5654,
+      "width": 224,
+      "height": 224
+    },
+    "vine-2-dragon.webp": {
+      "sha256": "c34f09b96163ac074a30a4d5bbfada168c3569ae7569e7206bd98cd2a64a5fc1",
+      "bytes": 14440,
+      "width": 224,
+      "height": 224
+    },
+    "vine-2-frog.webp": {
+      "sha256": "88b5c8781c6bb613ca10fdca1a118c288e0063f3bb4a669453269decc9d82418",
+      "bytes": 14362,
+      "width": 224,
+      "height": 224
+    },
+    "vine-2-newt.webp": {
+      "sha256": "e1611cc0d356c0f32756df9cb80fcd35eca8858261281e660399cc12faa8494a",
+      "bytes": 16554,
+      "width": 224,
+      "height": 224
+    },
+    "vine-2-snake.webp": {
+      "sha256": "ffd7c82d2b501acdb1ec6acefa4b468e7d65c57316a68eccde45ac842b442df4",
+      "bytes": 16100,
+      "width": 224,
+      "height": 224
+    },
+    "vine-3-dragon.webp": {
+      "sha256": "134152b73b6c351eba8ed4b9b72ce08ebc300aa603dc7890d72719cdefb41c10",
+      "bytes": 17426,
+      "width": 224,
+      "height": 224
+    },
+    "vine-3-frog.webp": {
+      "sha256": "c3d55199c3a7aa959c7dbc3f9d576a4cd678eed5daf102af2866097797811b22",
+      "bytes": 16900,
+      "width": 224,
+      "height": 224
+    },
+    "vine-3-newt.webp": {
+      "sha256": "462219527436556df754136d51b3cb104ee3334d2e223f585d56ec9225c359e3",
+      "bytes": 19066,
+      "width": 224,
+      "height": 224
+    },
+    "vine-3-snake.webp": {
+      "sha256": "52a5eb575df080be0f9d8f26d42cf0ec3b8b30e7395b82da4daed2a1b144d4a2",
+      "bytes": 20200,
+      "width": 224,
+      "height": 224
+    }
+  }
+}

@@ -1,0 +1,19 @@
+ // New registered crate art must reveal the actual existing carrier without unlocking until HP=0.
+ const {loadObstacleHarmonyArt,harmonyCrate}=require('../src/ui/ObstacleHarmonyV4.ts');
+ await loadObstacleHarmonyArt(['crate']);
+ const updated=new ObstaclePreviewLayer2509(crateBoard);let updatedGoals=0;
+ updated.onGoal=()=>updatedGoals++;
+ updated.reset('crate');updated.refresh();
+ const held=crateBoard.getPieceByPosition(crateCell);
+ eq(held.visible,false);eq(held.isLocked(),true);eq(updated.marks.get(crateKey).sprite.texture,harmonyCrate(3));
+ const approvedBatch=new Set();updated.adapter.hit(crateCell,true,approvedBatch);
+ eq(held.visible,true);eq(held.isLocked(),true);eq(crateBoard.getPieceByPosition(crateCell),held);
+ eq(updated.marks.get(crateKey).sprite.texture,harmonyCrate(2));
+ updated.adapter.hit(crateCell,true,approvedBatch);eq(updated.marks.get(crateKey).sprite.texture,harmonyCrate(2));
+ updated.adapter.hit(crateCell,true,new Set());eq(updated.marks.get(crateKey).sprite.texture,harmonyCrate(1));
+ eq(held.visible,true);eq(held.isLocked(),true);eq(updatedGoals,0);
+ updated.adapter.hit(crateCell,true,new Set());eq(held.visible,true);eq(held.isLocked(),false);
+ eq(crateBoard.getPieceByPosition(crateCell),held);eq(updatedGoals,1);eq(updated.marks.has(crateKey),false);
+ updated.adapter.hit(crateCell,true,new Set());eq(updatedGoals,1);
+ eq(v2GoalTexture('crate'),harmonyCrate(3));
+ updated.reset();eq(updated.children.length,0);eq(updated.crateFx.activeCount,0);
