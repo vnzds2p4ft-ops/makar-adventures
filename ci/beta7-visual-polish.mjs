@@ -911,3 +911,6 @@ await import("./obstacle-interaction-v1/install.mjs");
 
 /* Obstacle Balance 1.0: validated post-curve move deltas, isolated from QA. */
 await import("./obstacle-balance-v1/install.mjs");
+
+/* Obstacle Final QA 1.0: cold approved art, missing-only retry and lifecycle release gates. */
+await import("./obstacle-final-qa-v1/install.mjs");
