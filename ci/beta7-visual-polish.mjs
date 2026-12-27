@@ -881,3 +881,6 @@ await import("./sand-production-v1/install.mjs");
 
 /* Frontier 2.0: permanent idol rays, turn-phased dinosaur egg, bottom-exit turtle and coconut art. */
 await import("./frontier-obstacles-v2/install.mjs");
+
+/* Hazards 2D 1.0: approved trap, frost totem, sand vortex, pearl shell and goal flight. */
+await import("./hazards-2d-v1/install.mjs");

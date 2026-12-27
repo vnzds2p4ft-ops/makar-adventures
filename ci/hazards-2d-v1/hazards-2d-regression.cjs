@@ -1,0 +1,25 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),Module=require('node:module'),ts=require('typescript');
+const atlas=fs.readFileSync('public/adventure-crafted/hazards-2d-v1/atlas.webp');
+assert.equal(atlas.subarray(0,4).toString(),'RIFF');assert.ok(atlas.length>100000);
+if(process.argv.includes('--dist')){assert.deepEqual(fs.readFileSync('dist/adventure-crafted/hazards-2d-v1/atlas.webp'),atlas);console.log('Hazards 2D atlas packaged.');process.exit(0);}
+Module._extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,f);
+const {ObstacleField2508}=require('../src/match3/ObstacleField2508.ts'),{ObstaclePreviewAdapter,creditedGoal,v2Goal}=require('../src/match3/ObstaclePreview2509.ts');
+const p=(row,column)=>({row,column}),a=new ObstaclePreviewAdapter(changes=>events.push(...changes)),events=[];
+const center=p(3,3),left=p(3,2),right=p(3,4);
+a.reset('trap');a.field.reset([{...center,kind:'magicTrap',value:1}]);a.beginTurn();
+assert.equal(a.field.isHeld(center,false),false);assert.equal(a.field.isHeld(center,true),true);
+a.match([left],new Set());assert.equal(a.field.isHeld(center,true),false);assert.equal(events.filter(c=>creditedGoal(c)===v2Goal('magicTrap')).length,1);
+a.reset('frost');a.field.reset([{...center,kind:'frostTotem',value:2,direction:'right'}]);a.beginTurn();
+a.completeTurn(()=>false,q=>q.row===3&&[2,3,4].includes(q.column));assert.equal(a.field.frozenBonuses().length,2);
+a.completeTurn(()=>false,()=>true);assert.equal(a.field.frozenBonuses().length,2);
+a.beginTurn();a.completeTurn(()=>false,()=>true);assert.equal(a.field.frozenBonuses().length,0);
+a.reset('vortex');a.field.reset([{...center,kind:'sandVortex',value:2,direction:'right'}]);a.beginTurn();
+assert.equal(a.completeTurn(()=>false,q=>q.row===right.row&&q.column===right.column),true);
+assert.equal(events.filter(c=>c.kind==='sandVortex'&&c.action==='absorb').length,1);
+assert.equal(events.filter(c=>creditedGoal(c)===v2Goal('sandVortex')).length,0);
+a.reset('pearl');a.field.reset([{...center,kind:'pearlShell',value:2}]);a.beginTurn();a.match([left],new Set());
+assert.equal(a.field.snapshot()[0].value,1);assert.equal(events.filter(c=>creditedGoal(c)===v2Goal('pearlShell')).length,0);
+a.hit(center,true);assert.equal(a.field.snapshot().length,0);assert.equal(events.filter(c=>creditedGoal(c)===v2Goal('pearlShell')).length,1);
+const screen=fs.readFileSync('src/screens/GameScreen.ts','utf8'),layer=fs.readFileSync('src/ui/ObstaclePreviewLayer2509.ts','utf8');
+assert.ok(screen.includes('pearlGoalTarget')&&layer.includes('this.pearlGoalTarget?.()'));
+console.log('Hazards 2D: capture/release, two-cell one-move freeze, silent bonus absorption, two-hit pearl & goal exactly once.');
