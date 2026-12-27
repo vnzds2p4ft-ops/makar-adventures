@@ -860,3 +860,6 @@ await import('./obstacle-harmony-v4/install.mjs');
 
 /* Obstacle Harmony 5.3: approved full-cell plants, stone stages and downward whole-organic debris. */
 await import('./obstacle-harmony-v5/install.mjs');
+
+/* Phoenix Eater 1.2: approved 2D matte replacement for live generators. */
+await import("./phoenix-eater-v12/install.mjs");
