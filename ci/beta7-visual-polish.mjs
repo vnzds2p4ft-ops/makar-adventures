@@ -884,3 +884,6 @@ await import("./frontier-obstacles-v2/install.mjs");
 
 /* Hazards 2D 1.0: approved trap, frost totem, sand vortex, pearl shell and goal flight. */
 await import("./hazards-2d-v1/install.mjs");
+
+/* Reward Obstacles 1.0: approved 2D parrot, seeds, statue, heart, and staggered disc charges. */
+await import("./reward-obstacles-v1/install.mjs");
