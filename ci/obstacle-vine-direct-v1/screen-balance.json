@@ -1,0 +1,208 @@
+{
+  "seedOffset": 837801,
+  "cap": 48,
+  "trialsPerPolicy": 4,
+  "policies": [
+    "skilled",
+    "casual"
+  ],
+  "note": "Offline screening only; not live player data. Original live budgets unchanged; review early levels with wrapped vine goals in Level Design.",
+  "levels": [
+    {
+      "id": 8,
+      "moves": 10,
+      "goal": true,
+      "trials": 8,
+      "old": {
+        "won": 8,
+        "within": 8
+      },
+      "direct": {
+        "won": 8,
+        "within": 4
+      }
+    },
+    {
+      "id": 9,
+      "moves": 13,
+      "goal": true,
+      "trials": 8,
+      "old": {
+        "won": 8,
+        "within": 8
+      },
+      "direct": {
+        "won": 8,
+        "within": 6
+      }
+    },
+    {
+      "id": 16,
+      "moves": 12,
+      "goal": true,
+      "trials": 8,
+      "old": {
+        "won": 8,
+        "within": 7
+      },
+      "direct": {
+        "won": 8,
+        "within": 3
+      }
+    },
+    {
+      "id": 17,
+      "moves": 18,
+      "goal": true,
+      "trials": 8,
+      "old": {
+        "won": 8,
+        "within": 8
+      },
+      "direct": {
+        "won": 8,
+        "within": 2
+      }
+    },
+    {
+      "id": 25,
+      "moves": 13,
+      "goal": true,
+      "trials": 8,
+      "old": {
+        "won": 8,
+        "within": 7
+      },
+      "direct": {
+        "won": 8,
+        "within": 2
+      }
+    },
+    {
+      "id": 51,
+      "moves": 10,
+      "goal": true,
+      "trials": 8,
+      "old": {
+        "won": 8,
+        "within": 8
+      },
+      "direct": {
+        "won": 8,
+        "within": 4
+      }
+    },
+    {
+      "id": 52,
+      "moves": 13,
+      "goal": false,
+      "trials": 8,
+      "old": {
+        "won": 8,
+        "within": 8
+      },
+      "direct": {
+        "won": 8,
+        "within": 8
+      }
+    },
+    {
+      "id": 91,
+      "moves": 11,
+      "goal": true,
+      "trials": 8,
+      "old": {
+        "won": 8,
+        "within": 7
+      },
+      "direct": {
+        "won": 8,
+        "within": 7
+      }
+    },
+    {
+      "id": 93,
+      "moves": 10,
+      "goal": false,
+      "trials": 8,
+      "old": {
+        "won": 8,
+        "within": 7
+      },
+      "direct": {
+        "won": 8,
+        "within": 8
+      }
+    },
+    {
+      "id": 94,
+      "moves": 13,
+      "goal": false,
+      "trials": 8,
+      "old": {
+        "won": 8,
+        "within": 8
+      },
+      "direct": {
+        "won": 8,
+        "within": 8
+      }
+    },
+    {
+      "id": 103,
+      "moves": 9,
+      "goal": false,
+      "trials": 8,
+      "old": {
+        "won": 8,
+        "within": 7
+      },
+      "direct": {
+        "won": 8,
+        "within": 5
+      }
+    },
+    {
+      "id": 108,
+      "moves": 12,
+      "goal": false,
+      "trials": 8,
+      "old": {
+        "won": 8,
+        "within": 7
+      },
+      "direct": {
+        "won": 8,
+        "within": 8
+      }
+    },
+    {
+      "id": 120,
+      "moves": 14,
+      "goal": false,
+      "trials": 8,
+      "old": {
+        "won": 8,
+        "within": 7
+      },
+      "direct": {
+        "won": 8,
+        "within": 8
+      }
+    },
+    {
+      "id": 129,
+      "moves": 10,
+      "goal": false,
+      "trials": 8,
+      "old": {
+        "won": 8,
+        "within": 8
+      },
+      "direct": {
+        "won": 8,
+        "within": 7
+      }
+    }
+  ]
+}

@@ -914,3 +914,6 @@ await import("./obstacle-balance-v1/install.mjs");
 
 /* Obstacle Final QA 1.0: cold approved art, missing-only retry and lifecycle release gates. */
 await import("./obstacle-final-qa-v1/install.mjs");
+
+/* Vine Direct 1.0: matched carrier or direct bonus only, repeat final QA. */
+await import("./obstacle-vine-direct-v1/install.mjs");
