@@ -863,3 +863,6 @@ await import('./obstacle-harmony-v5/install.mjs');
 
 /* Phoenix Eater 1.2: approved 2D matte replacement for live generators. */
 await import("./phoenix-eater-v12/install.mjs");
+
+/* Obstacle Harmony 6.1: approved layered water and moss, square altar. */
+await import("./obstacle-harmony-v61/install.mjs");
