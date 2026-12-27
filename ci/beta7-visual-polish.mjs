@@ -857,3 +857,6 @@ await import('./board-visual-a-v1/install.mjs');
 
 /* Vine 2D 1.0: painted per-carrier wraps and 25-frame textured unwrapping. */
 await import('./vine-2d-v1/install.mjs');
+
+/* Obstacle 2D V1: approved stone, ice and crate frame atlases; unified visual-only runtime, no rule changes. */
+await import('./obstacle-2d-v1/install.mjs');

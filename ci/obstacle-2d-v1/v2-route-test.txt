@@ -1,0 +1,21 @@
+ const {loadObstacle2DArt,obstacle2DTexture}=require('../src/ui/Obstacle2DProduction.ts');
+ await loadObstacle2DArt(['iceV2','crate']);
+ for(const [mode,kind,hp,cell,hostBoard] of [['crate','crate',3,crateCell,crateBoard],['ice','iceV2',2,iceCell,iceBoard]]){
+  const f=new ObstaclePreviewLayer2509(hostBoard),id=cell.row+':'+cell.column+':'+kind;
+  let goals=0;f.onGoal=()=>goals++;reduced=false;f.reset(mode);f.refresh();
+  const carrier=hostBoard.getPieceByPosition(cell);
+  eq(f.marks.get(id).sprite.texture,obstacle2DTexture(kind,hp));eq(v2GoalTexture(kind),obstacle2DTexture(kind,hp));
+  eq(f.marks.get(id).sprite.y,0);
+  for(let before=hp;before>0;before--){
+   const wave=new Set();f.adapter.hit(cell,true,wave);
+   eq(f.obstacle2DFx.activeCount,1);eq(f.crateFx.activeCount,0);eq(f.iceFx.activeCount,0);eq(f.motions.length,0);
+   f.adapter.hit(cell,true,wave);eq(f.obstacle2DFx.activeCount,1);
+   if(before>1){eq(f.marks.get(id).art.alpha,0);eq(f.marks.get(id).sprite.texture,obstacle2DTexture(kind,before-1));eq(goals,0);}
+   else{eq(f.marks.has(id),false);eq(goals,1);eq(carrier.visible,true);eq(carrier.locked,false);}
+   for(let i=0;i<10;i++)f.tick(50);eq(f.obstacle2DFx.activeCount,0);
+   if(before>1)eq(f.marks.get(id).art.alpha,1);
+  }
+  f.reset(mode);f.refresh();reduced=true;f.adapter.hit(cell,true,new Set());eq(f.obstacle2DFx.activeCount,0);eq(f.marks.get(id).art.alpha,1);
+  reduced=false;f.reset();eq(f.obstacle2DFx.activeCount,0);eq(f.children.length,0);
+ }
+ console.log('Approved Obstacle 2D: V2 crate and ice production paths, duplicate protection, correct goals and cleanup.');
