@@ -111,12 +111,14 @@ edit('src/screens/GameScreen.ts',s=>{
         // Await before the existing V2 field refresh / HUD refresh. No hit-time loading.
         await loadObstacle2DArt(obstacle2DKinds);
         const vineLoading`,'preload applicable family before existing refresh');
-    return once(s,'        setCuePause(false);\n        void playCampaignMusic(this.level.spec.id);',`        if (obstacle2DKinds.some((kind) => kind === 'stone' || kind === 'ice' || kind === 'crate')) {
+    return once(s,'        setCuePause(false);\n        void playCampaignMusic(this.level.spec.id);',`        if (obstacle2DKinds.some((kind) => kind === 'stone' || kind === 'ice' || kind === 'crate' || kind === 'flower' || kind === 'vegetation')) {
             this.obstacles.refreshObstacle2DArt();
             this.level.spec.goals.forEach((goal, i) => {
                 const stage = goal.name === 'obstacle-stone' ? ['stone', 1] as const
                     : goal.name === 'obstacle-ice' ? ['ice', 2] as const
-                    : goal.name === 'obstacle-crate' ? ['crate', 3] as const : undefined;
+                    : goal.name === 'obstacle-crate' ? ['crate', 3] as const
+                    : goal.name === 'obstacle-flower' ? ['flower', 3] as const
+                    : goal.name === 'obstacle-vegetation' ? ['vegetation', 3] as const : undefined;
                 const texture = stage ? obstacle2DTexture(stage[0], stage[1]) : undefined;
                 if (texture && this.goalIcons[i]) {
                     this.goalIcons[i].texture = texture;
@@ -144,7 +146,7 @@ edit('scripts/ac2509-obstacle-preview-regression.cjs',s=>{
 const manifest=JSON.parse(fs.readFileSync(path.join(here,'manifest.json'),'utf8'));
 assert.equal(manifest.version,'MAKAR-OBSTACLE-2D-1');
 assert.equal(manifest.frameSize,160);assert.equal(manifest.frames,30);
-assert.deepEqual(Object.keys(manifest.assets).sort(),['crate-1.webp','crate-2.webp','crate-3.webp','ice-1.webp','ice-2.webp','stone-1.webp']);
+assert.deepEqual(Object.keys(manifest.assets).sort(),['crate-1.webp','crate-2.webp','crate-3.webp','flower-1.webp','flower-2.webp','flower-3.webp','ice-1.webp','ice-2.webp','stone-1.webp','vegetation-1.webp','vegetation-2.webp','vegetation-3.webp']);
 for(const [file,m] of Object.entries(manifest.assets)){
     const b=fs.readFileSync(path.join(here,file));
     assert.equal(b.length,m.bytes);assert.equal(createHash('sha256').update(b).digest('hex'),m.sha256);
@@ -164,4 +166,4 @@ for(const [name,cmd] of [['prebuild','node scripts/obstacle-2d-v1-regression.cjs
 }
 pending.set('package.json',JSON.stringify(pkg,null,2)+'\n');
 for(const [f,b] of pending){const p=path.join(root,f);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,b);}
-console.log('Obstacle 2D V1 installed: six approved 30-frame sequences; static and goal art, both legacy and V2; fallback, rules unchanged.');
+console.log('Obstacle 2D V1 installed: twelve approved 30-frame sequences; static and goal art, both legacy and V2; fallback, rules unchanged.');

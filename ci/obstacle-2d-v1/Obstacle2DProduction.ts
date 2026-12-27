@@ -1,7 +1,7 @@
 import { Assets, Rectangle, Sprite, Texture, type Container } from 'pixi.js';
 import { OBSTACLE_2D_LAYOUT, OBSTACLE_2D_SIZE } from './Obstacle2DLayout';
 
-export type Obstacle2DKind = 'stone' | 'ice' | 'crate';
+export type Obstacle2DKind = 'stone' | 'ice' | 'crate' | 'flower' | 'vegetation';
 export const OBSTACLE_2D_DURATION = 500;
 export const OBSTACLE_2D_LIMIT = 36;
 const FRAME_COUNT = 30;

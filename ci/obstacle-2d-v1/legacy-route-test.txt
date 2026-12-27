@@ -26,3 +26,33 @@
     assert.equal(priorFrame.destroyed,true);assert.equal(rapid.layer.obstacle2DFx.activeCount,1);
     rapid.layer.reset([]);assert.equal(rapid.layer.obstacleEffects.children.length,0);
     console.log('Approved Obstacle 2D: legacy ice, crate and stone, stage texture and goal parity; no duplicate debris, no delayed HP.');
+    const plantBaseline=new Map();
+    for(const kind of ['flower','vegetation']){
+        const f=host();reduced=true;f.layer.reset([{...p,kind,hp:3}]);
+        const start=[f.piece.visible,f.piece.locked];
+        for(let i=0;i<3;i++)f.layer.hit(p,true,new Set());
+        assert.equal(f.goals(),1);
+        plantBaseline.set(kind,{start,end:[f.piece.visible,f.piece.locked]});f.layer.reset([]);
+    }
+    reduced=false;await loadObstacle2DArt(['flower','vegetation']);
+    for(const kind of ['flower','vegetation']){
+        const f=host(),layer=f.layer;layer.reset([{...p,kind,hp:3}]);layer.refreshObstacle2DArt();
+        assert.deepEqual([f.piece.visible,f.piece.locked],plantBaseline.get(kind).start);
+        for(let before=3;before>0;before--){
+            assert.equal(layer.markers.get(key).children[0].texture,obstacle2DTexture(kind,before));
+            const wave=new Set();layer.hit(p,true,wave);assert.equal(layer.obstacle2DFx.activeCount,1);
+            const sprite=layer.obstacleEffects.children[0],first=sprite.texture;
+            assert.equal(first,obstacle2DTexture(kind,before));assert.equal(layer.particles.length,0);assert.equal(layer.transitions.length,0);
+            layer.hit(p,true,wave);assert.equal(layer.obstacle2DFx.activeCount,1);
+            layer.tick(40);assert.notEqual(sprite.texture,first);
+            if(before>1){assert.equal(layer.markers.get(key).alpha,0);assert.equal(f.goals(),0);}
+            else{assert.equal(layer.markers.size,0);assert.equal(f.goals(),1);assert.deepEqual([f.piece.visible,f.piece.locked],plantBaseline.get(kind).end);}
+            for(let i=0;i<10;i++)layer.tick(50);
+            assert.equal(layer.obstacle2DFx.activeCount,0);
+            if(before>1)assert.equal(layer.markers.get(key).alpha,1);
+        }
+        layer.reset([{...p,kind,hp:3}]);reduced=true;layer.hit(p,true,new Set());
+        assert.equal(layer.obstacle2DFx.activeCount,0);assert.equal(layer.markers.get(key).alpha,1);
+        reduced=false;layer.reset([]);assert.equal(layer.obstacleEffects.children.length,0);
+    }
+    console.log('Approved Plant 2D: flowers and vegetation, all damage stages, cell and goal parity, duplicate-wave guard and reduced effects.');
