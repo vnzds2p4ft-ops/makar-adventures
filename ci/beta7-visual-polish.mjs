@@ -908,3 +908,6 @@ await import("./obstacle-polish-v1/install.mjs");
 
 /* Obstacle Interaction 1.0: explicit device/native impacts and ordered chain reactions. */
 await import("./obstacle-interaction-v1/install.mjs");
+
+/* Obstacle Balance 1.0: validated post-curve move deltas, isolated from QA. */
+await import("./obstacle-balance-v1/install.mjs");
