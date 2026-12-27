@@ -39,7 +39,7 @@ function liveDefinition(id){
  const d=definition(id), mode=d.encounter?.mode;
  return {...applyDifficultyCurveV1(applyLevelBalanceV1(d,mode),mode),tier:difficultyTierV1(id)};
 }
-function play(spec,seed,policy,cap){
+function play(spec,seed,policy,cap,diagnostics){
  const old=Math.random;Math.random=rng(seed);const decide=rng(seed^0x5e2f8a79);
  try{
   const legacy=new S.ObstacleState();legacy.reset(spec.obstacles);
@@ -184,22 +184,26 @@ function play(spec,seed,policy,cap){
    if(won())return result('win');
    let opts=choices();
    if(!used)openings=opts.length;
+   if(!opts.length&&diagnostics)diagnostics.recoveryEvents=(diagnostics.recoveryEvents??0)+1;
    for(let attempt=0;!opts.length&&attempt<25;attempt++){
     const fresh=U.match3CreateGrid(9,7,types,grid.map(row=>row.map(t=>t<0?'0':'1').join('')));
     grid=grid.map((row,r)=>row.map((t,c)=>held({row:r,column:c})?t:fresh[r][c]));
     if(!groups().length)opts=choices();reshuffles++;
    }
-   if(!opts.length)return result('unresolved');
+   if(!opts.length){if(diagnostics)diagnostics.stopReason='no-legal-move';return result('unresolved');}
    const top=opts.filter(o=>o.score>=opts[0].score*.60).slice(0,4);
-   const choice=policy==='skilled'?opts[0]:top[Math.floor(decide()*top.length)];
+   // Exploratory model: occasionally take an arbitrary legal move; otherwise choose one of eight useful moves.
+   // The historical skilled/casual policy paths and seed consumption are untouched.
+   const explore=policy==='explorer'?opts.slice(0,8):undefined;
+   const choice=policy==='skilled'?opts[0]:explore?(decide()<.20?opts[Math.floor(decide()*opts.length)]:explore[Math.floor(decide()*explore.length)]):top[Math.floor(decide()*top.length)];
    used++;adapter.beginTurn();
    if(choice.a)U.match3SwapPieces(grid,choice.a,choice.b);
    if(choice.t)remove([choice.p],true,0,choice.p);
-   if(!settle(choice.a?[choice.b,choice.a]:[]))return result('unresolved');
+   if(!settle(choice.a?[choice.b,choice.a]:[])){if(diagnostics)diagnostics.stopReason='cascade-or-device-limit';return result('unresolved');}
    if(won())return result('win');
    if(spec.encounter){
     const moved=adapter.completeTurn((a,b,k)=>valid(b)&&get(b)>0&&!held(b)&&(k==='turtle'||get(b)<=4),p=>get(p)>4&&!held(p),p=>get(p)>0&&get(p)<=4&&!held(p));
-    if(moved&&!settle())return result('unresolved');
+    if(moved&&!settle()){if(diagnostics)diagnostics.stopReason='after-turn-limit';return result('unresolved');}
     adapter.completeTurn(()=>false);
    } else legacy.spreadHoney(9,7,p=>U.match3IsValidPosition(grid,p),()=>true,p=>get(p)>0&&!held(p));
   }

@@ -923,3 +923,6 @@ await import("./level-design-v1/install.mjs");
 
 /* Level Variety 1.0: original silhouette and repeat encounter formation design. */
 await import("./level-variety-v1/install.mjs");
+
+/* Level Playtest 1.0: independent audit and final guarded move allowances. */
+await import("./level-playtest-v1/install.mjs");
