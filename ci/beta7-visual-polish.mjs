@@ -866,3 +866,6 @@ await import("./phoenix-eater-v12/install.mjs");
 
 /* Obstacle Harmony 6.1: approved layered water and moss, square altar. */
 await import("./obstacle-harmony-v61/install.mjs");
+
+/* Treasure Chest 2.0: color collection opens real temporary board regions. */
+await import("./treasure-region-v2/install.mjs");
