@@ -854,3 +854,6 @@ await import('./vine-production-v2/install.mjs');
 
 /* Gameplay Palette A: approved cool Atlantis scene and neutral slate cell color. */
 await import('./board-visual-a-v1/install.mjs');
+
+/* Vine 2D 1.0: painted per-carrier wraps and 25-frame textured unwrapping. */
+await import('./vine-2d-v1/install.mjs');
