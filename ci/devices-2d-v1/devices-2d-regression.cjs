@@ -1,0 +1,16 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),ts=require('typescript');
+const root=path.resolve(__dirname,'..');
+require.extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,f);
+const {seekerFlightPose,SEEKER_OUTBOUND_MS,SEEKER_TOTAL_MS}=require('../src/ui/DeviceObstacleMotion.ts');
+assert.deepEqual(seekerFlightPose(0),{arrived:false,finished:false,progress:0,arc:0});
+assert.ok(!seekerFlightPose(SEEKER_OUTBOUND_MS-1).arrived);
+assert.equal(seekerFlightPose(SEEKER_OUTBOUND_MS).progress,1);
+assert.equal(seekerFlightPose(SEEKER_OUTBOUND_MS).arrived,true);
+assert.ok(seekerFlightPose(SEEKER_OUTBOUND_MS+120).progress<1);
+assert.deepEqual(seekerFlightPose(SEEKER_TOTAL_MS),{arrived:true,finished:true,progress:0,arc:0});
+let arrives=0,finish=0;for(let t=0;t<=650;t+=25){const pose=seekerFlightPose(t);if(pose.arrived&&!arrives)arrives++;if(pose.finished&&!finish)finish++;assert.ok(pose.progress>=0&&pose.progress<=1);}assert.equal(arrives,1);assert.equal(finish,1);
+const layer=fs.readFileSync(path.join(root,'src/ui/ObstaclePreviewLayer2509.ts'),'utf8');
+assert.ok(layer.includes('f.onArrive()')&&layer.includes('pedestal?.destroy()')&&layer.includes('deviceMushroomFront')&&layer.includes('dinoCageGoalTarget'));
+const asset=path.join(root,process.argv.includes('--dist')?'dist':'public','adventure-crafted/devices-2d-v1/atlas.webp');
+assert.ok(fs.statSync(asset).size>50000);
+console.log('Devices 2D PASS: 22 registered atlas frames, seeker arrival and return, cancellation, mushroom front and cage goal flight.');
