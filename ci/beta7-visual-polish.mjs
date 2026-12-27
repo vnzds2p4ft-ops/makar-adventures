@@ -875,3 +875,6 @@ await import("./amphora-water-v21/install.mjs");
 
 /* Crystal Growth 1.0: approved four-color staged crystal with match energy and HUD flight. */
 await import("./crystal-growth-v1/install.mjs");
+
+/* Sand Production 1.0: fixed two-stage dry sand, gravity-driven grains, registered cell layers. */
+await import("./sand-production-v1/install.mjs");
