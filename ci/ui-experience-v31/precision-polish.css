@@ -1,0 +1,247 @@
+/* 3.1J: geometrically coordinated enamel. Constant-width inset edges,
+   mirror-symmetric slider profiles, tangent-continuous crown, no added art,
+   animated clipping, filters or expensive effects. */
+#game.game{
+ --polish-rim:linear-gradient(180deg,#91b2c2 0%,#7297ac 24%,#547e96 65%,#3e657e 100%);
+ --polish-face:linear-gradient(180deg,#49738a,#3f6881 42%,#355c74);
+ --polish-card-rim:linear-gradient(180deg,#84a9ba,#668fa4 28%,#446f87 100%);
+ --polish-card-face:linear-gradient(180deg,#426d84,#365e76);
+ --polish-light-edge:linear-gradient(180deg,#c0d5df,#a2c3d0 35%,#7199ae);
+ --polish-light-face:linear-gradient(180deg,#a6c8d4,#96bbca 58%,#87afc3);
+}
+/* Outer/inner radii are true concentric offsets, rather than scaled copies
+   which generate a variable edge thickness and pointed corners. */
+#game.game :is(.home-hud.material,.category-head.material,.chapter-current.material,.lock-card,.leader.material,.runner.material,.rank-row){
+ --frame-radius:20px;
+ --frame-edge:2.5px;
+ --atlas-inset:var(--frame-edge);
+ --atlas-edge:var(--polish-card-rim);
+ --atlas-inner:var(--polish-card-face);
+}
+#game.game :is(.home-hud.material,.category-head.material,.chapter-current.material,.lock-card,.leader.material,.runner.material,.rank-row)::before{
+ inset:0;clip-path:inset(0 round var(--frame-radius));background:var(--atlas-edge);
+}
+#game.game :is(.home-hud.material,.category-head.material,.chapter-current.material,.lock-card,.leader.material,.runner.material,.rank-row)::after{
+ inset:var(--frame-edge);
+ clip-path:inset(0 round calc(var(--frame-radius) - var(--frame-edge)));
+ background:var(--atlas-inner);box-shadow:none;
+}
+#game.game :is(.home-hud.material,.category-head.material){
+ --frame-radius:22px;--frame-edge:3px;
+ --atlas-edge:var(--polish-rim);--atlas-inner:var(--polish-face);
+}
+#game.game .rating .category-head.material{
+ --frame-radius:22px;--frame-edge:3px;
+ --atlas-edge:var(--polish-rim);--atlas-inner:var(--polish-face);
+}
+#game.game .rating .leader.material{
+ --frame-radius:20px;--frame-edge:2.5px;
+ --atlas-edge:var(--polish-rim);
+ --atlas-inner:linear-gradient(180deg,#58849b,#3d667f);
+}
+#game.game .runner.material{--frame-radius:15px;--frame-edge:2px}
+#game.game .rank-row{--frame-radius:13px;--frame-edge:1.5px}
+#game.game .own-rank .rank-row{
+ --frame-radius:15px;--frame-edge:2.5px;
+ --atlas-inner:linear-gradient(180deg,#57849b,#416c85);
+ --atlas-edge:var(--polish-rim);
+}
+#game.game :is(.category-head .head-mark,.rank-row>.place,.own-rank .rank-row>.place){
+ --enamel-badge:inset(0 round 10px);
+}
+#game.game .head-count{border-radius:11px;box-shadow:inset 0 1px #c8dce74d,inset 0 -1px #648ba0}
+#game.game :is(.current-picture,.lock-card .lock-picture){
+ border-radius:15px;outline:none;border:1px solid #91b2c27d;
+}
+#game.game .cta::before,#game.game .cta::after{clip-path:inset(0 round 10px)}
+#game.game .cta::after{inset:1.5px;background:var(--polish-light-face)}
+/* Keep profile items centered; attach settings to the actual header, not
+   a separate viewport-derived control row. */
+#game.game .home-hud .avatar{
+ border-radius:11px;border-width:1.5px;border-color:#92b4c4;box-shadow:none;
+}
+#game.game .home-hud .banner{
+ border-radius:11px;border-width:1.5px;border-color:#92b4c4;box-shadow:none;
+}
+#game.game .home-hud .level{
+ border-radius:10px;border-color:#89aabc;
+ background:linear-gradient(180deg,#56829b,#3b6983 70%,#315970);
+ box-shadow:inset 0 1px #b4ced940,0 1px 2px #173b4e55;
+}
+#game.game .home-hud .gear.material{
+ position:absolute;z-index:4;
+ top:max(calc(100% - 9px),calc(50% + var(--profile-banner)/5.1 - .5px));
+ right:3px;width:32px;height:32px;padding:4px;display:grid;place-items:center;
+ border-radius:50%;border:1.5px solid #91b4c4;
+ background:linear-gradient(180deg,#5c89a1,#3a6985 58%,#2d526b);
+ box-shadow:inset 0 1px #b4cdd64d,0 1px 2px #173c5250;
+}
+#game.game .home-hud .gear.material::before,#game.game .home-hud .gear.material::after{
+ content:none;
+}
+#game.game .home-hud .gear img{width:21px;height:21px;object-fit:contain}
+#game.game .home-hud .resource{align-items:center}
+#game.game .home-hud .resource.hearts{border-left-color:#8fb1c14a}
+/* One symmetric, mildly tapered silhouette for the track and each insert
+   layer. Fixed-pixel corner and taper dimensions preserve the same family
+   on the short insert and long rail. Native rounded inset fallback. */
+#game.game .world-switch{
+ --edge-r:15px;--edge-taper:8px;
+ --precision-outline:inset(0 round 15px 15px 19px 19px);
+ clip-path:var(--precision-outline);
+ width:156px;height:43px;padding:0 4px;border:1px solid transparent;
+ gap:0;
+}
+#game.game .world-switch::before,#game.game .world-switch::after{
+ --precision-outline:inset(0 round 15px 15px 19px 19px);
+ clip-path:var(--precision-outline);
+}
+#game.game .world-switch::before{
+ inset:0;background:var(--polish-rim);
+}
+#game.game .world-switch::after{
+ --edge-r:13px;--edge-taper:7px;
+ --precision-outline:inset(0 round 13px 13px 17px 17px);
+ inset:1.75px;background:linear-gradient(180deg,#305970,#2c526a);
+}
+#game.game .world-switch .world-selection{
+ --edge-r:12px;--edge-taper:6px;
+ left:4px;top:3.5px;bottom:3.5px;width:calc((100% - 8px)/2);
+ transition:transform 235ms cubic-bezier(.22,.75,.25,1);
+}
+#game.game .world-switch .world-selection::before,#game.game .world-switch .world-selection::after{
+ --precision-outline:inset(0 round 12px 12px 16px 16px);
+ clip-path:var(--precision-outline);
+}
+#game.game .world-switch .world-selection::before{background:var(--polish-light-edge)}
+#game.game .world-switch .world-selection::after{
+ --edge-r:11px;--edge-taper:5.5px;
+ --precision-outline:inset(0 round 11px 11px 15px 15px);
+ inset:1px;background:var(--polish-light-face);
+}
+@supports(clip-path:shape(from 0% 0%,line to 100% 100%,close)){
+ #game.game .world-switch,#game.game .world-switch::before,#game.game .world-switch::after,
+ #game.game .world-switch .world-selection::before,#game.game .world-switch .world-selection::after{
+  --precision-outline:shape(from 0px 37%,
+   curve to var(--edge-r) 0px with 0px 9% / calc(var(--edge-r)*.45) 0px,
+   line to calc(100% - var(--edge-r)) 0px,
+   curve to 100% 37% with calc(100% - var(--edge-r)*.45) 0px / 100% 9%,
+   curve to calc(100% - var(--edge-taper)) 84% with 100% 54% / calc(100% - var(--edge-taper)*.48) 76%,
+   curve to calc(100% - var(--edge-r) - var(--edge-taper)*.65) 100% with calc(100% - var(--edge-taper)*1.5) 97% / calc(100% - var(--edge-r)) 100%,
+   line to calc(var(--edge-r) + var(--edge-taper)*.65) 100%,
+   curve to var(--edge-taper) 84% with var(--edge-r) 100% / calc(var(--edge-taper)*1.5) 97%,
+   curve to 0px 37% with calc(var(--edge-taper)*.48) 76% / 0px 54%,close);
+ }
+}
+#game.game .world-switch button,#game.game .world-switch button[aria-pressed=true]{
+ padding:0;align-self:stretch;
+}
+#game.game .world-switch img{width:32px;height:28px}
+/* Mirror-matched puzzle connection. The same cubic lobe is used for each
+   center-piece tab and outer-piece socket, with 1px seam overlap. */
+#game.game .rating-switch{border-radius:17px;background:#294d63;box-shadow:none}
+#game.game .rating-switch .segment::before{background:var(--polish-rim)}
+#game.game .rating-switch .segment::after{background:var(--polish-face)}
+#game.game .rating-switch .segment[aria-pressed=true]::before{background:var(--polish-light-edge)}
+#game.game .rating-switch .segment[aria-pressed=true]::after{background:var(--polish-light-face)}
+#game.game .rating-switch .segment:first-child,#game.game .rating-switch .segment:last-child{padding-inline:4px}
+#game.game .rating-switch .segment:first-child{padding-right:8px}
+#game.game .rating-switch .segment:last-child{padding-left:8px}
+#game.game .rating-switch .segment:nth-child(2)::before{inset:0 -9px}
+#game.game .rating-switch .segment:nth-child(2)::after,#game.game .rating-switch .segment:nth-child(2)[aria-pressed=true]::after{inset:1.5px -7.5px}
+#game.game .rating-switch .segment:first-child::after,#game.game .rating-switch .segment:last-child::after{inset:1.5px}
+@supports(clip-path:shape(from 0% 0%,line to 100% 100%,close)){
+ #game.game .rating-switch .segment:first-child{
+  --tile-shape:shape(from 0px 31%,curve to 14px 0% with 0px 11% / 6px 0%,
+   line to 100% 0%,line to 100% 29%,
+   curve to calc(100% - 9px) 50% with calc(100% - 5px) 29% / calc(100% - 9px) 37%,
+   curve to 100% 71% with calc(100% - 9px) 63% / calc(100% - 5px) 71%,
+   line to 100% 100%,line to 14px 100%,curve to 0px 69% with 6px 100% / 0px 89%,line to 0px 31%,close);
+ }
+ #game.game .rating-switch .segment:last-child{
+  --tile-shape:shape(from 0px 0%,line to calc(100% - 14px) 0%,
+   curve to 100% 31% with calc(100% - 6px) 0% / 100% 11%,
+   line to 100% 69%,curve to calc(100% - 14px) 100% with 100% 89% / calc(100% - 6px) 100%,
+   line to 0px 100%,line to 0px 71%,
+   curve to 9px 50% with 5px 71% / 9px 63%,
+   curve to 0px 29% with 9px 37% / 5px 29%,line to 0px 0%,close);
+ }
+ #game.game .rating-switch .segment:nth-child(2){
+  --tile-shape:shape(from 9px 0%,line to calc(100% - 9px) 0%,line to calc(100% - 9px) 29%,
+   curve to 100% 50% with calc(100% - 4px) 29% / 100% 37%,
+   curve to calc(100% - 9px) 71% with 100% 63% / calc(100% - 4px) 71%,
+   line to calc(100% - 9px) 100%,line to 9px 100%,line to 9px 71%,
+   curve to 0px 50% with 4px 71% / 0px 63%,
+   curve to 9px 29% with 0px 37% / 4px 29%,line to 9px 0%,close);
+ }
+}
+/* Keep the scope's playful tapered silhouette; the same face/rim colors
+   and even inset bring the two selector tiers together. */
+#game.game .region-switch .region-chip::before{background:var(--polish-rim)}
+#game.game .region-switch .region-chip::after{inset:1.5px;background:var(--polish-face)}
+#game.game .region-switch .region-chip[aria-pressed=true]::before{background:var(--polish-light-edge)}
+#game.game .region-switch .region-chip[aria-pressed=true]::after{inset:1.5px;background:var(--polish-light-face)}
+/* A single rounded upper crown with matching slopes, mathematically
+   mirror symmetric and tangent-continuous at the shoulders and summit.
+   Preserve its existing transform, size, height and open lower edge. */
+#game.game .dock-lens{
+ --lens-outline:polygon(0 31%,1% 26%,4% 22%,11% 17%,22% 10%,36% 3%,46% 0%,54% 0%,64% 3%,78% 10%,89% 17%,96% 22%,99% 26%,100% 31%,100% 100%,0 100%);
+ filter:none;
+}
+@supports(clip-path:shape(from 0% 0%,line to 100% 100%,close)){
+ #game.game .dock-lens{
+  --lens-outline:shape(from 0% 31%,
+   curve to 14% 15% with 0% 24% / 7% 19%,
+   curve to 50% 0% with 29% 6% / 41% 0%,
+   curve to 86% 15% with 59% 0% / 71% 6%,
+   curve to 100% 31% with 93% 19% / 100% 24%,
+   line to 100% 100%,line to 0% 100%,line to 0% 31%,close);
+ }
+}
+#game.game .dock-lens::before{
+ inset:0 1px calc(-1px - var(--bottom-safe));
+ background:linear-gradient(180deg,#aac6d4,#83a8bc 37%,#527f9b 75%,#315d79);
+}
+#game.game .dock-lens::after{
+ inset:2.5px 3px calc(-1px - var(--bottom-safe));left:3px;
+ background:linear-gradient(180deg,#6896ad,#5185a1 38%,#3a7393 72%,#315f7d);
+}
+#game.game .dock::after{
+ clip-path:inset(0 round 13px 13px 0 0);
+ background:linear-gradient(180deg,#80a9be 0%,#6494ad 10%,#4c819e 32%,#386d8b 70%,#28546f);
+ box-shadow:inset 0 1px #b5cfdb70;
+}
+#game.game .review-dialog.material{border-radius:21px;box-shadow:inset 0 2px #a1bdcb80,inset 0 -2px #254961,0 4px 9px #0d263b55}
+#game.game .review-dialog.material::before{border-radius:17px}
+@media(prefers-reduced-motion:reduce){#game.game .world-switch .world-selection{transition:none!important}}
+/* Keep a distinct, slightly tapered rating plaque and a molded map action
+   instead of turning every surface into the same rounded rectangle. */
+@supports(clip-path:shape(from 0% 0%,line to 100% 100%,close)){
+ #game.game .rating .category-head.material::before,
+ #game.game .rating .category-head.material::after{
+  --head-r:22px;--head-taper:4px;
+  clip-path:shape(from 0px var(--head-r),
+   curve to var(--head-r) 0px with 0px calc(var(--head-r)*.4) / calc(var(--head-r)*.4) 0px,
+   line to calc(100% - var(--head-r)) 0px,
+   curve to 100% var(--head-r) with calc(100% - var(--head-r)*.4) 0px / 100% calc(var(--head-r)*.4),
+   curve to calc(100% - var(--head-taper)) calc(100% - var(--head-r)) with 100% 49% / calc(100% - var(--head-taper)) 60%,
+   curve to calc(100% - var(--head-r) - var(--head-taper)) 100% with calc(100% - var(--head-taper)) calc(100% - var(--head-r)*.4) / calc(100% - var(--head-r)*.4 - var(--head-taper)) 100%,
+   line to calc(var(--head-r) + var(--head-taper)) 100%,
+   curve to var(--head-taper) calc(100% - var(--head-r)) with calc(var(--head-r)*.4 + var(--head-taper)) 100% / var(--head-taper) calc(100% - var(--head-r)*.4),
+   curve to 0px var(--head-r) with var(--head-taper) 60% / 0px 49%,close);
+ }
+ #game.game .rating .category-head.material::after{--head-r:19px}
+ #game.game .cta::before,#game.game .cta::after{
+  --action-r:11px;--action-taper:4px;
+  clip-path:shape(from 0px 34%,
+   curve to var(--action-r) 0px with 0px 12% / calc(var(--action-r)*.45) 0px,
+   line to calc(100% - var(--action-r)) 0px,
+   curve to 100% 34% with calc(100% - var(--action-r)*.45) 0px / 100% 12%,
+   curve to calc(100% - var(--action-taper)) 82% with 100% 54% / calc(100% - var(--action-taper)*.6) 70%,
+   curve to calc(100% - var(--action-r) - var(--action-taper)) 100% with calc(100% - var(--action-taper)*1.4) 96% / calc(100% - var(--action-r)) 100%,
+   line to calc(var(--action-r) + var(--action-taper)) 100%,
+   curve to var(--action-taper) 82% with var(--action-r) 100% / calc(var(--action-taper)*1.4) 96%,
+   curve to 0px 34% with calc(var(--action-taper)*.6) 70% / 0px 54%,close);
+ }
+ #game.game .cta::after{--action-r:9.5px;--action-taper:3.5px}
+}

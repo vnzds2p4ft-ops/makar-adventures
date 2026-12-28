@@ -2,7 +2,7 @@ from playwright.sync_api import sync_playwright
 from pathlib import Path
 import json, os, sys
 p=Path(__file__).resolve().parent
-file=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else p/'output/UI_Experience_3.1I_Preview.html'
+file=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else p/'output/UI_Experience_3.1J_Preview.html'
 browser_path=os.environ.get('CHROMIUM_EXECUTABLE')
 output=Path(os.environ.get('REVIEW_OUTPUT',str(p/'output'))).resolve();output.mkdir(parents=True,exist_ok=True)
 checks=[]
@@ -81,7 +81,7 @@ with sync_playwright() as pw:
   check(f'{w} locked chapter info','31' in page.locator('dialog[open]').inner_text())
   page.locator('dialog .close').click()
   page.locator('[data-tab="home"]').click()
-  check(f'{w} fixed aligned HUD',page.evaluate('''()=>{let r=document.querySelector('.home-hud').getBoundingClientRect(),a=[...document.querySelector('.home-hud').children].map(x=>x.getBoundingClientRect());return a.every(x=>x.top>=r.top&&x.bottom<=r.bottom&&x.left>=r.left&&x.right<=r.right)}'''))
+  check(f'{w} fixed aligned HUD',page.evaluate('''()=>{let r=document.querySelector('.home-hud').getBoundingClientRect(),a=[...document.querySelector('.home-hud').children].filter(x=>!x.classList.contains('gear')).map(x=>x.getBoundingClientRect());return a.every(x=>x.top>=r.top&&x.bottom<=r.bottom&&x.left>=r.left&&x.right<=r.right)}'''))
   check(f'{w} portrait, banner and wallet share centerline',page.evaluate('''()=>{let rr=['.avatar','.banner','.wallet'].map(s=>{let r=document.querySelector(s).getBoundingClientRect();return r.top+r.height/2});return Math.max(...rr)-Math.min(...rr)<=1}'''))
   check(f'{w} enlarged avatar and wide centered banner',page.evaluate('''()=>{const a=document.querySelector('.avatar').getBoundingClientRect(),b=document.querySelector('.banner').getBoundingClientRect(),h=document.querySelector('.home-hud').getBoundingClientRect();return a.width>=52&&b.width>=105&&b.right<h.right&&Math.abs(a.y+a.height/2-b.y-b.height/2)<=1}'''))
   check(f'{w} reduced HUD and wider banner fit',page.evaluate('''()=>{const h=document.querySelector('.home-hud').getBoundingClientRect(),b=document.querySelector('.banner').getBoundingClientRect(),g=document.querySelector('.gear').getBoundingClientRect();return h.height<=74&&b.width>=110&&b.top>=h.top+4&&b.bottom<=h.bottom-4&&g.width<=32.5&&h.bottom-g.top>=6}'''))
@@ -102,6 +102,14 @@ with sync_playwright() as pw:
   check(f'{w} puzzle selected and insert returns',page.locator('.world-switch [data-action="puzzle"]').get_attribute('aria-pressed')=='true' and abs(page.locator('.world-selection').bounding_box()['x']-start)<1 and not page.locator('.world-preview-note').is_visible())
   check(f'{w} one seamless slider stays within shaped track',page.evaluate('''()=>{const a=document.querySelector('.world-switch').getBoundingClientRect(),b=document.querySelector('.world-selection').getBoundingClientRect();return a.width>=150&&b.left>a.left&&b.right<a.right&&b.top>a.top&&b.bottom<a.bottom}'''))
 
+  # Pixel-geometry QA for the actual three focal surfaces.
+  check(f'{w} settings anchored directly to HUD',page.evaluate("document.querySelector('.gear').parentElement.classList.contains('home-hud')"))
+  check(f'{w} HUD radius inset stays concentric',page.evaluate("""()=>{const n=document.querySelector('.home-hud'),a=getComputedStyle(n,'::before'),b=getComputedStyle(n,'::after');return a.clipPath==='inset(0px round 22px)'&&b.clipPath==='inset(0px round 19px)'&&b.top==='3px'&&b.left===b.right&&b.top===b.bottom}"""))
+  check(f'{w} paired selector centers match',page.evaluate("""()=>{const n=document.querySelector('.world-selection').getBoundingClientRect(),a=document.querySelector('.world-switch [data-action=puzzle]').getBoundingClientRect();return Math.abs(n.x+n.width/2-a.x-a.width/2)<.5&&Math.abs(n.y+n.height/2-a.y-a.height/2)<.5}"""))
+  page.locator('.world-switch [data-action="island"]').click();page.wait_for_timeout(280)
+  check(f'{w} opposite selector centers match and both ends have equal clearance',page.evaluate("""()=>{const n=document.querySelector('.world-selection').getBoundingClientRect(),a=document.querySelector('.world-switch [data-action=island]').getBoundingClientRect(),p=document.querySelector('.world-switch').getBoundingClientRect();return Math.abs(n.x+n.width/2-a.x-a.width/2)<.5&&Math.abs(n.y+n.height/2-a.y-a.height/2)<.5&&Math.abs(p.right-n.right-5)<.5}"""))
+  if w==390: page.screenshot(path=str(output/'home-island.png'))
+  page.locator('.world-switch [data-action="puzzle"]').click();page.wait_for_timeout(280)
   page.locator('[data-action="play"]').click();check(f'{w} review play dialog','прогресс не меняется' in page.locator('dialog[open]').inner_text());page.locator('dialog .close').click()
   for i in range(30):page.evaluate('n=>window.__experience31.selectScreen(["map","rating","home"][n%3])',i)
   check(f'{w} 30 rapid switches, one screen',page.locator('.screen:not([hidden])').count()==1)
