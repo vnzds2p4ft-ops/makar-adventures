@@ -51,10 +51,12 @@ html.adventure-crafted-preview :is(.ac-profile-root,.sapphire-settings,.ac-activ
  outline:2px solid #f4dfaa;outline-offset:2px;
 }
 @media(prefers-reduced-motion:reduce){
- html.adventure-crafted-preview body [data-ma-motion],
- html.adventure-crafted-preview body [data-ma-motion] :is(.rating-header,.team-header,.shop-header,.mc-header,.rating-tabs,.team-tabs,.shop-tabs,.ac-rating-scroll,.ac-team-scroll,.shop-content,.mc-chapters,.sm-content,.ac-activity-body,.mc-sheet-content),
- html.adventure-crafted-preview body dialog[data-ma-motion][open]::backdrop,
- html.adventure-crafted-preview body [data-ma-leaving]{
+ html.adventure-crafted-preview body dialog.makar-category:is([data-ma-motion=category],[data-ma-leaving=category])[open],
+ html.adventure-crafted-preview body dialog.makar-category:is([data-ma-motion=category],[data-ma-leaving=category])[open] :is(.rating-header,.team-header,.shop-header,.mc-header,.rating-tabs,.team-tabs,.shop-tabs,.ac-rating-scroll,.ac-team-scroll,.shop-content,.mc-chapters),
+ html.adventure-crafted-preview body dialog:is([data-ma-motion=modal],[data-ma-leaving=modal])[open],
+ html.adventure-crafted-preview body dialog:is([data-ma-motion=modal],[data-ma-leaving=modal])[open]::backdrop,
+ html.adventure-crafted-preview body dialog[data-ma-motion=modal][open] :is(.sm-content,.ac-activity-body,.mc-sheet-content),
+ html.adventure-crafted-preview body :is([data-ma-motion=page],[data-ma-leaving=page]){
   animation:none!important;translate:none;scale:1;
  }
 }

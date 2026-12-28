@@ -50,6 +50,7 @@ const nextTick=()=>Promise.resolve();
  for(let i=0;i<100;i++){const node=new Node();const a=api.leave(node,'page');api.reset(node);await a;assert.equal(node.inert,false);}
  assert.equal(timers.size,0);assert.equal(document.events.get('visibilitychange').size,0,'no listener leaks');
  for(const key of ['ma-nav-in','ma-nav-out','ma-window-in','ma-window-out','ma-page-out','prefers-reduced-motion'])assert.ok(css.includes(key));
+ assert.ok(css.includes('dialog.makar-category:is([data-ma-motion=category],[data-ma-leaving=category])[open]'),'reduced rule matches entry specificity');
  assert.ok(!/backdrop-filter|will-change|setInterval/.test(css+js),'no always-on compositing or polling');
  for(const f of ['index.html','public/campaign.html']){const s=read(f);assert.ok(s.includes('navigation-motion-v1.css?v=1'));assert.ok(s.includes('navigation-motion-v1.js?v=1'));}
  const home=read('src/screens/HomeScreen.ts');assert.ok(home.includes('await leaveNavigationSurface(dialog, \'category\', direction)'));assert.ok(home.includes('enterNavigationSurface(this.categoryDialog(i), \'category\', direction)'));assert.ok(home.includes('this.launching || navigation.isScreenTransitioning'));
