@@ -935,3 +935,6 @@ await import("./level-final-qa-v1/install.mjs");
 
 /* Gameplay Integration 1.0: actual hand-tool routing and attempt lifecycle. */
 await import("./gameplay-integration-v1/install.mjs");
+
+/* Gameplay Performance 1.0: remove redundant per-frame and cascade work. */
+await import("./gameplay-performance-v1/install.mjs");
