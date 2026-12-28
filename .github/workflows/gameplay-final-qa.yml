@@ -1,0 +1,67 @@
+name: Gameplay Final QA 1.0 (local artifact, no deploy)
+on:
+  push:
+    branches: [gameplay-final-qa-1.0]
+  workflow_dispatch:
+    inputs:
+      build_run_id:
+        description: Successful Beta Pages build run ID, never a deploy command
+        default: '52259271251'
+        required: true
+      candidate_sha:
+        description: Exact source commit to verify
+        default: 'ba05322cae9dc21ce5d6e0979b2122259944eeed'
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    env:
+      QA_SOURCE_RUN: ${{ inputs.build_run_id || '52259271251' }}
+      QA_SOURCE_SHA: ${{ inputs.candidate_sha || 'ba05322cae9dc21ce5d6e0979b2122259944eeed' }}
+      QA_URL: http://127.0.0.1:8765/
+      QA_OUTPUT: qa-browser-evidence
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify exact successful Beta artifact provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${QA_SOURCE_RUN}" > "$RUNNER_TEMP/qa-run.json"
+          node -e 'const r=require(process.argv[1]); if(r.head_sha!==process.env.QA_SOURCE_SHA||r.conclusion!=="success"||r.head_branch!=="beta-6-test"||r.path!==".github/workflows/beta-pages.yml")throw Error("candidate provenance mismatch"); console.log(r.head_sha,r.conclusion)' "$RUNNER_TEMP/qa-run.json"
+      - uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/qa-artifact
+          run-id: ${{ env.QA_SOURCE_RUN }}
+          github-token: ${{ github.token }}
+      - name: Run local HTTP server and actual Chromium touch playthrough
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/qa-dist" "$QA_OUTPUT"
+          tar -xf "$RUNNER_TEMP/qa-artifact/artifact.tar" -C "$RUNNER_TEMP/qa-dist"
+          test -s "$RUNNER_TEMP/qa-dist/index.html"
+          npm install --prefix "$RUNNER_TEMP/qa-browser" --no-save --package-lock=false playwright-core@1.56.1
+          export PW_MODULE="$RUNNER_TEMP/qa-browser/node_modules/playwright-core"
+          export CHROME_PATH="$(command -v google-chrome || command -v google-chrome-stable)"
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/qa-dist" > "$QA_OUTPUT/http.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..20}; do if curl -fsS "$QA_URL" -o /dev/null; then break; fi; sleep 1; done
+          node ci/gameplay-final-qa-v1/browser-smoke.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gameplay-final-qa-browser-evidence
+          path: qa-browser-evidence
+          retention-days: 7
+          if-no-files-found: warn
