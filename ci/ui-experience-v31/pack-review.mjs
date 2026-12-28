@@ -31,4 +31,4 @@ puzzle=puzzle.replace("import {scenePieceCount} from '../scene/scene.mjs';",'con
 const tokens=await read('design-tokens.css'),style=(await read('review.css')).replace('@@FONT@@',font)+'\n'+await read('shaped-plates.css'),script=await read('review.js');
 let html=await read('review.html');for(const [key,value] of Object.entries({TOKENS:tokens,STYLE:style,ASSETS:JSON.stringify(data),PUZZLE:puzzle,SCRIPT:script}))html=html.replace('@@'+key+'@@',()=>value);
 assert(!html.includes('@@'));assert(!html.includes('fetch('));assert(!html.includes('localStorage'));assert(!html.includes('sessionStorage'));
-await fs.mkdir(path.dirname(out),{recursive:true});await fs.writeFile(out,html);console.log('UI Experience 3.1B isolated review: '+names.length+' original visual assets; '+Buffer.byteLength(html)+' bytes; offline/self-contained.');
+await fs.mkdir(path.dirname(out),{recursive:true});await fs.writeFile(out,html);console.log('UI Experience 3.1C isolated review: '+names.length+' original visual assets; '+Buffer.byteLength(html)+' bytes; offline/self-contained.');

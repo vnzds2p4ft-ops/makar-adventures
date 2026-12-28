@@ -132,3 +132,68 @@
 .game .runner::before{opacity:.42}
 .game .own-rank::before{opacity:.5}
 @media(max-width:350px){.game .rating-switch .segment{min-height:40px}.game .region-switch .region-chip{min-height:31px}}
+
+/* UI Experience 3.1C — raised navigation lens.
+   Same geometry as the game's V3 shared dock: bar 18.5% of width,
+   raised plate 23.8% high, plate 22.5% wide, lift 5.3%.
+   A single original sculpted matte frame travels over the flat bar. */
+.game{
+ --dock-width:min(100vw,430px);
+ --dock-h:calc(var(--dock-width)*.185);
+ --dock-lift:calc(var(--dock-width)*.053);
+ --dock-total:calc(var(--dock-h) + var(--dock-lift));
+}
+.game .dock{
+ padding:0 0 var(--bottom-safe);overflow:visible;isolation:isolate;
+ background:linear-gradient(180deg,#6191ac 0%,#a4c4d3 2.3%,#6298b4 5.2%,#4a85a5 9.5%,#3c7899 18%,#336987 56%,#2b5777 90%,#244963 100%);
+ border-top:0;box-shadow:0 -2px 5px #143b5266;
+}
+.game .dock::before{
+ content:"";position:absolute;top:12%;bottom:12%;left:0;right:0;pointer-events:none;z-index:0;
+ background:linear-gradient(90deg,transparent calc(20% - 1px),#244e6b 20%,#83abc0 calc(20% + 1px),transparent calc(20% + 2px),
+ transparent calc(40% - 1px),#244e6b 40%,#83abc0 calc(40% + 1px),transparent calc(40% + 2px),
+ transparent calc(60% - 1px),#244e6b 60%,#83abc0 calc(60% + 1px),transparent calc(60% + 2px),
+ transparent calc(80% - 1px),#244e6b 80%,#83abc0 calc(80% + 1px),transparent calc(80% + 2px));
+}
+.game .dock-lens{
+ --lens-outline:polygon(0 26%,1% 17%,5% 9%,12% 3.5%,21% 0%,77% 0%,87% 3%,94% 9%,98% 18%,100% 27%,100% 82%,98% 91%,92% 97%,84% 100%,16% 100%,8% 97%,2% 91%,0 82%);
+ width:22.5%;left:0;top:calc(-1 * var(--dock-lift));bottom:var(--bottom-safe);
+ transform:translate3d(clamp(0%,calc(var(--selected-slot)*88.888889% - 5.555556%),344.444444%),0,0);
+ transition:transform 280ms cubic-bezier(.22,.75,.25,1);
+ background:transparent;border:0;border-radius:0;box-shadow:none;z-index:1;
+ filter:drop-shadow(0 2px 2px #132f42a6);
+}
+.game .dock-lens::before{
+ content:"";position:absolute;inset:1px 1px 0;clip-path:var(--lens-outline);
+ background:linear-gradient(171deg,#bad0d8 0%,#96b7c5 7%,#6d98aa 16%,#658fa4 38%,#507b91 69%,#30586f 92%,#1f4157 100%);
+}
+.game .dock-lens::after{
+ content:"";position:absolute;inset:5px 5px 5px;width:auto;height:auto;left:5px;bottom:5px;
+ clip-path:var(--lens-outline);border-radius:0;
+ background:linear-gradient(160deg,#6190a7 0%,#55869f 16%,#457e9c 44%,#386e8b 75%,#2e5c79 100%);
+ box-shadow:inset 0 2px #d2e3e95c,inset 2px 0 #b3d2dc32,inset 0 -3px #224b6682,inset -1px 0 #244e6966;
+}
+.game .dock button{
+ z-index:2;padding:0;gap:0;overflow:visible;min-height:0;
+}
+.game .dock button img{
+ position:absolute;left:50%;top:10%;width:70%;height:79%;max-width:none;
+ transform:translateX(-50%);object-fit:contain;filter:drop-shadow(1px 2px 1px #18374dae);
+ transition:transform 180ms var(--ease);
+}
+.game .dock button.selected{
+ margin-top:calc(-1 * var(--dock-lift));z-index:3;
+}
+.game .dock button.selected img{
+ top:6%;width:87.5%;height:62%;
+ transform:translateX(-50%);max-width:none;
+}
+.game .dock button span{font-size:clamp(11px,3.8vw,17px);text-shadow:0 2px 1px #1c425b}
+.game .dock button.selected span{
+ position:absolute;top:68%;bottom:5%;left:50%;display:flex;align-items:center;justify-content:center;transform:translateX(-50%);
+}
+.game .dock button.selected:first-of-type img,.game .dock button.selected:first-of-type span{left:56.25%}
+.game .dock button.selected:last-of-type img,.game .dock button.selected:last-of-type span{left:43.75%}
+.game .own-rank{margin-bottom:calc(9px + var(--dock-lift))}
+.game .map-scroll{padding-bottom:calc(20px + var(--dock-lift));scroll-padding-bottom:calc(20px + var(--dock-lift))}
+@media(prefers-reduced-motion:reduce){.game .dock-lens,.game .dock button img{transition:none!important}}

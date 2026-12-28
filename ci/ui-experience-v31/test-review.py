@@ -2,7 +2,7 @@ from playwright.sync_api import sync_playwright
 from pathlib import Path
 import json, os, sys
 p=Path(__file__).resolve().parent
-file=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else p/'output/UI_Experience_3.1B_Preview.html'
+file=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else p/'output/UI_Experience_3.1C_Preview.html'
 browser_path=os.environ.get('CHROMIUM_EXECUTABLE')
 output=Path(os.environ.get('REVIEW_OUTPUT',str(p/'output'))).resolve();output.mkdir(parents=True,exist_ok=True)
 checks=[]
@@ -22,12 +22,21 @@ with sync_playwright() as pw:
   check(f'{w}×{h} initial images decode',all(clean(page)))
   for tab in ['home','map','rating']:
    page.locator(f'[data-tab="{tab}"]').click()
-   page.wait_for_timeout(260)
+   page.wait_for_timeout(310)
    check(f'{w} {tab} visible',page.locator(f'[data-view="{tab}"]').is_visible())
    metrics=page.evaluate('''()=>{let g=document.querySelector('#game'),s=g.querySelector('[data-view]:not([hidden])'),d=g.querySelector('.dock'),a=s.querySelector('.page-scroll');return {root:g.getBoundingClientRect().width,scroll:g.scrollWidth,screen:s.getBoundingClientRect().width,cw:a?.clientWidth,sw:a?.scrollWidth,br:d.getBoundingClientRect().bottom,gr:g.getBoundingClientRect().bottom}}''')
    check(f'{w} {tab} no horizontal overflow',metrics['scroll']<=metrics['root']+1 and (metrics['sw'] is None or metrics['sw']<=metrics['cw']+1))
    check(f'{w} {tab} dock anchored',abs(metrics['gr']-metrics['br'])<1)
    check(f'{w} {tab} one active nav',page.locator('.dock [aria-current="page"]').count()==1)
+   lens=page.evaluate('''()=>{const d=document.querySelector('.dock').getBoundingClientRect(),l=document.querySelector('.dock-lens').getBoundingClientRect(),a=document.querySelector('.dock .selected').getBoundingClientRect(),g=document.querySelector('#game').getBoundingClientRect(),i=document.querySelector('.dock .selected img').getBoundingClientRect(),idle=document.querySelector('.dock button:not(.selected) img').getBoundingClientRect();return {lift:d.top-l.top,width:l.width/g.width,height:l.height/g.width,left:l.left,right:l.right,gLeft:g.left,gRight:g.right,activeTop:a.top,lensTop:l.top,activeIcon:i.width,idleIcon:idle.width}}''')
+   check(f'{w} {tab} original 5.3% dock lift',abs(lens['lift']-w*.053)<1.5)
+   check(f'{w} {tab} original 22.5% lens width',abs(lens['width']-.225)<.004)
+   check(f'{w} {tab} original 23.8% lens height',abs(lens['height']-.238)<.005)
+   check(f'{w} {tab} lens remains inside viewport',lens['left']>=lens['gLeft']-1 and lens['right']<=lens['gRight']+1)
+   check(f'{w} {tab} enlarged active icon and raised hitbox',lens['activeIcon']>lens['idleIcon'] and abs(lens['activeTop']-lens['lensTop'])<1.5)
+   if tab=='rating':
+    check(f'{w} personal rank clear of elevated lens',page.locator('.own-rank .rank-row').bounding_box()['y']+page.locator('.own-rank .rank-row').bounding_box()['height']<=lens['lensTop']+1)
+
    if w==390:page.screenshot(path=str(output/f'{tab}.png'),animations='allow')
    if w==320:page.screenshot(path=str(output/f'compact-{tab}.png'),animations='allow')
   check(f'{w} exactly three rating categories',page.locator('[data-mode]').count()==3)
