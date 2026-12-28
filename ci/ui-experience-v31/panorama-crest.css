@@ -1,4 +1,4 @@
-/* UI Experience 3.1K: panoramic profile artwork and expedition-crest
+/* UI Experience 3.1L: panoramic profile artwork and restored lagoon
    navigation. Preserve the approved widths, HUD height, icon positions,
    selection movement, matte palette and other screen geometry. */
 #game.game{
@@ -21,34 +21,35 @@
  right:3px;
  width:var(--profile-gear-size);height:var(--profile-gear-size);
 }
-/* A hand-shaped expedition crest. A softly rounded triangular summit,
-   curved-in slopes with distinct shoulders, subtle waist, and straight
-   open foot. It is one continuous matte piece, not a stack of badges. */
+/* Restore the broad, almost-flat rounded shoulders of the approved 3.1G
+   profile. Keep its subtle waist, but remove the bottom corner curves:
+   both sides continue directly to the screen edge. The bounding rectangle,
+   icon positions and original traveling transform remain unchanged. */
 #game.game .dock-lens{
- --lens-outline:polygon(0 37%,1% 30%,3% 26%,7% 23%,11% 20%,18% 18%,24% 15%,31% 10%,39% 4%,46% 1%,50% 0%,54% 1%,61% 4%,69% 10%,76% 15%,82% 18%,89% 20%,93% 23%,97% 26%,99% 30%,100% 37%,99% 46%,97% 55%,96% 63%,97% 75%,99% 86%,100% 94%,100% 100%,0 100%,0 94%,1% 86%,3% 75%,4% 63%,3% 55%,1% 46%);
+ --lens-outline:polygon(0 27%,1% 18%,4% 10%,9% 5%,16% 2%,24% 0%,76% 0%,84% 2%,91% 5%,96% 10%,99% 18%,100% 27%,99% 50%,100% 74%,100% 100%,0 100%,0 74%,1% 50%);
  filter:none;
 }
 @supports(clip-path:shape(from 0% 0%,line to 100% 100%,close)){
  #game.game .dock-lens{
-  --lens-outline:shape(from 0% 37%,
-   curve to 11% 20% with 0% 28% / 4% 23%,
-   curve to 31% 10% with 19% 17% / 24% 16%,
-   curve to 50% 0% with 41% 2% / 45% 0%,
-   curve to 69% 10% with 55% 0% / 59% 2%,
-   curve to 89% 20% with 76% 16% / 81% 17%,
-   curve to 100% 37% with 96% 23% / 100% 28%,
-   curve to 96% 63% with 100% 46% / 96% 55%,
-   curve to 100% 94% with 96% 74% / 100% 85%,
-   line to 100% 100%,line to 0% 100%,line to 0% 94%,
-   curve to 4% 63% with 0% 85% / 4% 74%,
-   curve to 0% 37% with 4% 55% / 0% 46%,close);
+  --lens-outline:shape(from 0% 27%,
+   curve to 23% 1% with 0% 10% / 9% 2%,
+   curve to 50% 0% with 33% 0% / 41% 0%,
+   curve to 77% 1% with 59% 0% / 67% 0%,
+   curve to 100% 27% with 91% 2% / 100% 10%,
+   curve to 99% 51% with 100% 35% / 99% 43%,
+   curve to 100% 74% with 99% 60% / 100% 66%,
+   line to 100% 100%,line to 0% 100%,line to 0% 74%,
+   curve to 1% 51% with 0% 66% / 1% 60%,
+   curve to 0% 27% with 1% 43% / 0% 35%,close);
  }
 }
+/* Matte lagoon aquamarine against the existing sapphire backing.
+   Restrained gradient, no metallic gold, new textures or animated effects. */
 #game.game .dock-lens::before{
  inset:0 1px calc(-1px - var(--bottom-safe));
- background:linear-gradient(180deg,#adc9d6 0%,#92b6c8 21%,#7ca5ba 43%,#547f99 76%,#315d79 100%);
+ background:linear-gradient(180deg,#b4d6cf 0%,#8fbab3 23%,#6d9f9a 58%,#487f80 100%);
 }
 #game.game .dock-lens::after{
  inset:2.5px 3px calc(-1px - var(--bottom-safe));left:3px;
- background:radial-gradient(ellipse at 50% 5%,#98b9c52e,transparent 56%),linear-gradient(180deg,#6998af 0%,#5488a4 39%,#3f7796 73%,#315f7d 100%);
+ background:linear-gradient(180deg,#79b1aa 0%,#62a29b 25%,#4a8c89 57%,#31696e 100%);
 }

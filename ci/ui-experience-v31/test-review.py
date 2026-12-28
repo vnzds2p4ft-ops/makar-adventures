@@ -2,7 +2,7 @@ from playwright.sync_api import sync_playwright
 from pathlib import Path
 import json, os, sys
 p=Path(__file__).resolve().parent
-file=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else p/'output/UI_Experience_3.1K_Preview.html'
+file=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else p/'output/UI_Experience_3.1L_Preview.html'
 browser_path=os.environ.get('CHROMIUM_EXECUTABLE')
 output=Path(os.environ.get('REVIEW_OUTPUT',str(p/'output'))).resolve();output.mkdir(parents=True,exist_ok=True)
 checks=[]
@@ -35,6 +35,7 @@ with sync_playwright() as pw:
    check(f'{w} {tab} original 22.5% lens width',abs(lens['width']-.225)<.004)
    check(f'{w} {tab} original 23.8% lens height',abs(lens['height']-.238)<.005)
    check(f'{w} {tab} lower lens frame has no bottom border',page.evaluate('''()=>{let n=document.querySelector('.dock-lens'),a=getComputedStyle(n,'::before'),b=getComputedStyle(n,'::after');return a.bottom===b.bottom&&parseFloat(b.bottom)<=-1&&a.borderRadius==='0px'&&b.borderRadius==='0px'}'''))
+   check(f'{w} {tab} broad non-triangular restored shoulder and matte lagoon colors',page.evaluate("""()=>{const n=document.querySelector('.dock-lens'),a=getComputedStyle(n,'::before'),b=getComputedStyle(n,'::after');return a.clipPath.includes('23% 1%')&&a.clipPath.includes('77% 1%')&&a.clipPath.includes('100% 100%')&&a.backgroundImage.includes('rgb(180, 214, 207)')&&b.backgroundImage.includes('rgb(121, 177, 170)')}"""))
 
    check(f'{w} {tab} lens remains inside viewport',lens['left']>=lens['gLeft']-1 and lens['right']<=lens['gRight']+1)
    check(f'{w} {tab} enlarged active icon and raised hitbox',lens['activeIcon']>lens['idleIcon'] and abs(lens['activeTop']-lens['lensTop'])<1.5)
@@ -130,9 +131,9 @@ with sync_playwright() as pw:
      dims="""()=>{const b=document.querySelector('.banner').getBoundingClientRect(),g=document.querySelector('.gear').getBoundingClientRect(),h=document.querySelector('.home-hud').getBoundingClientRect();return {width:b.width,height:b.height,overlap:h.bottom-g.top,profile:h.height,outline:getComputedStyle(document.querySelector('.dock-lens'),'::before').clipPath}}"""
      n,o=page.evaluate(dims),old.evaluate(dims)
      check(f'{w} banner width and HUD height exactly preserved',abs(n['width']-o['width'])<.1 and abs(n['profile']-o['profile'])<.1)
-     check(f'{w} banner height reduced by 28–31 percent',.69<=n['height']/o['height']<=.72)
-     check(f'{w} gear substantially more embedded than baseline',n['overlap']>=o['overlap']+5)
-     check(f'{w} sculpted crest contour changes without dock resize',n['outline']!=o['outline'])
+     check(f'{w} panoramic banner height unchanged',abs(n['height']-o['height'])<.1)
+     check(f'{w} gear attachment unchanged',abs(n['overlap']-o['overlap'])<.1)
+     check(f'{w} rounded lens contour restored without dock resize',n['outline']!=o['outline'])
     newsnap,oldsnap=page.evaluate(snapshot),old.evaluate(snapshot)
     if newsnap!=oldsnap: print('dock geometry delta',w,tab,newsnap,oldsnap,flush=True)
     check(f'{w} {tab} approved lens and dock geometry and travel unchanged',newsnap==oldsnap)
