@@ -55,7 +55,7 @@ jobs:
     env:
       QA_URL: http://127.0.0.1:8765/
       QA_OUTPUT: qa-release-evidence
-      QA_DIST: ${{ runner.temp }}/qa-dist
+      QA_DIST: qa-dist
     steps:
       - uses: actions/checkout@v4
         with:
