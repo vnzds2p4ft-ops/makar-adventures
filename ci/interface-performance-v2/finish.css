@@ -1,0 +1,117 @@
+/* Makar's Adventures — expedition enamel.
+   Original art, small static accents and clearer hierarchy. No new textures,
+   filters, scroll transforms, pulsing lights or oversized metal frames. */
+:root{
+ --ex-rim:#7b9ba8;--ex-deep:#203748;--ex-cream:#fff4de;
+ --ex-shadow:0 3px 4px #142d3e54,inset 0 1px #dcf0ed30,inset 0 -2px #102d4152;
+ --ex-button:linear-gradient(180deg,#456f79,#294d62);
+ --ex-green:linear-gradient(180deg,#6b995b,#437142 68%,#365b3b);
+}
+html.adventure-crafted-preview body dialog:is(#makar-premium-rankings.ac-rating.makar-category.premium-rating,#makar-premium-teams.ac-team.makar-category.premium-team,#makar-premium-shop.ac-shop.makar-category.premium-shop,#makar-premium-map.ac-embedded-map.makar-category){
+ --ex-accent:#6e9abb;
+ background:radial-gradient(ellipse at 50% 10%,#375e73 0%,#27485c 53%,#1f394d 100%)!important;
+}
+html.adventure-crafted-preview body dialog#makar-premium-teams.ac-team.makar-category.premium-team{--ex-accent:#78b4a6}
+html.adventure-crafted-preview body dialog#makar-premium-shop.ac-shop.makar-category.premium-shop{--ex-accent:#c3a978}
+html.adventure-crafted-preview body dialog#makar-premium-map.ac-embedded-map.makar-category,.mc-gallery{--ex-accent:#77aba2}
+html.adventure-crafted-preview body dialog:is(#makar-premium-rankings.ac-rating.makar-category.premium-rating,#makar-premium-teams.ac-team.makar-category.premium-team,#makar-premium-shop.ac-shop.makar-category.premium-shop) :is(.rating-header,.team-header,.shop-header),
+.mc-gallery .mc-header{
+ background:linear-gradient(180deg,#41677b 0%,#365b70 43%,#29475c 100%)!important;
+ border-bottom:1px solid var(--ex-accent,#77aba2)!important;
+ box-shadow:inset 0 1px #d0e8e52b,inset 0 -3px #132d4052,0 3px 4px #112b3e5c!important;
+}
+html.adventure-crafted-preview body dialog:is(#makar-premium-rankings.ac-rating.makar-category.premium-rating,#makar-premium-teams.ac-team.makar-category.premium-team,#makar-premium-shop.ac-shop.makar-category.premium-shop) :is(.rating-header,.team-header,.shop-header)::before,
+.mc-gallery .mc-header::before{
+ content:'';position:absolute;left:max(13px,env(safe-area-inset-left,0px));bottom:11px;
+ width:29px;height:29px;background:var(--ex-header-icon) center/contain no-repeat;pointer-events:none;
+}
+html.adventure-crafted-preview body #makar-premium-rankings .rating-header{--ex-header-icon:url('./home-v3/assets/icons/ranking.webp')}
+html.adventure-crafted-preview body #makar-premium-teams .team-header{--ex-header-icon:url('./home-v3/assets/icons/team.webp')}
+html.adventure-crafted-preview body #makar-premium-shop .shop-header{--ex-header-icon:url('./home-v3/assets/icons/shop.webp')}
+ .mc-gallery .mc-header{--ex-header-icon:url('./home-v3/assets/icons/map.webp')}
+/* Recessed navigation rail, raised selected enamel rather than gold outlines. */
+html.adventure-crafted-preview body dialog:is(#makar-premium-rankings.ac-rating.makar-category.premium-rating,#makar-premium-teams.ac-team.makar-category.premium-team,#makar-premium-shop.ac-shop.makar-category.premium-shop) :is(.rating-tabs,.rating-filters,.team-tabs,.shop-tabs){
+ background:#203b4d!important;box-shadow:inset 0 -1px #8eacb62c!important;
+}
+html.adventure-crafted-preview body dialog:is(#makar-premium-rankings.ac-rating.makar-category.premium-rating,#makar-premium-teams.ac-team.makar-category.premium-team,#makar-premium-shop.ac-shop.makar-category.premium-shop) :is(.rating-tabs,.rating-filters,.team-tabs,.shop-tabs) :is(.rating-button,.rating-tab,.team-tab,.shop-tab):not(:disabled),
+.ac-profile-root .ac-profile-tabs button:not(:disabled){
+ background:linear-gradient(180deg,#34576a,#294458)!important;
+ border-color:#58798b!important;color:#d9e5e8!important;
+ box-shadow:inset 0 1px #a8c7ce24,inset 0 -2px #162c4055!important;
+}
+html.adventure-crafted-preview body dialog:is(#makar-premium-rankings.ac-rating.makar-category.premium-rating,#makar-premium-teams.ac-team.makar-category.premium-team,#makar-premium-shop.ac-shop.makar-category.premium-shop) :is(.rating-tabs,.rating-filters,.team-tabs,.shop-tabs) :is(.rating-button,.rating-tab,.team-tab,.shop-tab)[aria-pressed=true]:not(:disabled),
+.ac-profile-root .ac-profile-tabs button[aria-pressed=true]:not(:disabled){
+ background:var(--ex-button)!important;color:var(--ex-cream)!important;
+ border-color:#91b6bc!important;
+ box-shadow:inset 0 1px #d6e9dd57,inset 0 -3px var(--ex-accent,#77aba2),0 2px 3px #142d3e65!important;
+}
+html.adventure-crafted-preview body dialog#makar-premium-rankings.ac-rating.makar-category.premium-rating .rating43-podium{
+ background:linear-gradient(180deg,#3d6474,#223f54)!important;
+ border:1px solid #779ba7!important;box-shadow:var(--ex-shadow)!important;
+}
+html.adventure-crafted-preview body dialog#makar-premium-rankings.ac-rating.makar-category.premium-rating .rating43-podium::before{
+ color:var(--ex-cream)!important;background:linear-gradient(#4e7783,#315365)!important;border-color:#88aab2!important;
+ box-shadow:inset 0 1px #c3e1de45!important;
+}
+html.adventure-crafted-preview body dialog#makar-premium-rankings.ac-rating.makar-category.premium-rating .rating43-podium-seat{
+ border-color:#95aeb5!important;box-shadow:0 3px 4px #132b3b80,inset 0 1px #d9ecec65!important;
+}
+html.adventure-crafted-preview body dialog#makar-premium-rankings.ac-rating.makar-category.premium-rating .rating43-podium-seat.rank-1{
+ border-color:#c0b18b!important;box-shadow:0 3px 4px #142b3b80,inset 0 1px #f2e4bc70!important;
+}
+html.adventure-crafted-preview body dialog#makar-premium-rankings.ac-rating.makar-category.premium-rating :is(.rating-empty,.rating-note),
+html.adventure-crafted-preview body dialog#makar-premium-teams.ac-team.makar-category.premium-team :is(.team-empty,.team43-empty){
+ background:linear-gradient(155deg,#406777,#2c4c61 78%)!important;border-color:#789aa7!important;box-shadow:var(--ex-shadow)!important;
+}
+html.adventure-crafted-preview body dialog#makar-premium-teams.ac-team.makar-category.premium-team .team43-camp{
+ border-color:#85a7a8!important;box-shadow:var(--ex-shadow)!important;
+}
+html.adventure-crafted-preview body dialog#makar-premium-teams.ac-team.makar-category.premium-team .team43-actions .team-button:not(:disabled){
+ background:var(--ex-green)!important;border-color:#aac095!important;color:var(--ex-cream)!important;box-shadow:var(--ex-shadow)!important;
+}
+/* Shop resources: distinct materials by product, restrained warm featured accents. */
+html.adventure-crafted-preview body dialog#makar-premium-shop.ac-shop.makar-category.premium-shop .shop-wallet .shop-resource{
+ background:linear-gradient(#385b6b,#263f53)!important;
+ border-color:#6f96a4!important;box-shadow:inset 0 1px #bad8da32,inset 0 -2px #142f4250!important;
+}
+html.adventure-crafted-preview body dialog#makar-premium-shop.ac-shop.makar-category.premium-shop .shop43-featured{
+ background:radial-gradient(ellipse at 18% 35%,#597f76 0%,#365e60 42%,#26485a 100%)!important;
+ border-color:#a7b9a0!important;box-shadow:var(--ex-shadow)!important;
+}
+html.adventure-crafted-preview body dialog#makar-premium-shop.ac-shop.makar-category.premium-shop .shop43-product{
+ background:linear-gradient(150deg,#436b75,#28485d 80%)!important;border-color:#7c9da9!important;box-shadow:var(--ex-shadow)!important;
+}
+html.adventure-crafted-preview body dialog#makar-premium-shop.ac-shop.makar-category.premium-shop .shop43-product[data-product=coins]{
+ background:linear-gradient(150deg,#5b6b6b,#344d60 70%)!important;
+}
+html.adventure-crafted-preview body dialog#makar-premium-shop.ac-shop.makar-category.premium-shop .shop43-product[data-product=crystals]{
+ background:linear-gradient(150deg,#57617e,#36475f 70%)!important;
+}
+html.adventure-crafted-preview body dialog#makar-premium-shop.ac-shop.makar-category.premium-shop :is(.shop43-featured,.ac-shop-daily) .shop-button:not(:disabled){
+ background:var(--ex-green)!important;color:var(--ex-cream)!important;border-color:#b1c699!important;box-shadow:var(--ex-shadow)!important;
+}
+html.adventure-crafted-preview body dialog#makar-premium-shop.ac-shop.makar-category.premium-shop .shop43-product>.shop-button:not(:disabled){
+ background:var(--ex-button)!important;border-color:#92b1b3!important;box-shadow:var(--ex-shadow)!important;
+}
+html.adventure-crafted-preview body dialog#makar-premium-shop.ac-shop.makar-category.premium-shop .ac-shop-daily{
+ background:linear-gradient(145deg,#416e67,#2b4d55)!important;border-color:#84a29a!important;box-shadow:var(--ex-shadow)!important;
+}
+/* Card silhouette and plaques are kept exactly where players expect them. */
+.mc-gallery .mc-chapter{box-shadow:none!important}
+.mc-gallery .mc-chapter .mc-picture{
+ border:1px solid #9bb6bc!important;box-shadow:0 5px 7px #102c3d9c,inset 0 1px #d6e8e54d!important;
+}
+.mc-gallery .mc-chapter[data-state=current] .mc-picture{border-color:#c2d1bf!important;box-shadow:0 5px 8px #142d3f99,inset 0 0 0 1px #d7e7d34d!important}
+.mc-gallery :is(.mc-chapter-name,.mc-chapter-unlock){
+ background:linear-gradient(#4b7380,#345869 60%,#29495b)!important;border-color:#84a6ac!important;box-shadow:var(--ex-shadow)!important;
+}
+.mc-gallery .mc-chapter[data-state=locked] :is(.mc-chapter-name,.mc-chapter-unlock){
+ background:linear-gradient(#667b83,#435963)!important;border-color:#8e9fa5!important;
+}
+html.adventure-crafted-preview body dialog:is(.sapphire-settings,.ac-activity[aria-label="Задания"],.ac-activity[aria-label="События"]){
+ background:linear-gradient(155deg,#3f6577,#29495e 79%)!important;
+ border-color:#8aaab1!important;box-shadow:0 8px 14px #102a3e87,inset 0 1px #d5e9e747!important;
+}
+html.adventure-crafted-preview body dialog:is(.sapphire-settings,.ac-activity[aria-label="Задания"],.ac-activity[aria-label="События"]) :is(.sm-header,.ac-activity-header){
+ background:linear-gradient(#4d7380,#34556a)!important;box-shadow:var(--ex-shadow)!important;
+}

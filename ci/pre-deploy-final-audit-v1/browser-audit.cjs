@@ -42,7 +42,9 @@ async function waitForMotion(p,selector){
 async function categoryBox(p,id){
  return p.locator(id).evaluate(n=>{
   const r=n.getBoundingClientRect();
-  return {left:r.left,right:r.right,width:r.width,height:r.height,vw:innerWidth,client:n.clientWidth,scroll:n.scrollWidth,
+  const surfaces=[n,...n.querySelectorAll('.rating-header,.team-header,.shop-header,.mc-header,.rating-tabs,.team-tabs,.shop-tabs,.ac-rating-scroll,.ac-team-scroll,.shop-content,.mc-chapters')].filter(x=>x.getBoundingClientRect().width>0);
+  const opaque=surfaces.every(x=>{const c=getComputedStyle(x);return Number(c.opacity)===1&&c.animationName==='none'&&c.transform==='none'});
+  return {opaque,left:r.left,right:r.right,width:r.width,height:r.height,vw:innerWidth,client:n.clientWidth,scroll:n.scrollWidth,
    inner:[...n.querySelectorAll('.ac-rating-scroll,.ac-team-scroll,.shop-content,.mc-scroll')].filter(x=>x.clientWidth>0).map(x=>({class:x.className,client:x.clientWidth,scroll:x.scrollWidth}))};
  });
 }
@@ -51,7 +53,7 @@ async function checkCategoryMotion(p,tab,id){
  const during=await categoryBox(p,id);
  await waitForMotion(p,id);
  const settled=await categoryBox(p,id);
- const pass=record(tab+' category during and after motion',fits(during)&&fits(settled)&&settled.inner.every(x=>x.scroll<=x.client+2),{during,settled});
+ const pass=record(tab+' category during and after motion',during.opaque&&settled.opaque&&fits(during)&&fits(settled)&&settled.inner.every(x=>x.scroll<=x.client+2),{during,settled});
  if(!pass){await screenshot(p,'failure-'+tab);throw Error(tab+' category overflow');}
 }
 async function category(p,tab,id){
@@ -98,7 +100,19 @@ async function interfaceAudit(browser){
    await checkCategoryMotion(p,'rating teams subtab',ids[1]);
   });
   await exercise('team',async()=>{await category(p,'team',ids[2]);await screenshot(p,'05-team')});
-  await exercise('shop',async()=>{await category(p,'shop',ids[3]);await screenshot(p,'06-shop');await goHome(p)});
+  await exercise('shop',async()=>{
+   await category(p,'shop',ids[3]);
+   await p.waitForFunction(()=>{const a=[...document.querySelectorAll('.shop43-featured img,.shop43-product-art,.ac-shop-daily img')];return a.length>=4&&a.every(x=>x.complete&&x.naturalWidth>0)});
+   requireCheck('visible shop artwork loaded',true);
+   await screenshot(p,'06-shop');await goHome(p);
+  });
+  await exercise('repeat tab switching',async()=>{
+   const starts=Date.now();
+   for(const [tab,id] of [['map',ids[0]],['rating',ids[1]],['team',ids[2]],['shop',ids[3]],['rating',ids[1]],['team',ids[2]],['shop',ids[3]]]){
+    await category(p,tab,id);
+   }
+   await goHome(p);requireCheck('seven repeat dock switches remain usable',true,{elapsedMs:Date.now()-starts,environment:'software Chromium; not device latency'});
+  });
   await exercise('profile',async()=>{
    await home(p);await hit(p,'avatar',layout);await p.waitForSelector('.ac-profile-root');await p.locator('.ac-profile-tabs button').filter({hasText:'Баннеры'}).tap();await p.waitForSelector('.ac-profile-grid.banners');
    requireCheck('profile has actual banner choices',await p.locator('.ac-profile-grid.banners .ac-profile-choice').count()>0);await screenshot(p,'07-profile');

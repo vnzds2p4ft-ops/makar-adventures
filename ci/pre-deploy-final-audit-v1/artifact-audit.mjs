@@ -26,11 +26,11 @@ for(const page of ['index.html','campaign.html']){
   const ref=tag[0].match(/\b(?:src|href)\s*=\s*["']([^"']+)["']/i);
   if(ref)reference(ref[1],page);
  }
- for(const f of ['navigation-motion-v1.css','navigation-motion-v1.js','premium-ui-refinement-v1.css']){
+ for(const f of ['navigation-motion-v1.css','navigation-motion-v1.js','premium-ui-refinement-v1.css','interface-finish-v2.css']){
   check(page+' includes '+f,s.includes('adventure-crafted/'+f));
  }
- for(const ext of ['css','js'])check(page+' final-fix motion cache '+ext,s.includes('navigation-motion-v1.'+ext+'?v=2')&&!s.includes('navigation-motion-v1.'+ext+'?v=1'));
- check(page+' latest refinement order',s.indexOf('premium-ui-refinement-v1.css')>s.indexOf('categories-v4.css'));
+ for(const ext of ['css','js'])check(page+' final-fix motion cache '+ext,s.includes('navigation-motion-v1.'+ext+'?v=3')&&!/navigation-motion-v1\.(css|js)\?v=[12]["']/.test(s));
+ check(page+' latest refinement order',s.indexOf('interface-finish-v2.css')>s.indexOf('premium-ui-refinement-v1.css')&&s.indexOf('premium-ui-refinement-v1.css')>s.indexOf('categories-v4.css'));
 }
 if(exists('index.html')){const s=read('index.html');check('reward visuals present',s.includes('reward-progression-v1.css'));check('bundled JS entry exists',/<script[^>]+type="module"[^>]+src="\.\/assets\//.test(s));}
 if(exists('manifest.webmanifest')){
@@ -43,15 +43,26 @@ if(exists('assets/assets-manifest.json')){
 }
 for(const f of ['adventure-crafted/navigation-motion-v1.css','adventure-crafted/navigation-motion-v1.js','adventure-crafted/premium-ui-refinement-v1.css','adventure-crafted/reward-progression-v1.css'])check('present '+f,exists(f));
 if(exists('adventure-crafted/navigation-motion-v1.css')){
- const css=read('adventure-crafted/navigation-motion-v1.css');const keyframes=css.split('@keyframes ma-window-in')[0];
- check('category keyframes are bounded inward with no translation',keyframes.includes('scale:.985 1')&&keyframes.includes('scale:1 1')&&!/translate|transform:/.test(keyframes));
- check('category direction anchored inside panel',css.includes('transform-origin:var(--ma-nav-origin,right) center'));
+ const css=read('adventure-crafted/navigation-motion-v1.css');
+ check('no category-wide entry or exit keyframes',!css.includes('@keyframes ma-nav-in{')&&!css.includes('@keyframes ma-nav-out{')&&css.includes('ma-nav-title-in'));
+ check('category scrollers stay fully opaque and static',css.includes('animation:none!important;opacity:1!important;transform:none!important;scale:1!important;'));
 }
 if(exists('adventure-crafted/navigation-motion-v1.js')){
  const js=read('adventure-crafted/navigation-motion-v1.js');
- check('subtab motion uses bounded inward scale',js.includes("scale:'.985 1'")&&js.includes('transformOrigin:origin')&&!js.includes('translate3d'));
+ check('category exit never awaits an animation timer',js.includes("if(kind==='category')return Promise.resolve();"));
+ check('subtab animation only targets selected button',js.includes("button.animate?.([{transform:'scale(.975)'")&&!js.includes('node.animate?.'));
+ check('bounded low priority shop warmup present',js.includes("const art=['featured','chest','coins','crystals','gift']")&&js.includes("img.fetchPriority='low'"));
 }
-if(exists('shared-dock.js'))check('compiled latest dock intent guard',read('shared-dock.js').includes('if(onSelect)onSelect(i);else if(active!==i)go(i)'));
+if(exists('adventure-crafted/interface-finish-v2.css')){
+ const css=read('adventure-crafted/interface-finish-v2.css');
+ check('static expedition materials without rendering filters',css.includes('--ex-rim')&&!/\b(?:backdrop-filter|filter|will-change|animation):/.test(css));
+}
+if(exists('shared-dock.js')){
+ const dock=read('shared-dock.js');
+ check('compiled latest dock intent guard',dock.includes('if(onSelect)onSelect(i);else if(active!==i)go(i)'));
+ check('no runtime dock canvas readback or encoding',dock.includes("tabs[i]+'-smooth.png'")&&!dock.includes('smoothDockRaster')&&!dock.includes('toDataURL('));
+ for(const n of ['map','rating','home','team','shop'])check('offline dock art '+n,exists('adventure-crafted/controls/dock-'+n+'-smooth.png'));
+}
 if(exists('adventure-crafted/map/chapter-gallery.mjs'))check('compiled history restoration',read('adventure-crafted/map/chapter-gallery.mjs').includes("window.addEventListener('pageshow',onPageShow)"));
 if(exists('adventure-crafted/home-v3/runtime.mjs'))check('compiled premium HUD material',read('adventure-crafted/home-v3/runtime.mjs').includes("g.addColorStop(.46,'#386680')"));
 if(exists('adventure-crafted/home-v3/layout.mjs')){

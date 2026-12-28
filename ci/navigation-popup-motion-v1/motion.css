@@ -1,26 +1,24 @@
-/* Sapphire motion — Final Bug Fix 1.0. The direction comes from a bounded inward scale, never from a full-width horizontal translation. */
-@keyframes ma-nav-in{from{opacity:.68;scale:.985 1}to{opacity:1;scale:1 1}}
-@keyframes ma-nav-out{from{opacity:1;scale:1 1}to{opacity:.68;scale:.985 1}}
+/* Sapphire UI Performance 2.0: no animation of full-screen content or scrolling surfaces. */
+@keyframes ma-nav-title-in{from{transform:translateY(2px)}to{transform:none}}
 @keyframes ma-window-in{0%{opacity:0;scale:.949;translate:0 9px}72%{opacity:1;scale:1.008;translate:0 0}100%{opacity:1;scale:1;translate:0 0}}
 @keyframes ma-window-out{from{opacity:1;scale:1;translate:0 0}to{opacity:0;scale:.974;translate:0 7px}}
 @keyframes ma-page-in{from{opacity:.58}to{opacity:1}}
 @keyframes ma-page-out{from{opacity:1}to{opacity:0}}
 @keyframes ma-detail-in{from{opacity:.7;translate:0 6px}to{opacity:1;translate:0 0}}
-/* Move the visible content, not the fixed background, safe areas or shared dock. */
-html.adventure-crafted-preview body dialog.makar-category[data-ma-motion=category][open]{
- animation:none!important;
+/* The dock owns selection feedback. The entire category is visible immediately. */
+html.adventure-crafted-preview body dialog.makar-category[open],
+html.adventure-crafted-preview body dialog.makar-category[data-ma-motion=category][open],
+html.adventure-crafted-preview body dialog.makar-category[data-ma-leaving=category][open]{
+ animation:none!important;opacity:1!important;transform:none!important;
 }
-html.adventure-crafted-preview body dialog.makar-category[data-ma-motion=category][open] :is(.rating-header,.team-header,.shop-header,.mc-header,.rating-tabs,.team-tabs,.shop-tabs){
- transform-origin:var(--ma-nav-origin,right) center;
- animation:ma-nav-in 185ms cubic-bezier(.18,.78,.22,1) both!important;
+html.adventure-crafted-preview body dialog.makar-category[data-ma-motion=category][open] :is(.rating-header,.team-header,.shop-header,.mc-header,.rating-tabs,.team-tabs,.shop-tabs,.ac-rating-scroll,.ac-team-scroll,.shop-content,.mc-chapters){
+ animation:none!important;opacity:1!important;transform:none!important;scale:1!important;
 }
-html.adventure-crafted-preview body dialog.makar-category[data-ma-motion=category][open] :is(.ac-rating-scroll,.ac-team-scroll,.shop-content,.mc-chapters){
- transform-origin:var(--ma-nav-origin,right) center;
- animation:ma-nav-in 215ms 24ms cubic-bezier(.18,.78,.22,1) both!important;
+html.adventure-crafted-preview body dialog.makar-category[data-ma-motion=category][open] :is(.rating-title,.team-sr,.shop-sr,.mc-header h1){
+ animation:ma-nav-title-in 105ms ease-out both!important;
 }
-html.adventure-crafted-preview body dialog.makar-category[data-ma-leaving=category][open] :is(.rating-header,.team-header,.shop-header,.mc-header,.rating-tabs,.team-tabs,.shop-tabs,.ac-rating-scroll,.ac-team-scroll,.shop-content,.mc-chapters){
- transform-origin:var(--ma-nav-origin,left) center;
- animation:ma-nav-out 100ms ease-in both!important;
+#makar-premium-map.ac-embedded-map[data-ready=true] .ac-map-inline-host{
+ animation:none!important;opacity:1!important;
 }
 /* Ready only when activity styles/content have loaded. */
 html.adventure-crafted-preview body dialog[data-ma-motion=modal][open]{
@@ -56,6 +54,7 @@ html.adventure-crafted-preview :is(.ac-profile-root,.sapphire-settings,.ac-activ
 @media(prefers-reduced-motion:reduce){
  html.adventure-crafted-preview body dialog.makar-category:is([data-ma-motion=category],[data-ma-leaving=category])[open],
  html.adventure-crafted-preview body dialog.makar-category:is([data-ma-motion=category],[data-ma-leaving=category])[open] :is(.rating-header,.team-header,.shop-header,.mc-header,.rating-tabs,.team-tabs,.shop-tabs,.ac-rating-scroll,.ac-team-scroll,.shop-content,.mc-chapters),
+ html.adventure-crafted-preview body dialog.makar-category[data-ma-motion=category][open] :is(.rating-title,.team-sr,.shop-sr,.mc-header h1),
  html.adventure-crafted-preview body dialog:is([data-ma-motion=modal],[data-ma-leaving=modal])[open],
  html.adventure-crafted-preview body dialog:is([data-ma-motion=modal],[data-ma-leaving=modal])[open]::backdrop,
  html.adventure-crafted-preview body dialog[data-ma-motion=modal][open] :is(.sm-content,.ac-activity-body,.mc-sheet-content),

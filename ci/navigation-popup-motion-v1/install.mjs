@@ -17,9 +17,9 @@ function addImport(file,names,location){
 const folder='public/adventure-crafted';
 for(const ext of ['js','css'])fs.copyFileSync(path.join(dir,'motion.'+ext),path.join(root,folder,'navigation-motion-v1.'+ext));
 fs.copyFileSync(path.join(dir,'NavigationMotion.ts'),path.join(root,'src/ui/NavigationMotion.ts'));
-const tags='<link rel="stylesheet" href="./adventure-crafted/navigation-motion-v1.css?v=2"><script defer src="./adventure-crafted/navigation-motion-v1.js?v=2"></script>';
+const tags='<link rel="stylesheet" href="./adventure-crafted/navigation-motion-v1.css?v=3"><script defer src="./adventure-crafted/navigation-motion-v1.js?v=3"></script>';
 for(const f of ['index.html','public/campaign.html'])if(!read(f).includes(tags)){
- const old=tags.replaceAll('?v=2','?v=1');
+ const old=tags.replaceAll('?v=3','?v=2');
  if(read(f).includes(old))patch(f,old,tags);else patch(f,'</head>',tags+'</head>');
 }
 

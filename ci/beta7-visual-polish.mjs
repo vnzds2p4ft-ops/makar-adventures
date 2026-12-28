@@ -965,3 +965,5 @@ await import('./interface-integration-qa-v1/install.mjs');
 
 /* Phoenix B17 Final Flight Polish: final flight-only overlay and verified local fallback. */
 await import('./phoenix-b17-final/install.mjs');
+
+await import('./interface-performance-v2/install.mjs');
