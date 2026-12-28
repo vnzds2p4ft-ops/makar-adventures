@@ -947,3 +947,6 @@ await import("./gameplay-device-profiling-v1/install.mjs");
 
 /* UI Motion & Visual Polish 1.0: original sapphire transitions, compact tips and safe puzzle reveal. */
 await import('./ui-motion-polish-v1/install.mjs');
+
+/* Home Screen Life 1.0: lightweight original atmospheric motion on a separate layer. */
+await import('./home-screen-life-v1/install.mjs');
