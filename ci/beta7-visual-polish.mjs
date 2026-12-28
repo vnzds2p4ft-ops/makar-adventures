@@ -932,3 +932,6 @@ await import("./level-onboarding-v1/install.mjs");
 
 /* Level Final QA 1.0: settled last move and end-to-end campaign verification. */
 await import("./level-final-qa-v1/install.mjs");
+
+/* Gameplay Integration 1.0: actual hand-tool routing and attempt lifecycle. */
+await import("./gameplay-integration-v1/install.mjs");

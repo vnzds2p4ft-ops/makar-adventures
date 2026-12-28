@@ -1,0 +1,6 @@
+# Gameplay Integration 1.0
+- Active portal slot 3 routes to the already-supported teleport action (engine ID 7). Its existing inventory, icon and acquisition remain slot 3; no extra item is granted. Teleport accepts two free ordinary chips or one free chip and one bonus, not two bonuses, frozen/protected cells or the same cell. It performs no ordinary move charge and does not directly activate a moved bonus.
+- Tools consume only the inventory slot of an accepted action in the same board/session generation. Invalid/empty selections do not spend items; stale async handlers cannot modify replacement screens or their QA inventory. UI recovers from rejected tool promises while the same session is active.
+- Practice completion never expects a campaign wallet receipt or unlocks campaign progression; QA preview progression remains available. Real wallet write failures still require the established retry path.
+- Closing gameplay synchronously disables interaction and result handling before cancellation. Existing obstacle rules, approved art, level data and economy tiers remain unchanged.
+- Integration regression executes production methods in renderer-free fixtures. It is not evidence of live device animation, touch latency or a deployed build.
