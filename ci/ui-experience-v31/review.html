@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark"><title>Makar’s Adventures — UI Experience 3.1H</title>
+<meta name="color-scheme" content="dark"><title>Makar’s Adventures — UI Experience 3.1I</title>
 <style>@@TOKENS@@
 @@STYLE@@</style>
 </head>
@@ -26,10 +26,12 @@
    <button class="banner" data-action="profile" aria-label="Баннер Атлантиды"><img data-art="banners/atlantis.webp" alt="Атлантида"></button>
   </header>
   <div class="home-controls">
-    <div class="world-switch recess" role="group" aria-label="Представление мира">
+    <div class="world-switch recess" data-world-mode="puzzle" role="group" aria-label="Представление мира">
+     <span class="world-selection" aria-hidden="true"></span>
      <button aria-pressed="true" data-action="puzzle" aria-label="Пазл"><img data-art="icons/puzzle.webp" alt=""></button>
      <button aria-pressed="false" data-action="island" aria-label="Остров"><img data-art="icons/island.webp" alt=""></button>
     </div>
+    <span class="world-preview-note" role="status" hidden>Остров · проверка переключателя</span>
     <button class="gear material" data-action="settings" aria-label="Настройки"><img data-art="icons/settings.webp" alt=""></button>
   </div>
   <div class="home-actions">

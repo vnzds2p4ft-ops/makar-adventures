@@ -2,7 +2,7 @@ from playwright.sync_api import sync_playwright
 from pathlib import Path
 import json, os, sys
 p=Path(__file__).resolve().parent
-file=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else p/'output/UI_Experience_3.1H_Preview.html'
+file=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else p/'output/UI_Experience_3.1I_Preview.html'
 browser_path=os.environ.get('CHROMIUM_EXECUTABLE')
 output=Path(os.environ.get('REVIEW_OUTPUT',str(p/'output'))).resolve();output.mkdir(parents=True,exist_ok=True)
 checks=[]
@@ -84,16 +84,23 @@ with sync_playwright() as pw:
   check(f'{w} fixed aligned HUD',page.evaluate('''()=>{let r=document.querySelector('.home-hud').getBoundingClientRect(),a=[...document.querySelector('.home-hud').children].map(x=>x.getBoundingClientRect());return a.every(x=>x.top>=r.top&&x.bottom<=r.bottom&&x.left>=r.left&&x.right<=r.right)}'''))
   check(f'{w} portrait, banner and wallet share centerline',page.evaluate('''()=>{let rr=['.avatar','.banner','.wallet'].map(s=>{let r=document.querySelector(s).getBoundingClientRect();return r.top+r.height/2});return Math.max(...rr)-Math.min(...rr)<=1}'''))
   check(f'{w} enlarged avatar and wide centered banner',page.evaluate('''()=>{const a=document.querySelector('.avatar').getBoundingClientRect(),b=document.querySelector('.banner').getBoundingClientRect(),h=document.querySelector('.home-hud').getBoundingClientRect();return a.width>=52&&b.width>=105&&b.right<h.right&&Math.abs(a.y+a.height/2-b.y-b.height/2)<=1}'''))
+  check(f'{w} reduced HUD and wider banner fit',page.evaluate('''()=>{const h=document.querySelector('.home-hud').getBoundingClientRect(),b=document.querySelector('.banner').getBoundingClientRect(),g=document.querySelector('.gear').getBoundingClientRect();return h.height<=74&&b.width>=110&&b.top>=h.top+4&&b.bottom<=h.bottom-4&&g.width<=32.5&&h.bottom-g.top>=6}'''))
+
   check(f'{w} settings overlaps lower HUD edge without covering banner',page.evaluate('''()=>{const a=document.querySelector('.gear').getBoundingClientRect(),b=document.querySelector('.banner').getBoundingClientRect(),h=document.querySelector('.home-hud').getBoundingClientRect();return a.top<h.bottom&&a.bottom>h.bottom&&a.top>=b.bottom-1}'''))
   check(f'{w} wallet content fits and coin close to avatar',page.evaluate('''()=>{const a=document.querySelector('.avatar').getBoundingClientRect(),c=document.querySelector('.resource img').getBoundingClientRect(),b=document.querySelector('.banner').getBoundingClientRect(),w=document.querySelector('.wallet').getBoundingClientRect(),t=document.querySelector('.resource.hearts b').getBoundingClientRect();return c.left-a.right<18&&c.left>=a.right&&t.right<b.left&&w.right<=b.left}'''))
-  check(f'{w} two-part scope-style world toggle',page.evaluate('''()=>{const a=document.querySelector('.world-switch button:first-child'),b=document.querySelector('.world-switch button:last-child');return getComputedStyle(a.parentElement).clipPath!=='none'&&getComputedStyle(a,'::after').borderRadius!==getComputedStyle(b,'::after').borderRadius&&Math.abs(a.getBoundingClientRect().right-b.getBoundingClientRect().left)<1}'''))
+  check(f'{w} two-part scope-style world toggle',page.evaluate('''()=>{const [a,b]=document.querySelectorAll('.world-switch button'),n=document.querySelector('.world-selection');return getComputedStyle(a.parentElement).clipPath!=='none'&&getComputedStyle(n,'::before').clipPath!=='none'&&Math.abs(a.getBoundingClientRect().right-b.getBoundingClientRect().left)<1&&document.querySelectorAll('.world-selection').length===1}'''))
 
   check(f'{w} portrait separate and level plaque intentionally protrudes',page.evaluate('''()=>{const a=document.querySelector('.avatar').getBoundingClientRect(),l=document.querySelector('.level').getBoundingClientRect(),h=document.querySelector('.home-hud').getBoundingClientRect();return a.top>=h.top+4&&l.bottom>h.bottom&&l.top<h.bottom&&l.top>=a.bottom-1&&l.bottom-h.bottom<=16}'''))
 
   check(f'{w} home action labels removed',page.locator('.scene-action span').count()==0 and all(page.locator('.scene-action').nth(i).inner_text()=='' for i in range(3)))
   check(f'{w} home action accessible',all(page.locator('.scene-action').nth(i).get_attribute('aria-label') for i in range(3)))
   page.locator('.gear').click();check(f'{w} overlapping settings remains clickable',page.locator('dialog[open] #modal-title').inner_text()=='Настройки');page.locator('dialog .close').click()
-  page.locator('.world-switch [data-action="island"]').click();check(f'{w} island toggle target remains clickable',page.locator('dialog[open] #modal-title').inner_text()=='Остров');page.locator('dialog .close').click()
+  start=page.locator('.world-selection').bounding_box()['x']
+  page.locator('.world-switch [data-action="island"]').click();page.wait_for_timeout(300)
+  check(f'{w} island selected and single insert travels',page.locator('.world-switch [data-action="island"]').get_attribute('aria-pressed')=='true' and page.locator('.world-selection').bounding_box()['x']>start+60 and page.locator('.world-preview-note').is_visible())
+  page.locator('.world-switch [data-action="puzzle"]').click();page.wait_for_timeout(300)
+  check(f'{w} puzzle selected and insert returns',page.locator('.world-switch [data-action="puzzle"]').get_attribute('aria-pressed')=='true' and abs(page.locator('.world-selection').bounding_box()['x']-start)<1 and not page.locator('.world-preview-note').is_visible())
+  check(f'{w} one seamless slider stays within shaped track',page.evaluate('''()=>{const a=document.querySelector('.world-switch').getBoundingClientRect(),b=document.querySelector('.world-selection').getBoundingClientRect();return a.width>=150&&b.left>a.left&&b.right<a.right&&b.top>a.top&&b.bottom<a.bottom}'''))
 
   page.locator('[data-action="play"]').click();check(f'{w} review play dialog','прогресс не меняется' in page.locator('dialog[open]').inner_text());page.locator('dialog .close').click()
   for i in range(30):page.evaluate('n=>window.__experience31.selectScreen(["map","rating","home"][n%3])',i)
@@ -105,7 +112,7 @@ with sync_playwright() as pw:
    old=b.new_page(viewport={'width':w,'height':h},device_scale_factor=1,is_mobile=True,has_touch=True)
    old.goto(Path(baseline).resolve().as_uri(),wait_until='load');clean(old)
    snapshot='''()=>{const p=['top','left','width','height','bottom','transform','transitionDuration'];const nodes=['.dock','.dock-lens','.dock .selected','.dock .selected img','.dock .selected span'];return nodes.map(sel=>{const n=document.querySelector(sel),style=getComputedStyle(n);return p.map(k=>style[k])})}'''
-   positions='''()=>Object.fromEntries(['.home-hud','.home-controls','.scene-action.task','.scene-action.events','.scene-action.play','.category-head','.rating-switch','.region-switch','.chapter-current'].map(s=>{const el=document.querySelector('[data-view]:not([hidden]) '+s);return [s,el?[el.getBoundingClientRect().left,el.getBoundingClientRect().top,el.getBoundingClientRect().width,el.getBoundingClientRect().height].map(v=>Math.round(v*100)/100):null]}))'''
+   positions='''()=>Object.fromEntries(['.scene-action.task','.scene-action.events','.scene-action.play','.category-head','.rating-switch','.region-switch','.chapter-current'].map(s=>{const el=document.querySelector('[data-view]:not([hidden]) '+s);return [s,el?[el.getBoundingClientRect().left,el.getBoundingClientRect().top,el.getBoundingClientRect().width,el.getBoundingClientRect().height].map(v=>Math.round(v*100)/100):null]}))'''
    for tab in ['home','map','rating']:
     for pg in [page,old]:
      pg.evaluate('tab=>{window.__experience31.selectScreen(tab);document.querySelectorAll(".page-scroll").forEach(x=>x.scrollTop=0)}',tab);pg.wait_for_timeout(470)

@@ -100,13 +100,19 @@ function chapterDetails(i){
  }
  showModal(w.name,art,text('Уровни 1–30 · в примере пройдено 11'),levels,modalButton('Продолжить',()=>showLevel(12)));
 }
+function setWorldMode(mode){
+ const control=root.querySelector('.world-switch'),note=root.querySelector('.world-preview-note');
+ control.dataset.worldMode=mode;
+ for(const button of control.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.action===mode));
+ note.hidden=mode!=='island';
+}
 function action(name){
  if(name==='play'){showLevel(12);return}
  if(name==='profile'){showModal('Профиль',picture('avatars/papa.webp','mini-avatar','Аватар'),picture('banners/atlantis.webp','modal-art','Баннер'),text('Аватар и баннер показаны в утверждённой графике. В прототипе настройки профиля не изменяются.'));return;}
  if(name==='settings'){showModal('Настройки',text('Здесь проверяется общий материал и появление окон. Настройки игры не изменяются.'),modalButton('Закрыть',()=>dialog.close()));return;}
  if(name==='tasks'){showModal('Задания',picture('actions/sapphire-tasks.webp','mini-avatar'),text('Пример окна заданий: прогресс и награды будут подключены на следующем этапе.'),modalButton('Закрыть',()=>dialog.close()));return;}
  if(name==='events'){showModal('События',picture('actions/sapphire-events.webp','mini-avatar'),text('Пример окна событий. Красная метка на главной демонстрирует доступное событие.'),modalButton('Закрыть',()=>dialog.close()));return;}
- if(name==='island'){showModal('Остров',text('Остров не входит в визуальную проверку 3.1. Его изменения будут согласованы вместе с живым главным меню.'),modalButton('Назад',()=>dialog.close()));}
+ if(name==='island'||name==='puzzle'){setWorldMode(name);return;}
 }
 root.addEventListener('click',event=>{
  const b=event.target.closest('button');if(!b||b.disabled)return;
