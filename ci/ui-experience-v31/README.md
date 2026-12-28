@@ -1,6 +1,6 @@
-# UI Experience 3.1M — precise concentric lagoon navigation rim
+# UI Experience 3.1N — five-tab matte visual suite
 
-**Isolated design review only.** Based on Beta 6 commit `40c3cf16afceec3e8abcdc844efc5d5885bfab04`; implements the requested 3.1L follow-up visual changes in response to the user's feedback. It does not change the production interface, game logic, progression, account, saves, economy, or deployment.
+**Isolated design review only.** Based on Beta 6 commit `40c3cf16afceec3e8abcdc844efc5d5885bfab04`; implements the requested 3.1M follow-up visual changes in response to the user's feedback. It does not change the production interface, game logic, progression, account, saves, economy, or deployment.
 
 ## User-approved direction and review changes
 
@@ -15,7 +15,7 @@
 - The map review uses a stacked full-width chapter gallery rather than the earlier two-column proposal; it does not change campaign progression. Lock icons on unavailable chapters move to the center of each picture. Chapter and level details remain a local demonstration.
 - Align the actual centers of the avatar, banner and wallet (previous centers differed by approximately 8.5 CSS pixels). Keep the enlarged portrait, lower the exterior HUD minimum height from 79 to 73 CSS pixels, keep the approved banner width clamp(110px,37vw,155px) exactly and change its viewport aspect from 2.55:1 to 3.6:1, reducing height by about 29%. Original image remains intact and is reframed using object-fit:cover and object-position:50% 57%, not stretched. Keep coin and lives left and Level 12 on its protruding tab. Keep the settings button at 32 CSS pixels and increase its attachment overlap to roughly 13–17 CSS pixels, leaving a downward protrusion and no banner interference. Settings is anchored directly to the actual HUD via its own positioned box and the banner height, not viewport-dependent offsets. The level and settings intentionally overlap the frame edge without covering portrait or banner. Avatar and banner stay constrained within the home HUD. The home actions use authored artwork and retain accessible click targets.
 - Smooth existing curved silhouettes and use a thinner unified matte rim. Clear the inherited independent selector shadows and old separate dark lip; use a continuous gradient and joined face rather than stacked visual plates. No increased border thickness.
-- All motion is small and local; no full-screen transitions or extra canvas redraw introduced by the selector changes. Reduced-motion settings are respected. Team and shop outside the three-screen review are disabled.
+- All motion is small and local; no full-screen transitions or extra canvas redraw introduced by the selector changes. Reduced-motion settings are respected. Team and Shop are now included in the isolated review, using the same shared two-tone matte palette, 2px card rims, and existing dock unchanged. Team preserves the production level-20 access gate; a clearly marked example previews Members, Chat, Duel and Rewards without any server data, messages, or account changes. Shop includes Offers, Coins, Crystals, Lives and Chests with existing original art and sample balances; real-money purchase buttons are disabled and all other interactions are local-only previews. No live shop prices or balances are changed. The five shop tabs allocate additional width to the longer Russian label to fit compact screens.
 
 Production integration after visual approval must preserve all actual positions and game behaviors. No production imports or deployment are made on this branch. Test the real application and device FPS before any release.
 
@@ -23,15 +23,15 @@ Production integration after visual approval must preserve all actual positions 
 
 From the repository root after building the game:
 ```bash
-node ci/ui-experience-v31/pack-review.mjs puzzling-potions/dist /tmp/UI_Experience_3.1M_Preview.html
+node ci/ui-experience-v31/pack-review.mjs puzzling-potions/dist /tmp/UI_Experience_3.1N_Preview.html
 ```
 
 The packer embeds original game assets, original font, and existing puzzle geometry. The reviewer is offline and contains no persistence, authentication, network or production game access.
 
 ```bash
-REVIEW_OUTPUT=/tmp/ui-experience-review python ci/ui-experience-v31/test-review.py /tmp/UI_Experience_3.1M_Preview.html
+REVIEW_OUTPUT=/tmp/ui-experience-review python ci/ui-experience-v31/test-review.py /tmp/UI_Experience_3.1N_Preview.html
 # Optional: CHROMIUM_EXECUTABLE=/path/to/chromium
-# Optional baseline comparison: REVIEW_BASELINE=/tmp/UI_Experience_3.1L_Preview.html
+# Optional baseline comparison: REVIEW_BASELINE=/tmp/UI_Experience_3.1M_Preview.html
 ```
 
-Verified locally with REVIEW_BASELINE set to the 3.1L portable preview: 290/290 checks at 320×568, 390×844, 430×932. Includes no horizontal overflow, anchored navigation, 30 rapid view changes per size, actual rating labels and scope behavior, synthetic data, chapter locks, modal focus return, HUD alignment, approved dock geometry and travel comparison against 3.1L (which retains 3.1C dimensions), unchanged non-HUD and non-world-control main layout positions, aligned enlarged portrait/banner/wallet centerline, separate protruding level plaque, overlapping settings hitbox, coin/wallet fit, centered map locks, wider rail, one moving world selection and containment, two local selected states, interlocking puzzle-piece edges, straight bottom lens frame, selector shadows cleared, original two-tone selectors, three different category silhouettes, world and action decoration behind content, negative stacking of frame layers behind content at all three sizes, active icon sizing, viewport containment, personal rank clearance, accessible unlabeled home actions, zero HTTP requests, zero JS errors and reduced motion. Added explicit checks for direct HUD anchoring, concentric HUD radius/insets, both selector endpoints, symmetric clearances and center alignment at all three viewport sizes. Checks confirm unchanged 3.6:1 banner dimensions, unchanged HUD height and settings attachment, native rounded inset profile with straight sides, identical upper radii, a constant 2px concentric matte lagoon rim and unchanged face on all three views, straight open bottom, and unchanged navigation geometry. This is not actual device FPS validation or production-game QA.
+Verified locally with REVIEW_BASELINE set to the 3.1M portable preview: **461/461 checks passed** at 320×568, 390×844 and 430×932. Compared the prior three screen positions and dock geometry/travel against 3.1M; all remained unchanged. Checks include all five primary destinations, internal team and shop navigation, team access gate and explicit demo state, decoded art, disabled payment actions, no balance mutation, dialogue behavior, labels fitting on compact screens, scroll containment, all existing alignment and lens regressions, rapid navigation, zero HTTP requests, zero JS errors and reduced motion. This is isolated browser review QA, not actual device FPS validation or production-game testing.

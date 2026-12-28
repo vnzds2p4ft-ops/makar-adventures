@@ -1,0 +1,127 @@
+/* 3.1N — extend the approved 3.1M matte enamel to two remaining dock
+   destinations. Shared palette, concentric radii and static bevels, no
+   rasterized text, gold UI frames, layout-affecting animation or network. */
+#game.game .suite-screen .category-head {margin-bottom:10px}
+#game.game .suite-scroll{padding-top:2px;padding-bottom:calc(18px + var(--dock-lift));scroll-padding-bottom:calc(18px + var(--dock-lift))}
+#game.game .suite-card{
+ position:relative;isolation:isolate;min-width:0;
+ --suite-radius:17px;--suite-rim:2px;
+ padding:12px;margin-bottom:12px;
+ background:transparent;border:0;border-radius:var(--suite-radius);
+}
+#game.game .suite-card::before,#game.game .suite-card::after{
+ content:"";position:absolute;pointer-events:none;z-index:-2;
+ inset:0;clip-path:inset(0 round var(--suite-radius));
+ background:var(--polish-card-rim);
+}
+#game.game .suite-card::after{
+ z-index:-1;inset:var(--suite-rim);
+ clip-path:inset(0 round calc(var(--suite-radius) - var(--suite-rim)));
+ background:var(--polish-card-face);
+}
+#game.game .suite-card h3{margin:0;font-size:17px;line-height:1.2;overflow-wrap:anywhere}
+#game.game .suite-card h2{font-size:23px;line-height:1.12;overflow-wrap:anywhere}
+#game.game .suite-card p{font-size:12px;line-height:1.45;color:var(--muted);margin:5px 0 0;font-weight:700;overflow-wrap:anywhere}
+#game.game .suite-card .suite-button{margin-top:9px}
+#game.game .suite-button{
+ min-height:39px;padding:7px 11px;position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ border:1px solid #9abac7;border-radius:10px;
+ background:var(--polish-light-face);
+ box-shadow:inset 0 1px #d0e1e67d,inset 0 -2px #729ab0;
+ color:#183a50;font-size:13px;line-height:1.15;text-align:center;
+}
+#game.game .suite-button:disabled{opacity:.5;background:linear-gradient(180deg,#7596a9,#597c92);box-shadow:none;color:#234359;cursor:default}
+#game.game .suite-button.subtle{background:linear-gradient(180deg,#527f98,#3e667e);color:var(--text);border-color:#7fa3b7;box-shadow:inset 0 1px #a6c1cb45}
+#game.game .suite-button:focus-visible{outline-offset:3px}
+#game.game .suite-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}
+#game.game .suite-photo{
+ position:relative;isolation:isolate;overflow:hidden;
+ aspect-ratio:2.1;border-radius:13px;border:1px solid #9dbac67f;
+}
+#game.game .suite-photo>img{width:100%;height:100%;object-fit:cover}
+#game.game .suite-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#15354ac9,transparent 62%);pointer-events:none}
+#game.game .photo-caption{position:absolute;z-index:1;bottom:12px;left:12px;right:10px;text-shadow:0 2px 2px #16344b}
+#game.game .team-hero{padding:5px 5px 13px}
+#game.game .team-unlock{display:grid;grid-template-columns:51px minmax(0,1fr);gap:10px;align-items:center;padding:14px 8px 9px}
+#game.game .team-unlock>img{width:48px;height:48px;object-fit:contain}
+#game.game .team-hero>.suite-progress-label,#game.game .team-hero>.progress-track,#game.game .team-hero>.suite-pair{margin-inline:9px}
+#game.game .suite-progress-label{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;color:var(--muted);margin-top:9px}
+#game.game .suite-progress-label b{color:var(--text)}
+#game.game .preview-card,#game.game .suite-info-card{display:grid;grid-template-columns:76px minmax(0,1fr);gap:11px;align-items:center}
+#game.game .preview-card>img,#game.game .suite-info-card>img{width:76px;max-height:90px;object-fit:contain}
+#game.game .team-profile{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:11px}
+#game.game .team-profile>img{width:62px;height:62px;object-fit:contain}
+#game.game .team-profile small,#game.game .team-profile span{font-size:11px;color:var(--muted)}
+#game.game .team-profile .suite-button{margin:0}
+#game.game .suite-tabs{
+ display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
+ gap:3px;padding:4px;background:#264b63;border:1px solid #7198ad69;border-radius:14px;flex:none;min-width:0;margin-bottom:12px;
+}
+#game.game .suite-tabs button{
+ min-width:0;min-height:38px;padding:4px 2px;font-size:12px;line-height:1.15;position:relative;
+ border:1px solid #8eafbf78;border-radius:10px;
+ background:linear-gradient(180deg,#4e7a92,#345e77);color:var(--muted);
+ box-shadow:inset 0 1px #a7c5d444;
+}
+#game.game .suite-tabs button[aria-pressed=true]{color:#183a50;border-color:#b5d0da;background:var(--polish-light-face);box-shadow:inset 0 1px #d2e3e854,inset 0 -1.5px #749aaf}
+#game.game .shop-internal{margin:0 13px 9px}
+#game.game .shop-wallet{margin:0 13px 9px;padding:9px;display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:2px;--suite-radius:15px;flex:none}
+#game.game .shop-wallet>div{min-width:0;display:flex;align-items:center;justify-content:center;gap:3px}
+#game.game .shop-wallet>div+div{border-left:1px solid #8aabbc44}
+#game.game .shop-wallet img{width:24px;height:24px;object-fit:contain;flex:none}
+#game.game .shop-wallet b{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#game.game .shop-featured{display:grid;grid-template-columns:48% minmax(0,1fr);gap:9px;align-items:center;padding:10px 13px 10px 7px;--suite-radius:20px;min-height:142px}
+#game.game .shop-featured::after{background:linear-gradient(160deg,#547e95,#355e77)}
+#game.game .shop-featured>img{width:100%;height:132px;object-fit:contain}
+#game.game .shop-featured h2{font-size:clamp(21px,6vw,25px)}
+#game.game .shop-featured .suite-button{width:100%}
+#game.game .shop-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#game.game .shop-quick .suite-card{display:flex;flex-direction:column;align-items:center;text-align:center;padding:9px 4px 8px;margin-bottom:10px;--suite-radius:14px}
+#game.game .shop-quick img{width:100%;height:65px;object-fit:contain}
+#game.game .shop-quick h3{font-size:13px;margin:5px 0}
+#game.game .shop-quick .suite-button{padding:4px 5px;min-height:30px;width:100%;font-size:11.5px;margin:0}
+#game.game .suite-product{display:grid;grid-template-columns:74px minmax(0,1fr);align-items:center;gap:10px;padding:10px;--suite-radius:15px}
+#game.game .suite-product>img{width:74px;height:74px;object-fit:contain}
+#game.game .suite-product h3{font-size:16px}
+#game.game .suite-price{display:flex;gap:5px;align-items:center;color:#f2f4dd;font-size:13px;margin-top:5px}
+#game.game .suite-price img{width:19px;height:19px;object-fit:contain}
+#game.game .suite-product .suite-button{margin-top:7px;min-height:34px;font-size:12px}
+#game.game .suite-heading{font-size:17px;color:var(--text);margin:8px 2px 9px}
+#game.game .suite-note{font-size:11.5px;line-height:1.4;color:var(--muted);margin:2px 3px 11px}
+#game.game .team-roster{display:grid;gap:7px}
+#game.game .team-roster .rank-row{grid-template-columns:38px minmax(0,1fr) auto;gap:9px}
+#game.game .team-roster .rank-row small{font-size:11px}
+#game.game .team-message{display:grid;grid-template-columns:38px minmax(0,1fr);gap:9px;align-items:start}
+#game.game .team-message>img{width:38px;height:38px;border-radius:9px;object-fit:cover}
+#game.game .team-message strong{font-size:13px}
+#game.game .team-message p{font-size:14px;color:var(--text)}
+#game.game .suite-info-card .suite-button{max-width:100%}
+#game.game .suite-screen [hidden]{display:none!important}
+@media(max-width:350px){
+ #game.game .suite-tabs{gap:2px;padding:3px}
+ #game.game .suite-tabs button{font-size:10.8px;min-height:35px;padding:4px 1px}
+ #game.game .shop-wallet{margin-inline:10px;padding:8px 6px}
+ #game.game .shop-wallet img{width:21px;height:21px}
+ #game.game .shop-wallet b{font-size:12px}
+ #game.game .shop-internal{margin-inline:10px}
+ #game.game .shop-featured{min-height:123px;gap:6px;padding-right:9px}
+ #game.game .shop-featured>img{height:109px}
+ #game.game .shop-quick img{height:56px}
+ #game.game .suite-card h3{font-size:15px}
+ #game.game .shop-quick h3{font-size:12px}
+ #game.game .suite-button{font-size:12px;padding-inline:8px}
+ #game.game .team-profile{grid-template-columns:50px minmax(0,1fr) auto;gap:8px}
+ #game.game .team-profile>img{width:48px;height:48px}
+ #game.game .team-profile h2{font-size:20px}
+}
+/* The longer Russian category takes a little more width; avoid truncation.
+   A gently crowned upper edge and fuller lower corner tie the rail to the
+   molded scope controls without introducing extra layers or shadows. */
+#game.game .shop-internal{grid-template-columns:1fr 1.08fr 1.36fr .90fr 1.12fr}
+#game.game .suite-tabs button{border-radius:12px 12px 9px 9px / 10px 10px 9px 9px}
+@media(max-width:350px){
+ #game.game .shop-internal button{font-size:10.3px;letter-spacing:-.15px}
+}
+#game.game .team-roster .rank-row>div{display:flex;flex-direction:column;gap:2px;min-width:0;line-height:1.15}
+#game.game .team-roster .rank-row .rank-name{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#game.game .team-roster .rank-row small{display:block;color:var(--muted);font-size:11px}

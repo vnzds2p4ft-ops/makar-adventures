@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark"><title>Makar’s Adventures — UI Experience 3.1M</title>
+<meta name="color-scheme" content="dark"><title>Makar’s Adventures — UI Experience 3.1N</title>
 <style>@@TOKENS@@
 @@STYLE@@</style>
 </head>
@@ -72,13 +72,47 @@
   </div>
   <div class="own-rank" id="own-rank"></div>
  </section>
+ <section class="screen team suite-screen" data-view="team" aria-label="Команда" hidden>
+  <header class="category-head material"><div class="head-mark"><img data-art="icons/team.webp" alt=""></div><div class="head-title"><h1>Команда</h1><small id="team-caption">Лагерь исследователей</small></div></header>
+  <div class="page-scroll suite-scroll" id="team-body">
+    <div id="team-discovery">
+      <article class="suite-card team-hero">
+        <div class="suite-photo"><img data-art="premium-team/ui43/camp.webp" alt="Лагерь исследователей в Атлантиде"><div class="photo-caption"><h2>Найди свою команду</h2></div></div>
+        <div class="team-unlock"><img data-art="actions/sapphire-lock.webp" alt=""><div><h3>Команды с 20-го уровня</h3><p>Подтверждённый сервером уровень обязателен.</p></div></div>
+        <div class="suite-progress-label"><span>Ваш уровень</span><b>12 / 20</b></div><div class="progress-track" role="progressbar" aria-label="Доступ к командам" aria-valuemin="0" aria-valuemax="20" aria-valuenow="12"><i style="width:60%"></i></div>
+        <div class="suite-pair"><button disabled class="suite-button">Найти</button><button disabled class="suite-button">Создать</button></div>
+      </article>
+      <article class="suite-card preview-card"><img data-art="premium-team/author-v1/ui/duel-emblem.webp" alt=""><div><h3>Как выглядит команда</h3><p>Посмотрите оформление будущих разделов.</p><button class="suite-button" data-team-demo="open">Пример команды</button></div></article>
+    </div>
+    <div id="team-demo" hidden>
+      <article class="suite-card team-profile"><img data-art="team/crest-1.webp" alt=""><div><small>Пример команды</small><h2>Искатели</h2><span>8 / 50 участников</span></div><button class="suite-button subtle" data-team-demo="close">Назад</button></article>
+      <nav class="suite-tabs team-internal" aria-label="Разделы команды">
+        <button data-team-section="members" aria-pressed="true">Участники</button><button data-team-section="chat" aria-pressed="false">Чат</button><button data-team-section="duel" aria-pressed="false">Турнир</button><button data-team-section="rewards" aria-pressed="false">Награды</button>
+      </nav>
+      <div id="team-content"></div>
+    </div>
+  </div>
+ </section>
+ <section class="screen shop suite-screen" data-view="shop" aria-label="Магазин" hidden>
+  <header class="category-head material"><div class="head-mark"><img data-art="icons/shop.webp" alt=""></div><div class="head-title"><h1>Магазин</h1><small>Демонстрационные данные</small></div></header>
+  <div class="suite-card shop-wallet" aria-label="Пример баланса">
+    <div aria-label="Монеты"><img data-art="icons/coin.webp" alt=""><b>1170</b></div>
+    <div aria-label="Кристаллы"><img data-art="atlantis-j-review/assets/Author_UI_2_1/J1_A12_purple_diamond.webp" alt=""><b>12</b></div>
+    <div aria-label="Жизни"><img data-art="icons/heart.webp" alt=""><b>5</b></div>
+    <div aria-label="Звёзды"><img data-art="atlantis-j-review/assets/Author_UI_2_1/B05_progress_gold_star.webp" alt=""><b>24</b></div>
+  </div>
+  <nav class="suite-tabs shop-internal" aria-label="Категории магазина">
+    <button data-shop-section="offers" aria-pressed="true">Акции</button><button data-shop-section="coins" aria-pressed="false">Монеты</button><button data-shop-section="crystals" aria-pressed="false">Кристаллы</button><button data-shop-section="lives" aria-pressed="false">Жизни</button><button data-shop-section="chests" aria-pressed="false">Сундуки</button>
+  </nav>
+  <div class="page-scroll suite-scroll" id="shop-content"></div>
+ </section>
  <nav class="dock" aria-label="Разделы игры">
   <div class="dock-lens" aria-hidden="true"></div>
   <button data-tab="map" aria-label="Карта"><img data-art="icons/map.webp" alt=""><span>Карта</span></button>
   <button data-tab="rating" aria-label="Рейтинг"><img data-art="icons/ranking.webp" alt=""><span>Рейтинг</span></button>
   <button class="selected" data-tab="home" aria-current="page" aria-label="Главная"><img data-art="icons/home.webp" alt=""><span>Главная</span></button>
-  <button data-tab="team" aria-label="Команда, не входит в этот прототип" disabled><img data-art="icons/team.webp" alt=""><span>Команда</span></button>
-  <button data-tab="shop" aria-label="Магазин, не входит в этот прототип" disabled><img data-art="icons/shop.webp" alt=""><span>Магазин</span></button>
+  <button data-tab="team" aria-label="Команда"><img data-art="icons/team.webp" alt=""><span>Команда</span></button>
+  <button data-tab="shop" aria-label="Магазин"><img data-art="icons/shop.webp" alt=""><span>Магазин</span></button>
  </nav>
  <dialog class="review-dialog material" aria-labelledby="modal-title">
   <div class="modal-top"><h2 id="modal-title"></h2><button class="close material" aria-label="Закрыть">×</button></div><div class="modal-content"></div>

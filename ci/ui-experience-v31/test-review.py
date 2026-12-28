@@ -2,7 +2,7 @@ from playwright.sync_api import sync_playwright
 from pathlib import Path
 import json, os, sys
 p=Path(__file__).resolve().parent
-file=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else p/'output/UI_Experience_3.1M_Preview.html'
+file=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else p/'output/UI_Experience_3.1N_Preview.html'
 browser_path=os.environ.get('CHROMIUM_EXECUTABLE')
 output=Path(os.environ.get('REVIEW_OUTPUT',str(p/'output'))).resolve();output.mkdir(parents=True,exist_ok=True)
 checks=[]
@@ -20,7 +20,7 @@ with sync_playwright() as pw:
   page.on('request',lambda r:network.append(r.url) if r.url.startswith(('http:','https:')) else None)
   page.goto(file.as_uri(),wait_until='load')
   check(f'{w}×{h} initial images decode',all(clean(page)))
-  for tab in ['home','map','rating']:
+  for tab in ['home','map','team','shop','rating']:
    page.locator(f'[data-tab="{tab}"]').click()
    page.wait_for_timeout(310)
    check(f'{w} {tab} visible',page.locator(f'[data-view="{tab}"]').is_visible())
@@ -114,7 +114,37 @@ with sync_playwright() as pw:
   if w==390: page.screenshot(path=str(output/'home-island.png'))
   page.locator('.world-switch [data-action="puzzle"]').click();page.wait_for_timeout(280)
   page.locator('[data-action="play"]').click();check(f'{w} review play dialog','прогресс не меняется' in page.locator('dialog[open]').inner_text());page.locator('dialog .close').click()
-  for i in range(30):page.evaluate('n=>window.__experience31.selectScreen(["map","rating","home"][n%3])',i)
+  # Both additional destinations and every internal local-only state.
+  page.locator('[data-tab="team"]').click();page.wait_for_timeout(310)
+  check(f'{w} team discovery preserves level20 access gate',page.locator('#team-discovery .suite-pair button:disabled').count()==2 and '20-го уровня' in page.locator('#team-discovery').inner_text())
+  page.locator('[data-team-demo="open"]').click()
+  check(f'{w} team example explicit and 4 sample rows',page.locator('#team-demo').is_visible() and page.locator('#team-content .rank-row').count()==4 and 'Демонстрационный' in page.locator('#team-caption').inner_text())
+  check(f'{w} team tab labels fit',page.evaluate("""()=>[...document.querySelectorAll('[data-team-section]')].every(x=>{const r=document.createRange();r.selectNodeContents(x);const t=r.getBoundingClientRect(),b=x.getBoundingClientRect();return t.left>=b.left-1&&t.right<=b.right+1&&t.top>=b.top-1&&t.bottom<=b.bottom+1})"""))
+  if w==390:page.screenshot(path=str(output/'team-members.png'),animations='allow')
+  for section,label in [('chat','Отправка сообщений недоступна'),('duel','Дуэль команд'),('rewards','Командные награды'),('members','Участники команды')]:
+   page.locator(f'[data-team-section="{section}"]').click()
+   check(f'{w} {section} team section routes and selects',label in page.locator('#team-content').inner_text() and page.locator('[data-team-section][aria-pressed=true]').count()==1 and page.locator(f'[data-team-section="{section}"]').get_attribute('aria-pressed')=='true')
+   check(f'{w} {section} new internal team fits',page.evaluate("document.querySelector('#team-body').scrollWidth<=document.querySelector('#team-body').clientWidth+1"))
+   if w==390 and section!='members':page.screenshot(path=str(output/f'team-{section}.png'),animations='allow')
+  page.locator('[data-team-demo="close"]').click()
+  check(f'{w} return to locked team state',page.locator('#team-discovery').is_visible() and not page.locator('#team-demo').is_visible())
+  page.locator('[data-tab="shop"]').click();page.wait_for_timeout(310)
+  check(f'{w} shop five original categories',page.locator('[data-shop-section]').count()==5)
+  check(f'{w} real money offers disabled',page.get_by_role('button',name='Скоро',exact=True).count()==3 and all(page.get_by_role('button',name='Скоро',exact=True).nth(i).is_disabled() for i in range(3)))
+  balances=page.locator('.shop-wallet').inner_text()
+  page.get_by_role('button',name='Забрать 50 монет',exact=True).click()
+  check(f'{w} daily demo opens clearly labeled modal',page.locator('dialog[open] #modal-title').inner_text()=='Ежедневный подарок' and 'не изменяются' in page.locator('dialog[open]').inner_text())
+  page.locator('dialog .close').click()
+  check(f'{w} no demo balance mutation',balances==page.locator('.shop-wallet').inner_text())
+  for section,heading in [('coins','Покупки пока недоступны'),('crystals','Покупки пока недоступны'),('lives','Жизни и безлимит'),('chests','Сокровища экспедиции'),('offers','Набор сокровищ')]:
+   page.locator(f'[data-shop-section="{section}"]').click()
+   check(f'{w} {section} shop category routes and selects',heading in page.locator('#shop-content').inner_text() and page.locator('[data-shop-section][aria-pressed=true]').count()==1 and page.locator(f'[data-shop-section="{section}"]').get_attribute('aria-pressed')=='true')
+   check(f'{w} {section} shop scroll no overflow',page.evaluate("document.querySelector('#shop-content').scrollWidth<=document.querySelector('#shop-content').clientWidth+1"))
+   check(f'{w} {section} all available images decode',all(clean(page)))
+   if w==390 and section!='offers':page.screenshot(path=str(output/f'shop-{section}.png'),animations='allow')
+  check(f'{w} shop tab labels fit',page.evaluate("""()=>[...document.querySelectorAll('.shop-internal button')].every(x=>{const r=document.createRange();r.selectNodeContents(x);const t=r.getBoundingClientRect(),b=x.getBoundingClientRect();return t.left>=b.left-1&&t.right<=b.right+1})"""))
+  check(f'{w} shop cards use matching concentric rim',page.evaluate("""()=>[...document.querySelectorAll('.shop .suite-card')].every(n=>{const a=getComputedStyle(n,'::before'),b=getComputedStyle(n,'::after');return a.clipPath.startsWith('inset(0px round ')&&b.clipPath.startsWith('inset(0px round ')&&a.pointerEvents==='none'&&b.pointerEvents==='none'&&a.zIndex==='-2'&&b.zIndex==='-1'})"""))
+  for i in range(30):page.evaluate('n=>window.__experience31.selectScreen(["map","rating","home","team","shop"][n%5])',i)
   check(f'{w} 30 rapid switches, one screen',page.locator('.screen:not([hidden])').count()==1)
   check(f'{w} no web requests',not network)
   check(f'{w} no JS errors',not errors)
@@ -133,7 +163,7 @@ with sync_playwright() as pw:
      check(f'{w} banner width and HUD height exactly preserved',abs(n['width']-o['width'])<.1 and abs(n['profile']-o['profile'])<.1)
      check(f'{w} panoramic banner height unchanged',abs(n['height']-o['height'])<.1)
      check(f'{w} gear attachment unchanged',abs(n['overlap']-o['overlap'])<.1)
-     check(f'{w} rounded lens contour polished without dock resize',n['outline']!=o['outline'])
+     check(f'{w} approved lagoon lens contour unchanged',n['outline']==o['outline'])
     newsnap,oldsnap=page.evaluate(snapshot),old.evaluate(snapshot)
     if newsnap!=oldsnap: print('dock geometry delta',w,tab,newsnap,oldsnap,flush=True)
     check(f'{w} {tab} approved lens and dock geometry and travel unchanged',newsnap==oldsnap)

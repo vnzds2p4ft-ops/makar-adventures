@@ -1,7 +1,7 @@
 'use strict';
 /* Review-only state; no account, gameplay, persistence or network calls. */
 const root=document.querySelector('#game'),dialog=root.querySelector('dialog'),modalTitle=dialog.querySelector('#modal-title'),modalContent=dialog.querySelector('.modal-content');
-const slots={map:0,rating:1,home:2};
+const slots={map:0,rating:1,home:2,team:3,shop:4};
 const worlds=[
  {id:'atlantis',name:'Атлантида',first:1,last:30},
  {id:'jungle',name:'Таинственные джунгли',first:31,last:60,short:'Джунгли'},
