@@ -1,32 +1,31 @@
-# UI Experience 3.1 — Expedition Sapphire
+# UI Experience 3.1B — sculpted matte sapphire
 
-**Design review only.** Based on Beta 6 commit `40c3cf16afceec3e8abcdc844efc5d5885bfab04`. This isolated prototype does not change the production interface, player account, puzzle progress, economy, campaign, or game logic. The branch is not the Render deployment branch. UI 3.2–3.7 remain future work.
+**Isolated design review only.** Based on Beta 6 commit `40c3cf16afceec3e8abcdc844efc5d5885bfab04`; revises the 3.1 review in response to the user's feedback. It does not change the production interface, game logic, progression, account, saves, economy, or deployment.
 
-## Shared visual grammar
+## User-approved direction and review changes
 
-- Existing authored art, characters, scenes, avatar/banner, icons, and Sapphire typeface are reused unchanged.
-- Matte sapphire surface: one shallow bevel, close blue gradients, muted blue rim, controlled directional shadow. Teal indicates a primary action or current selection; antique sand is reserved for meaningful rank medals/rewards.
-- Home: constrained HUD grid, fully contained avatar/banner, fixed level label, feedback on real stone-shaped actions. The text action plaques and lower-profile moving selection plate are proposal choices, not previously approved final placements.
-- Map: current world is a prominent illustrated chapter card with real-range sample progress; unopened worlds retain recognizable imagery with subdued appearance and an explicit unlock level. No new route or change to progression. Locked details and level picker use local sample values.
-- Rankings: original asymmetric leader feature with #2/#3 cards; pinned personal row; players/teams populated with synthetic names and scores, explicitly marked as demo data. Team and shop tabs are disabled because they are outside the three-screen 3.1 scope.
-- Modal and press feedback: 90 ms press, 180 ms selection travel, 210–220 ms element/dialog entrance. No full-screen fade/scale or blocking navigation. Restricted small ambient waterfall accents are a demonstrator, not the final 3.2 environment animation.
-- Production integration must retain the existing performance gates: only active visible effects, transform/opacity motion on small elements, no per-switch canvas encoding, no per-frame mask regeneration, no changes to storage/QA progression. Measure real iPhone FPS/latency in the final integration, not from a video.
+- Preserve the existing blue/sapphire palette, matte surfaces, existing artwork, icons and general layout. Do not add visible labels to the three home actions (Tasks, Events, Play); accessible names remain.
+- Use shallow, selectively applied rims, restrained contour accents and subtle dimensional shadows. No large bright gold borders or metallic glare.
+- Shape controls using original rounded chamfers, tapered contours and a matte visible lower lip; primary rating tabs and region selectors have different outlines. Selected tabs use a restrained contrasting shade and a 165 ms press/snap animation.
+- Rating review restores the category labels found in the built game: Friends, Players, Teams; the Players scope controls are World, Country, Week. Demo data is synthetic, clearly labeled, and local. No player or team records are queried.
+- The map review uses a stacked full-width chapter gallery rather than the earlier two-column proposal; it does not change campaign progression. Chapter and level details remain a local demonstration.
+- Avatar and banner stay constrained within the home HUD. The home actions use authored artwork and retain accessible click targets.
+- All motion is small and local; no full-screen transitions or extra canvas redraw introduced by the selector changes. Reduced-motion settings are respected. Team and shop outside the three-screen review are disabled.
 
-## Local portable reviewer
+Production integration after visual approval must preserve all actual positions and game behaviors. No production imports or deployment are made on this branch. Test the real application and device FPS before any release.
 
-From the repository root after building the current game:
+## Portable local reviewer
+
+From the repository root after building the game:
 ```bash
-node ci/ui-experience-v31/pack-review.mjs puzzling-potions/dist /tmp/UI_Experience_3.1_Preview.html
+node ci/ui-experience-v31/pack-review.mjs puzzling-potions/dist /tmp/UI_Experience_3.1B_Preview.html
 ```
 
-The packer reads the existing project's art and exact irregular home puzzle geometry from the build and produces a self-contained offline HTML file. Open it directly in a browser; no server, credentials, external network, or save access required. Real gameplay is never launched. Team/shop are not implemented in this review. This code is intentionally not imported by the game or the production installer.
+The packer embeds original game assets, original font, and existing puzzle geometry. The reviewer is offline and contains no persistence, authentication, network or production game access.
 
-## Checks
-
-Run using Python Playwright with a local Chromium:
 ```bash
-REVIEW_OUTPUT=/tmp/ui-experience-review python ci/ui-experience-v31/test-review.py /tmp/UI_Experience_3.1_Preview.html
+REVIEW_OUTPUT=/tmp/ui-experience-review python ci/ui-experience-v31/test-review.py /tmp/UI_Experience_3.1B_Preview.html
 # Optional: CHROMIUM_EXECUTABLE=/path/to/chromium
 ```
 
-Verified locally: 80/80 checks across 320×568, 390×844, 430×932; image decoding, three screen bounds, anchored navigation, 30 rapid switches per size, synthetic player/team data, medal bounds, six chapters, locked levels, modal focus return, profile geometry, zero HTTP requests, zero JS errors, and reduced motion. This does not measure actual device FPS or fully validate the production game.
+Verified locally: 110/110 checks at 320×568, 390×844, 430×932. Includes no horizontal overflow, anchored navigation, 30 rapid view changes per size, actual rating labels and scope behavior, synthetic data, chapter locks, modal focus return, HUD alignment, accessible unlabeled home actions, zero HTTP requests, zero JS errors and reduced motion. This is not actual device FPS validation or production-game QA.

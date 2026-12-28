@@ -3,7 +3,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 const here=path.dirname(fileURLToPath(import.meta.url));
-const dist=path.resolve(process.argv[2]||'puzzling-potions/dist'),out=path.resolve(process.argv[3]||'UI_Experience_3.1_Preview.html');
+const dist=path.resolve(process.argv[2]||'puzzling-potions/dist'),out=path.resolve(process.argv[3]||'UI_Experience_3.1B_Preview.html');
 const names=[
  ...['puzzle','coin','events','shop','settings','tasks','map','home','heart','ranking','team','island'].map(x=>'icons/'+x+'.webp'),
  ...['atlantis','jungle','safari','dinosaurs','egypt','ice'].map(x=>'scenes/'+x+'-landscape.webp'),
@@ -28,7 +28,7 @@ const font='data:font/woff2;base64,'+(await fs.readFile(path.join(dist,'fonts/ma
 let puzzle=await fs.readFile(path.join(dist,'adventure-crafted/home-v3/home-puzzle.mjs'),'utf8');
 assert(puzzle.includes("import {scenePieceCount} from '../scene/scene.mjs';"));
 puzzle=puzzle.replace("import {scenePieceCount} from '../scene/scene.mjs';",'const scenePieceCount=chapter=>chapter>=6?45:25;').replace(/\bexport\s+/g,'');
-const tokens=await read('design-tokens.css'),style=(await read('review.css')).replace('@@FONT@@',font),script=await read('review.js');
+const tokens=await read('design-tokens.css'),style=(await read('review.css')).replace('@@FONT@@',font)+'\n'+await read('shaped-plates.css'),script=await read('review.js');
 let html=await read('review.html');for(const [key,value] of Object.entries({TOKENS:tokens,STYLE:style,ASSETS:JSON.stringify(data),PUZZLE:puzzle,SCRIPT:script}))html=html.replace('@@'+key+'@@',()=>value);
 assert(!html.includes('@@'));assert(!html.includes('fetch('));assert(!html.includes('localStorage'));assert(!html.includes('sessionStorage'));
-await fs.mkdir(path.dirname(out),{recursive:true});await fs.writeFile(out,html);console.log('UI Experience 3.1 isolated review: '+names.length+' original visual assets; '+Buffer.byteLength(html)+' bytes; offline/self-contained.');
+await fs.mkdir(path.dirname(out),{recursive:true});await fs.writeFile(out,html);console.log('UI Experience 3.1B isolated review: '+names.length+' original visual assets; '+Buffer.byteLength(html)+' bytes; offline/self-contained.');

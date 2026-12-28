@@ -2,7 +2,7 @@ from playwright.sync_api import sync_playwright
 from pathlib import Path
 import json, os, sys
 p=Path(__file__).resolve().parent
-file=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else p/'output/UI_Experience_3.1_Preview.html'
+file=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else p/'output/UI_Experience_3.1B_Preview.html'
 browser_path=os.environ.get('CHROMIUM_EXECUTABLE')
 output=Path(os.environ.get('REVIEW_OUTPUT',str(p/'output'))).resolve();output.mkdir(parents=True,exist_ok=True)
 checks=[]
@@ -30,9 +30,19 @@ with sync_playwright() as pw:
    check(f'{w} {tab} one active nav',page.locator('.dock [aria-current="page"]').count()==1)
    if w==390:page.screenshot(path=str(output/f'{tab}.png'),animations='allow')
    if w==320:page.screenshot(path=str(output/f'compact-{tab}.png'),animations='allow')
+  check(f'{w} exactly three rating categories',page.locator('[data-mode]').count()==3)
+  check(f'{w} exactly three rating scopes',page.locator('[data-region]').count()==3)
+  for region,leader in [('national','Аврора'),('weekly','Шторм'),('global','Север')]:
+   page.locator(f'[data-region="{region}"]').click()
+   check(f'{w} {region} scope actual state',page.locator('#leaders .leader-main strong').inner_text()==leader and page.locator('[data-region][aria-pressed=true]').count()==1 and page.locator(f'[data-region="{region}"]').get_attribute('aria-pressed')=='true')
+   if w==390 and region=='national':page.screenshot(path=str(output/'rating-national.png'),animations='allow')
+  page.locator('[data-mode="friends"]').click()
+  check(f'{w} friends simulation',page.locator('#leaders .leader-main strong').inner_text()=='Лагуна' and not page.locator('.region-switch').is_visible())
   page.locator('[data-mode="teams"]').click()
+  check(f'{w} team hides region filters',not page.locator('.region-switch').is_visible())
   check(f'{w} team simulation',page.locator('#leaders .leader-main strong').inner_text()=='Искатели' and 'Ваша команда' in page.locator('#own-rank').inner_text())
   page.locator('[data-mode="players"]').click()
+  check(f'{w} player scope restored',page.locator('.region-switch').is_visible())
   check(f'{w} player simulation',page.locator('#leaders .leader-main strong').inner_text()=='Север')
   check(f'{w} rank emblems fit portraits',page.evaluate('''()=>[...document.querySelectorAll('#leaders .rank-medallion')].every(x=>{let a=x.getBoundingClientRect(),p=x.parentElement.getBoundingClientRect();return a.width<=p.width*.57&&a.height<=p.height*.57})'''))
   page.locator('[data-tab="map"]').click()
@@ -47,6 +57,8 @@ with sync_playwright() as pw:
   page.locator('dialog .close').click()
   page.locator('[data-tab="home"]').click()
   check(f'{w} fixed aligned HUD',page.evaluate('''()=>{let r=document.querySelector('.home-hud').getBoundingClientRect(),a=[...document.querySelector('.home-hud').children].map(x=>x.getBoundingClientRect());return a.every(x=>x.top>=r.top&&x.bottom<=r.bottom&&x.left>=r.left&&x.right<=r.right)}'''))
+  check(f'{w} home action labels removed',page.locator('.scene-action span').count()==0 and all(page.locator('.scene-action').nth(i).inner_text()=='' for i in range(3)))
+  check(f'{w} home action accessible',all(page.locator('.scene-action').nth(i).get_attribute('aria-label') for i in range(3)))
   page.locator('[data-action="play"]').click();check(f'{w} review play dialog','прогресс не меняется' in page.locator('dialog[open]').inner_text());page.locator('dialog .close').click()
   for i in range(30):page.evaluate('n=>window.__experience31.selectScreen(["map","rating","home"][n%3])',i)
   check(f'{w} 30 rapid switches, one screen',page.locator('.screen:not([hidden])').count()==1)

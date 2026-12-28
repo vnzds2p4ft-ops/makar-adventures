@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark"><title>Makar’s Adventures — UI Experience 3.1</title>
+<meta name="color-scheme" content="dark"><title>Makar’s Adventures — UI Experience 3.1B</title>
 <style>@@TOKENS@@
 @@STYLE@@</style>
 </head>
@@ -33,9 +33,9 @@
     <button class="gear material" data-action="settings" aria-label="Настройки"><img data-art="icons/settings.webp" alt=""></button>
   </div>
   <div class="home-actions">
-    <button class="scene-action task" data-action="tasks" aria-label="Задания"><img data-art="actions/sapphire-tasks.webp" alt=""><span class="action-label">Задания</span></button>
-    <button class="scene-action play" data-action="play" aria-label="Играть, уровень 12"><img data-art="actions/sapphire-level.webp" alt=""><span class="play-mark">Играть</span></button>
-    <button class="scene-action events" data-action="events" aria-label="События"><img data-art="actions/sapphire-events.webp" alt=""><i class="notice" aria-hidden="true"></i><span class="action-label">События</span></button>
+    <button class="scene-action task" data-action="tasks" aria-label="Задания"><img data-art="actions/sapphire-tasks.webp" alt=""></button>
+    <button class="scene-action play" data-action="play" aria-label="Играть, уровень 12"><img data-art="actions/sapphire-level.webp" alt=""></button>
+    <button class="scene-action events" data-action="events" aria-label="События"><img data-art="actions/sapphire-events.webp" alt=""><i class="notice" aria-hidden="true"></i></button>
   </div>
  </section>
  <section class="screen map" data-view="map" aria-label="Карта" hidden>
@@ -46,20 +46,22 @@
        <img data-art="scenes/atlantis-landscape.webp" alt=""><img class="chapter-fg" data-art="scenes/atlantis-foreground.webp" alt="">
        <div class="chapter-title"><span class="status"><i></i> Текущая глава</span><h2>Атлантида</h2></div>
       </button>
-      <div class="chapter-bottom">
-       <div class="chapter-info"><div><b>Уровни 1–30</b><span>11 / 30</span></div><div class="progress-track"><i style="width:36.66%"></i></div></div>
-       <button class="cta" data-chapter="0">Продолжить <span aria-hidden="true">›</span></button>
-      </div>
+      <div class="chapter-bottom"><div class="chapter-info"><b>Уровень 1</b></div><button class="cta" data-chapter="0">Открыть <span aria-hidden="true">›</span></button></div>
     </article>
-    <h2 class="section-label">Следующие миры</h2>
     <div class="chapter-grid" id="chapter-grid"></div>
   </div>
  </section>
  <section class="screen rating" data-view="rating" aria-label="Рейтинг" hidden>
   <header class="category-head material"><div class="head-mark"><img data-art="icons/ranking.webp" alt=""></div><div class="head-title"><h1>Рейтинг</h1><small>Демонстрационные данные</small></div></header>
-  <div class="rating-switch recess" role="group" aria-label="Тип рейтинга">
-    <button class="segment" data-mode="players" aria-pressed="true"><img data-art="icons/ranking.webp" alt="">Игроки</button>
-    <button class="segment" data-mode="teams" aria-pressed="false"><img data-art="icons/team.webp" alt="">Команды</button>
+  <div class="rating-switch recess" role="group" aria-label="Раздел рейтинга">
+    <button class="segment" data-mode="friends" aria-pressed="false">Друзья</button>
+    <button class="segment" data-mode="players" aria-pressed="true">Игроки</button>
+    <button class="segment" data-mode="teams" aria-pressed="false">Команды</button>
+  </div>
+  <div class="region-switch" role="group" aria-label="Регион рейтинга">
+    <button class="region-chip" data-region="global" aria-pressed="true">Мир</button>
+    <button class="region-chip" data-region="national" aria-pressed="false">Страна</button>
+    <button class="region-chip" data-region="weekly" aria-pressed="false">Неделя</button>
   </div>
   <div class="page-scroll rating-scroll">
     <div id="leaders"></div>

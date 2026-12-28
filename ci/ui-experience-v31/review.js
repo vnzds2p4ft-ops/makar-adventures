@@ -25,6 +25,9 @@ const samples={
   ['Север','avatars/makar.webp',2840],['Лагуна','avatars/mimi.webp',2510],['Капитан','avatars/mama.webp',2375],['Аврора','avatars/emma.webp',2180],
   ['Риф','avatars/marsya.webp',2050],['Искатель','avatars/papa.webp',1990],['Шторм','avatars/makar.webp',1850],['Парус','avatars/mimi.webp',1720],['Орион','avatars/emma.webp',1680],['Нова','avatars/mama.webp',1540]
  ],
+ friends:[
+  ['Лагуна','avatars/mimi.webp',2510],['Капитан','avatars/mama.webp',2375],['Риф','avatars/marsya.webp',2050],['Аврора','avatars/emma.webp',1800],['Искатель','avatars/papa.webp',1600]
+ ],
  teams:[
   ['Искатели','team/crest-1.webp',9540],['Океан','team/crest-2.webp',8710],['Сапфиры','team/crest-3.webp',8340],['Компас','team/crest-4.webp',7810],
   ['Горизонт','team/crest-1.webp',7530],['Корабли','team/crest-2.webp',7010],['Следопыты','team/crest-3.webp',6580],['Волна','team/crest-4.webp',6240]
@@ -33,12 +36,14 @@ const samples={
 const format=n=>new Intl.NumberFormat('ru-RU').format(n);
 const medal=['gold','silver','bronze'];
 function rankMedal(i){const b=E('span','rank-medallion');b.setAttribute('aria-label','Место '+(i+1));b.append(picture('premium-rating/author-v1/ui/medal-'+medal[i]+'.webp'),E('b','',String(i+1)));return b;}
-let activeMode='players',lastFocus=null;
+let activeMode='players',activeRegion='global',lastFocus=null;
+const regionSamples={national:[['Аврора','avatars/emma.webp',2460],['Капитан','avatars/mama.webp',2375],['Лагуна','avatars/mimi.webp',2150],['Риф','avatars/marsya.webp',1980],['Север','avatars/makar.webp',1910],['Парус','avatars/mimi.webp',1720]],weekly:[['Шторм','avatars/makar.webp',680],['Лагуна','avatars/mimi.webp',630],['Капитан','avatars/mama.webp',590],['Риф','avatars/marsya.webp',540],['Аврора','avatars/emma.webp',490],['Орион','avatars/emma.webp',460]]};
 function rankRow(n,entry){
  const row=E('div','rank-row');row.append(E('span','place',String(n)),picture(entry[1],'person'),E('b','rank-name',entry[0]),E('strong','score',format(entry[2])));return row;
 }
-function renderRating(mode=activeMode){
- activeMode=mode;const arr=samples[mode],tile=root.querySelector('#leaders'),list=root.querySelector('#rank-list'),pin=root.querySelector('#own-rank');
+function renderRating(mode=activeMode,region=activeRegion){
+ if(!samples[mode]||!['global','national','weekly'].includes(region))return;
+ activeMode=mode;activeRegion=region;const arr=mode==='players'&&region!=='global'?regionSamples[region]:samples[mode],tile=root.querySelector('#leaders'),list=root.querySelector('#rank-list'),pin=root.querySelector('#own-rank');
  tile.replaceChildren();list.replaceChildren();pin.replaceChildren();
  const leader=E('article','leader material'),portrait=E('div','leader-portrait'),info=E('div','leader-main');
  portrait.append(picture(arr[0][1]),rankMedal(0));
@@ -52,8 +57,10 @@ function renderRating(mode=activeMode){
  }
  tile.append(pairs);
  for(let i=3;i<arr.length;i++)list.append(rankRow(i+1,arr[i]));
- pin.append(rankRow(mode==='players'?12:9,mode==='players'?['Вы (пример)','avatars/papa.webp',1170]:['Ваша команда (пример)','team/crest-4.webp',5910]));
+ pin.append(rankRow(mode==='teams'?9:mode==='friends'?6:region==='weekly'?14:region==='national'?8:12,mode==='teams'?['Ваша команда (пример)','team/crest-4.webp',5910]:['Вы (пример)','avatars/papa.webp',region==='weekly'&&mode==='players'?360:1170]));
  for(const b of root.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
+ root.querySelector('.region-switch').hidden=mode!=='players';
+ for(const b of root.querySelectorAll('[data-region]'))b.setAttribute('aria-pressed',String(b.dataset.region===region));
 }
 renderRating();
 function paintPuzzle(){
@@ -105,6 +112,7 @@ root.addEventListener('click',event=>{
  const b=event.target.closest('button');if(!b||b.disabled)return;
  if(b.dataset.tab)selectScreen(b.dataset.tab);
  else if(b.dataset.mode)renderRating(b.dataset.mode);
+ else if(b.dataset.region)renderRating('players',b.dataset.region);
  else if(b.dataset.chapter!==undefined)chapterDetails(Number(b.dataset.chapter));
  else if(b.dataset.action)action(b.dataset.action);
 });

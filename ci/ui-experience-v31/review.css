@@ -54,10 +54,8 @@ h1,h2,p{margin:0}small{font-size:12px;color:var(--muted)}
 .scene-action img{width:100%;height:auto;object-fit:contain}
 .scene-action.task{left:0;top:0;width:24%;max-width:90px}
 .scene-action.events{right:0;top:0;width:24%;max-width:90px}
-.scene-action.play{left:50%;bottom:0;width:35%;max-width:128px;transform:translateX(-50%)}
+.scene-action.play{left:50%;bottom:14px;width:35%;max-width:128px;transform:translateX(-50%)}
 .scene-action.play:active{transform:translate(-50%,3px) scale(.97)}
-.action-label,.play-mark{font-size:13px;line-height:1.2;text-shadow:0 1px 2px #102e42,0 2px 4px #0a2231;background:#2b5065ed;box-shadow:0 2px 2px #142f3a66;border:1px solid #83a3ad;border-radius:9px;padding:3px 7px;margin-top:-11px;position:relative;z-index:1;white-space:nowrap}
-.play-mark{font-size:17px;padding:4px 14px;margin-top:-22px;box-shadow:var(--rimlight),0 2px 3px #17354780;background:var(--panel)}
 .notice{position:absolute;top:6%;right:11%;width:13px;height:13px;background:#ed786c;border:2px solid #ffe0b8;border-radius:50%;box-shadow:0 2px #5a485699}
 .category-head{position:relative;flex:none;margin:calc(var(--top-safe) + 6px) 12px 10px;display:flex;align-items:center;gap:10px;min-height:77px;padding:8px 11px}
 .head-mark{width:50px;height:50px;flex:none;padding:5px;background:#244e60;border:1px solid #89aab2;border-radius:14px;box-shadow:inset 0 2px 4px #163a47a0}
@@ -91,7 +89,7 @@ h1,h2,p{margin:0}small{font-size:12px;color:var(--muted)}
 .lock-picture .lock{position:absolute;height:38%;width:32%;object-fit:contain;right:6px;bottom:5px;z-index:1}
 .lock-card h3{font:inherit;font-size:clamp(12px,3.8vw,15px);margin:7px 4px 2px;line-height:1.13;min-height:1.2em}
 .lock-card small{font-size:11px;margin:0 4px}
-.rating-switch{display:grid;grid-template-columns:1fr 1fr;padding:4px;margin:0 13px 9px;gap:4px;border-radius:13px;flex:none}
+.rating-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;margin:0 13px 6px;gap:4px;border-radius:13px;flex:none}
 .segment{display:flex;align-items:center;justify-content:center;gap:7px;min-height:41px;border:1px solid transparent;border-radius:9px;background:transparent;font-size:16px;color:var(--muted);padding:4px}
 .segment img{height:25px;width:25px;object-fit:contain}
 .segment[aria-pressed=true]{border-color:#a1c7ba;background:var(--active);box-shadow:var(--rimlight),0 2px 2px #163a4960;color:var(--text)}
