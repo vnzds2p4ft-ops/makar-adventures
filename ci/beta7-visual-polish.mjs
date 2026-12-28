@@ -950,3 +950,6 @@ await import('./ui-motion-polish-v1/install.mjs');
 
 /* Home Screen Life 1.0: lightweight original atmospheric motion on a separate layer. */
 await import('./home-screen-life-v1/install.mjs');
+
+/* Navigation & Popup Motion 1.0: bounded transitions, original Sapphire interfaces. */
+await import('./navigation-popup-motion-v1/install.mjs');

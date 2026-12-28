@@ -1,0 +1,60 @@
+/* Original sapphire movement. No layout geometry, assets, rules or wallet changes. */
+@keyframes ma-nav-in{from{opacity:.68;translate:var(--ma-nav-in-x,11px) 0}to{opacity:1;translate:0 0}}
+@keyframes ma-nav-out{from{opacity:1;translate:0 0}to{opacity:.68;translate:var(--ma-nav-out-x,-8px) 0}}
+@keyframes ma-window-in{0%{opacity:0;scale:.949;translate:0 9px}72%{opacity:1;scale:1.008;translate:0 0}100%{opacity:1;scale:1;translate:0 0}}
+@keyframes ma-window-out{from{opacity:1;scale:1;translate:0 0}to{opacity:0;scale:.974;translate:0 7px}}
+@keyframes ma-page-in{from{opacity:.58}to{opacity:1}}
+@keyframes ma-page-out{from{opacity:1}to{opacity:0}}
+@keyframes ma-detail-in{from{opacity:.7;translate:0 6px}to{opacity:1;translate:0 0}}
+/* Move the visible content, not the fixed background, safe areas or shared dock. */
+html.adventure-crafted-preview body dialog.makar-category[data-ma-motion=category][open]{
+ animation:none!important;
+}
+html.adventure-crafted-preview body dialog.makar-category[data-ma-motion=category][open] :is(.rating-header,.team-header,.shop-header,.mc-header,.rating-tabs,.team-tabs,.shop-tabs){
+ animation:ma-nav-in 185ms cubic-bezier(.18,.78,.22,1) both!important;
+}
+html.adventure-crafted-preview body dialog.makar-category[data-ma-motion=category][open] :is(.ac-rating-scroll,.ac-team-scroll,.shop-content,.mc-chapters){
+ animation:ma-nav-in 215ms 24ms cubic-bezier(.18,.78,.22,1) both!important;
+}
+html.adventure-crafted-preview body dialog.makar-category[data-ma-leaving=category][open] :is(.rating-header,.team-header,.shop-header,.mc-header,.rating-tabs,.team-tabs,.shop-tabs,.ac-rating-scroll,.ac-team-scroll,.shop-content,.mc-chapters){
+ animation:ma-nav-out 100ms ease-in both!important;
+}
+/* Ready only when activity styles/content have loaded. */
+html.adventure-crafted-preview body dialog[data-ma-motion=modal][open]{
+ animation:ma-window-in 240ms cubic-bezier(.19,.76,.26,1) both!important;
+ transform-origin:center;
+}
+html.adventure-crafted-preview body dialog[data-ma-motion=modal][open]::backdrop{
+ animation:ma-page-in 180ms ease-out both!important;
+}
+html.adventure-crafted-preview body dialog[data-ma-motion=modal][open] :is(.sm-content,.ac-activity-body,.mc-sheet-content){
+ animation:ma-detail-in 185ms 32ms ease-out both!important;
+}
+html.adventure-crafted-preview body dialog[data-ma-leaving=modal][open]{
+ animation:ma-window-out 140ms ease-in both!important;
+}
+html.adventure-crafted-preview body dialog[data-ma-leaving=modal][open]::backdrop{
+ animation:ma-page-out 140ms ease-in both!important;
+}
+html.adventure-crafted-preview body [data-ma-motion=page]{
+ animation:ma-page-in 205ms ease-out both!important;
+}
+html.adventure-crafted-preview body [data-ma-leaving=page]{
+ animation:ma-page-out 140ms ease-in both!important;
+}
+/* Preserve focus and static geometry; press feedback is immediate and bounded. */
+html.adventure-crafted-preview [data-ma-leaving]{pointer-events:none!important}
+html.adventure-crafted-preview #makar-shared-dock[data-v3] .ac-dock-hit:not(:disabled):active{
+ background:radial-gradient(ellipse at 50% 60%,#f2e5ae38,transparent 62%)!important;
+}
+html.adventure-crafted-preview :is(.ac-profile-root,.sapphire-settings,.ac-activity,.mc-sheet) button:focus-visible{
+ outline:2px solid #f4dfaa;outline-offset:2px;
+}
+@media(prefers-reduced-motion:reduce){
+ html.adventure-crafted-preview body [data-ma-motion],
+ html.adventure-crafted-preview body [data-ma-motion] :is(.rating-header,.team-header,.shop-header,.mc-header,.rating-tabs,.team-tabs,.shop-tabs,.ac-rating-scroll,.ac-team-scroll,.shop-content,.mc-chapters,.sm-content,.ac-activity-body,.mc-sheet-content),
+ html.adventure-crafted-preview body dialog[data-ma-motion][open]::backdrop,
+ html.adventure-crafted-preview body [data-ma-leaving]{
+  animation:none!important;translate:none;scale:1;
+ }
+}
