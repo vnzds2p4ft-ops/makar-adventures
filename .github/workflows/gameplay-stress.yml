@@ -1,0 +1,54 @@
+name: Gameplay Stress 1.0 (no deploy)
+
+on:
+  push:
+    branches: [gameplay-stress-1.0]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+jobs:
+  stress:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Recover exact production checkout
+        run: |
+          unzip -oq makar-beta-6-test-update.zip
+          unzip -oq makar-beta-6-test-update-part2.zip
+          unzip -oq makar-beta-6.5.1-build-fix.zip
+          node ci/beta7-regression-fix.mjs
+          node ci/beta7-visual-polish.mjs
+      - name: Install exact dependencies
+        working-directory: puzzling-potions
+        run: npm ci
+      - name: Source fixture snapshot
+        run: |
+          mkdir -p stress-source/puzzling-potions
+          cp -r puzzling-potions/src puzzling-potions/scripts puzzling-potions/package.json stress-source/puzzling-potions/
+          mkdir -p stress-source/puzzling-potions/node_modules
+          cp -r puzzling-potions/node_modules/typescript stress-source/puzzling-potions/node_modules/
+          cp -r ci stress-source/
+          # Keep only source and data for the rule harness; skip duplicate media/payload archives.
+          find stress-source/ci -type f ! -name '*.ts' ! -name '*.cjs' ! -name '*.mjs' ! -name '*.json' ! -name '*.md' ! -name '*.txt' -delete
+          for file in beta8281-destruction-regression.cjs grand-finale-regression.cjs premium653-regression.cjs; do
+            echo "==== $file ===="
+            cat "puzzling-potions/scripts/$file"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gameplay-stress-source
+          path: stress-source
+          retention-days: 1
+      - name: Existing mixed effects and cancellation checks
+        working-directory: puzzling-potions
+        run: |
+          npm run test:ac24
+          node scripts/ac229-live-settlement-regression.cjs
+          node ../ci/gameplay-performance-v1/regression.cjs
