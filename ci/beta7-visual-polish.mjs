@@ -962,3 +962,6 @@ await import('./premium-ui-refinement-v1/install.mjs');
 
 /* Interface Integration QA 1.0: category intent, modal lifetime, map history. */
 await import('./interface-integration-qa-v1/install.mjs');
+
+/* Phoenix B17 Final Flight Polish: final flight-only overlay and verified local fallback. */
+await import('./phoenix-b17-final/install.mjs');

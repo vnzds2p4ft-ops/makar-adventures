@@ -1,0 +1,83 @@
+{
+  "installFixture": {
+    "idempotent": true,
+    "corruptAtlasRefusedBeforeWrites": true,
+    "boardAndImpactUnchanged": true
+  },
+  "blendRetiming": {
+    "coral": {
+      "phaseSamples": 11,
+      "maxTransformDifference": 0.0,
+      "bones": 23,
+      "timelineFrames": 71,
+      "fps": 48
+    },
+    "aqua": {
+      "phaseSamples": 11,
+      "maxTransformDifference": 0.0,
+      "bones": 23,
+      "timelineFrames": 71,
+      "fps": 48
+    }
+  },
+  "gpuBaseRGBAEstimateMiB": 37.1337890625,
+  "oldGpuBaseRGBAEstimateMiB": 18.56689453125,
+  "textureBytes": 4653656,
+  "originalExactFrames": 72,
+  "noEdgeTouch": true,
+  "gamePhases": 80,
+  "uniquePoses": 71,
+  "repeatedPhaseSamplesBefore": 44,
+  "repeatedPhaseSamplesAfter": 9,
+  "webgl": [
+    {
+      "fallback": false,
+      "tests": [
+        {
+          "color": "coral",
+          "poses": 71,
+          "pages": 2,
+          "bakedFire": true,
+          "b17Impact": true,
+          "impactChecks": true
+        },
+        {
+          "color": "aqua",
+          "poses": 71,
+          "pages": 2,
+          "bakedFire": true,
+          "b17Impact": true,
+          "impactChecks": true
+        }
+      ],
+      "renderer": "WebGL2"
+    },
+    {
+      "fallback": true,
+      "tests": [
+        {
+          "color": "coral",
+          "poses": 71,
+          "pages": 2,
+          "bakedFire": true,
+          "b17Impact": true,
+          "impactChecks": true
+        },
+        {
+          "color": "aqua",
+          "poses": 36,
+          "pages": 1,
+          "bakedFire": true,
+          "b17Impact": true,
+          "impactChecks": true
+        }
+      ],
+      "renderer": "WebGL2"
+    }
+  ],
+  "notTested": [
+    "full assembled game",
+    "iPhone memory/FPS",
+    "authoritative game motion and hit logic"
+  ]
+}
