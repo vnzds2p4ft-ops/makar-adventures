@@ -78,10 +78,14 @@ async function play(page,label,level,extra={}){
  await page.screenshot({path:path.join(out,label+'-during.png')});
  // Software rendering can be slow; wait for the in-game profiler to observe a settled phase.
  // Explicitly not a frame-time benchmark. Fail if the action never settles.
- const deadline=Date.now()+80_000;
+ // The first CI run progressed through five waves but SwiftShader only
+ // supplied 163 active frames before its wall-clock deadline. Give the
+ // exact same normal-motion scenario up to four minutes; still require
+ // a genuinely settled operation, never treat a timeout as a pass.
+ const deadline=Date.now()+240_000;
  let data;let seq=0;
  while(Date.now()<deadline){
-  await page.waitForTimeout(3500);
+  await page.waitForTimeout(6000);
   data=await report(page,label+'-observed-'+(++seq));
   const active=data.phases.action.frames+data.phases.cascade.frames;
   if(active>0 && !data.operations.stillActive && (data.operations.completed>0||data.phases.result.frames>0||data.phases.menu.frames>0))break;
@@ -94,7 +98,7 @@ async function play(page,label,level,extra={}){
  check(label+' operation settled',!data.operations.stillActive&&(data.operations.completed>0||data.phases.result.frames>0||data.phases.menu.frames>0),data.operations);
  check(label+' real render work sampled',data.sampledLoadPeaks?.pieces>0,data.sampledLoadPeaks);
  check(label+' isolated QA wallet and campaign',JSON.stringify(await storage(page))===JSON.stringify(baseline));
- await page.screenshot({path:path.join(out,label+'-settled.png')});
+ await page.screenshot({path:path.join(out,label+(data.operations.stillActive?'-timeout.png':'-settled.png'))});
  return data;
 }
 (async()=>{
@@ -114,6 +118,7 @@ async function play(page,label,level,extra={}){
   const initial=await storage(page);
   await play(page,'level-2-open-combo',2);
   check('ordinary test leaves campaign data intact',JSON.stringify(await storage(page))===JSON.stringify(initial));
+  if(process.env.QA_FOCUS!=='open'){
   await page.setViewportSize({width:375,height:667});
   const mixed=await play(page,'level-73-mixed5-combo',73,{qaObstacle2:'mixed5'});
   check('second level leaves campaign data intact',JSON.stringify(await storage(page))===JSON.stringify(initial));
@@ -129,6 +134,7 @@ async function play(page,label,level,extra={}){
   check('resume records new foreground frames',resumed.foreground.frames>pausedAgain.foreground.frames);
   check('resume excludes transition interval',resumed.segments.skippedIntervals>pausedAgain.segments.skippedIntervals);
   check('obstacle scenario captured real render work',mixed.sampledLoadPeaks?.effectLayerNodes>0||mixed.sampledLoadPeaks?.vectorEffects>0||mixed.sampledLoadPeaks?.fragmentSprites>0,mixed.sampledLoadPeaks);
+  }
   check('no JavaScript or local asset errors',errors.length===0,errors);
   await context.close();
  }catch(e){errors.push({type:'harness',message:String(e),stack:e.stack});failures.push('browser harness completed');}
