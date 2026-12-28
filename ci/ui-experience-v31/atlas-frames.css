@@ -1,0 +1,189 @@
+/* 3.1E — sculpted atlas frames, a restrained refinement of the approved
+   two-color enamel direction. Pure static CSS decoration: no dock selectors,
+   no layout changes, no new art, filters or animated clipping. */
+#game.game{
+ --atlas-rim:linear-gradient(168deg,#9bbaca 0%,#80a5b8 12%,#648ba2 40%,#47728a 81%,#21465e 100%);
+ --atlas-face:linear-gradient(160deg,#4a748d 0%,#3a657e 48%,#30556d 100%);
+ --atlas-card-face:linear-gradient(163deg,#4b748c 0%,#375f78 44%,#2e536c 100%);
+ --atlas-leader-face:linear-gradient(158deg,#60899f 0%,#4c7a92 36%,#3a657f 78%,#31576f 100%);
+ --atlas-row-face:linear-gradient(159deg,#466f86,#335a73);
+ /* Pixel-sized shoulders keep the curves consistent on narrow and wide cards. */
+ --atlas-header-shape:polygon(0 31%,2% 16%,5% 6%,8% 1%,14% 0%,86% 0%,92% 1%,96% 6%,99% 16%,100% 31%,99% 49%,100% 69%,99% 83%,97% 94%,93% 99%,7% 99%,3% 94%,1% 83%,0 69%,1% 50%);
+ --atlas-card-shape:polygon(0 9%,1% 4%,3% 1%,6% 0%,94% 0%,97% 1%,99% 4%,100% 9%,100% 91%,99% 96%,97% 99%,94% 100%,6% 100%,3% 99%,1% 96%,0 91%);
+ --atlas-row-shape:polygon(0 31%,2% 14%,5% 4%,9% 0%,91% 0%,96% 4%,99% 14%,100% 31%,99% 52%,100% 71%,98% 87%,94% 98%,89% 100%,10% 100%,5% 96%,2% 86%,0 69%,1% 50%);
+}
+@supports (clip-path:shape(from 0% 0%, line to 100% 100%, close)){
+ #game.game{
+  /* A hand-shaped plaque: softly rolled shoulder, slight side waist and
+     a lower foot. No jagged edges, wide enough to keep text away from trim. */
+  --atlas-header-shape:shape(from 0px 24px,
+    curve to 17px 3px with 0px 11px / 6px 5px,
+    curve to 31px 0px with 21px 2px / 25px 0px,
+    line to calc(100% - 30px) 0px,
+    curve to calc(100% - 13px) 4px with calc(100% - 23px) 0px / calc(100% - 17px) 2px,
+    curve to 100% 24px with calc(100% - 4px) 8px / 100% 15px,
+    curve to calc(100% - 2px) 53% with 100% 32% / calc(100% - 2px) 43%,
+    curve to 100% calc(100% - 20px) with calc(100% - 2px) 63% / 100% 69%,
+    curve to calc(100% - 22px) 100% with 100% calc(100% - 8px) / calc(100% - 10px) 100%,
+    line to 22px 100%,
+    curve to 0px calc(100% - 20px) with 10px 100% / 0px calc(100% - 8px),
+    curve to 2px 53% with 0px 69% / 2px 64%,
+    curve to 0px 24px with 2px 43% / 0px 32%, close);
+  --atlas-card-shape:shape(from 0px 26px,
+    curve to 24px 0px with 0px 10px / 9px 0px,
+    line to calc(100% - 24px) 0px,
+    curve to 100% 26px with calc(100% - 9px) 0px / 100% 11px,
+    line to 100% calc(100% - 27px),
+    curve to calc(100% - 22px) calc(100% - 1px) with 100% calc(100% - 11px) / calc(100% - 10px) calc(100% - 2px),
+    curve to calc(100% - 37px) 100% with calc(100% - 28px) 100% / calc(100% - 32px) 100%,
+    line to 31px 100%,
+    curve to 15px calc(100% - 3px) with 25px 100% / 21px calc(100% - 1px),
+    curve to 0px calc(100% - 26px) with 6px calc(100% - 7px) / 0px calc(100% - 13px),
+    line to 0px 26px, close);
+  --atlas-row-shape:shape(from 0px 17px,
+    curve to 17px 0px with 0px 6px / 8px 0px,
+    line to calc(100% - 17px) 0px,
+    curve to 100% 17px with calc(100% - 8px) 0px / 100% 6px,
+    curve to calc(100% - 1px) 52% with 100% 40% / calc(100% - 1px) 47%,
+    curve to 100% calc(100% - 15px) with calc(100% - 1px) 61% / 100% 67%,
+    curve to calc(100% - 16px) 100% with 100% calc(100% - 6px) / calc(100% - 7px) 100%,
+    line to 16px 100%,
+    curve to 0px calc(100% - 15px) with 7px 100% / 0px calc(100% - 6px),
+    curve to 1px 52% with 0px 69% / 1px 61%,
+    curve to 0px 17px with 1px 47% / 0px 40%, close);
+ }
+}
+#game.game .home-hud.material,#game.game .category-head.material,
+#game.game .chapter-current.material,#game.game .leader.material,
+#game.game .runner.material,#game.game .lock-card,#game.game .rank-row{
+ --atlas-shape:var(--atlas-header-shape);
+ --atlas-inner:var(--atlas-face);
+ --atlas-edge:var(--atlas-rim);
+ --atlas-inset:4px 4px 5px;
+ isolation:isolate;border-color:transparent;border-radius:0;
+ background:transparent;box-shadow:none;
+}
+#game.game .home-hud.material::before,#game.game .category-head.material::before,
+#game.game .chapter-current.material::before,#game.game .leader.material::before,
+#game.game .runner.material::before,#game.game .lock-card::before,#game.game .rank-row::before,
+#game.game .home-hud.material::after,#game.game .category-head.material::after,
+#game.game .chapter-current.material::after,#game.game .leader.material::after,
+#game.game .runner.material::after,#game.game .lock-card::after,#game.game .rank-row::after{
+ content:"";position:absolute;pointer-events:none;inset:-1px;
+ border:0;border-radius:0;opacity:1;clip-path:var(--atlas-shape);
+ background:var(--atlas-edge);box-shadow:none;z-index:-2;
+}
+#game.game .home-hud.material::after,#game.game .category-head.material::after,
+#game.game .chapter-current.material::after,#game.game .leader.material::after,
+#game.game .runner.material::after,#game.game .lock-card::after,#game.game .rank-row::after{
+ inset:var(--atlas-inset);background:var(--atlas-inner);z-index:-1;
+ box-shadow:inset 0 1px #b5cbd440,inset 0 -2px #1a40584d;
+}
+#game.game .home-hud.material{--atlas-inset:4px 4px 4px;--atlas-inner:linear-gradient(163deg,#4e7990,#3a657e 47%,#31586f)}
+#game.game .chapter-current.material,#game.game .lock-card{
+ --atlas-shape:var(--atlas-card-shape);--atlas-inset:3px 3px 5px;
+ --atlas-inner:var(--atlas-card-face);
+}
+#game.game .current-picture,#game.game .lock-card .lock-picture{
+ border-radius:18px 14px 18px 13px / 14px 18px 13px 18px;
+ outline-color:#688da27d;
+}
+#game.game .leader.material{
+ --atlas-shape:var(--atlas-card-shape);--atlas-inner:var(--atlas-leader-face);
+ --atlas-edge:linear-gradient(166deg,#b0c9d4,#86aabd 20%,#618da5 61%,#3c6984 83%,#23485f);
+ --atlas-inset:3px 3px 4px;
+}
+#game.game .runner.material{--atlas-shape:var(--atlas-row-shape);--atlas-inset:2px 2px 4px;--atlas-inner:var(--enamel-dark-face)}
+#game.game .rank-row{position:relative;--atlas-shape:var(--atlas-row-shape);--atlas-inset:2px 2px 3px;--atlas-inner:var(--atlas-row-face);--atlas-edge:linear-gradient(170deg,#7e9fb2,#5e829a 30%,#365e77 77%,#21475d)}
+#game.game .own-rank .rank-row{
+ background:transparent;border-color:transparent;box-shadow:none;
+ --atlas-inner:linear-gradient(150deg,#58859d,#3e6b83 60%,#31596f);
+ --atlas-edge:linear-gradient(165deg,#adc9d6,#87abbd 27%,#648da6 68%,#305c76 100%);
+ --atlas-inset:3px 3px 4px;
+}
+/* End caps are compact, sculpted badges; the new form doesn't alter the
+   size or alignment of their icons. */
+#game.game .category-head .head-mark,#game.game .rank-row>.place,#game.game .own-rank .rank-row>.place{
+ --enamel-badge:polygon(0 30%,2% 16%,7% 7%,16% 2%,26% 0%,74% 0%,85% 2%,94% 9%,98% 17%,100% 31%,98% 49%,100% 69%,97% 83%,90% 94%,79% 100%,21% 100%,10% 95%,3% 84%,0 69%,2% 50%);
+}
+@supports (clip-path:shape(from 0% 0%, line to 100% 100%, close)){
+ #game.game .category-head .head-mark,#game.game .rank-row>.place,#game.game .own-rank .rank-row>.place{
+  --enamel-badge:shape(from 0% 30%,
+   curve to 24% 0% with 0% 10% / 9% 0%,line to 76% 0%,
+   curve to 100% 30% with 91% 0% / 100% 10%,
+   curve to 98% 50% with 100% 38% / 98% 44%,
+   curve to 100% 70% with 98% 58% / 100% 64%,
+   curve to 77% 100% with 100% 88% / 90% 100%,
+   line to 23% 100%,curve to 0% 70% with 10% 100% / 0% 88%,
+   curve to 2% 50% with 0% 64% / 2% 58%,
+   curve to 0% 30% with 2% 44% / 0% 38%,close);
+ }
+}
+/* Refine the two selector tiers: rolled bead on the primary plaque and a
+   light sculpted lower lip on the secondary scope. Same button hitboxes. */
+#game.game .rating-switch .segment::before{
+ background:linear-gradient(174deg,#a7c4d0 0%,#89aebe 10%,#739bb0 37%,#4d7992 70%,#28516a 87%,#193d53 100%);
+}
+#game.game .rating-switch .segment::after{
+ inset:3px 3px 6px;background:linear-gradient(165deg,#496f85,#416d84 42%,#31566d 100%);
+ box-shadow:inset 0 2px #aec9d54d,inset 0 -2px #224c66;
+}
+#game.game .rating-switch .segment[aria-pressed=true]::before{
+ background:linear-gradient(172deg,#d1e2e8 0%,#a5c3d1 16%,#8fb4c6 46%,#6894ad 78%,#365e77 91%,#26465c 100%);
+}
+#game.game .rating-switch .segment[aria-pressed=true]::after{
+ inset:3px 4px 6px;background:var(--enamel-light-face);
+ box-shadow:inset 0 2px #dae9ee94,inset 0 -3px #618ea5;
+}
+#game.game .region-switch .region-chip::before{
+ background:linear-gradient(180deg,#92b4c5,#5e89a1 55%,#335d76 79%,#1c3d53 100%);
+}
+#game.game .region-switch .region-chip::after{
+ inset:2px 3px 4px;box-shadow:inset 0 1px #a7c5d43d,inset 0 -2px #264b63;
+}
+#game.game .region-switch .region-chip[aria-pressed=true]::before{
+ background:linear-gradient(177deg,#c5dae1,#9bbfce 29%,#6f99b0 72%,#406d88 84%,#24495f 100%);
+}
+#game.game .region-switch .region-chip[aria-pressed=true]::after{
+ box-shadow:inset 0 1px #d7e7ea99,inset 0 -2px #638da3;
+}
+/* More curved ends with a slightly raised crown, softer than the 3.1D waist. */
+@supports (clip-path:shape(from 0% 0%, line to 100% 100%, close)){
+ #game.game .rating-switch .segment{
+  --tile-shape:shape(from 0% 33%,
+    curve to 15% 4% with 0% 13% / 7% 5%,
+    curve to 50% 0% with 25% 1% / 39% 0%,
+    curve to 85% 4% with 61% 0% / 75% 1%,
+    curve to 100% 33% with 94% 5% / 100% 13%,
+    curve to 97% 57% with 100% 43% / 97% 50%,
+    curve to 99% 73% with 97% 64% / 100% 67%,
+    curve to 81% 98% with 98% 90% / 90% 98%,
+    curve to 50% 100% with 69% 100% / 60% 100%,
+    curve to 19% 98% with 40% 100% / 31% 100%,
+    curve to 1% 73% with 10% 98% / 2% 90%,
+    curve to 3% 57% with 0% 67% / 3% 64%,
+    curve to 0% 33% with 3% 50% / 0% 43%,close);
+ }
+ #game.game .region-switch .region-chip{
+  --scope-shape:shape(from 0% 26%,
+    curve to 20% 3% with 0% 12% / 10% 4%,
+    curve to 80% 3% with 38% 0% / 62% 0%,
+    curve to 100% 26% with 90% 4% / 100% 12%,
+    curve to 91% 70% with 100% 40% / 95% 57%,
+    curve to 76% 95% with 87% 84% / 84% 92%,
+    curve to 50% 100% with 66% 100% / 59% 100%,
+    curve to 24% 95% with 41% 100% / 34% 100%,
+    curve to 9% 70% with 16% 92% / 13% 84%,
+    curve to 0% 26% with 5% 56% / 0% 40%,close);
+ }
+}
+/* Preserve scrolling behaviour and focus rings; only round the modal's
+   perimeter, not the scrolling content or functional hit targets. */
+#game.game .review-dialog.material{
+ border-radius:25px 18px 25px 18px / 18px 25px 18px 25px;
+ box-shadow:inset 0 4px #99b9c8,inset 3px 0 #7298ae,inset -2px 0 #517b94,inset 0 -4px #21485f,0 6px 12px #0d263b66;
+}
+#game.game .review-dialog.material::before{
+ border-radius:19px 14px 19px 14px / 14px 19px 14px 19px;
+ border-color:#7398a98f;
+}

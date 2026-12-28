@@ -2,7 +2,7 @@ from playwright.sync_api import sync_playwright
 from pathlib import Path
 import json, os, sys
 p=Path(__file__).resolve().parent
-file=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else p/'output/UI_Experience_3.1D_Preview.html'
+file=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else p/'output/UI_Experience_3.1E_Preview.html'
 browser_path=os.environ.get('CHROMIUM_EXECUTABLE')
 output=Path(os.environ.get('REVIEW_OUTPUT',str(p/'output'))).resolve();output.mkdir(parents=True,exist_ok=True)
 checks=[]
@@ -28,6 +28,8 @@ with sync_playwright() as pw:
    check(f'{w} {tab} no horizontal overflow',metrics['scroll']<=metrics['root']+1 and (metrics['sw'] is None or metrics['sw']<=metrics['cw']+1))
    check(f'{w} {tab} dock anchored',abs(metrics['gr']-metrics['br'])<1)
    check(f'{w} {tab} one active nav',page.locator('.dock [aria-current="page"]').count()==1)
+   check(f'{w} {tab} sculpted layers remain behind content',page.evaluate('''()=>[...document.querySelectorAll('.screen:not([hidden]) :is(.home-hud,.category-head,.chapter-current,.leader,.runner,.lock-card,.rank-row)')].every(el=>{let a=getComputedStyle(el,'::before'),b=getComputedStyle(el,'::after');return Number(a.zIndex)<Number(b.zIndex)&&Number(b.zIndex)<0&&a.clipPath!=='none'&&b.clipPath!=='none'&&a.pointerEvents==='none'&&b.pointerEvents==='none'})'''))
+
    lens=page.evaluate('''()=>{const d=document.querySelector('.dock').getBoundingClientRect(),l=document.querySelector('.dock-lens').getBoundingClientRect(),a=document.querySelector('.dock .selected').getBoundingClientRect(),g=document.querySelector('#game').getBoundingClientRect(),i=document.querySelector('.dock .selected img').getBoundingClientRect(),idle=document.querySelector('.dock button:not(.selected) img').getBoundingClientRect();return {lift:d.top-l.top,width:l.width/g.width,height:l.height/g.width,left:l.left,right:l.right,gLeft:g.left,gRight:g.right,activeTop:a.top,lensTop:l.top,activeIcon:i.width,idleIcon:idle.width}}''')
    check(f'{w} {tab} original 5.3% dock lift',abs(lens['lift']-w*.053)<1.5)
    check(f'{w} {tab} original 22.5% lens width',abs(lens['width']-.225)<.004)
