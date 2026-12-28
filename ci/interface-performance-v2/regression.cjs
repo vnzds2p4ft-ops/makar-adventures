@@ -24,9 +24,9 @@ assert.equal(host.referenceHome.resizeCount,20,'covered screens do not resize Ho
 assert.equal(host.referenceHome.refreshCount,20,'covered screens do not refresh Home');
 host.selected=0;host.sharedDock=()=>null;runner.call(host);assert.equal(host.referenceHome.renderable,true,'legacy fallback remains available');
 assert.equal(host.referenceHome.resizeCount,21);
-assert.ok(home.includes('this.currentRaise = [0, 1, 2, 3, 4].map(tab => tab === this.selected ? 1 : 0)'));
-assert.ok(home.includes('makarNavigationMotion?.warmShop?.()'));
-assert.ok(motion.includes('if (!this.renderable) return; // covered by a native category'));
+assert.match(home,/this\.currentRaise\s*=\s*\[0,\s*1,\s*2,\s*3,\s*4\]\.map\(\s*\(?tab\)?\s*=>\s*\(?tab\s*===\s*this\.selected\s*\?\s*1\s*:\s*0/);
+assert.match(home,/makarNavigationMotion\?\.warmShop\?\.\(\)/);
+assert.match(motion,/if\s*\(\s*!this\.renderable\s*\)\s*return;/);
 assert.ok(!/\b(?:backdrop-filter|filter|will-change|animation):/.test(css),'static UI material');
 for(const f of ['index.html','public/campaign.html']){
  const doc=read(f);assert.ok(doc.indexOf('interface-finish-v2.css?v=1')>doc.indexOf('premium-ui-refinement-v1.css?v=1'));
