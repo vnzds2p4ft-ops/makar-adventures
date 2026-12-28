@@ -1,0 +1,230 @@
+/* UI Experience 3.1H — articulated sapphire UI per layout feedback.
+   New original jigsaw selectors, profile proportions, centered map locks,
+   split world toggle, rating plaque, and a rounded-peaked dock lens.
+   Keep the established two-color matte finish and navigation mechanics. */
+#game.game{
+ --profile-avatar:clamp(52px,14.35vw,58px);
+ --profile-banner:clamp(105px,35vw,147px);
+ --jigsaw-tab:10px;
+ --rating-title-shape:polygon(0 31%,1% 20%,4% 10%,9% 4%,16% 1%,27% 0%,73% 0%,84% 1%,91% 4%,96% 10%,99% 20%,100% 31%,99% 64%,97% 78%,93% 90%,87% 97%,78% 100%,22% 100%,13% 97%,7% 90%,3% 78%,1% 64%);
+}
+/* Profile: a common vertical axis through portrait, wallet and widened banner.
+   Level is an independent attached tab below; settings returns to the right
+   edge of the top panel with a small overlap. */
+#game.game .home-hud.material{
+ grid-template-columns:calc(var(--profile-avatar) + 5px) minmax(0,1fr) var(--profile-banner);
+ column-gap:5px;min-height:79px;overflow:visible;
+}
+#game.game .home-hud .identity{
+ position:relative;display:grid;grid-template-rows:1fr;place-items:center;
+ width:100%;height:63px;gap:0;align-self:center;
+}
+#game.game .home-hud .avatar{
+ width:var(--profile-avatar);height:var(--profile-avatar);transform:none;align-self:center;
+ border-radius:13px;border:2px solid #91b3c3;background:#39697e;
+}
+#game.game .home-hud .level{
+ position:absolute;top:calc(100% - 3px);left:50%;transform:translateX(-50%);
+ display:flex;align-items:center;justify-content:center;
+ white-space:nowrap;height:22px;min-width:81px;padding:0 8px;
+ font-size:clamp(11px,3.05vw,14px);line-height:1;color:#fff6df;
+ border:1px solid #7f9fb2;border-radius:10px 8px 10px 8px / 8px 10px 8px 10px;
+ background:linear-gradient(160deg,#56809a,#3c6b84 45%,#2c536c);
+ box-shadow:inset 0 1px #b4ced954,0 2px 2px #173b4e70;
+ text-shadow:0 1px #1a4058;z-index:3;
+}
+#game.game .home-hud .wallet{
+ transform:none;min-width:0;height:44px;grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr);gap:4px;
+}
+#game.game .home-hud .resource{justify-content:flex-start;gap:4px}
+#game.game .home-hud .resource.hearts{padding-left:5px;justify-content:flex-start;gap:3px}
+#game.game .home-hud .banner{
+ transform:none;width:100%;aspect-ratio:2.35;align-self:center;border-radius:11px;
+ border:1px solid #8fb1c1;outline:none;
+}
+#game.game .home-controls .gear{
+ position:absolute;top:-18px;right:-1px;z-index:4;width:37px;height:37px;
+ border-radius:50%;background:linear-gradient(160deg,#6390a7,#426e87 54%,#2d526b);
+ border:2px solid #8eb0c2;box-shadow:0 2px 2px #173c5266,inset 0 1px #b4cdd64d;
+}
+#game.game .home-controls .gear img{width:24px;height:24px}
+@media(max-width:350px){
+ #game.game .home-hud.material{grid-template-columns:calc(var(--profile-avatar) + 2px) minmax(0,1fr) var(--profile-banner);column-gap:4px}
+ #game.game .home-hud .wallet{gap:3px;grid-template-columns:minmax(0,1.24fr) minmax(0,.76fr)}
+ #game.game .home-hud .resource{gap:2px}
+ #game.game .home-hud .resource.hearts{padding-left:3px;gap:2px}
+ #game.game .home-hud .level{min-width:74px;height:21px;padding:0 6px}
+}
+/* Two scope-style halves in one compact well. No labels, original icons,
+   same selected light blue and unselected sapphire. */
+#game.game .world-switch{
+ width:124px;gap:0;padding:3px 4px 4px;
+}
+#game.game .world-switch::before,#game.game .world-switch::after{
+ clip-path:var(--smooth-scope);border-radius:0;
+}
+#game.game .world-switch::before{background:linear-gradient(165deg,#8baebf,#628ba1 42%,#315b74)}
+#game.game .world-switch::after{inset:2px 2px 3px;background:linear-gradient(163deg,#315970,#284d65);box-shadow:none}
+#game.game .world-switch button{
+ --world-half:polygon(1% 26%,4% 13%,12% 5%,24% 1%,100% 0%,100% 100%,24% 99%,12% 93%,4% 79%,1% 60%);
+ position:relative;isolation:isolate;width:50%;border:0!important;background:transparent!important;
+ box-shadow:none!important;border-radius:0;padding:4px;
+}
+#game.game .world-switch button:last-child{
+ --world-half:polygon(0% 0%,76% 1%,88% 5%,96% 13%,99% 26%,99% 60%,96% 79%,88% 93%,76% 99%,0% 100%);
+}
+#game.game .world-switch button::before,#game.game .world-switch button::after,
+#game.game .world-switch button[aria-pressed=true]::before,#game.game .world-switch button[aria-pressed=true]::after{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-2;clip-path:var(--world-half);
+ background:linear-gradient(164deg,#7199ad,#4b7893 58%,#345e77);
+ box-shadow:none;
+}
+#game.game .world-switch button::after,#game.game .world-switch button[aria-pressed=true]::after{
+ inset:1px 1px 2px;z-index:-1;background:linear-gradient(162deg,#466f85,#345d76);box-shadow:none
+}
+#game.game .world-switch button[aria-pressed=true]::before{
+ background:linear-gradient(164deg,#c1d7df,#91b6c7 45%,#648da5);
+}
+#game.game .world-switch button[aria-pressed=true]::after{background:var(--smooth-light-face)}
+@supports (clip-path:shape(from 0% 0%, line to 100% 100%, close)){
+ #game.game .world-switch button{
+  --world-half:shape(from 0% 26%,
+   curve to 24% 0% with 0% 9% / 11% 0%,
+   line to 100% 0%,line to 100% 100%,
+   line to 28% 100%,curve to 0% 59% with 12% 100% / 0% 80%,
+   line to 0% 26%,close);
+ }
+ #game.game .world-switch button:last-child{
+  --world-half:shape(from 0% 0%,line to 76% 0%,
+   curve to 100% 26% with 89% 0% / 100% 9%,
+   line to 100% 59%,curve to 72% 100% with 100% 80% / 88% 100%,
+   line to 0% 100%,line to 0% 0%,close);
+ }
+}
+/* Jigsaw categories: the center piece has two rounded tabs which occupy
+   matching recesses in the outer pieces. All button hitboxes remain
+   separate and each demo category remains independently clickable. */
+#game.game .rating-switch{
+ gap:0;padding-left:6px;padding-right:6px;
+ border-radius:19px 16px 19px 16px;background:linear-gradient(180deg,#203f54,#2d5269);
+ border-color:#638ba05c;
+}
+#game.game .rating-switch .segment{
+ z-index:0;min-width:0;
+}
+#game.game .rating-switch .segment:first-child{
+ --tile-shape:polygon(0 28%,2% 15%,6% 6%,14% 1%,24% 0%,100% 0%,100% 30%,95% 30%,91% 34%,88% 41%,88% 53%,91% 63%,95% 67%,100% 67%,100% 100%,24% 100%,14% 99%,6% 94%,2% 85%,0 72%);
+ padding-right:11px;
+}
+#game.game .rating-switch .segment:last-child{
+ --tile-shape:polygon(0 0%,76% 0%,86% 1%,94% 6%,98% 15%,100% 28%,100% 72%,98% 85%,94% 94%,86% 99%,76% 100%,0 100%,0 67%,5% 67%,9% 63%,12% 53%,12% 41%,9% 34%,5% 30%,0 30%);
+ padding-left:11px;
+}
+#game.game .rating-switch .segment:nth-child(2){
+ --tile-shape:polygon(8% 0%,92% 0%,92% 30%,96% 30%,99% 37%,100% 47%,99% 57%,96% 64%,92% 65%,92% 100%,8% 100%,8% 65%,4% 64%,1% 57%,0 47%,1% 37%,4% 30%,8% 30%);
+ z-index:2;
+}
+#game.game .rating-switch .segment:first-child::before,#game.game .rating-switch .segment:last-child::before{inset:0}
+#game.game .rating-switch .segment:first-child::after,#game.game .rating-switch .segment:last-child::after{inset:2px 2px 3px}
+#game.game .rating-switch .segment:nth-child(2)::before{inset:0 calc(-1 * var(--jigsaw-tab))}
+#game.game .rating-switch .segment:nth-child(2)::after{inset:2px calc(-1 * var(--jigsaw-tab) + 2px) 3px}
+#game.game .rating-switch .segment:nth-child(2)[aria-pressed=true]::after{inset:2px calc(-1 * var(--jigsaw-tab) + 2px) 3px}
+@supports (clip-path:shape(from 0% 0%, line to 100% 100%, close)){
+ #game.game .rating-switch .segment:first-child{
+  --tile-shape:shape(from 0% 28%,
+   curve to 20% 0% with 0% 9% / 8% 0%,
+   line to 100% 0%,line to 100% 30%,
+   curve to calc(100% - 12px) 49% with calc(100% - 7px) 26% / calc(100% - 12px) 35%,
+   curve to 100% 68% with calc(100% - 12px) 63% / calc(100% - 7px) 72%,
+   line to 100% 100%,line to 20% 100%,
+   curve to 0% 72% with 8% 100% / 0% 91%,
+   line to 0% 28%,close);
+ }
+ #game.game .rating-switch .segment:last-child{
+  --tile-shape:shape(from 0% 0%,line to 80% 0%,
+   curve to 100% 28% with 92% 0% / 100% 9%,
+   line to 100% 72%,curve to 80% 100% with 100% 91% / 92% 100%,
+   line to 0% 100%,line to 0% 68%,
+   curve to 12px 49% with 7px 72% / 12px 63%,
+   curve to 0% 30% with 12px 35% / 7px 26%,
+   line to 0% 0%,close);
+ }
+ #game.game .rating-switch .segment:nth-child(2){
+  --tile-shape:shape(from 10px 0%,line to calc(100% - 10px) 0%,
+   line to calc(100% - 10px) 31%,
+   curve to 100% 49% with calc(100% - 3px) 27% / 100% 36%,
+   curve to calc(100% - 10px) 67% with 100% 62% / calc(100% - 3px) 71%,
+   line to calc(100% - 10px) 100%,line to 10px 100%,
+   line to 10px 67%,
+   curve to 0% 49% with 3px 71% / 0% 62%,
+   curve to 10px 31% with 0% 36% / 3px 27%,
+   line to 10px 0%,close);
+ }
+}
+/* Map: closed-world lock centered on its map illustration, not in corner. */
+#game.game .lock-card .lock-picture .lock{
+ top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);
+}
+/* The rating title gets a more distinctive softly tapered plaque instead of
+   repeated waisted edges. The leader keeps a broad, calm frame. */
+#game.game .rating .category-head.material{
+ --atlas-shape:var(--rating-title-shape);--atlas-inset:3px 3px 4px;
+ --atlas-edge:linear-gradient(163deg,#9cb8c8,#7ba1b4 28%,#587f97 74%,#315970);
+ --atlas-inner:linear-gradient(163deg,#527b93,#3f6b85 34%,#335b74);
+}
+#game.game .rating .leader.material{--atlas-shape:var(--finish-card)}
+@supports (clip-path:shape(from 0% 0%, line to 100% 100%, close)){
+ #game.game .rating .category-head.material{
+  --rating-title-shape:shape(from 0px 23px,
+   curve to 27px 0px with 0px 8px / 12px 0px,
+   line to calc(100% - 27px) 0px,
+   curve to 100% 23px with calc(100% - 12px) 0px / 100% 8px,
+   curve to calc(100% - 8px) calc(100% - 11px) with 100% 55% / calc(100% - 3px) calc(100% - 21px),
+   curve to calc(100% - 27px) 100% with calc(100% - 13px) calc(100% - 3px) / calc(100% - 21px) 100%,
+   line to 27px 100%,
+   curve to 8px calc(100% - 11px) with 21px 100% / 13px calc(100% - 3px),
+   curve to 0px 23px with 3px calc(100% - 21px) / 0px 55%,close);
+ }
+}
+/* New lens: gently peaked/rounded triangular crown, straight unrounded
+   foot disappearing into the physical bottom. Lens box/width/height/motion
+   remain the approved 22.5% / 23.8% / 280 ms. */
+#game.game .dock-lens{
+ --lens-outline:polygon(0 28%,2% 23%,7% 18%,15% 13%,26% 7%,39% 2%,46% 0%,54% 0%,61% 2%,74% 7%,85% 13%,93% 18%,98% 23%,100% 28%,100% 100%,0 100%);
+}
+#game.game .dock-lens::before{
+ inset:1px 1px calc(-1px - var(--bottom-safe));border-radius:0;
+}
+#game.game .dock-lens::after{
+ inset:4px 4px calc(-1px - var(--bottom-safe));left:4px;bottom:calc(-1px - var(--bottom-safe));
+ border-radius:0;box-shadow:none;
+}
+@supports (clip-path:shape(from 0% 0%, line to 100% 100%, close)){
+ #game.game .dock-lens{
+  --lens-outline:shape(from 0% 28%,
+   curve to 19% 11% with 0% 22% / 9% 16%,
+   curve to 42% 1% with 27% 7% / 34% 2%,
+   curve to 58% 1% with 47% 0% / 53% 0%,
+   curve to 81% 11% with 66% 2% / 73% 7%,
+   curve to 100% 28% with 91% 16% / 100% 22%,
+   line to 100% 100%,line to 0% 100%,line to 0% 28%,close);
+ }
+}
+/* A single continuous outer scope outline crops both halves, so no straight
+   inner plate can stick out beyond the tapered parent edge. */
+#game.game .world-switch{clip-path:var(--smooth-scope);padding:3px 4px 4px}
+#game.game .world-switch::before{inset:0}
+#game.game .world-switch::after{inset:2px 2px 3px}
+#game.game .world-switch button::before,#game.game .world-switch button::after,
+#game.game .world-switch button[aria-pressed=true]::before,#game.game .world-switch button[aria-pressed=true]::after{
+ /* The outer parent supplies the shaped sides. The center split is straight. */
+ clip-path:none;
+}
+#game.game .world-switch button::before,.game .world-switch button[aria-pressed=true]::before{inset:0}
+#game.game .world-switch button::after,.game .world-switch button[aria-pressed=true]::after{inset:1px 1px 2px}
+#game.game .world-switch button:first-child::before,#game.game .world-switch button:first-child::after{
+ border-radius:16px 0 0 17px / 14px 0 0 17px;
+}
+#game.game .world-switch button:last-child::before,#game.game .world-switch button:last-child::after{
+ border-radius:0 16px 17px 0 / 0 14px 17px 0;
+}

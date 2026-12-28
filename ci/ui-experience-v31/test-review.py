@@ -2,7 +2,7 @@ from playwright.sync_api import sync_playwright
 from pathlib import Path
 import json, os, sys
 p=Path(__file__).resolve().parent
-file=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else p/'output/UI_Experience_3.1G_Preview.html'
+file=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else p/'output/UI_Experience_3.1H_Preview.html'
 browser_path=os.environ.get('CHROMIUM_EXECUTABLE')
 output=Path(os.environ.get('REVIEW_OUTPUT',str(p/'output'))).resolve();output.mkdir(parents=True,exist_ok=True)
 checks=[]
@@ -34,6 +34,8 @@ with sync_playwright() as pw:
    check(f'{w} {tab} original 5.3% dock lift',abs(lens['lift']-w*.053)<1.5)
    check(f'{w} {tab} original 22.5% lens width',abs(lens['width']-.225)<.004)
    check(f'{w} {tab} original 23.8% lens height',abs(lens['height']-.238)<.005)
+   check(f'{w} {tab} lower lens frame has no bottom border',page.evaluate('''()=>{let n=document.querySelector('.dock-lens'),a=getComputedStyle(n,'::before'),b=getComputedStyle(n,'::after');return a.bottom===b.bottom&&parseFloat(b.bottom)<=-1&&a.borderRadius==='0px'&&b.borderRadius==='0px'}'''))
+
    check(f'{w} {tab} lens remains inside viewport',lens['left']>=lens['gLeft']-1 and lens['right']<=lens['gRight']+1)
    check(f'{w} {tab} enlarged active icon and raised hitbox',lens['activeIcon']>lens['idleIcon'] and abs(lens['activeTop']-lens['lensTop'])<1.5)
    if tab=='rating':
@@ -46,9 +48,11 @@ with sync_playwright() as pw:
   check(f'{w} selector surfaces have no leftover separate shadow',page.evaluate('''()=>[...document.querySelectorAll('.segment,.region-chip')].every(el=>[null,'::before','::after'].every(p=>getComputedStyle(el,p).boxShadow==='none'))'''))
 
   check(f'{w} primary tabs have three coordinated but distinct silhouettes',page.evaluate('''()=>new Set([...document.querySelectorAll('.segment')].map(el=>getComputedStyle(el,'::after').clipPath)).size===3'''))
+  check(f'{w} matching jigsaw edges touch and central piece extends both ways',page.evaluate('''()=>{const [a,m,b]=[...document.querySelectorAll('.segment')],ar=a.getBoundingClientRect(),mr=m.getBoundingClientRect(),br=b.getBoundingClientRect(),p=getComputedStyle(m,'::before');return Math.abs(ar.right-mr.left)<1&&Math.abs(mr.right-br.left)<1&&parseFloat(p.left)<0&&parseFloat(p.right)<0}'''))
+
   check(f'{w} sculpted world and action overlays behind controls',page.evaluate('''()=>[...document.querySelectorAll('.world-switch,.cta')].every(el=>['::before','::after'].every(p=>{const s=getComputedStyle(el,p);return Number(s.zIndex)<0&&s.pointerEvents==='none'&&s.clipPath!=='none'}))'''))
 
-  check(f'{w} all selector labels fit',page.evaluate('''()=>[...document.querySelectorAll('.segment,.region-chip')].every(x=>x.scrollWidth<=x.clientWidth+1&&x.scrollHeight<=x.clientHeight+1)'''))
+  check(f'{w} all selector labels fit',page.evaluate('''()=>[...document.querySelectorAll('.segment,.region-chip')].every(x=>{const r=document.createRange();r.selectNodeContents(x);const t=r.getBoundingClientRect(),b=x.getBoundingClientRect();return t.left>=b.left-1&&t.right<=b.right+1&&t.top>=b.top-1&&t.bottom<=b.bottom+1})'''))
   check(f'{w} exactly three rating categories',page.locator('[data-mode]').count()==3)
   check(f'{w} exactly three rating scopes',page.locator('[data-region]').count()==3)
   for region,leader in [('national','Аврора'),('weekly','Шторм'),('global','Север')]:
@@ -66,6 +70,8 @@ with sync_playwright() as pw:
   check(f'{w} rank emblems fit portraits',page.evaluate('''()=>[...document.querySelectorAll('#leaders .rank-medallion')].every(x=>{let a=x.getBoundingClientRect(),p=x.parentElement.getBoundingClientRect();return a.width<=p.width*.57&&a.height<=p.height*.57})'''))
   page.locator('[data-tab="map"]').click()
   check(f'{w} all six chapter cards',page.locator('[data-chapter]').count()==7)
+  check(f'{w} locked map icons centered',page.evaluate('''()=>[...document.querySelectorAll('.lock-picture .lock')].every(x=>{const a=x.getBoundingClientRect(),b=x.parentElement.getBoundingClientRect();return Math.abs(a.x+a.width/2-b.x-b.width/2)<1&&Math.abs(a.y+a.height/2-b.y-b.height/2)<1})'''))
+
   page.locator('.current-picture').click()
   check(f'{w} modal level grid',page.locator('dialog[open] .levels button').count()==30)
   check(f'{w} locked levels',page.locator('dialog[open] .levels button:disabled').count()==18)
@@ -77,10 +83,18 @@ with sync_playwright() as pw:
   page.locator('[data-tab="home"]').click()
   check(f'{w} fixed aligned HUD',page.evaluate('''()=>{let r=document.querySelector('.home-hud').getBoundingClientRect(),a=[...document.querySelector('.home-hud').children].map(x=>x.getBoundingClientRect());return a.every(x=>x.top>=r.top&&x.bottom<=r.bottom&&x.left>=r.left&&x.right<=r.right)}'''))
   check(f'{w} portrait, banner and wallet share centerline',page.evaluate('''()=>{let rr=['.avatar','.banner','.wallet'].map(s=>{let r=document.querySelector(s).getBoundingClientRect();return r.top+r.height/2});return Math.max(...rr)-Math.min(...rr)<=1}'''))
-  check(f'{w} portrait and level separated and contained',page.evaluate('''()=>{const a=document.querySelector('.avatar').getBoundingClientRect(),l=document.querySelector('.level').getBoundingClientRect(),h=document.querySelector('.home-hud').getBoundingClientRect();return a.top>=h.top+4&&l.bottom<=h.bottom-4&&l.top>=a.bottom}'''))
+  check(f'{w} enlarged avatar and wide centered banner',page.evaluate('''()=>{const a=document.querySelector('.avatar').getBoundingClientRect(),b=document.querySelector('.banner').getBoundingClientRect(),h=document.querySelector('.home-hud').getBoundingClientRect();return a.width>=52&&b.width>=105&&b.right<h.right&&Math.abs(a.y+a.height/2-b.y-b.height/2)<=1}'''))
+  check(f'{w} settings overlaps lower HUD edge without covering banner',page.evaluate('''()=>{const a=document.querySelector('.gear').getBoundingClientRect(),b=document.querySelector('.banner').getBoundingClientRect(),h=document.querySelector('.home-hud').getBoundingClientRect();return a.top<h.bottom&&a.bottom>h.bottom&&a.top>=b.bottom-1}'''))
+  check(f'{w} wallet content fits and coin close to avatar',page.evaluate('''()=>{const a=document.querySelector('.avatar').getBoundingClientRect(),c=document.querySelector('.resource img').getBoundingClientRect(),b=document.querySelector('.banner').getBoundingClientRect(),w=document.querySelector('.wallet').getBoundingClientRect(),t=document.querySelector('.resource.hearts b').getBoundingClientRect();return c.left-a.right<18&&c.left>=a.right&&t.right<b.left&&w.right<=b.left}'''))
+  check(f'{w} two-part scope-style world toggle',page.evaluate('''()=>{const a=document.querySelector('.world-switch button:first-child'),b=document.querySelector('.world-switch button:last-child');return getComputedStyle(a.parentElement).clipPath!=='none'&&getComputedStyle(a,'::after').borderRadius!==getComputedStyle(b,'::after').borderRadius&&Math.abs(a.getBoundingClientRect().right-b.getBoundingClientRect().left)<1}'''))
+
+  check(f'{w} portrait separate and level plaque intentionally protrudes',page.evaluate('''()=>{const a=document.querySelector('.avatar').getBoundingClientRect(),l=document.querySelector('.level').getBoundingClientRect(),h=document.querySelector('.home-hud').getBoundingClientRect();return a.top>=h.top+4&&l.bottom>h.bottom&&l.top<h.bottom&&l.top>=a.bottom-1&&l.bottom-h.bottom<=16}'''))
 
   check(f'{w} home action labels removed',page.locator('.scene-action span').count()==0 and all(page.locator('.scene-action').nth(i).inner_text()=='' for i in range(3)))
   check(f'{w} home action accessible',all(page.locator('.scene-action').nth(i).get_attribute('aria-label') for i in range(3)))
+  page.locator('.gear').click();check(f'{w} overlapping settings remains clickable',page.locator('dialog[open] #modal-title').inner_text()=='Настройки');page.locator('dialog .close').click()
+  page.locator('.world-switch [data-action="island"]').click();check(f'{w} island toggle target remains clickable',page.locator('dialog[open] #modal-title').inner_text()=='Остров');page.locator('dialog .close').click()
+
   page.locator('[data-action="play"]').click();check(f'{w} review play dialog','прогресс не меняется' in page.locator('dialog[open]').inner_text());page.locator('dialog .close').click()
   for i in range(30):page.evaluate('n=>window.__experience31.selectScreen(["map","rating","home"][n%3])',i)
   check(f'{w} 30 rapid switches, one screen',page.locator('.screen:not([hidden])').count()==1)
@@ -94,8 +108,10 @@ with sync_playwright() as pw:
    positions='''()=>Object.fromEntries(['.home-hud','.home-controls','.scene-action.task','.scene-action.events','.scene-action.play','.category-head','.rating-switch','.region-switch','.chapter-current'].map(s=>{const el=document.querySelector('[data-view]:not([hidden]) '+s);return [s,el?[el.getBoundingClientRect().left,el.getBoundingClientRect().top,el.getBoundingClientRect().width,el.getBoundingClientRect().height].map(v=>Math.round(v*100)/100):null]}))'''
    for tab in ['home','map','rating']:
     for pg in [page,old]:
-     pg.evaluate('tab=>{window.__experience31.selectScreen(tab);document.querySelectorAll(".page-scroll").forEach(x=>x.scrollTop=0)}',tab);pg.wait_for_timeout(310)
-    check(f'{w} {tab} approved lens and dock geometry and travel unchanged',page.evaluate(snapshot)==old.evaluate(snapshot))
+     pg.evaluate('tab=>{window.__experience31.selectScreen(tab);document.querySelectorAll(".page-scroll").forEach(x=>x.scrollTop=0)}',tab);pg.wait_for_timeout(470)
+    newsnap,oldsnap=page.evaluate(snapshot),old.evaluate(snapshot)
+    if newsnap!=oldsnap: print('dock geometry delta',w,tab,newsnap,oldsnap,flush=True)
+    check(f'{w} {tab} approved lens and dock geometry and travel unchanged',newsnap==oldsnap)
     newpos,oldpos=page.evaluate(positions),old.evaluate(positions)
     if newpos!=oldpos: print('layout delta',w,tab,newpos,oldpos,flush=True)
     check(f'{w} {tab} main layout positions unchanged',newpos==oldpos)
