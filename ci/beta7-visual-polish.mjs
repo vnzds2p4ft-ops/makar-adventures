@@ -956,3 +956,6 @@ await import('./navigation-popup-motion-v1/install.mjs');
 
 /* Reward & Progression Polish 1.0: bounded original reward flights, real activity feedback and previous fixture compatibility. */
 await import('./reward-progression-polish-v1/install.mjs');
+
+/* Premium UI Refinement 1.0: shared sapphire materials, contrast and compact labels. */
+await import('./premium-ui-refinement-v1/install.mjs');
