@@ -941,3 +941,6 @@ await import("./gameplay-performance-v1/install.mjs");
 
 /* Gameplay Stress 1.0: stress coverage and containment of speculative gravity failure. */
 await import("./gameplay-stress-v1/install.mjs");
+
+/* Gameplay Device Profiling 1.0: opt-in local device diagnostics and report. */
+await import("./gameplay-device-profiling-v1/install.mjs");

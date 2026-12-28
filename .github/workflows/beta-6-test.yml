@@ -53,8 +53,8 @@ jobs:
       - name: Normalize generated source before regressions
         run: |
           npm run format
-          # Match the production prebuild: AtlantisLiveHome requires a second formatter pass.
-          npx --no-install prettier --write src/ui/AtlantisLiveHome.ts
+          # Match production prebuild: generated AtlantisLiveHome and RewardObstacleFx need a second formatter pass.
+          npx --no-install prettier --write src/ui/AtlantisLiveHome.ts src/ui/RewardObstacleFx.ts
 
       - name: Source asset audit
         id: source_audit
