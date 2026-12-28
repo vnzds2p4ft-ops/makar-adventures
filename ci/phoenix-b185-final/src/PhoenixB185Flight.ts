@@ -2,7 +2,7 @@ import { Container, Sprite, Texture } from 'pixi.js';
 import { getPhoenixB185, phoenixColourB185 } from './PhoenixB185Art';
 import { approvedBonusAlias } from './BonusArt214';
 import { flightManifest, impactManifest } from './PhoenixB185Manifest';
-import { TIMES, sampleFlight, travelProgress, wingTraceWindow, arrivalWakeEnvelope, buildWindField, sampleWind, impactRecoilEnvelope, type Point } from './PhoenixB185Motion';
+import { TIMES, sampleFlight, sampleVisiblePhoenix, phoenixVisibleLane, travelProgress, wingTraceWindow, arrivalWakeEnvelope, buildWindField, sampleWind, impactRecoilEnvelope, type Point } from './PhoenixB185Motion';
 import { makeFlame, makeGlow, makeWake, makeShadow, makeSmoke, type Color } from './PhoenixB185Textures';
 type Piece = Container & { row: number; column: number; name: string };
 type Host = {
@@ -100,9 +100,10 @@ export async function playPhoenixB185(h:Host):Promise<boolean> {
     const start=toDemo(h.start),target=toDemo(h.target);
     const xMargin=Math.min(h.width*.5,tile*1.25);
     const apexX=195+clamp(h.station?.x??(h.start.x+.14*(h.target.x-h.start.x)),-h.width*.5+xMargin,h.width*.5-xMargin)/factor;
-    const ceiling=475-(h.height*.5+tile*1.6)/factor+(h.count>1&&h.station?clamp((h.station.y+h.height*.5)/factor*.19,0,58):0);
-    const span=h.count>2?.64:h.count===2?.78:1;
-    const pose=(t:number)=>{const p=sampleFlight(t,start,target,50,ceiling,apexX);p.size*=1-(1-span)*p.height;return p;};
+    const boardTop=475-h.height*.5/factor,boardBottom=475+h.height*.5/factor;
+    // Keep the entire hunting pose in the visible upper playing area.
+    const {ceiling,span}=phoenixVisibleLane(boardTop,boardBottom,h.count,h.station?(h.station.y+h.height*.5)/factor:0);
+    const pose=(t:number)=>sampleVisiblePhoenix(t,start,target,boardTop,ceiling,apexX,span);
     const world=(p:Point)=>({x:(p.x-195)*factor,y:(p.y-475)*factor});
     const anchor=(p:Pose,k:keyof (typeof flightManifest.variants.coral.anchors)[number])=>{
         const [u,v]=flightManifest.variants[colour].anchors[p.frame][k];

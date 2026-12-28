@@ -14,6 +14,27 @@ const M=require('../src/ui/PhoenixB185Motion.ts'),A=require('../src/ui/PhoenixB1
 (async()=>{
  const a={x:125,y:525},b={x:325,y:625};
  for(let t=0;t<=940;t++){const q=M.sampleFlight(t,a,b);assert.ok(q.frame>=0&&q.frame<24);assert.ok(Number.isFinite(q.x+q.y+q.pitch));if(t>=200&&t<700)assert.equal(q.x,M.sampleFlight(200,a,b).x)}
+ // Check the real HUD-safe air envelope over short and normal fields,
+ // both directions, every takeoff row, top-row targets and combo spans.
+ let safeChecks=0;
+ for(const rows of [3,4,5,7,9,11])for(const count of [1,2,3,5]){
+  const top=475-rows*25,bottom=475+rows*25;
+  for(let row=0;row<rows;row++) for(const targetRow of [0,rows-1]) for(const dir of [-1,1]){
+   const start={x:195-dir*50,y:top+(row+.5)*50},target={x:195+dir*70,y:top+(targetRow+.5)*50};
+   const {ceiling,span}=M.phoenixVisibleLane(top,bottom,count,100);
+   for(let t=M.TIMES.opened;t<M.TIMES.impact;t+=2){
+    const p=M.sampleVisiblePhoenix(t,start,target,top,ceiling,195,span);
+    assert.ok(M.phoenixVisibleTop(p)>=top+3-1e-7,'visible wing under HUD');
+    assert.ok(p.size>0&&Number.isFinite(p.x+p.y+p.size),'finite positive flight');
+    safeChecks++;
+   }
+   const contact=M.sampleVisiblePhoenix(940,start,target,top,ceiling,195,span);
+   assert.deepEqual([contact.x,contact.y,contact.landed],[target.x,target.y,true]);
+   const hold=M.sampleVisiblePhoenix(330,start,target,top,ceiling,195,span);
+   assert.ok(hold.y>=top&&hold.y<=bottom,'visible hold lane');
+  }
+ }
+ console.log('B18.5a HUD-safe flight: '+safeChecks+' air poses; exact contact retained.');
  const end=M.sampleFlight(940,a,b);assert.equal(end.x,b.x);assert.equal(end.y,b.y);assert.equal(end.landed,true);
  await Promise.all([A.loadPreferredPhoenixB185(async()=>fallback++),A.loadPreferredPhoenixB185(async()=>fallback++)]);
  assert.equal(requests.length,4);assert.equal(fallback,0);

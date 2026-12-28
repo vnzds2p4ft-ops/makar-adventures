@@ -182,3 +182,62 @@ export function impactRecoilEnvelope(t:number){
  if(t<94)return lerp(1,-.16,smooth((t-28)/66));
  return lerp(-.16,0,smooth((t-94)/56));
 }
+
+// B18.5a: reserve a lane below the HUD, using the union of the two atlases'
+// measured visible bounds (alpha > 8), in the original 192 px frame.
+// One calculation per pose, no additional render objects.
+const visibleBounds = [
+ [67,64,154,127],[49,26,168,120],[20,49,181,113],[20,29,167,113],
+ [33,15,145,113],[42,11,134,113],[38,13,141,113],[24,24,161,113],
+ [18,46,179,113],[28,66,180,113],[47,67,166,122],[53,67,156,128],
+ [50,67,161,123],[35,64,175,113],[59,57,175,109],[60,17,145,109],
+ [7,53,179,113],[43,9,150,112],[62,28,163,109],[61,17,147,110],
+ [18,37,176,113],[27,25,168,113],[35,17,157,112],[39,13,146,112],
+] as const;
+
+export function phoenixVisibleTop(pose:ReturnType<typeof sampleFlight>) {
+ const [x1,y1,x2,y2]=visibleBounds[pose.frame];
+ // Sprite x is mirrored before applying pitch.
+ const s=Math.sin(pose.pitch)*(-pose.facing),c=Math.cos(pose.pitch);
+ const x=s>=0?x1:x2,y=c>=0?y1:y2;
+ return pose.y+pose.size*((x-96)*s+(y-96)*c)/192;
+}
+
+export function phoenixVisibleLane(top:number,bottom:number,count:number,stationOffset=0) {
+ const cell=50,rows=(bottom-top)/cell;
+ const normalSpan=count>2?.64:count===2?.78:1;
+ // A short irregular board and multi-bird combo use a proportionally
+ // smaller silhouette. A single normal field retains the approved scale.
+ const span=Math.min(normalSpan,Math.max(.44,(rows-.32)/3.76));
+ const centre=top+cell*(.12+1.82*span);
+ const extra=count>1?clamp(stationOffset*.10,0,cell*.46):0;
+ return {ceiling:Math.min(bottom-cell*.28,centre+extra),span};
+}
+
+export function sampleVisiblePhoenix(
+ t:number,start:Point,target:Point,top:number,ceiling:number,apexX:number,span:number,
+) {
+ const p=sampleFlight(t,start,target,50,ceiling,apexX);
+ p.size*=1-(1-span)*p.height;
+ // A bird starting in the uppermost row cannot climb to the normal
+ // full-size hover point without disappearing behind the HUD. Give it
+ // a brief upwards hop while compact, then let it open into the safe lane.
+ if(start.y<p.ay-4&&t>=TIMES.opened&&t<TIMES.launch) {
+  const u=clamp((t-TIMES.opened)/(TIMES.launch-TIMES.opened));
+  const split=.20,initial=start.y-2;
+  if(u<split) p.y=initial-Math.min(8,Math.max(0,start.y-top-13))*Math.sin(Math.PI*u/split);
+  else p.y=lerp(initial,p.ay,smooth((u-split)/(1-split)));
+ }
+ // Only the air phase is fitted, preserving the folded jewel and exact
+ // contact pose. Bound the opaque silhouette, not the transparent square.
+ // The margin is inside the top edge of the board, clear of the HUD.
+ if(t>=TIMES.opened&&t<TIMES.impact) {
+  const margin=top+3;
+  const extent=p.y-phoenixVisibleTop(p);
+  if(extent>0&&p.y-extent<margin) {
+   const available=Math.max(1,p.y-margin);
+   p.size*=Math.min(1,available/extent);
+  }
+ }
+ return p;
+}
