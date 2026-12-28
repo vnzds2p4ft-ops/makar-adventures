@@ -929,3 +929,6 @@ await import("./level-playtest-v1/install.mjs");
 
 /* Level Onboarding 1.0: actual campaign introduction and optional recipe guidance. */
 await import("./level-onboarding-v1/install.mjs");
+
+/* Level Final QA 1.0: settled last move and end-to-end campaign verification. */
+await import("./level-final-qa-v1/install.mjs");
