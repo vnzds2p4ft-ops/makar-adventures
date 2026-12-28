@@ -68,6 +68,11 @@ patch(dock,`   const src=new URL('adventure-crafted/controls/dock-'+tabs[i]+'.pn
 `   const src=new URL('adventure-crafted/controls/dock-'+tabs[i]+'-smooth.png',document.baseURI).href;
    art.onerror=()=>{art.onerror=null;art.src=new URL('adventure-crafted/controls/dock-'+tabs[i]+'.png',document.baseURI).href;};
    art.src=src;`);
+// Keep every original AC.05 dock routing and geometry assertion. The active
+// raster is now generated at build time; exercise the original art fallback too.
+patch('scripts/adventure-crafted-05-dock.cjs',
+ "assert(img.src.endsWith('dock-'+names[i]+'.png'))",
+ "assert(img.src.endsWith('dock-'+names[i]+'-smooth.png'));assert.equal(typeof img.onerror,'function');img.onerror();assert(img.src.endsWith('dock-'+names[i]+'.png'));assert.equal(img.onerror,null)");
 for(const page of ['index.html','public/campaign.html'])patch(page,'src="./shared-dock.js"','src="./shared-dock.js?v=2"');
 const rel='public/adventure-crafted/interface-finish-v2.css';
 fs.copyFileSync(path.join(dir,'finish.css'),path.join(root,rel));
