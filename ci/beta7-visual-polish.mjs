@@ -970,3 +970,6 @@ await import('./interface-performance-v2/install.mjs');
 
 /* Phoenix B18.5: approved hunting flight, visual-only gusts and compact contact atlases. */
 await import('./phoenix-b185-final/install.mjs');
+
+/* UI Experience 3.1N: approved five-tab visual integration on live game state. */
+await import('./ui-experience-31n-live/install.mjs');
