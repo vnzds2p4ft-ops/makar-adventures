@@ -64,7 +64,18 @@ if(exists('shared-dock.js')){
  for(const n of ['map','rating','home','team','shop'])check('offline dock art '+n,exists('adventure-crafted/controls/dock-'+n+'-smooth.png'));
 }
 if(exists('adventure-crafted/map/chapter-gallery.mjs'))check('compiled history restoration',read('adventure-crafted/map/chapter-gallery.mjs').includes("window.addEventListener('pageshow',onPageShow)"));
-if(exists('adventure-crafted/home-v3/runtime.mjs'))check('compiled premium HUD material',read('adventure-crafted/home-v3/runtime.mjs').includes("g.addColorStop(.46,'#386680')"));
+if(exists('adventure-crafted/home-v3/runtime.mjs')){
+ const runtime=read('adventure-crafted/home-v3/runtime.mjs');
+ check('compiled premium HUD material',runtime.includes("face.addColorStop(.42,'#3f6881')")&&runtime.includes("face.addColorStop(.58,'#96bbca')")&&runtime.includes("rim.addColorStop(.24,'#7297ac')")&&runtime.includes('matteShell(c,b,u*.055,{edge:u*.0077})'));
+}
+const matte='adventure-crafted/ui-experience-31n.css';
+check('compiled 3.1N matte stylesheet',exists(matte));
+for(const page of ['index.html','campaign.html'])if(exists(page)){const html=read(page);check(page+' 3.1N stylesheet order',html.includes(matte+'?v=1')&&html.indexOf(matte)>html.indexOf('interface-finish-v2.css'));}
+if(exists('adventure-crafted/home-v3/layout.mjs')){
+ const {layout}=await import(pathToFileURL(file('adventure-crafted/home-v3/layout.mjs')));
+ const {banner}=layout(390,844,{top:47,bottom:34},'atlantis');
+ check('compiled 3.1N panorama width and aspect ratio', Math.abs(banner[2]/banner[3]-3.6)<.0001);
+}
 if(exists('adventure-crafted/home-v3/layout.mjs')){
  const {layout,HUD_BODY,WORLDS}=await import(pathToFileURL(file('adventure-crafted/home-v3/layout.mjs')));
  check('HUD visible shell geometry exported',Array.isArray(HUD_BODY));

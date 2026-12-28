@@ -21,6 +21,24 @@ change("assert(l.avatar[0]+l.avatar[2]+l.u*.02<l.coinWell[0]);","assert(l.avatar
 change("assert.equal(l.avatar[2],l.avatar[3]);assert(Math.abs(l.avatar[2]/l.u-.148)<1e-9);assert.deepEqual(hudPixel(l.banner),[440,45,239,101]);","assert.equal(l.avatar[2],l.avatar[3]);assert(Math.abs(l.avatar[2]/l.u-.154)<1e-9);assert(Math.abs(l.banner[2]/l.banner[3]-3.6)<1e-9&&Math.abs(l.banner[2]/l.u-.37)<1e-9);");
 change("runtime.includes('matteShell(c,b,u*.037)')","runtime.includes('matteShell(c,b,u*.055,{edge:u*.0077})')");
 fs.writeFileSync(test,text);
+// Archived AC.06.4 tests exercise the actual chapter gallery at current
+// chapter 2. Preserve the route, lock, save and fallback assertions; only
+// the approved current-first visual order supersedes the old descending list.
+const mapTest=path.join(root,'scripts/adventure-crafted-064-live-regression.mjs');
+if(fs.existsSync(mapTest)){
+ let map=fs.readFileSync(mapTest,'utf8');
+ const oldOrder=/\[\s*6\s*,\s*5\s*,\s*4\s*,\s*3\s*,\s*2\s*,\s*1\s*\]/g;
+ if(!map.includes('[2,3,4,5,6,1]')){
+  const lines=map.split('\n'),assertion=lines[97];
+  if(assertion&&assertion.match(oldOrder)?.length===1&&assertion.includes('deepEqual')){
+   lines[97]=assertion.replace(oldOrder,'[2,3,4,5,6,1]');map=lines.join('\n');
+  }else{
+   assert.equal([...map.matchAll(oldOrder)].length,1,'UI 3.1N AC06.4 chapter order anchor');
+   map=map.replace(oldOrder,'[2,3,4,5,6,1]');
+  }
+  fs.writeFileSync(mapTest,map);
+ }
+}
 const p=path.join(root,'package.json'),pkg=JSON.parse(fs.readFileSync(p,'utf8'));
 const step='node ../ci/ui-experience-31n-live/regression.mjs && ';
 for(const key of ['prebuild','test:build-output'])if(!pkg.scripts[key].startsWith(step))pkg.scripts[key]=step+pkg.scripts[key];
