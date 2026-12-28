@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark"><title>Makar’s Adventures — UI Experience 3.1</title>
+<style>@@TOKENS@@
+@@STYLE@@</style>
+</head>
+<body>
+<main id="game" class="game" data-screen="home">
+ <section class="screen home" data-view="home" aria-label="Главная">
+  <div class="world" aria-hidden="true">
+   <img class="landscape" data-art="scenes/atlantis-landscape.webp" alt="">
+   <canvas class="puzzle-seams" width="941" height="1672"></canvas>
+   <div class="water-life" aria-hidden="true"><i></i><i></i><i></i></div>
+   <img class="foreground" data-art="scenes/atlantis-foreground.webp" alt="">
+  </div>
+  <header class="home-hud material" aria-label="Профиль и ресурсы">
+   <button class="identity" data-action="profile" aria-label="Профиль, уровень 12">
+    <span class="avatar"><img data-art="avatars/papa.webp" alt=""></span><span class="level">12 ур.</span>
+   </button>
+   <div class="wallet" aria-label="1170 монет и 5 жизней">
+    <div class="resource"><img data-art="icons/coin.webp" alt=""><b>1170</b></div>
+    <div class="resource hearts"><img data-art="icons/heart.webp" alt=""><b>5</b></div>
+   </div>
+   <button class="banner" data-action="profile" aria-label="Баннер Атлантиды"><img data-art="banners/atlantis.webp" alt="Атлантида"></button>
+  </header>
+  <div class="home-controls">
+    <div class="world-switch recess" role="group" aria-label="Представление мира">
+     <button aria-pressed="true" data-action="puzzle" aria-label="Пазл"><img data-art="icons/puzzle.webp" alt=""></button>
+     <button aria-pressed="false" data-action="island" aria-label="Остров"><img data-art="icons/island.webp" alt=""></button>
+    </div>
+    <button class="gear material" data-action="settings" aria-label="Настройки"><img data-art="icons/settings.webp" alt=""></button>
+  </div>
+  <div class="home-actions">
+    <button class="scene-action task" data-action="tasks" aria-label="Задания"><img data-art="actions/sapphire-tasks.webp" alt=""><span class="action-label">Задания</span></button>
+    <button class="scene-action play" data-action="play" aria-label="Играть, уровень 12"><img data-art="actions/sapphire-level.webp" alt=""><span class="play-mark">Играть</span></button>
+    <button class="scene-action events" data-action="events" aria-label="События"><img data-art="actions/sapphire-events.webp" alt=""><i class="notice" aria-hidden="true"></i><span class="action-label">События</span></button>
+  </div>
+ </section>
+ <section class="screen map" data-view="map" aria-label="Карта" hidden>
+  <header class="category-head material"><div class="head-mark"><img data-art="icons/map.webp" alt=""></div><div class="head-title"><h1>Карта</h1><small>Миры приключений</small></div><div class="head-count"><strong>1</strong><span>/ 6</span></div></header>
+  <div class="page-scroll map-scroll">
+    <article class="chapter-current material">
+      <button class="current-picture" data-chapter="0" aria-label="Открыть Атлантиду">
+       <img data-art="scenes/atlantis-landscape.webp" alt=""><img class="chapter-fg" data-art="scenes/atlantis-foreground.webp" alt="">
+       <div class="chapter-title"><span class="status"><i></i> Текущая глава</span><h2>Атлантида</h2></div>
+      </button>
+      <div class="chapter-bottom">
+       <div class="chapter-info"><div><b>Уровни 1–30</b><span>11 / 30</span></div><div class="progress-track"><i style="width:36.66%"></i></div></div>
+       <button class="cta" data-chapter="0">Продолжить <span aria-hidden="true">›</span></button>
+      </div>
+    </article>
+    <h2 class="section-label">Следующие миры</h2>
+    <div class="chapter-grid" id="chapter-grid"></div>
+  </div>
+ </section>
+ <section class="screen rating" data-view="rating" aria-label="Рейтинг" hidden>
+  <header class="category-head material"><div class="head-mark"><img data-art="icons/ranking.webp" alt=""></div><div class="head-title"><h1>Рейтинг</h1><small>Демонстрационные данные</small></div></header>
+  <div class="rating-switch recess" role="group" aria-label="Тип рейтинга">
+    <button class="segment" data-mode="players" aria-pressed="true"><img data-art="icons/ranking.webp" alt="">Игроки</button>
+    <button class="segment" data-mode="teams" aria-pressed="false"><img data-art="icons/team.webp" alt="">Команды</button>
+  </div>
+  <div class="page-scroll rating-scroll">
+    <div id="leaders"></div>
+    <div class="list-heading"><h2>Места в рейтинге</h2><span>Очки</span></div>
+    <div class="rank-list" id="rank-list"></div>
+  </div>
+  <div class="own-rank" id="own-rank"></div>
+ </section>
+ <nav class="dock" aria-label="Разделы игры">
+  <div class="dock-lens" aria-hidden="true"></div>
+  <button data-tab="map" aria-label="Карта"><img data-art="icons/map.webp" alt=""><span>Карта</span></button>
+  <button data-tab="rating" aria-label="Рейтинг"><img data-art="icons/ranking.webp" alt=""><span>Рейтинг</span></button>
+  <button class="selected" data-tab="home" aria-current="page" aria-label="Главная"><img data-art="icons/home.webp" alt=""><span>Главная</span></button>
+  <button data-tab="team" aria-label="Команда, не входит в этот прототип" disabled><img data-art="icons/team.webp" alt=""><span>Команда</span></button>
+  <button data-tab="shop" aria-label="Магазин, не входит в этот прототип" disabled><img data-art="icons/shop.webp" alt=""><span>Магазин</span></button>
+ </nav>
+ <dialog class="review-dialog material" aria-labelledby="modal-title">
+  <div class="modal-top"><h2 id="modal-title"></h2><button class="close material" aria-label="Закрыть">×</button></div><div class="modal-content"></div>
+ </dialog>
+</main>
+<script>
+const ART=@@ASSETS@@;
+@@PUZZLE@@
+@@SCRIPT@@
+</script>
+</body>
+</html>

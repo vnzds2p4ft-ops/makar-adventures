@@ -1,0 +1,17 @@
+/* Makar's Adventures · UI Experience 3.1 · Expedition Sapphire
+ * Preview-only: original colors and art, restrained tactile material.
+ * No stylesheet rule targets the production game.
+ */
+:root{
+ --ink:#143547;--deep:#183a4b;--deep2:#234a5d;--surface:#37657a;--surface-hi:#568398;--rim:#83a9b5;--rim-soft:#557b8c;
+ --text:#fff6df;--muted:#b9d4da;--accent:#8bd2bc;--accent-deep:#408779;--sand:#dbc69a;--bronze:#b69769;
+ --panel:linear-gradient(155deg,#49768a 0%,#355c70 42%,#25485e 100%);
+ --panel-raised:linear-gradient(160deg,#6693a4,#416b80 40%,#30576b 100%);
+ --recess:linear-gradient(180deg,#1e3f50,#2c5365);
+ --active:linear-gradient(160deg,#639d96,#3b7c78 60%,#2d6469);
+ --rimlight:inset 0 1px 0 #d1e6e54a,inset 1px 0 0 #b8d7d423,inset 0 -2px 0 #183d4d78;
+ --shadow:0 3px 0 #15394a,0 5px 8px #0d263b44;
+ --primary-shadow:0 4px 0 #1e5756,0 5px 9px #102c3d55;
+ --radius:17px;--radius-sm:11px;--rail:13px;--press:90ms;--settle:180ms;--enter:210ms;--ease:cubic-bezier(.2,.75,.25,1);
+ --dock-h:78px;--top-safe:max(16px,env(safe-area-inset-top,0px));--bottom-safe:env(safe-area-inset-bottom,0px);
+}
