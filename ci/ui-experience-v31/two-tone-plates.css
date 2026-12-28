@@ -1,0 +1,195 @@
+/* UI Experience 3.1D — Expedition enamel, original matte two-tone treatment.
+ * The approved 3.1C dock, artwork, layout, and motion remain untouched.
+ * Static CSS shapes, no animated masks, glows, new textures or assets. */
+.game{
+ --enamel-deep:#193c53;
+ --enamel-base:#315b73;
+ --enamel-face:#416d84;
+ --enamel-edge:#7096a9;
+ --enamel-light:#8eb7c7;
+ --enamel-pale:#a6c8d2;
+ --enamel-ink:#183a50;
+ --enamel-dark-face:linear-gradient(165deg,#496f85 0%,#416d84 43%,#31566d 100%);
+ --enamel-light-face:linear-gradient(165deg,#a0c4d1 0%,#8eb7c7 32%,#7fa8bb 100%);
+ --enamel-rim:linear-gradient(160deg,#a0becb 0%,#80a7b8 23%,#618ba1 57%,#335c75 100%);
+ --enamel-badge:polygon(0 34%,1% 23%,4% 13%,9% 5%,15% 1%,23% 0%,78% 0%,87% 2%,93% 7%,97% 15%,100% 27%,100% 62%,98% 77%,95% 87%,89% 95%,82% 99%,72% 100%,19% 100%,11% 97%,5% 91%,2% 81%,0 66%);
+}
+.game .home-hud.material,
+.game .category-head.material,
+.game .chapter-current.material,
+.game .leader.material,
+.game .review-dialog.material{
+ border-color:#547b90;
+ border-radius:23px 18px 22px 16px / 18px 25px 16px 22px;
+ background:linear-gradient(169deg,#527e94 0%,#3b657e 38%,#2d526b 100%);
+ box-shadow:inset 0 3px #98b7c681,inset 3px 0 #7b9eae78,inset 0 -3px #1c4058,0 3px 0 #16384d,0 5px 6px #15354755;
+}
+.game .home-hud.material::before,.game .category-head.material::before,
+.game .chapter-current.material::before,.game .leader.material::before,.game .review-dialog.material::before{
+ inset:4px;border-radius:18px 14px 17px 12px / 14px 19px 12px 17px;
+ border:1px solid #90b2c275;border-bottom-color:#456c83;border-right-color:#6691a4;
+ box-shadow:inset 0 1px #d0e2e31f;
+}
+/* A separate lighter end-cap gives the title and profile a small enamel relief,
+ * not another bright outline running around the full card. */
+.game .category-head .head-mark{
+ border-radius:0;clip-path:var(--enamel-badge);
+ background:var(--enamel-light-face);border:0;
+ box-shadow:inset 0 3px #c3d9e1,inset 0 -4px #5e889e,inset 2px 0 #b0ccd6;
+}
+.game .category-head .head-count{
+ border-radius:13px 9px 13px 9px / 8px 14px 9px 13px;
+ border:1px solid #8fb2c0;background:var(--enamel-light-face);
+ color:var(--enamel-ink);box-shadow:inset 0 1px #d0e0e5,inset 0 -3px #5c879e,0 2px #24465c;
+}
+.game .category-head .head-count strong{color:var(--enamel-ink)}
+.game .home-hud .avatar{border:2px solid #86b1c1;border-radius:13px 10px 15px 11px;box-shadow:0 2px #20435a}
+.game .home-hud .banner{border-color:#88adbd;outline-color:#557e92}
+.game .world-switch{
+ background:#23495e;border-color:#6b97ac;border-radius:23px 18px 23px 18px / 18px 23px 18px 23px;
+ box-shadow:inset 0 2px 4px #102d4590,0 2px #204860;
+}
+.game .world-switch button{
+ position:relative;isolation:isolate;border:0;background:transparent;
+ box-shadow:none;border-radius:0;
+}
+.game .world-switch button[aria-pressed=true]{
+ background:transparent;border:0;box-shadow:none;
+}
+.game .world-switch button[aria-pressed=true]::before,.game .world-switch button[aria-pressed=true]::after{
+ content:"";position:absolute;pointer-events:none;clip-path:var(--enamel-badge);z-index:-2;
+ inset:0;background:var(--enamel-rim);
+}
+.game .world-switch button[aria-pressed=true]::after{
+ inset:2px 2px 3px;z-index:-1;background:var(--enamel-light-face);
+ box-shadow:inset 0 1px #d0e4e7,inset 0 -2px #587f93;
+}
+.game .gear.material{
+ border-color:#8eb3c2;border-radius:14px 10px 15px 10px / 10px 14px 10px 15px;
+ background:var(--enamel-dark-face);box-shadow:inset 0 2px #8eb3c2,inset 0 -3px #20475f,0 3px #1b4059;
+}
+/* Main selectors: a crowned central arc, softened shoulders and flared foot.
+ * Varying original silhouettes for categories and narrower scopes. */
+.game .rating-switch{
+ border-color:#648c9e;background:linear-gradient(180deg,#203f54,#2a4e65);
+ border-radius:19px 14px 20px 15px / 14px 20px 15px 19px;
+ box-shadow:inset 0 3px #16394e,inset 0 -1px #7da2b44f;
+}
+.game .rating-switch .segment{
+ --tile-shape:polygon(0 31%,1% 20%,4% 11%,9% 5%,18% 3%,29% 1%,44% 0%,61% 0%,76% 1%,88% 4%,95% 10%,98% 18%,100% 31%,98% 48%,97% 59%,98% 71%,97% 81%,94% 90%,87% 97%,77% 100%,24% 100%,13% 97%,6% 90%,3% 81%,2% 70%,3% 57%,2% 45%);
+ color:#e8f2f3;text-shadow:0 1px #193b50;
+}
+.game .rating-switch .segment::before{
+ inset:0 0 -1px;
+ background:linear-gradient(180deg,#92b6c6 0%,#779eb3 13%,#567f97 56%,#365c73 80%,#214358 82%,#1a384b 100%);
+}
+.game .rating-switch .segment::after{
+ inset:2px 3px 5px;
+ background:var(--enamel-dark-face);
+ box-shadow:inset 0 2px #b5cfda4d,inset 0 -2px #21475e;
+}
+.game .rating-switch .segment[aria-pressed=true]{
+ color:var(--enamel-ink);text-shadow:0 1px #d5e4e79c;
+}
+.game .rating-switch .segment[aria-pressed=true]::before{
+ background:linear-gradient(180deg,#c1d8df 0%,#95b7c6 25%,#7299ae 70%,#517b93 82%,#2f566f 84%,#21475f 100%);
+}
+.game .rating-switch .segment[aria-pressed=true]::after{
+ background:var(--enamel-light-face);box-shadow:inset 0 2px #dbeaec94,inset 0 -2px #638da3;
+}
+/* Scope selectors: an original pennant shape, subtly pointed wings and rounded tip. */
+.game .region-switch .region-chip{
+ --scope-shape:polygon(0 27%,2% 17%,7% 9%,14% 4%,26% 2%,44% 1%,64% 1%,83% 3%,93% 8%,98% 16%,100% 26%,98% 42%,94% 61%,90% 78%,85% 91%,78% 98%,66% 100%,25% 100%,17% 96%,11% 89%,7% 78%,4% 64%,2% 47%);
+ color:#dfedf0;text-shadow:0 1px #163b53;
+}
+.game .region-switch .region-chip::before{
+ inset:0 0 -1px;
+ background:linear-gradient(180deg,#779eb1,#4b7892 66%,#31576f 80%,#1a3d53 82%);
+}
+.game .region-switch .region-chip::after{
+ inset:2px 2px 4px;background:linear-gradient(165deg,#426b84,#325b74 56%,#2b5068);
+}
+.game .region-switch .region-chip[aria-pressed=true]{
+ color:var(--enamel-ink);text-shadow:0 1px #d8e8ea85;
+}
+.game .region-switch .region-chip[aria-pressed=true]::before{
+ background:linear-gradient(180deg,#b6d1dc,#8fb5c6 30%,#648ea6 78%,#355d76 82%);
+}
+.game .region-switch .region-chip[aria-pressed=true]::after{
+ background:var(--enamel-light-face);box-shadow:inset 0 1px #d7e7ea99,inset 0 -2px #638da3;
+}
+/* World illustrations remain the focal point. A broad top/left colored facet
+ * and darker lip create a frame, without painting over the art. */
+.game .current-picture,.game .lock-card .lock-picture{
+ border-radius:16px 11px 16px 11px / 11px 16px 11px 16px;
+ outline-color:#648ea4;border-color:#94b5c3;
+}
+.game .lock-card{
+ border-color:#60849a;border-radius:23px 17px 22px 15px / 18px 23px 15px 21px;
+ background:linear-gradient(170deg,#4a738a,#355c74 53%,#294e65);
+ box-shadow:inset 0 3px #8eafbe7d,inset 3px 0 #7197aa6b,inset 0 -3px #23475e,0 3px #163a51;
+}
+.game .cta{
+ background:var(--enamel-light-face);color:var(--enamel-ink);text-shadow:0 1px #cee1e7a3;
+ border:1px solid #adcbd6;border-radius:17px 10px 16px 10px / 10px 15px 10px 16px;
+ box-shadow:inset 0 2px #cde0e7,inset 0 -3px #678fa5,0 3px #234c65;
+}
+.game .status{border-color:#8eafbd;background:#284e65e8;color:#fff6df;border-radius:10px 6px 10px 7px}
+.game .leader.material{
+ border-color:#8caebd; background:linear-gradient(155deg,#618ba0 0%,#4e7b91 34%,#38657d 78%,#32586e 100%);
+ box-shadow:inset 0 3px #b1cbd59c,inset 3px 0 #88adbd8c,inset 0 -3px #224c63,0 3px #1a4057;
+}
+.game .leader-main small{color:#f1eacb}.game .leader-score{color:#e5eff0}
+.game .runner.material{
+ border-color:#7096ab;border-radius:17px 12px 18px 12px / 12px 17px 11px 17px;
+ background:var(--enamel-dark-face);box-shadow:inset 0 2px #8cabb986,inset 0 -3px #264a62,0 2px #183c52;
+}
+.game .rank-row{
+ border-radius:15px 10px 14px 11px / 10px 15px 9px 14px;border-color:#6a91a7;
+ background:linear-gradient(160deg,#466f86,#335a73);
+ box-shadow:inset 0 2px #8aaabb49,inset 0 -2px #23475e,0 2px #193d53;
+}
+.game .rank-row>.place,.game .own-rank .rank-row>.place{
+ background:var(--enamel-light-face);color:var(--enamel-ink);
+ border:0;clip-path:var(--enamel-badge);border-radius:0;
+ box-shadow:inset 0 1px #c5dce3,inset 0 -2px #5e8aa0;
+}
+.game .own-rank .rank-row{
+ background:linear-gradient(150deg,#58859d,#3e6b83 60%,#31596f);
+ border-color:#a0bfcc;box-shadow:inset 0 3px #a0bfcc91,inset 0 -3px #254c63,0 3px #1b3f55;
+}
+.game .review-dialog.material{box-shadow:inset 0 4px #a2becd81,inset 3px 0 #779db17a,inset 0 -4px #22475e,0 7px 14px #0d263b77}
+.game .review-dialog .close{
+ border-color:#91b6c6;background:var(--enamel-dark-face);border-radius:13px 9px 14px 9px;
+}
+.game .review-dialog .levels button[data-current]{background:var(--enamel-light-face);color:var(--enamel-ink);border-color:#a4c4d3}
+
+/* True curves on engines that support proportional CSS shapes; the rounded
+ * polygon silhouettes above remain the fallback on older mobile browsers. */
+@supports (clip-path:shape(from 0% 0%, line to 100% 100%, close)){
+ .game .rating-switch .segment{
+  --tile-shape:shape(from 0% 31%,
+    curve to 13% 4% with 0% 13% / 5% 6%,
+    curve to 50% 0% with 24% 1% / 39% 0%,
+    curve to 87% 4% with 65% 0% / 75% 1%,
+    curve to 100% 31% with 95% 6% / 100% 13%,
+    curve to 97% 56% with 100% 41% / 97% 51%,
+    curve to 98% 72% with 97% 64% / 99% 68%,
+    curve to 78% 100% with 98% 89% / 91% 99%,
+    curve to 22% 100% with 61% 100% / 39% 100%,
+    curve to 2% 72% with 9% 99% / 2% 89%,
+    curve to 3% 56% with 1% 67% / 3% 63%,
+    curve to 0% 31% with 3% 50% / 0% 41%, close);
+ }
+ .game .region-switch .region-chip{
+  --scope-shape:shape(from 0% 25%,
+    curve to 22% 2% with 0% 9% / 11% 3%,
+    curve to 79% 2% with 40% 0% / 63% 0%,
+    curve to 100% 25% with 90% 4% / 100% 10%,
+    curve to 89% 77% with 100% 39% / 94% 61%,
+    curve to 72% 100% with 86% 91% / 81% 99%,
+    line to 26% 100%,
+    curve to 10% 81% with 18% 100% / 14% 93%,
+    curve to 0% 25% with 5% 65% / 0% 43%, close);
+ }
+}

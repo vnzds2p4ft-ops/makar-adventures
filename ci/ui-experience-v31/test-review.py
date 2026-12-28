@@ -2,7 +2,7 @@ from playwright.sync_api import sync_playwright
 from pathlib import Path
 import json, os, sys
 p=Path(__file__).resolve().parent
-file=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else p/'output/UI_Experience_3.1C_Preview.html'
+file=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else p/'output/UI_Experience_3.1D_Preview.html'
 browser_path=os.environ.get('CHROMIUM_EXECUTABLE')
 output=Path(os.environ.get('REVIEW_OUTPUT',str(p/'output'))).resolve();output.mkdir(parents=True,exist_ok=True)
 checks=[]
@@ -39,6 +39,9 @@ with sync_playwright() as pw:
 
    if w==390:page.screenshot(path=str(output/f'{tab}.png'),animations='allow')
    if w==320:page.screenshot(path=str(output/f'compact-{tab}.png'),animations='allow')
+  check(f'{w} lighter selected category with dark text',page.evaluate('''()=>{const a=document.querySelector('.segment[aria-pressed=true]'),b=document.querySelector('.segment[aria-pressed=false]');return getComputedStyle(a).color==='rgb(24, 58, 80)'&&getComputedStyle(a,'::after').backgroundImage!==getComputedStyle(b,'::after').backgroundImage}'''))
+  check(f'{w} primary and scope silhouettes differ',page.evaluate('''()=>getComputedStyle(document.querySelector('.segment'),'::after').clipPath!==getComputedStyle(document.querySelector('.region-chip'),'::after').clipPath'''))
+  check(f'{w} all selector labels fit',page.evaluate('''()=>[...document.querySelectorAll('.segment,.region-chip')].every(x=>x.scrollWidth<=x.clientWidth+1&&x.scrollHeight<=x.clientHeight+1)'''))
   check(f'{w} exactly three rating categories',page.locator('[data-mode]').count()==3)
   check(f'{w} exactly three rating scopes',page.locator('[data-region]').count()==3)
   for region,leader in [('national','Аврора'),('weekly','Шторм'),('global','Север')]:
@@ -73,6 +76,20 @@ with sync_playwright() as pw:
   check(f'{w} 30 rapid switches, one screen',page.locator('.screen:not([hidden])').count()==1)
   check(f'{w} no web requests',not network)
   check(f'{w} no JS errors',not errors)
+  baseline=os.environ.get('REVIEW_BASELINE')
+  if baseline:
+   old=b.new_page(viewport={'width':w,'height':h},device_scale_factor=1,is_mobile=True,has_touch=True)
+   old.goto(Path(baseline).resolve().as_uri(),wait_until='load');clean(old)
+   snapshot='''()=>{const p=['top','left','width','height','bottom','transform','backgroundImage','borderRadius','boxShadow','clipPath','filter','transitionDuration'];const nodes=['.dock','.dock-lens','.dock .selected','.dock .selected img','.dock .selected span'];return nodes.flatMap(sel=>[null,'::before','::after'].map(pseudo=>{const n=document.querySelector(sel),style=getComputedStyle(n,pseudo);return p.map(k=>style[k])}))}'''
+   positions='''()=>Object.fromEntries(['.home-hud','.home-controls','.scene-action.task','.scene-action.events','.scene-action.play','.category-head','.rating-switch','.region-switch','.chapter-current'].map(s=>{const el=document.querySelector('[data-view]:not([hidden]) '+s);return [s,el?[el.getBoundingClientRect().left,el.getBoundingClientRect().top,el.getBoundingClientRect().width,el.getBoundingClientRect().height].map(v=>Math.round(v*100)/100):null]}))'''
+   for tab in ['home','map','rating']:
+    for pg in [page,old]:
+     pg.evaluate('tab=>{window.__experience31.selectScreen(tab);document.querySelectorAll(".page-scroll").forEach(x=>x.scrollTop=0)}',tab);pg.wait_for_timeout(310)
+    check(f'{w} {tab} approved lens and dock styling unchanged',page.evaluate(snapshot)==old.evaluate(snapshot))
+    newpos,oldpos=page.evaluate(positions),old.evaluate(positions)
+    if newpos!=oldpos: print('layout delta',w,tab,newpos,oldpos,flush=True)
+    check(f'{w} {tab} main layout positions unchanged',newpos==oldpos)
+   old.close()
   page.close()
  page=b.new_page(viewport={'width':390,'height':844},reduced_motion='reduce',is_mobile=True,has_touch=True)
  page.goto(file.as_uri(),wait_until='load')
