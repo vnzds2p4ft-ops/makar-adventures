@@ -14,8 +14,15 @@ let cases=0;
 for(const [w,h,safe] of [[320,568,{}],[375,667,{}],[390,844,{top:47,bottom:34}],[393,852,{top:59,bottom:34}],[430,932,{top:59,bottom:34}],[768,1024,{top:24,bottom:20}],[844,390,{left:47,right:20,bottom:21}]]){
  for(const world of [undefined,...WORLDS]){
   const l=layout(w,h,safe,world),u=l.u,bottom=l.hud[1]+l.hud[3]*(HUD_BODY[1]+HUD_BODY[3]);
-  near(l.banner[2]/l.banner[3],3.6);near(l.banner[2]/u,.37);near(l.avatar[2]/u,.154);near(l.avatar[2],l.avatar[3]);
-  for(const box of [l.banner,l.avatar,l.coinWell,l.lifeWell])near(center(box)[1],center(l.avatar)[1]);
+  near(l.banner[2]/l.banner[3],3.6);near(l.banner[2]/u,.37);near(l.avatar[2]/u,.139);near(l.avatar[2],l.avatar[3]);
+  for(const box of [l.banner,l.avatar,l.lifeWell])near(center(box)[1],center(l.avatar)[1]);
+  const shellLeft=l.hud[0]+l.hud[2]*HUD_BODY[0],shellTop=l.hud[1]+l.hud[3]*HUD_BODY[1];
+  near(l.levelBadge[0],shellLeft);
+  assert(l.avatar[0]-1.4>shellLeft+u*.0077&&l.avatar[1]-1.4>shellTop+u*.0077&&l.avatar[1]+l.avatar[3]+1.4<bottom-u*.0077,'portrait rim is within shell');
+  near(l.coinWell[0],l.gemWell[0]);near(l.coinWell[2],l.gemWell[2]);near(l.coinWell[3],l.gemWell[3]);
+  near((center(l.coinWell)[1]+center(l.gemWell)[1])/2,center(l.avatar)[1]);
+  assert(l.coinWell[1]+l.coinWell[3]<l.gemWell[1]&&l.hits.some(h=>h.name==='gemWell'&&h.box===l.gemWell));
+  assert((bottom-l.gear[1])/l.gear[3]>=.55&&(bottom-l.gear[1])/l.gear[3]<=.63,'gear mostly on shell');
   assert(l.avatar[0]+l.avatar[2]<l.coinWell[0]&&l.coinWell[0]+l.coinWell[2]<l.lifeWell[0]&&l.lifeWell[0]+l.lifeWell[2]<l.banner[0]);
   assert(l.gear[1]>l.banner[1]+l.banner[3]&&l.gear[1]<bottom&&l.gear[1]+l.gear[3]>bottom);
   assert(l.levelBadge[1]>l.avatar[1]+l.avatar[3]&&l.levelBadge[1]<bottom&&l.levelBadge[1]+l.levelBadge[3]>bottom);
@@ -40,10 +47,15 @@ assert(css.includes('clip-path:none!important;overflow:visible!important')&&css.
 assert(!/\b(?:backdrop-filter|will-change|animation):/.test(css),'no new ambient animation or expensive backdrop effect');
 assert(dock.includes('controller.acquireV3HomeDock')&&dock.includes('translate3d(var(--v3-lens-x')&&dock.includes('transition:transform .28s'));
 assert(runtime.includes('captureSwitchBackdrop')&&runtime.includes('switchBackup,px,py,pw,ph')&&runtime.includes('235')&&runtime.includes('prefers-reduced-motion'));
+const correction=read('adventure-crafted/ui-experience-31n-r2.css');
+assert(correction.includes('--ux31-scope:shape(')&&correction.includes('data-sapphire-team-locked')&&correction.includes('shop43-featured'));
+assert(!/\b(?:backdrop-filter|will-change|animation):/.test(correction));
+assert(runtime.includes('state.gems??0')&&runtime.includes('J1_A12_purple_diamond.webp')&&runtime.includes('layout.mjs?v=13'));
 assert(runtime.includes('if(externalDock)return;')&&runtime.includes('paintProfileBanner')&&runtime.includes('state.coins')&&runtime.includes('state.lives'));
 assert(gallery.includes('if(card.current&&card.ready)')&&gallery.includes("button('mc-action','Открыть',()=>details(card))")&&gallery.includes('if(!card.ready)return;'));
 assert(gallery.includes('card.current||large||near')&&gallery.includes('if(card.ready||large)frame.append(fg)'));
-for(const entry of ['campaign.html'])assert(read(entry).includes('ui-experience-31n.css?v=1'));
+for(const entry of ['campaign.html'])assert(read(entry).includes('ui-experience-31n.css?v=1')&&read(entry).includes('ui-experience-31n-r2.css?v=1'));
 const indexPath=fs.existsSync(rel('index.html'))?rel('index.html'):path.resolve('index.html');
-assert(fs.readFileSync(indexPath,'utf8').includes('ui-experience-31n.css?v=1'));
+assert(fs.readFileSync(indexPath,'utf8').includes('ui-experience-31n.css?v=1')&&fs.readFileSync(indexPath,'utf8').includes('ui-experience-31n-r2.css?v=1'));
 console.log('[UI Experience 3.1N] PASS '+cases+' real layout/world/viewport combinations, 3.6:1 banner, original dock and no overlapping hit targets; static skin and bounded local switch checks.');
+

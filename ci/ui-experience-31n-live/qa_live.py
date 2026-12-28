@@ -4,7 +4,7 @@ from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from threading import Thread
 from functools import partial
 import json,os,sys,time
-p=Path(__file__).parent; dist=Path(os.environ.get('QA_DIST',str(p/'../../puzzling-potions/dist'))).resolve(); out=Path(os.environ.get('QA_OUTPUT',str(Path.cwd()/'ui31n-qa')));out.mkdir(parents=True,exist_ok=True)
+p=Path(__file__).parent; dist=Path(os.environ.get('QA_DIST',str(p/'dist'))).resolve(); out=Path(os.environ.get('QA_OUTPUT',str(p/'qa')));out.mkdir(parents=True,exist_ok=True)
 class Handler(SimpleHTTPRequestHandler):
  def log_message(self,*args):pass
 server=ThreadingHTTPServer(("127.0.0.1",0),partial(Handler,directory=str(dist)))
@@ -29,13 +29,13 @@ def hit(page,action):
  data=page.evaluate("""async name=>{const c=[...document.querySelectorAll('canvas')].sort((a,b)=>b.clientWidth*b.clientHeight-a.clientWidth*a.clientHeight)[0],r=c.getBoundingClientRect(),scale=Math.max(1,375/r.width,700/r.height),w=r.width*scale,h=r.height*scale,{layout}=await import('./adventure-crafted/home-v3/layout.mjs'),q=layout(w,h,{},'atlantis').hits.find(x=>x.name===name).box;return {x:r.x+(q[0]+q[2]/2)*r.width/w,y:r.y+(q[1]+q[3]/2)*r.height/h}}""",action)
  page.touchscreen.tap(data['x'],data['y'])
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_EXECUTABLE'),headless=True,args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage'])
+ b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_EXECUTABLE','/workspace/scratch/1d9d228354ac/b18-work/chromium/chrome/chromium'),headless=True,args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage'])
  c=b.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,device_scale_factor=1,locale='ru-RU',reduced_motion='reduce')
  c.route('**/*',lambda route:route.continue_() if route.request.url.startswith((origin,'data:','blob:','about:')) else route.abort())
  pg=c.new_page();pg.on('pageerror',lambda e:errors.append(str(e)));pg.on('response',lambda r:bad_http.append([r.status,r.url]) if r.status>=400 and r.url.startswith(origin) and not r.url.endswith('favicon.ico') else None)
  pg.goto(origin+'/',wait_until='domcontentloaded',timeout=90000);pg.wait_for_selector('#makar-shared-dock [data-tab=home][aria-current=page]',timeout=120000);pg.wait_for_function("!document.getElementById('startup-loading')",timeout=120000);pg.wait_for_timeout(600)
  check('ordinary real Home, not a review document',pg.evaluate("window.makarAdventureCraftedPreview===true&&!!document.querySelector('canvas')&&!document.querySelector('#makar-demo')"))
- check('new production stylesheet loaded',pg.evaluate("Array.from(document.styleSheets).some(x=>x.href?.includes('ui-experience-31n.css'))"))
+ check('new production stylesheet loaded',pg.evaluate("Array.from(document.styleSheets).some(x=>x.href?.includes('ui-experience-31n-r2.css'))"))
  before=store(pg)
  for w,h in [(390,844),(320,568),(430,932)]:
   pg.set_viewport_size({'width':w,'height':h});pg.wait_for_timeout(350)
@@ -54,13 +54,15 @@ with sync_playwright() as pw:
    if tab=='rating':
     check(f'{w} actual ranking placeholders, no fake players', 'Рейтинг скоро откроется' in pg.locator('#makar-premium-rankings').inner_text())
     for sel in ['Страна','Неделя','Мир']:
-     btn=pg.locator('.rating-filters button').filter(has_text=sel);btn.tap();check(f'{w} scope {sel}',btn.get_attribute('aria-pressed')=='true')
+     btn=pg.locator('.rating-filters button').filter(has_text=sel);btn.tap();check(f'{w} scope {sel}',btn.get_attribute('aria-pressed')=='true');check(f'{w} scope silhouette {sel}',btn.evaluate("n=>getComputedStyle(n,'::before').clipPath!=='none'&&getComputedStyle(n).backgroundImage==='none'"))
     for sel in ['Друзья','Команды','Игроки']:
      btn=pg.locator('.rating-tabs button').filter(has_text=sel);btn.tap();check(f'{w} rating {sel}',btn.get_attribute('aria-pressed')=='true')
    if tab=='team':
     check(f'{w} real server-confirmed level20 gate',pg.locator('.team43-search-btn').is_disabled() and pg.locator('.team43-create-btn').is_disabled() and '20-го уровня' in pg.locator('#makar-premium-teams').inner_text())
+    check(f'{w} team info above actions',pg.evaluate("()=>{const b=document.querySelector('.team-body').getBoundingClientRect(), a=document.querySelector('.team43-actions').getBoundingClientRect();return Math.abs(b.bottom-a.top)<3&&b.height>0}"))
     check(f'{w} unavailable internal team tabs remain hidden',not pg.locator('.team-tabs').is_visible())
    if tab=='shop':
+    check(f'{w} featured art frameless',pg.locator('.shop43-featured>.shop-art').evaluate("n=>getComputedStyle(n).borderTopWidth==='0px'&&getComputedStyle(n).boxShadow==='none'"))
     check(f'{w} all four live wallet resources visible',pg.locator('.shop-wallet .shop-resource:visible').count()==4 and pg.locator('.shop-wallet .shop-resource[data-resource=star] img').is_visible())
     check(f'{w} five live shop labels fit',pg.evaluate("""()=>[...document.querySelectorAll('.shop-tabs button')].every(n=>{let t=document.createRange();t.selectNodeContents(n);let r=t.getBoundingClientRect(),b=n.getBoundingClientRect();return r.left>=b.left-1&&r.right<=b.right+1&&r.top>=b.top-1&&r.bottom<=b.bottom+1})"""))
     check(f'{w} all real money offers remain disabled',pg.get_by_role('button',name='Скоро',exact=True).count()==3 and all(pg.get_by_role('button',name='Скоро',exact=True).nth(i).is_disabled() for i in range(3)))
@@ -74,6 +76,7 @@ with sync_playwright() as pw:
  pg.set_viewport_size({'width':390,'height':844});pg.wait_for_timeout(350)
  for act,sel,close in [('gear','dialog.sapphire-settings[open]','.sm-close'),('avatar','.ac-profile-root','.ac-profile-close')]:
   hit(pg,act);pg.wait_for_selector(sel,timeout=10000);check('real '+act+' hit opens original UI',True);pg.locator(sel+' '+close).tap();pg.wait_for_function("sel=>!document.querySelector(sel)",arg=sel)
+ hit(pg,'gemWell');pg.wait_for_selector('#makar-premium-shop[open]',timeout=10000);check('crystals open original shop',True);category(pg,'home')
  # Actual Puzzle/Island toggles; normal motion also exercises panoramic banner.
  pg.emulate_media(reduced_motion='no-preference')
  hit(pg,'islandView');pg.wait_for_timeout(650);snap(pg,'island',390)
