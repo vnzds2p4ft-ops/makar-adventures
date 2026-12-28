@@ -1,0 +1,30 @@
+{
+  "frameSize": 128,
+  "stride": 132,
+  "gutter": 2,
+  "columns": 4,
+  "rows": 2,
+  "times": [
+    0,
+    0.075,
+    0.16,
+    0.27,
+    0.4,
+    0.55,
+    0.73,
+    0.94
+  ],
+  "variants": {
+    "coral": {
+      "file": "phoenix-b18-4-impact-coral.webp",
+      "bytes": 60136,
+      "sha256": "f1a74ccf7f1066ab2c115b8c2729c089dd7215611c12261a7e53a2e1484b0c66"
+    },
+    "aqua": {
+      "file": "phoenix-b18-4-impact-aqua.webp",
+      "bytes": 58090,
+      "sha256": "9ebcd83345d5028384271b66aee78e9594c9c406a6a4b56ce4087895ae6a944f"
+    }
+  },
+  "decodedBytes": 1115136
+}

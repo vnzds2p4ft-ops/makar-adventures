@@ -967,3 +967,6 @@ await import('./interface-integration-qa-v1/install.mjs');
 await import('./phoenix-b17-final/install.mjs');
 
 await import('./interface-performance-v2/install.mjs');
+
+/* Phoenix B18.5: approved hunting flight, visual-only gusts and compact contact atlases. */
+await import('./phoenix-b185-final/install.mjs');
