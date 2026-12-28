@@ -1,0 +1,54 @@
+/* UI Experience 3.1K: panoramic profile artwork and expedition-crest
+   navigation. Preserve the approved widths, HUD height, icon positions,
+   selection movement, matte palette and other screen geometry. */
+#game.game{
+ --banner-ratio:3.6;
+ --profile-gear-size:32px;
+}
+#game.game .home-hud .banner{
+ aspect-ratio:var(--banner-ratio);
+ border-radius:9px;
+}
+#game.game .home-hud .banner img{
+ /* Reframe existing art as a panorama; preserve the proportions of the
+    illustrations and retain the lower right emblem. No squash/stretch. */
+ object-fit:cover;object-position:50% 57%;
+}
+#game.game .home-hud .gear.material{
+ /* Embed approximately half the button in the actual HUD, with the
+    remaining part hanging below. Never overlap the reframed banner. */
+ top:max(calc(100% - 17px),calc(50% + var(--profile-banner)/(2 * var(--banner-ratio)) + .75px));
+ right:3px;
+ width:var(--profile-gear-size);height:var(--profile-gear-size);
+}
+/* A hand-shaped expedition crest. A softly rounded triangular summit,
+   curved-in slopes with distinct shoulders, subtle waist, and straight
+   open foot. It is one continuous matte piece, not a stack of badges. */
+#game.game .dock-lens{
+ --lens-outline:polygon(0 37%,1% 30%,3% 26%,7% 23%,11% 20%,18% 18%,24% 15%,31% 10%,39% 4%,46% 1%,50% 0%,54% 1%,61% 4%,69% 10%,76% 15%,82% 18%,89% 20%,93% 23%,97% 26%,99% 30%,100% 37%,99% 46%,97% 55%,96% 63%,97% 75%,99% 86%,100% 94%,100% 100%,0 100%,0 94%,1% 86%,3% 75%,4% 63%,3% 55%,1% 46%);
+ filter:none;
+}
+@supports(clip-path:shape(from 0% 0%,line to 100% 100%,close)){
+ #game.game .dock-lens{
+  --lens-outline:shape(from 0% 37%,
+   curve to 11% 20% with 0% 28% / 4% 23%,
+   curve to 31% 10% with 19% 17% / 24% 16%,
+   curve to 50% 0% with 41% 2% / 45% 0%,
+   curve to 69% 10% with 55% 0% / 59% 2%,
+   curve to 89% 20% with 76% 16% / 81% 17%,
+   curve to 100% 37% with 96% 23% / 100% 28%,
+   curve to 96% 63% with 100% 46% / 96% 55%,
+   curve to 100% 94% with 96% 74% / 100% 85%,
+   line to 100% 100%,line to 0% 100%,line to 0% 94%,
+   curve to 4% 63% with 0% 85% / 4% 74%,
+   curve to 0% 37% with 4% 55% / 0% 46%,close);
+ }
+}
+#game.game .dock-lens::before{
+ inset:0 1px calc(-1px - var(--bottom-safe));
+ background:linear-gradient(180deg,#adc9d6 0%,#92b6c8 21%,#7ca5ba 43%,#547f99 76%,#315d79 100%);
+}
+#game.game .dock-lens::after{
+ inset:2.5px 3px calc(-1px - var(--bottom-safe));left:3px;
+ background:radial-gradient(ellipse at 50% 5%,#98b9c52e,transparent 56%),linear-gradient(180deg,#6998af 0%,#5488a4 39%,#3f7796 73%,#315f7d 100%);
+}

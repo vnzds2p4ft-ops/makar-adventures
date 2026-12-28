@@ -2,7 +2,7 @@ from playwright.sync_api import sync_playwright
 from pathlib import Path
 import json, os, sys
 p=Path(__file__).resolve().parent
-file=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else p/'output/UI_Experience_3.1J_Preview.html'
+file=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else p/'output/UI_Experience_3.1K_Preview.html'
 browser_path=os.environ.get('CHROMIUM_EXECUTABLE')
 output=Path(os.environ.get('REVIEW_OUTPUT',str(p/'output'))).resolve();output.mkdir(parents=True,exist_ok=True)
 checks=[]
@@ -87,6 +87,8 @@ with sync_playwright() as pw:
   check(f'{w} reduced HUD and wider banner fit',page.evaluate('''()=>{const h=document.querySelector('.home-hud').getBoundingClientRect(),b=document.querySelector('.banner').getBoundingClientRect(),g=document.querySelector('.gear').getBoundingClientRect();return h.height<=74&&b.width>=110&&b.top>=h.top+4&&b.bottom<=h.bottom-4&&g.width<=32.5&&h.bottom-g.top>=6}'''))
 
   check(f'{w} settings overlaps lower HUD edge without covering banner',page.evaluate('''()=>{const a=document.querySelector('.gear').getBoundingClientRect(),b=document.querySelector('.banner').getBoundingClientRect(),h=document.querySelector('.home-hud').getBoundingClientRect();return a.top<h.bottom&&a.bottom>h.bottom&&a.top>=b.bottom-1}'''))
+  check(f'{w} panoramic 3.6:1 banner preserves aspect of art',page.evaluate("""()=>{const n=document.querySelector('.banner'),r=n.getBoundingClientRect(),im=n.querySelector('img');return Math.abs(r.width/r.height-3.6)<.02&&getComputedStyle(im).objectFit==='cover'&&im.naturalWidth>im.naturalHeight}"""))
+  check(f'{w} gear embedded 13–18px in HUD with lower protrusion',page.evaluate("""()=>{const h=document.querySelector('.home-hud').getBoundingClientRect(),g=document.querySelector('.gear').getBoundingClientRect(),b=document.querySelector('.banner').getBoundingClientRect();return h.bottom-g.top>=12.8&&h.bottom-g.top<=18&&g.bottom-h.bottom>=14&&g.top>=b.bottom-.5}"""))
   check(f'{w} wallet content fits and coin close to avatar',page.evaluate('''()=>{const a=document.querySelector('.avatar').getBoundingClientRect(),c=document.querySelector('.resource img').getBoundingClientRect(),b=document.querySelector('.banner').getBoundingClientRect(),w=document.querySelector('.wallet').getBoundingClientRect(),t=document.querySelector('.resource.hearts b').getBoundingClientRect();return c.left-a.right<18&&c.left>=a.right&&t.right<b.left&&w.right<=b.left}'''))
   check(f'{w} two-part scope-style world toggle',page.evaluate('''()=>{const [a,b]=document.querySelectorAll('.world-switch button'),n=document.querySelector('.world-selection');return getComputedStyle(a.parentElement).clipPath!=='none'&&getComputedStyle(n,'::before').clipPath!=='none'&&Math.abs(a.getBoundingClientRect().right-b.getBoundingClientRect().left)<1&&document.querySelectorAll('.world-selection').length===1}'''))
 
@@ -124,6 +126,13 @@ with sync_playwright() as pw:
    for tab in ['home','map','rating']:
     for pg in [page,old]:
      pg.evaluate('tab=>{window.__experience31.selectScreen(tab);document.querySelectorAll(".page-scroll").forEach(x=>x.scrollTop=0)}',tab);pg.wait_for_timeout(470)
+    if tab=='home':
+     dims="""()=>{const b=document.querySelector('.banner').getBoundingClientRect(),g=document.querySelector('.gear').getBoundingClientRect(),h=document.querySelector('.home-hud').getBoundingClientRect();return {width:b.width,height:b.height,overlap:h.bottom-g.top,profile:h.height,outline:getComputedStyle(document.querySelector('.dock-lens'),'::before').clipPath}}"""
+     n,o=page.evaluate(dims),old.evaluate(dims)
+     check(f'{w} banner width and HUD height exactly preserved',abs(n['width']-o['width'])<.1 and abs(n['profile']-o['profile'])<.1)
+     check(f'{w} banner height reduced by 28–31 percent',.69<=n['height']/o['height']<=.72)
+     check(f'{w} gear substantially more embedded than baseline',n['overlap']>=o['overlap']+5)
+     check(f'{w} sculpted crest contour changes without dock resize',n['outline']!=o['outline'])
     newsnap,oldsnap=page.evaluate(snapshot),old.evaluate(snapshot)
     if newsnap!=oldsnap: print('dock geometry delta',w,tab,newsnap,oldsnap,flush=True)
     check(f'{w} {tab} approved lens and dock geometry and travel unchanged',newsnap==oldsnap)
