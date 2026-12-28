@@ -1,7 +1,7 @@
 // V3 Home: approved independently generated art and real game state.
 // Logical rewards remain in the original scene store; the visual mosaic is independent.
 import {HOME_VISUAL_TOTAL,homePuzzleGeometry,homeVisualOpen,homeVisualPiecePath,homeLockedSeams,captureHomePiece} from './home-puzzle.mjs?v=8';
-import {WORLDS,TABS,LABELS,worldFile,coverRect,layout,toggleParts,DOCK_STOPS,SWITCH_OPACITY,FOREGROUND_SCALE} from './layout.mjs?v=11';
+import {WORLDS,TABS,LABELS,worldFile,coverRect,layout,toggleParts,DOCK_STOPS,SWITCH_OPACITY,FOREGROUND_SCALE,HUD_BODY} from './layout.mjs?v=12';
 import {readAppearance,cleanAppearance,appearanceUrl} from './appearance.mjs?v=3';
 import {createBannerMotion} from './banner-motion.mjs?v=2';
 import {createIslandDevelopment,polishSceneArt} from './island-development.mjs?v=5';
@@ -424,7 +424,7 @@ export function paintHomeSwitch(c,t,view){
 function paintTop(c,a,l,state,profile,view){
  const u=l.u;
  {
-  const b=inset(l.hud,.017,.078,.966,.81);
+  const b=inset(l.hud,...HUD_BODY);
   matteShell(c,b,u*.037);
   for(const [slot,r] of [[l.avatar,u*.027],[l.banner,u*.018]]){
    const [x,y,w,h]=slot;matteShell(c,[x-1.4,y-1.4,w+2.8,h+2.8],r,{shadow:false});

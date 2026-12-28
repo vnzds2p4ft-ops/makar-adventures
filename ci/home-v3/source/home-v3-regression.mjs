@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {resolveAtlantisViewport} from '../src/utils/AtlantisViewport.mjs';
-import {layout,WORLDS,TABS,LABELS,worldFile,toggleParts,DOCK_BAR_RATIO,DOCK_LENS_RATIO,DOCK_STOPS,SWITCH_OPACITY,FOREGROUND_SCALE} from '../public/adventure-crafted/home-v3/layout.mjs';
+import {layout,WORLDS,TABS,LABELS,worldFile,toggleParts,DOCK_BAR_RATIO,DOCK_LENS_RATIO,DOCK_STOPS,SWITCH_OPACITY,FOREGROUND_SCALE,HUD_BODY} from '../public/adventure-crafted/home-v3/layout.mjs';
 import {AVATARS,BANNERS,cleanAppearance,readAppearance,PROFILE_KEY} from '../public/adventure-crafted/home-v3/appearance.mjs';
 import {paintEventRewardBadge,paintSwitchGlyph,paintHomePuzzle,paintHomeForeground,resampleRockBand,releaseRockBand,HOME_PUZZLE_VEIL,HOME_PUZZLE_DESAT,HOME_PUZZLE_TONE,HOME_PUZZLE_SEAM,HOME_PUZZLE_GROOVE,HOME_PUZZLE_LINE_WIDTH,HOME_PUZZLE_GROOVE_WIDTH,HOME_PUZZLE_BEVEL,harmonizeTerrainPixels} from '../public/adventure-crafted/home-v3/runtime.mjs';
 import {scenePieceCount,scenePieceOrder} from '../public/adventure-crafted/scene/scene.mjs';
@@ -177,7 +177,7 @@ for(const [w,h,safe] of cases){
  const hudPaintBottom=l.hud[1]+l.hud[3]*.888;
  const switchPaintTop=l.toggle[1]+l.toggle[3]*.07;
  assert(switchPaintTop-hudPaintBottom>=l.u*.020-.001);
- assert(Math.abs(l.gear[1]-l.hud[1]-l.hud[3]*.79)<.001);
+ assert(Math.abs(l.gear[1]-l.hud[1]-l.hud[3]*.79-l.u*.006)<.001);
  assert(l.play[1]+l.play[3]<=l.lens[1]);
  assert(Math.abs(l.tasks[3]-l.u*.215*FOREGROUND_SCALE)<.001&&Math.abs(l.events[3]-l.u*.215*FOREGROUND_SCALE)<.001);
  assert(Math.abs(l.play[3]-l.u*.219*FOREGROUND_SCALE)<.001);
@@ -191,7 +191,15 @@ for(const [w,h,safe] of cases){
  assert(l.coinWell[0]+l.coinWell[2]<l.lifeWell[0]);
  assert(l.lifeWell[0]+l.lifeWell[2]<l.banner[0]);
  const hudPixel=b=>[(b[0]-l.hud[0])*721/l.hud[2],(b[1]-l.hud[1])*197/l.hud[3],b[2]*721/l.hud[2],b[3]*197/l.hud[3]].map(n=>Math.round(n+1e-7));
- assert.equal(l.avatar[2],l.avatar[3]);assert(Math.abs(l.avatar[2]/l.u-.148)<1e-9);assert.deepEqual(hudPixel(l.banner),[440,47,239,101]);
+ assert.equal(l.avatar[2],l.avatar[3]);assert(Math.abs(l.avatar[2]/l.u-.148)<1e-9);assert.deepEqual(hudPixel(l.banner),[440,45,239,101]);
+ const centerY=l.hud[1]+l.hud[3]*(HUD_BODY[1]+HUD_BODY[3]/2);
+ for(const slot of [l.avatar,l.banner]){
+  assert(Math.abs(slot[1]+slot[3]/2-centerY)<.001,'profile slots must share the painted HUD centre');
+  assert(slot[1]>=l.hud[1]+l.hud[3]*HUD_BODY[1]+l.u*.005,'top inset');
+  assert(slot[1]+slot[3]<=l.hud[1]+l.hud[3]*(HUD_BODY[1]+HUD_BODY[3])-l.u*.005,'bottom inset');
+ }
+ assert(l.levelBadge[1]>l.avatar[1]+l.avatar[3]);
+ assert(l.gear[1]>l.banner[1]+l.banner[3]);
  assert(Math.abs(l.bar[1]+l.bar[3]-h)<.001);
  assert(Math.abs(l.lens[1]+l.lens[3]-h)<.001);
  const noBottomInset=layout(w,h,{...safe,bottom:0});

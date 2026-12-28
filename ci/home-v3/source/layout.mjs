@@ -5,6 +5,8 @@ export const TABS=Object.freeze(['map','rating','home','team','shop']);
 export const LABELS=Object.freeze(['Карта','Рейтинг','Главная','Команда','Магазин']);
 export const DOCK_BAR_RATIO=.185,DOCK_LENS_RATIO=.238,SWITCH_OPACITY=.60;
 export const FOREGROUND_SCALE=.85;
+// The visible HUD shell, not its transparent layout box, defines the shared centre.
+export const HUD_BODY=Object.freeze([.017,.078,.966,.81]);
 // Colours matched to the original flat panel, with no transparent margins.
 export const DOCK_STOPS=Object.freeze([[0,'#6191ac'],[.023,'#a4c4d3'],[.052,'#6298b4'],[.095,'#4a85a5'],[.18,'#3c7899'],[.56,'#336987'],[.90,'#2b5777'],[1,'#244963']]);
 export const worldFile=world=>String(WORLDS.indexOf(world)+1).padStart(2,'0')+'-'+world;
@@ -59,9 +61,12 @@ export function layout(w,h,safe={},world){
  const hudSlot=(sx,sy,sw,sh)=>[hud[0]+hud[2]*sx/721,hud[1]+hud[3]*sy/197,hud[2]*sw/721,hud[3]*sh/197];
  // Preserve the full square portrait rather than cropping its shoulders.
  const avatarSize=u*.148,avatarCenter=hudSlot(94,98.5,0,0)[0];
- const avatar=[avatarCenter-avatarSize/2,hud[1]+hud[3]*.103,avatarSize,avatarSize];
- const banner=hudSlot(439.5,47,239,101);
- const gear=r(.894,hudY+hudH*.79,.069,u*.069);
+ const centerY=hud[1]+hud[3]*(HUD_BODY[1]+HUD_BODY[3]/2);
+ const avatar=[avatarCenter-avatarSize/2,centerY-avatarSize/2,avatarSize,avatarSize];
+ const banner=hudSlot(439.5,0,239,101);
+ banner[1]=centerY-banner[3]/2;
+ // Keep the level badge and gear on the same centreline, with the avatar clear of the badge.
+ const gear=r(.894,hudY+hudH*.79+u*.006,.069,u*.069);
  // Attach the plaque to the lower HUD rim like the gear, not below it.
  // Both controls share a visual centreline, and the plaque clears the avatar.
  const badgeH=u*.058;

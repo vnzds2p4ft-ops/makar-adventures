@@ -218,7 +218,7 @@ export function patchHome(s){
  if(s.includes(mark))return s;
  s=once(s,'    eventRewardReady: boolean;',m=>m+"\n    frameId: ProfileFrameId;",'live state carries equipped cosmetic');
  s=once(s,'            ...readCraftedProfileAppearance(),',m=>m+"\n            frameId: wallet.cosmetics?.equipped ?? 'classic',",'wallet is source of equipped frame');
- s=once(s,/adventure-crafted\/home-v3\/runtime\.mjs\?v=\d+/,'adventure-crafted/home-v3/runtime.mjs?v=28','fresh cosmetic runtime');
+ s=once(s,/adventure-crafted\/home-v3\/runtime\.mjs\?v=\d+/,'adventure-crafted/home-v3/runtime.mjs?v=29','fresh cosmetic runtime');
  return mark+"\nimport type { ProfileFrameId } from '../match3/Economy';\n"+s;
 }
 export function patchRuntime(s){

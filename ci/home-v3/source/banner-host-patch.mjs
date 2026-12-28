@@ -11,6 +11,10 @@ export function patchHomeBanner(s){
  // are active. Reuse it; do not run a second ticker or repaint the big texture.
  once(/this\.runtime\.animate\(\s*([\w$]+)\s*,\s*((?!false\b|true\b)[A-Za-z_$][\w$]*)\s*\)/,
  (_,now,enabled)=>'this.animateWithBanner('+now+', '+enabled+')','active home motion call');
+ once(/(this\.runtime\.resize\([^;]+\);)/,
+  'if (this.bannerMotionSprite) this.bannerMotionSprite.visible = false;\n        $1','hide stale banner before resize');
+ once(/(this\.motionFailed\s*=\s*true;)/,
+  '$1\n            if (this.bannerMotionSprite) this.bannerMotionSprite.visible = false;','hide stale banner on fallback');
  once(/(\n[ \t]*)((?:private\s+|public\s+)?renderLatest\(\)\s*(?::\s*void\s*)?\{)/,
  (_,indent,method)=>indent+`private bannerMotionSprite?: Sprite;
     private bannerMotionTexture?: Texture;
@@ -20,7 +24,13 @@ export function patchHomeBanner(s){
         if (!this.bannerMotionFailed && this.runtime.bannerFrame) {
             try {
                 const frame = this.runtime.bannerFrame(now, enabled);
-                if (!frame) {
+                const slot = this.runtime.hitBoxes().find((hit) => hit.name === 'banner')?.box;
+                // One authoritative rectangle for the static portrait, animated pixels and hit target.
+                // A frame produced under an older viewport is never shown.
+                if (!enabled || !this.showDock || !this.visible || !frame || !slot ||
+                    slot.length !== 4 || frame.box.length !== 4 ||
+                    !slot.every(Number.isFinite) || slot[2] <= 0 || slot[3] <= 0 ||
+                    !frame.box.every((value, index) => Number.isFinite(value) && Math.abs(value - slot[index]) < .01)) {
                     if (this.bannerMotionSprite) this.bannerMotionSprite.visible = false;
                 } else {
                     if (!this.bannerMotionSprite) {
@@ -28,16 +38,18 @@ export function patchHomeBanner(s){
                         this.bannerMotionTexture = texture;
                         const sprite = new Sprite(texture);
                         sprite.eventMode = 'none';
+                        sprite.anchor.set(0);
+                        sprite.visible = false;
                         this.bannerMotionSprite = sprite;
                         this.addChildAt(sprite, this.getChildIndex(this.hits));
                     }
                     const sprite = this.bannerMotionSprite;
-                    sprite.visible = true;
-                    const [x, y, w, h] = frame.box;
-                    sprite.position.set(x, y);
-                    sprite.width = w;
-                    sprite.height = h;
+                    const [x, y, w, h] = slot;
+                    if (sprite.x !== x || sprite.y !== y) sprite.position.set(x, y);
+                    if (sprite.width !== w) sprite.width = w;
+                    if (sprite.height !== h) sprite.height = h;
                     if (frame.changed) this.bannerMotionTexture?.source.update();
+                    sprite.visible = true;
                 }
             } catch (error) {
                 this.bannerMotionFailed = true;
