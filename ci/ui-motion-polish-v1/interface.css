@@ -1,0 +1,82 @@
+/* Makar original Sapphire motion foundation. Keep dock and hit geometry fixed. */
+:root {
+  --ma-enter: 220ms;
+  --ma-modal: 280ms;
+  --ma-press: 100ms;
+  --ma-ease: cubic-bezier(.18,.78,.25,1);
+  --ma-light: #e7cf91;
+}
+@keyframes ma-page {from{opacity:.65}to{opacity:1}}
+@keyframes ma-content {from{opacity:.75;translate:0 7px}to{opacity:1;translate:0 0}}
+@keyframes ma-modal {0%{opacity:0;scale:.95}72%{opacity:1;scale:1.012}100%{opacity:1;scale:1}}
+@keyframes ma-backdrop {from{opacity:0}to{opacity:1}}
+/* Animate only the bounded content, not the full-bleed background or dock. */
+html.adventure-crafted-preview body dialog:is(.ac-rating,.ac-team,.ac-shop)[open]{
+  animation:ma-page var(--ma-enter) var(--ma-ease) both!important;
+}
+html.adventure-crafted-preview body dialog:is(.ac-rating,.ac-team,.ac-shop)[open] :is(.rating-tabs,.team-tabs,.shop-tabs){
+  animation:ma-content var(--ma-enter) var(--ma-ease) both;
+}
+html.adventure-crafted-preview body dialog:is(.ac-rating,.ac-team,.ac-shop)[open] :is(.ac-rating-scroll,.ac-team-scroll,.shop-content){
+  animation:ma-content var(--ma-enter) 35ms var(--ma-ease) both;
+}
+#makar-premium-map.ac-embedded-map[data-ready=true] .mc-chapters{
+  animation:ma-content var(--ma-enter) var(--ma-ease) both;
+}
+.ac-profile-root{animation:ma-page var(--ma-enter) var(--ma-ease) both;}
+.ac-profile-root :is(.ac-profile-card,.ac-profile-tabs){animation:ma-content var(--ma-enter) var(--ma-ease) both}
+.ac-profile-root .ac-profile-body{animation:ma-content var(--ma-enter) 45ms var(--ma-ease) both}
+.ac-profile-root .ac-profile-grid{animation:ma-content 180ms var(--ma-ease) both}
+html.adventure-crafted-preview dialog:is(.sapphire-settings,.ac-activity[aria-label="Задания"],.ac-activity[aria-label="События"],.golden-activity[aria-label="Задания"],.golden-activity[aria-label="События"],.mc-sheet)[open]{
+  animation:ma-modal var(--ma-modal) var(--ma-ease) both!important;
+}
+html.adventure-crafted-preview dialog:is(.sapphire-settings,.ac-activity,.golden-activity,.mc-sheet)[open]::backdrop{
+  animation:ma-backdrop 180ms ease-out both;
+}
+html.adventure-crafted-preview dialog:is(.sapphire-settings,.ac-activity[aria-label="Задания"],.ac-activity[aria-label="События"],.mc-sheet)[open] :is(.sm-content,.ac-activity-body,.mc-sheet-content){
+  animation:ma-content 205ms 35ms var(--ma-ease) both;
+}
+/* Same gesture response everywhere, no geometry changes, no disabled feedback. */
+html.adventure-crafted-preview :is(.ac-profile-root,.ac-activity,.sapphire-settings,.mc-sheet,.mc-gallery) :is(button,a):not(:disabled):not([aria-disabled=true]){
+  transition:scale var(--ma-press) var(--ma-ease),filter var(--ma-press) ease-out,background-color 160ms ease-out,border-color 160ms ease-out;
+}
+html.adventure-crafted-preview :is(.ac-profile-root,.ac-activity,.sapphire-settings,.mc-sheet,.mc-gallery) :is(button,a):not(:disabled):not([aria-disabled=true]):active{
+  scale:.965;filter:brightness(.94);
+}
+html.adventure-crafted-preview :is(.ac-rating,.ac-team,.ac-shop) :is(.rating-tab,.rating-button,.team-tab,.shop-tab){
+  transition:transform var(--ma-press) var(--ma-ease),border-color 140ms ease-out,background-color 140ms ease-out,filter var(--ma-press) ease-out!important;
+}
+/* Section identity: brass for rank, cool jade for camp, amber for offers.
+   Use existing original cards; never manufacture players, offers or progress. */
+html.adventure-crafted-preview body dialog#makar-premium-rankings.ac-rating .rating43-podium-seat.rank-1{
+  box-shadow:inset 0 0 0 1px #f0d39888,0 3px 7px #182e4588!important;
+}
+html.adventure-crafted-preview body dialog#makar-premium-teams.ac-team .team-header{
+  background:linear-gradient(165deg,#426e78,#2c4e65 80%)!important;
+}
+html.adventure-crafted-preview body dialog#makar-premium-shop.ac-shop .shop-header{
+  background:linear-gradient(165deg,#5b777e,#304f6a 85%)!important;
+}
+html.adventure-crafted-preview body dialog#makar-premium-shop.ac-shop .shop43-featured{
+  box-shadow:inset 0 0 0 1px #e7cf9166,0 4px 8px #142c4580!important;
+}
+html.adventure-crafted-preview dialog.ac-activity[aria-label="Задания"] .ac-activity-claim:not(:disabled){
+  border-color:#c8d9af!important;background:linear-gradient(#8aa579,#507955)!important;
+  box-shadow:inset 0 1px #f7f4d14d,0 3px 5px #25443560!important;
+}
+/* Ready / selected labels need a recognisable highlight in the same palette. */
+html.adventure-crafted-preview .ac-profile-root .ac-profile-tabs button[aria-pressed=true]{
+ border-bottom-color:var(--ma-light);
+}
+@media(prefers-reduced-motion:reduce){
+ html.adventure-crafted-preview body dialog:is(.ac-rating,.ac-team,.ac-shop)[open],
+ html.adventure-crafted-preview body dialog:is(.ac-rating,.ac-team,.ac-shop)[open] :is(.rating-tabs,.team-tabs,.shop-tabs,.ac-rating-scroll,.ac-team-scroll,.shop-content),
+ #makar-premium-map.ac-embedded-map[data-ready=true] .mc-chapters,
+ .ac-profile-root,.ac-profile-root :is(.ac-profile-card,.ac-profile-tabs,.ac-profile-body,.ac-profile-grid),
+ html.adventure-crafted-preview dialog:is(.sapphire-settings,.ac-activity,.golden-activity,.mc-sheet)[open],
+ html.adventure-crafted-preview dialog:is(.sapphire-settings,.ac-activity,.golden-activity,.mc-sheet)[open]::backdrop,
+ html.adventure-crafted-preview dialog:is(.sapphire-settings,.ac-activity,.mc-sheet)[open] :is(.sm-content,.ac-activity-body,.mc-sheet-content){
+  animation:none!important;translate:none;scale:1;
+ }
+ html.adventure-crafted-preview :is(.ac-profile-root,.ac-activity,.sapphire-settings,.mc-sheet,.mc-gallery,.ac-rating,.ac-team,.ac-shop) :is(button,a){transition:none!important;}
+}

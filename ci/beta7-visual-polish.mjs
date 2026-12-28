@@ -944,3 +944,6 @@ await import("./gameplay-stress-v1/install.mjs");
 
 /* Gameplay Device Profiling 1.0: opt-in local device diagnostics and report. */
 await import("./gameplay-device-profiling-v1/install.mjs");
+
+/* UI Motion & Visual Polish 1.0: original sapphire transitions, compact tips and safe puzzle reveal. */
+await import('./ui-motion-polish-v1/install.mjs');
