@@ -1,4 +1,4 @@
-/* UI Experience 3.1L: panoramic profile artwork and restored lagoon
+/* UI Experience 3.1M: panoramic profile artwork and polished lagoon
    navigation. Preserve the approved widths, HUD height, icon positions,
    selection movement, matte palette and other screen geometry. */
 #game.game{
@@ -21,35 +21,25 @@
  right:3px;
  width:var(--profile-gear-size);height:var(--profile-gear-size);
 }
-/* Restore the broad, almost-flat rounded shoulders of the approved 3.1G
-   profile. Keep its subtle waist, but remove the bottom corner curves:
-   both sides continue directly to the screen edge. The bounding rectangle,
-   icon positions and original traveling transform remain unchanged. */
+/* Straight, parallel sides and a level crown with two identical rounded
+   shoulders. Concentric radii give both layers a mathematically constant
+   2px rim: outer radius R, inner radius R - 2px. The bottom remains open,
+   and both painted layers extend through the safe area. */
 #game.game .dock-lens{
- --lens-outline:polygon(0 27%,1% 18%,4% 10%,9% 5%,16% 2%,24% 0%,76% 0%,84% 2%,91% 5%,96% 10%,99% 18%,100% 27%,99% 50%,100% 74%,100% 100%,0 100%,0 74%,1% 50%);
+ --lens-radius:clamp(16px,5.2vw,22.4px);
+ --lens-rim-width:2px;
+ --lens-outline:inset(0 round var(--lens-radius) var(--lens-radius) 0 0);
  filter:none;
 }
-@supports(clip-path:shape(from 0% 0%,line to 100% 100%,close)){
- #game.game .dock-lens{
-  --lens-outline:shape(from 0% 27%,
-   curve to 23% 1% with 0% 10% / 9% 2%,
-   curve to 50% 0% with 33% 0% / 41% 0%,
-   curve to 77% 1% with 59% 0% / 67% 0%,
-   curve to 100% 27% with 91% 2% / 100% 10%,
-   curve to 99% 51% with 100% 35% / 99% 43%,
-   curve to 100% 74% with 99% 60% / 100% 66%,
-   line to 100% 100%,line to 0% 100%,line to 0% 74%,
-   curve to 1% 51% with 0% 66% / 1% 60%,
-   curve to 0% 27% with 1% 43% / 0% 35%,close);
- }
-}
-/* Matte lagoon aquamarine against the existing sapphire backing.
-   Restrained gradient, no metallic gold, new textures or animated effects. */
 #game.game .dock-lens::before{
  inset:0 1px calc(-1px - var(--bottom-safe));
- background:linear-gradient(180deg,#b4d6cf 0%,#8fbab3 23%,#6d9f9a 58%,#487f80 100%);
+ clip-path:var(--lens-outline);
+ /* Reduced contrast, one continuous matte outline, no secondary stroke. */
+ background:linear-gradient(180deg,#a3c8c3 0%,#8cb8b0 23%,#6d9f9a 58%,#487f80 100%);
 }
 #game.game .dock-lens::after{
- inset:2.5px 3px calc(-1px - var(--bottom-safe));left:3px;
+ inset:var(--lens-rim-width) calc(1px + var(--lens-rim-width)) calc(-1px - var(--bottom-safe));
+ left:calc(1px + var(--lens-rim-width));
+ clip-path:inset(0 round calc(var(--lens-radius) - var(--lens-rim-width)) calc(var(--lens-radius) - var(--lens-rim-width)) 0 0);
  background:linear-gradient(180deg,#79b1aa 0%,#62a29b 25%,#4a8c89 57%,#31696e 100%);
 }
