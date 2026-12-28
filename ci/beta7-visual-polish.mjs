@@ -938,3 +938,6 @@ await import("./gameplay-integration-v1/install.mjs");
 
 /* Gameplay Performance 1.0: remove redundant per-frame and cascade work. */
 await import("./gameplay-performance-v1/install.mjs");
+
+/* Gameplay Stress 1.0: stress coverage and containment of speculative gravity failure. */
+await import("./gameplay-stress-v1/install.mjs");
