@@ -1,0 +1,139 @@
+/* Release-candidate smoke on the exact local CI artifact. No live account,
+ * no external requests, no source injection, no iPhone FPS assertion. */
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const {pathToFileURL}=require('node:url');
+const {chromium}=require(process.env.PW_MODULE||'playwright-core');
+const base=process.env.QA_URL||'http://127.0.0.1:8765/',origin=new URL(base).origin;
+const out=path.resolve(process.env.QA_OUTPUT||'qa-release-evidence'),dist=path.resolve(process.env.QA_DIST||'dist');
+fs.mkdirSync(out,{recursive:true});
+const checks=[],errors=[],blocked=new Set();
+const record=(name,pass,details)=>{checks.push({name,pass:!!pass,...(details===undefined?{}:{details})});console.log(name,pass?'PASS':'FAIL');return pass};
+const requireCheck=(name,pass,details)=>{if(!record(name,pass,details))throw Error(name)};
+const url=(params={})=>{const u=new URL(base);for(const [k,v] of Object.entries(params))u.searchParams.set(k,v);return u.href};
+const options={viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,acceptDownloads:true,locale:'ru-RU'};
+const ids=['#makar-premium-map','#makar-premium-rankings','#makar-premium-teams','#makar-premium-shop'];
+const keys=['makar.economy.v1','makar.campaign.completed.v2','makar.chapter1.completed','makar.chapter1.unlocked'];
+const storage=page=>page.evaluate(ks=>Object.fromEntries(ks.map(k=>[k,localStorage.getItem(k)])),keys);
+const screenshot=(page,name)=>page.screenshot({path:path.join(out,name+'.png'),timeout:60000});
+async function context(browser,overrides={}){
+ const c=await browser.newContext({...options,...overrides});
+ await c.route('**/*',route=>{
+  const u=new URL(route.request().url());if(u.origin===origin||['blob:','data:','about:'].includes(u.protocol))return route.continue();
+  blocked.add(u.origin);return route.abort('blockedbyclient');
+ });
+ const p=await c.newPage();p.setDefaultTimeout(30000);
+ p.on('pageerror',e=>errors.push({kind:'JavaScript',message:String(e)}));
+ p.on('response',r=>{const u=new URL(r.url());if(u.origin===origin&&r.status()>=400&&!u.pathname.endsWith('favicon.ico'))errors.push({kind:'HTTP',status:r.status(),url:u.pathname})});
+ p.on('requestfailed',r=>{const u=new URL(r.url()),why=r.failure()?.errorText||'';if(u.origin===origin&&!/ERR_ABORTED/.test(why))errors.push({kind:'request',url:u.pathname,error:why})});
+ p.on('dialog',d=>{errors.push({kind:'unexpected-dialog',message:d.message()});void d.dismiss().catch(()=>{})});
+ return {c,p};
+}
+async function canvas(p){
+ return p.evaluate(()=>{const c=[...document.querySelectorAll('canvas')].sort((a,b)=>b.clientWidth*b.clientHeight-a.clientWidth*a.clientHeight)[0];if(!c)throw Error('canvas missing');const r=c.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,bw:c.width,bh:c.height,vw:innerWidth,vh:innerHeight};});
+}
+async function home(p){
+ await p.waitForFunction(()=>!document.getElementById('startup-loading')&&document.documentElement.classList.contains('adventure-crafted-home')&&!!document.querySelector('#makar-shared-dock:not([hidden])'),{},{timeout:120000});
+ await p.waitForSelector('#makar-shared-dock [data-tab="home"][aria-current="page"]',{timeout:30000});
+}
+const dock=(p,tab)=>p.locator('#makar-shared-dock [data-tab="'+tab+'"]');
+async function category(p,tab,id){
+ await dock(p,tab).tap();await p.waitForSelector(id+'[open]');
+ await p.waitForFunction(({id,tab})=>document.querySelectorAll('dialog.makar-category[open]').length===1&&document.querySelector(id+'[open]')&&document.querySelector('#makar-shared-dock [data-tab="'+tab+'"][aria-current="page"]'),{id,tab});
+ const box=await p.locator(id).evaluate(n=>{const r=n.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,height:r.height,vw:innerWidth,client:n.clientWidth,scroll:n.scrollWidth}});
+ requireCheck(tab+' category in viewport',box.width>0&&box.height>0&&box.left>=-2&&box.right<=box.vw+2&&box.scroll<=box.client+2,box);
+}
+async function goHome(p){await dock(p,'home').tap();await p.waitForFunction(()=>!document.querySelector('dialog.makar-category[open]'));await home(p)}
+async function hit(p,name,layout){
+ const c=await canvas(p),scale=Math.max(1,375/c.w,700/c.h),w=c.w*scale,h=c.h*scale;
+ const l=layout(w,h,{},'atlantis'),b=l.hits.find(x=>x.name===name)?.box;assert(b,name);
+ await p.touchscreen.tap(c.x+(b[0]+b[2]/2)*c.w/w,c.y+(b[1]+b[3]/2)*c.h/h);
+}
+async function visibleBox(p,selector,label){
+ const b=await p.locator(selector).evaluate(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,w:r.width,h:r.height,vw:innerWidth,vh:innerHeight}});
+ requireCheck(label,b.w>0&&b.h>0&&b.x>=-2&&b.y>=-2&&b.right<=b.vw+2&&b.bottom<=b.vh+2,b);
+}
+async function interfaceAudit(browser){
+ const {layout}=await import(pathToFileURL(path.join(dist,'adventure-crafted/home-v3/layout.mjs')));
+ const {c,p}=await context(browser);
+ try{
+  await p.goto(url(),{waitUntil:'domcontentloaded',timeout:90000});await home(p);
+  requireCheck('ordinary home is crafted',await p.evaluate(()=>window.makarAdventureCraftedPreview===true));
+  requireCheck('ordinary home has no QA probe',await p.locator('#makar-perf-probe').count()===0);
+  const cv=await canvas(p);requireCheck('home canvas bounds',cv.w<=cv.vw+2&&cv.h<=cv.vh+2&&cv.bw*cv.bh<=4050000,cv);await screenshot(p,'01-home-390');
+  const before=await storage(p);
+  await category(p,'map',ids[0]);await p.waitForSelector('.mc-gallery .mc-chapter[data-current=true]');requireCheck('six chapter cards',await p.locator('.mc-gallery .mc-chapter').count()===6);
+  await screenshot(p,'02-map');await p.locator('.mc-chapter[data-current=true] .mc-picture-hit').first().tap();await p.waitForSelector('.mc-sheet[open]');await visibleBox(p,'.mc-sheet','chapter detail within screen');await screenshot(p,'03-map-detail');
+  await p.locator('.mc-sheet .mc-close').tap();await p.waitForFunction(()=>!document.querySelector('.mc-sheet[open]'));
+  await category(p,'rating',ids[1]);await screenshot(p,'04-rating');
+  await category(p,'team',ids[2]);await screenshot(p,'05-team');
+  await category(p,'shop',ids[3]);await screenshot(p,'06-shop');await goHome(p);
+  await hit(p,'avatar',layout);await p.waitForSelector('.ac-profile-root');await p.locator('.ac-profile-tabs button').filter({hasText:'Баннеры'}).tap();await p.waitForSelector('.ac-profile-grid.banners');
+  requireCheck('profile has actual banner choices',await p.locator('.ac-profile-grid.banners .ac-profile-choice').count()>0);await screenshot(p,'07-profile');
+  await p.locator('.ac-profile-close').tap();await p.waitForFunction(()=>!document.querySelector('.ac-profile-root'));await home(p);
+  await hit(p,'gear',layout);await p.waitForSelector('dialog.sapphire-settings[open]');await visibleBox(p,'dialog.sapphire-settings','settings within screen');await screenshot(p,'08-settings');
+  await p.locator('dialog.sapphire-settings .sm-close').tap();await p.waitForFunction(()=>!document.querySelector('dialog.sapphire-settings[open]'));await home(p);
+  for(const [hitName,title,num] of [['tasks','Задания','09'],['events','События','10']]){
+   await hit(p,hitName,layout);const s='dialog.ac-activity[aria-label="'+title+'"][open]';await p.waitForSelector(s,{state:'visible'});await visibleBox(p,s,title+' within screen');await screenshot(p,num+'-'+hitName);
+   await p.locator(s+' .ac-activity-close').tap();await p.waitForFunction(s=>!document.querySelector(s),s);await home(p);
+  }
+  // On a fresh local account, viewing screens must not grant currency or
+  // advance a campaign. Ignore wallet timestamp/regen metadata.
+  const after=await storage(p),economic=s=>{try{const x=JSON.parse(s||'null');return x?{coins:x.coins,crystals:x.crystals,bestStars:x.bestStars}:null}catch{return s}};
+  requireCheck('navigation leaves campaign and currency unchanged',JSON.stringify(economic(before[keys[0]]))===JSON.stringify(economic(after[keys[0]]))&&keys.slice(1).every(k=>before[k]===after[k]));
+  // Compact iPhone-like viewport with reduced motion; no device benchmark.
+  await p.emulateMedia({reducedMotion:'reduce'});await p.setViewportSize({width:375,height:667});await home(p);
+  await category(p,'shop',ids[3]);await screenshot(p,'11-shop-compact');await goHome(p);
+  await hit(p,'gear',layout);await p.waitForSelector('dialog.sapphire-settings[open]');await visibleBox(p,'dialog.sapphire-settings','compact settings within screen');await screenshot(p,'12-settings-compact');
+  await p.locator('dialog.sapphire-settings .sm-close').tap();await p.waitForFunction(()=>!document.querySelector('dialog.sapphire-settings[open]'));
+ }finally{await c.close()}
+}
+async function historyAudit(browser){
+ const {c,p}=await context(browser,{reducedMotion:'reduce'});
+ try{
+  await p.addInitScript(()=>{window.__qaPersisted=false;window.addEventListener('pageshow',e=>{window.__qaPersisted=e.persisted})});
+  await p.goto(new URL('campaign.html',base).href,{waitUntil:'domcontentloaded',timeout:90000});await p.waitForSelector('.mc-gallery .mc-chapter[data-current=true]',{timeout:120000});
+  await p.goto(new URL('story.html',base).href,{waitUntil:'domcontentloaded',timeout:90000});
+  await p.goBack({waitUntil:'domcontentloaded',timeout:90000});await p.waitForSelector('.mc-gallery .mc-chapter[data-current=true]',{timeout:120000});
+  requireCheck('real browser history returns to chapter gallery',await p.locator('.mc-gallery .mc-chapter').count()===6,{persisted:await p.evaluate(()=>window.__qaPersisted===true)});
+ }finally{await c.close()}
+}
+async function report(p,name){
+ const pending=p.waitForEvent('download',{timeout:30000});await p.getByRole('button',{name:'Отчёт JSON'}).click();const d=await pending,file=path.join(out,name+'.json');await d.saveAs(file);return JSON.parse(fs.readFileSync(file,'utf8'));
+}
+async function gameAudit(browser){
+ const {c,p}=await context(browser,{reducedMotion:'reduce',viewport:{width:375,height:667}});
+ try{
+  await p.goto(url({qaLevel:2,qaPlay:1,perf:1,qaBonuses:'special-row'}),{waitUntil:'domcontentloaded',timeout:90000});
+  await p.waitForSelector('#makar-playtest-badge',{timeout:120000});await p.waitForFunction(()=>!document.getElementById('startup-loading')&&/\d+ FPS/.test(document.querySelector('#makar-perf-probe output')?.textContent||''),{},{timeout:120000});
+  const b=await canvas(p),before=await storage(p);requireCheck('test level render buffer',b.w>0&&b.h>0&&b.bw*b.bh<=4050000,b);
+  const first=await report(p,'game-before');requireCheck('opt-in profiler is live',first.schema==='makar-device-profile-v1'&&first.foreground.frames>0&&first.timeline.some(x=>x.level===2));await screenshot(p,'13-game-before');
+  // One centered test spear, not a heavy simultaneous combo benchmark.
+  // Level 2's approved 9x7 layout has its centre at row 4, column 3.
+  const scale=Math.max(1,375/b.w,700/b.h),w=b.w*scale,h=b.h*scale;
+  const unit=Math.max(.05,Math.min(w/375,h/667,1.45)),top=Math.max(154*unit,h*.23),bottom=h-123*unit;
+  await p.touchscreen.tap(b.x+b.w/2,b.y+(top+bottom)/2*b.h/h);
+  let data=first;const deadline=Date.now()+180000;let seq=0;
+  while(Date.now()<deadline){
+   await p.waitForTimeout(5000);data=await report(p,'game-spear-'+(++seq));
+   if(data.operations.completed>first.operations.completed&&!data.operations.stillActive)break;
+  }
+  requireCheck('single spear actual operation observed',data.phases.action.frames>first.phases.action.frames||data.phases.cascade.frames>first.phases.cascade.frames);
+  requireCheck('single spear settled',data.operations.completed>first.operations.completed&&!data.operations.stillActive,data.operations);
+  requireCheck('practice wallet and campaign unchanged',JSON.stringify(await storage(p))===JSON.stringify(before));await screenshot(p,'14-game-settled');
+ }finally{await c.close()}
+}
+(async()=>{
+ let browser;
+ try{
+  browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,headless:true,timeout:60000,ignoreDefaultArgs:['--disable-back-forward-cache'],args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+  // Continue independent scenarios after a failure to preserve useful evidence.
+  for(const [name,fn] of [['interface',interfaceAudit],['history',historyAudit],['game',gameAudit]]){
+   try{await fn(browser);record(name+' scenario complete',true)}catch(e){record(name+' scenario complete',false,String(e));errors.push({kind:'scenario',name,message:String(e).slice(0,1200)})}
+  }
+  record('no JavaScript or local asset errors',errors.length===0,errors);
+ }catch(e){record('browser launch',false,String(e));errors.push({kind:'harness',message:String(e)})}
+ finally{
+  await browser?.close();const summary={candidate:process.env.GITHUB_SHA||null,environment:'Chromium mobile touch emulation, software WebGL, isolated local artifact; not iPhone measurements',checks,errors,blockedExternalOrigins:[...blocked],passed:checks.filter(x=>x.pass).length,total:checks.length};
+  fs.writeFileSync(path.join(out,'browser-audit.json'),JSON.stringify(summary,null,2));console.log('Browser audit',summary.passed+'/'+summary.total);if(errors.length||checks.some(x=>!x.pass))process.exitCode=1;
+ }
+})().catch(e=>{console.error(e);process.exitCode=1});

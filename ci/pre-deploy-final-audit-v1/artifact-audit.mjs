@@ -1,0 +1,71 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import {pathToFileURL} from 'node:url';
+const root=path.resolve(process.env.QA_DIST || process.argv[2] || 'dist');
+const out=path.resolve(process.env.QA_OUTPUT || 'qa-release-evidence');
+fs.mkdirSync(out,{recursive:true});
+const results=[],missing=[];
+function check(name,condition,details){results.push({name,pass:!!condition,...(details===undefined?{}:{details})});if(!condition)missing.push(name)}
+function file(p){const dest=path.resolve(root,p);assert(dest.startsWith(root+path.sep),'path outside artifact');return dest}
+function exists(p){try{return fs.statSync(file(p)).isFile()&&fs.statSync(file(p)).size>0}catch{return false}}
+function read(p){return fs.readFileSync(file(p),'utf8')}
+const canonical=['index.html','campaign.html','story.html','editor.html','manifest.webmanifest','assets/assets-manifest.json','adventure-crafted/home-v3/runtime.mjs','adventure-crafted/home-v3/layout.mjs','adventure-crafted/map/live-map.mjs','adventure-crafted/map/chapter-gallery.mjs','shared-dock.js'];
+for(const f of canonical)check('output '+f,exists(f));
+function reference(ref,from){
+ if(!ref||/^(#|https?:|data:|blob:|mailto:|\/\/)/i.test(ref))return;
+ const p=decodeURIComponent(ref.split(/[?#]/)[0]);if(!p)return;
+ const r=p.startsWith('/')?p.slice(1):path.posix.normalize(path.posix.join(path.posix.dirname(from),p));
+ check(from+' -> '+r,exists(r));
+}
+for(const page of ['index.html','campaign.html']){
+ if(!exists(page))continue;
+ const s=read(page);
+ for(const tag of s.matchAll(/<(?:script|link)\b[^>]*>/gi)){
+  const ref=tag[0].match(/\b(?:src|href)\s*=\s*["']([^"']+)["']/i);
+  if(ref)reference(ref[1],page);
+ }
+ for(const f of ['navigation-motion-v1.css','navigation-motion-v1.js','premium-ui-refinement-v1.css']){
+  check(page+' includes '+f,s.includes('adventure-crafted/'+f));
+ }
+ check(page+' latest refinement order',s.indexOf('premium-ui-refinement-v1.css')>s.indexOf('categories-v4.css'));
+}
+if(exists('index.html')){const s=read('index.html');check('reward visuals present',s.includes('reward-progression-v1.css'));check('bundled JS entry exists',/<script[^>]+type="module"[^>]+src="\.\/assets\//.test(s));}
+if(exists('manifest.webmanifest')){
+ const m=JSON.parse(read('manifest.webmanifest'));check('manifest standalone',m.display==='standalone'&&m.scope==='./');
+ for(const icon of m.icons??[])reference(icon.src,'manifest.webmanifest');
+}
+if(exists('assets/assets-manifest.json')){
+ const m=JSON.parse(read('assets/assets-manifest.json'));
+ for(const n of ['preload','home','common','game','result'])check('bundle: '+n,m.bundles?.some(x=>x.name===n&&x.assets?.length>0));
+}
+for(const f of ['adventure-crafted/navigation-motion-v1.css','adventure-crafted/navigation-motion-v1.js','adventure-crafted/premium-ui-refinement-v1.css','adventure-crafted/reward-progression-v1.css'])check('present '+f,exists(f));
+if(exists('shared-dock.js'))check('compiled latest dock intent guard',read('shared-dock.js').includes('if(onSelect)onSelect(i);else if(active!==i)go(i)'));
+if(exists('adventure-crafted/map/chapter-gallery.mjs'))check('compiled history restoration',read('adventure-crafted/map/chapter-gallery.mjs').includes("window.addEventListener('pageshow',onPageShow)"));
+if(exists('adventure-crafted/home-v3/runtime.mjs'))check('compiled premium HUD material',read('adventure-crafted/home-v3/runtime.mjs').includes("g.addColorStop(.46,'#386680')"));
+if(exists('adventure-crafted/home-v3/layout.mjs')){
+ const {layout,HUD_BODY,WORLDS}=await import(pathToFileURL(file('adventure-crafted/home-v3/layout.mjs')));
+ check('HUD visible shell geometry exported',Array.isArray(HUD_BODY));
+ for(const world of WORLDS){
+  for(const part of ['landscape','foreground']){
+   const p='adventure-crafted/home-v3/assets/scenes/'+world+'-'+part+'.webp';
+   let valid=false;if(exists(p)){const b=fs.readFileSync(file(p));valid=b.subarray(0,4).toString()==='RIFF'&&b.subarray(8,12).toString()==='WEBP';}
+   check('chapter art '+world+' '+part,valid);
+  }
+  if(!Array.isArray(HUD_BODY))continue;
+  for(const [w,h,top,bottom] of [[320,568,20,0],[375,667,20,0],[390,844,47,34],[430,932,59,34]]){
+   const l=layout(w,h,{top,bottom},world),[x,y,hw,hh]=l.hud,body=[x+hw*HUD_BODY[0],y+hh*HUD_BODY[1],hw*HUD_BODY[2],hh*HUD_BODY[3]];
+   const inside=([x,y,w,h],[bx,by,bw,bh])=>x>=bx-.1&&y>=by-.1&&x+w<=bx+bw+.1&&y+h<=by+bh+.1;
+   const center=b=>b[1]+b[3]/2;
+   const overlap=(a,b)=>Math.max(a[0],b[0])<Math.min(a[0]+a[2],b[0]+b[2])&&Math.max(a[1],b[1])<Math.min(a[1]+a[3],b[1]+b[3]);
+   const ok=inside(l.avatar,body)&&inside(l.banner,body)&&Math.abs(center(l.avatar)-center(l.banner))<.1&&!overlap(l.avatar,l.levelBadge)&&!overlap(l.banner,l.gear);
+   check('HUD geometry '+world+' '+w+'x'+h,ok,{avatar:l.avatar,banner:l.banner});
+  }
+ }
+}
+const sha=exists('index.html')?crypto.createHash('sha256').update(fs.readFileSync(file('index.html'))).digest('hex'):null;
+const summary={candidate:process.env.GITHUB_SHA||null,indexSha256:sha,kind:'compiled-artifact static audit; not device performance',passed:results.filter(x=>x.pass).length,total:results.length,failures:missing,checks:results};
+fs.writeFileSync(path.join(out,'artifact-audit.json'),JSON.stringify(summary,null,2));
+console.log('Compiled artifact checks:',summary.passed+'/'+summary.total,missing.length?missing:'PASS');
+if(missing.length)process.exitCode=1;

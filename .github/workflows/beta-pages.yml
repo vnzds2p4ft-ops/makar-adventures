@@ -47,10 +47,57 @@ jobs:
           path: puzzling-potions/dist
           retention-days: 3
 
+  audit:
+    name: Pre-deploy Final Audit 1.0
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    env:
+      QA_URL: http://127.0.0.1:8765/
+      QA_OUTPUT: qa-release-evidence
+      QA_DIST: ${{ runner.temp }}/qa-dist
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Download exact build artifact from this run
+        uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/qa-artifact
+      - name: Audit compiled routes, assets, styles and HUD geometry
+        run: |
+          set -euo pipefail
+          mkdir -p "$QA_DIST" "$QA_OUTPUT"
+          tar -xf "$RUNNER_TEMP/qa-artifact/artifact.tar" -C "$QA_DIST"
+          node ci/pre-deploy-final-audit-v1/artifact-audit.mjs
+      - name: Local Chromium mobile emulation on candidate
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/qa-browser" --no-save --package-lock=false playwright-core@1.56.1
+          export PW_MODULE="$RUNNER_TEMP/qa-browser/node_modules/playwright-core"
+          export CHROME_PATH="$(command -v google-chrome || command -v google-chrome-stable)"
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory "$QA_DIST" > "$QA_OUTPUT/http.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..20}; do if curl -fsS "$QA_URL" -o /dev/null; then break; fi; sleep 1; done
+          curl -fsS "$QA_URL" -o /dev/null
+          node ci/pre-deploy-final-audit-v1/browser-audit.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pre-deploy-final-audit-evidence
+          path: qa-release-evidence
+          retention-days: 7
+          if-no-files-found: warn
+
   deploy:
     # Keep push builds as CI only; publishing requires an explicit manual run.
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/beta-6-test'
-    needs: build
+    needs: [build, audit]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
