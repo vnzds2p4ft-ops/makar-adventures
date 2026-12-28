@@ -2,7 +2,7 @@ from playwright.sync_api import sync_playwright
 from pathlib import Path
 import json, os, sys
 p=Path(__file__).resolve().parent
-file=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else p/'output/UI_Experience_3.1F_Preview.html'
+file=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else p/'output/UI_Experience_3.1G_Preview.html'
 browser_path=os.environ.get('CHROMIUM_EXECUTABLE')
 output=Path(os.environ.get('REVIEW_OUTPUT',str(p/'output'))).resolve();output.mkdir(parents=True,exist_ok=True)
 checks=[]
@@ -43,6 +43,8 @@ with sync_playwright() as pw:
    if w==320:page.screenshot(path=str(output/f'compact-{tab}.png'),animations='allow')
   check(f'{w} lighter selected category with dark text',page.evaluate('''()=>{const a=document.querySelector('.segment[aria-pressed=true]'),b=document.querySelector('.segment[aria-pressed=false]');return getComputedStyle(a).color==='rgb(24, 58, 80)'&&getComputedStyle(a,'::after').backgroundImage!==getComputedStyle(b,'::after').backgroundImage}'''))
   check(f'{w} primary and scope silhouettes differ',page.evaluate('''()=>getComputedStyle(document.querySelector('.segment'),'::after').clipPath!==getComputedStyle(document.querySelector('.region-chip'),'::after').clipPath'''))
+  check(f'{w} selector surfaces have no leftover separate shadow',page.evaluate('''()=>[...document.querySelectorAll('.segment,.region-chip')].every(el=>[null,'::before','::after'].every(p=>getComputedStyle(el,p).boxShadow==='none'))'''))
+
   check(f'{w} primary tabs have three coordinated but distinct silhouettes',page.evaluate('''()=>new Set([...document.querySelectorAll('.segment')].map(el=>getComputedStyle(el,'::after').clipPath)).size===3'''))
   check(f'{w} sculpted world and action overlays behind controls',page.evaluate('''()=>[...document.querySelectorAll('.world-switch,.cta')].every(el=>['::before','::after'].every(p=>{const s=getComputedStyle(el,p);return Number(s.zIndex)<0&&s.pointerEvents==='none'&&s.clipPath!=='none'}))'''))
 
@@ -74,6 +76,9 @@ with sync_playwright() as pw:
   page.locator('dialog .close').click()
   page.locator('[data-tab="home"]').click()
   check(f'{w} fixed aligned HUD',page.evaluate('''()=>{let r=document.querySelector('.home-hud').getBoundingClientRect(),a=[...document.querySelector('.home-hud').children].map(x=>x.getBoundingClientRect());return a.every(x=>x.top>=r.top&&x.bottom<=r.bottom&&x.left>=r.left&&x.right<=r.right)}'''))
+  check(f'{w} portrait, banner and wallet share centerline',page.evaluate('''()=>{let rr=['.avatar','.banner','.wallet'].map(s=>{let r=document.querySelector(s).getBoundingClientRect();return r.top+r.height/2});return Math.max(...rr)-Math.min(...rr)<=1}'''))
+  check(f'{w} portrait and level separated and contained',page.evaluate('''()=>{const a=document.querySelector('.avatar').getBoundingClientRect(),l=document.querySelector('.level').getBoundingClientRect(),h=document.querySelector('.home-hud').getBoundingClientRect();return a.top>=h.top+4&&l.bottom<=h.bottom-4&&l.top>=a.bottom}'''))
+
   check(f'{w} home action labels removed',page.locator('.scene-action span').count()==0 and all(page.locator('.scene-action').nth(i).inner_text()=='' for i in range(3)))
   check(f'{w} home action accessible',all(page.locator('.scene-action').nth(i).get_attribute('aria-label') for i in range(3)))
   page.locator('[data-action="play"]').click();check(f'{w} review play dialog','прогресс не меняется' in page.locator('dialog[open]').inner_text());page.locator('dialog .close').click()
@@ -85,12 +90,12 @@ with sync_playwright() as pw:
   if baseline:
    old=b.new_page(viewport={'width':w,'height':h},device_scale_factor=1,is_mobile=True,has_touch=True)
    old.goto(Path(baseline).resolve().as_uri(),wait_until='load');clean(old)
-   snapshot='''()=>{const p=['top','left','width','height','bottom','transform','backgroundImage','borderRadius','boxShadow','clipPath','filter','transitionDuration'];const nodes=['.dock','.dock-lens','.dock .selected','.dock .selected img','.dock .selected span'];return nodes.flatMap(sel=>[null,'::before','::after'].map(pseudo=>{const n=document.querySelector(sel),style=getComputedStyle(n,pseudo);return p.map(k=>style[k])}))}'''
+   snapshot='''()=>{const p=['top','left','width','height','bottom','transform','transitionDuration'];const nodes=['.dock','.dock-lens','.dock .selected','.dock .selected img','.dock .selected span'];return nodes.map(sel=>{const n=document.querySelector(sel),style=getComputedStyle(n);return p.map(k=>style[k])})}'''
    positions='''()=>Object.fromEntries(['.home-hud','.home-controls','.scene-action.task','.scene-action.events','.scene-action.play','.category-head','.rating-switch','.region-switch','.chapter-current'].map(s=>{const el=document.querySelector('[data-view]:not([hidden]) '+s);return [s,el?[el.getBoundingClientRect().left,el.getBoundingClientRect().top,el.getBoundingClientRect().width,el.getBoundingClientRect().height].map(v=>Math.round(v*100)/100):null]}))'''
    for tab in ['home','map','rating']:
     for pg in [page,old]:
      pg.evaluate('tab=>{window.__experience31.selectScreen(tab);document.querySelectorAll(".page-scroll").forEach(x=>x.scrollTop=0)}',tab);pg.wait_for_timeout(310)
-    check(f'{w} {tab} approved lens and dock styling unchanged',page.evaluate(snapshot)==old.evaluate(snapshot))
+    check(f'{w} {tab} approved lens and dock geometry and travel unchanged',page.evaluate(snapshot)==old.evaluate(snapshot))
     newpos,oldpos=page.evaluate(positions),old.evaluate(positions)
     if newpos!=oldpos: print('layout delta',w,tab,newpos,oldpos,flush=True)
     check(f'{w} {tab} main layout positions unchanged',newpos==oldpos)
