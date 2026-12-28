@@ -1,0 +1,287 @@
+/* 3.1F — finishing pass: distinct sculpted profiles, matte edge facets,
+   unified sapphire/light-blue material. Only static decorative layers.
+   The approved dock and all layout/interaction geometry are untouched. */
+#game.game{
+ --finish-rim:linear-gradient(162deg,#a3bfcd 0%,#88aebe 10%,#7298ad 30%,#547f97 61%,#3c657e 85%,#244a62 100%);
+ --finish-face:linear-gradient(163deg,#517c94 0%,#416b83 26%,#375e77 78%,#30566e 100%);
+ --finish-card-rim:linear-gradient(155deg,#9bbaca 0%,#779eb2 18%,#638ca2 39%,#456f88 73%,#2b526a 100%);
+ --finish-card-face:linear-gradient(158deg,#4b758e,#3d667f 24%,#335b74 76%,#2d526a);
+ --finish-leader-rim:linear-gradient(158deg,#b1cbd5,#90b2c3 17%,#6c98ae 48%,#477992 75%,#315c75 100%);
+ --finish-title:polygon(0 30%,2% 13%,6% 3%,11% 0%,89% 0%,94% 3%,98% 13%,100% 28%,99% 46%,100% 63%,99% 82%,96% 94%,91% 100%,9% 100%,4% 94%,1% 82%,0 65%,1% 45%);
+ --finish-hud:polygon(0 28%,2% 13%,5% 4%,9% 0%,91% 0%,95% 4%,98% 13%,100% 28%,99% 50%,100% 70%,97% 89%,93% 98%,88% 100%,12% 100%,7% 98%,3% 89%,0 70%,1% 50%);
+ --finish-card:polygon(0 10%,1% 4%,3% 1%,7% 0%,93% 0%,97% 1%,99% 4%,100% 10%,100% 90%,99% 95%,97% 99%,93% 100%,7% 100%,3% 99%,1% 95%,0 90%);
+ --finish-leader:polygon(0 28%,2% 13%,6% 3%,11% 0%,89% 0%,94% 3%,98% 13%,100% 28%,100% 72%,98% 87%,94% 97%,89% 100%,11% 100%,6% 97%,2% 87%,0 72%);
+ --finish-small:polygon(0 30%,2% 14%,7% 3%,11% 0%,89% 0%,94% 3%,98% 14%,100% 30%,100% 70%,98% 87%,94% 97%,89% 100%,11% 100%,6% 97%,2% 86%,0 70%);
+ --finish-action:polygon(0 32%,2% 18%,6% 8%,12% 2%,20% 0%,80% 0%,88% 2%,94% 8%,98% 18%,100% 32%,99% 53%,100% 70%,97% 85%,91% 96%,83% 100%,17% 100%,9% 96%,3% 85%,0 70%,1% 53%);
+}
+@supports (clip-path:shape(from 0% 0%, line to 100% 100%, close)){
+ #game.game{
+  /* Slightly asymmetric sculpted title. A higher shoulder on the left,
+    lower on the right, with a soft heel rather than a stamped rectangle. */
+  --finish-title:shape(from 0px 25px,
+    curve to 20px 2px with 0px 11px / 8px 3px,
+    curve to 35px 0px with 25px 1px / 30px 0px,
+    line to calc(100% - 31px) 0px,
+    curve to calc(100% - 8px) 9px with calc(100% - 20px) 0px / calc(100% - 13px) 3px,
+    curve to 100% 26px with calc(100% - 2px) 15px / 100% 20px,
+    curve to calc(100% - 2px) 52% with 100% 38% / calc(100% - 2px) 44%,
+    curve to 100% calc(100% - 18px) with calc(100% - 2px) 62% / 100% 71%,
+    curve to calc(100% - 24px) 100% with 100% calc(100% - 7px) / calc(100% - 10px) 100%,
+    line to 26px 100%,
+    curve to 4px calc(100% - 9px) with 14px 100% / 8px calc(100% - 4px),
+    curve to 1px 55% with 0px calc(100% - 17px) / 0px 67%,
+    curve to 0px 25px with 2px 45% / 0px 35%,close);
+  --finish-hud:shape(from 0px 27px,
+    curve to 26px 0px with 0px 10px / 10px 0px,
+    line to calc(100% - 27px) 0px,
+    curve to 100% 27px with calc(100% - 10px) 0px / 100% 11px,
+    curve to calc(100% - 2px) 52% with 100% 41% / calc(100% - 2px) 46%,
+    curve to 100% calc(100% - 20px) with calc(100% - 2px) 64% / 100% 72%,
+    curve to calc(100% - 25px) 100% with 100% calc(100% - 7px) / calc(100% - 11px) 100%,
+    line to 25px 100%,
+    curve to 0px calc(100% - 20px) with 11px 100% / 0px calc(100% - 7px),
+    curve to 2px 52% with 0px 72% / 2px 64%,
+    curve to 0px 27px with 2px 46% / 0px 41%,close);
+  --finish-card:shape(from 0px 23px,
+    curve to 24px 0px with 0px 8px / 11px 0px,
+    line to calc(100% - 25px) 0px,
+    curve to 100% 25px with calc(100% - 9px) 0px / 100% 10px,
+    line to 100% calc(100% - 24px),
+    curve to calc(100% - 23px) 100% with 100% calc(100% - 8px) / calc(100% - 9px) 100%,
+    line to 27px 100%,
+    curve to 0px calc(100% - 27px) with 9px 100% / 0px calc(100% - 11px),
+    line to 0px 23px,close);
+  --finish-leader:shape(from 0px 25px,
+    curve to 25px 0px with 0px 9px / 11px 0px,
+    line to calc(100% - 28px) 0px,
+    curve to 100% 24px with calc(100% - 9px) 0px / 100% 10px,
+    curve to calc(100% - 2px) 53% with 100% 39% / calc(100% - 2px) 46%,
+    curve to 100% calc(100% - 24px) with calc(100% - 2px) 64% / 100% 70%,
+    curve to calc(100% - 26px) 100% with 100% calc(100% - 8px) / calc(100% - 10px) 100%,
+    line to 26px 100%,
+    curve to 0px calc(100% - 24px) with 10px 100% / 0px calc(100% - 8px),
+    curve to 2px 53% with 0px 70% / 2px 64%,
+    curve to 0px 25px with 2px 46% / 0px 39%,close);
+  --finish-small:shape(from 0px 15px,
+    curve to 17px 0px with 0px 6px / 8px 0px,
+    line to calc(100% - 17px) 0px,
+    curve to 100% 15px with calc(100% - 8px) 0px / 100% 6px,
+    line to 100% calc(100% - 15px),
+    curve to calc(100% - 16px) 100% with 100% calc(100% - 6px) / calc(100% - 7px) 100%,
+    line to 16px 100%,
+    curve to 0px calc(100% - 15px) with 7px 100% / 0px calc(100% - 6px),
+    line to 0px 15px,close);
+  --finish-action:shape(from 0% 32%,
+    curve to 20% 0% with 0% 12% / 9% 0%,
+    line to 80% 0%,curve to 100% 32% with 91% 0% / 100% 12%,
+    curve to 98% 51% with 100% 40% / 98% 46%,
+    curve to 100% 70% with 98% 60% / 100% 65%,
+    curve to 82% 100% with 100% 89% / 90% 100%,
+    line to 18% 100%,curve to 0% 70% with 10% 100% / 0% 89%,
+    curve to 2% 51% with 0% 65% / 2% 60%,
+    curve to 0% 32% with 2% 46% / 0% 40%,close);
+ }
+}
+/* Material hierarchy: thicker sculpted trim on the header and leader;
+   quieter and thinner on repeatable cards so the page is not a wall of rims. */
+#game.game .category-head.material{
+ --atlas-shape:var(--finish-title);--atlas-edge:var(--finish-rim);
+ --atlas-inner:var(--finish-face);--atlas-inset:3px 4px 5px;
+}
+#game.game .home-hud.material{
+ --atlas-shape:var(--finish-hud);
+ --atlas-edge:linear-gradient(159deg,#9dbac9,#779fb4 27%,#537e97 72%,#284e66 100%);
+ --atlas-inner:linear-gradient(162deg,#4d7890,#3d6781 34%,#315970 100%);--atlas-inset:3px 4px 5px;
+}
+#game.game .category-head.material::after,#game.game .home-hud.material::after{
+ /* A subtle top-left enamel facet: localized, diffuse, not a glossy highlight. */
+ background:radial-gradient(ellipse at 5% 0%,#86aabe3d,transparent 52%),var(--atlas-inner);
+ box-shadow:inset 0 1px #b5cbd45e,inset 0 -2px #284b653b;
+}
+#game.game .chapter-current.material{
+ --atlas-shape:var(--finish-card);--atlas-inner:var(--finish-card-face);--atlas-edge:var(--finish-card-rim);
+ --atlas-inset:3px 3px 4px;
+}
+#game.game .lock-card{
+ --atlas-shape:var(--finish-card);--atlas-inner:linear-gradient(158deg,#416b83,#315870);
+ --atlas-edge:linear-gradient(158deg,#84a7b7,#60869c 35%,#3d657e 73%,#24495f);
+ --atlas-inset:2px 2px 3px;
+}
+#game.game .leader.material{
+ --atlas-shape:var(--finish-leader);--atlas-edge:var(--finish-leader-rim);
+ --atlas-inner:linear-gradient(156deg,#618ca1,#4c7891 37%,#3c6882 79%,#345a72);
+ --atlas-inset:3px 4px 5px;
+}
+#game.game .leader.material::after{
+ background:radial-gradient(ellipse at 10% 0%,#a5c4cf24,transparent 56%),var(--atlas-inner);
+}
+#game.game .runner.material{
+ --atlas-shape:var(--finish-small);--atlas-edge:linear-gradient(159deg,#8caaba,#668da3 40%,#395f78 80%,#25495f);
+ --atlas-inset:2px 2px 3px;
+}
+#game.game .rank-row{
+ --atlas-shape:var(--finish-small);--atlas-inset:1px 1px 3px;
+ --atlas-edge:linear-gradient(167deg,#759caf,#557f97 39%,#2d566f 79%,#20465d);
+ --atlas-inner:linear-gradient(159deg,#446d86,#355b74);
+}
+#game.game .own-rank .rank-row{
+ --atlas-shape:var(--finish-title);--atlas-inset:3px 3px 4px;
+ --atlas-edge:linear-gradient(165deg,#a9c5d3,#86abbd 27%,#648da6 68%,#305c76 100%);
+}
+/* The small world toggle gets its own sculpted well; the original icons,
+   position, size, and pressed state stay exactly as before. */
+#game.game .world-switch{
+ position:relative;isolation:isolate;background:transparent;border-color:transparent;
+ box-shadow:none;border-radius:0;
+}
+#game.game .world-switch::before,#game.game .world-switch::after{
+ content:"";position:absolute;pointer-events:none;z-index:-2;inset:-1px;
+ clip-path:var(--finish-action);
+ background:linear-gradient(160deg,#8eb0c0,#5b879e 41%,#335d75 79%,#20465d);
+}
+#game.game .world-switch::after{
+ inset:2px 2px 3px;z-index:-1;background:linear-gradient(163deg,#254b64,#21455d 66%,#2d5770);
+ box-shadow:inset 0 2px #17394f;
+}
+#game.game .world-switch button[aria-pressed=true]::before,#game.game .world-switch button[aria-pressed=true]::after{clip-path:var(--finish-action)}
+#game.game .world-switch button[aria-pressed=true]::after{inset:2px 2px 4px}
+#game.game .gear.material{
+ border-radius:14px 11px 15px 11px / 11px 14px 11px 15px;
+ background:radial-gradient(ellipse at 20% 0%,#7b9caf48,transparent 68%),var(--enamel-dark-face);
+ box-shadow:inset 0 2px #8db0c0,inset 0 -3px #20475f,0 2px #1b4059;
+}
+/* Main action tablets share the two-color selector construction, but keep
+   the existing border space and the dark, contrast-safe text. */
+#game.game .cta{
+ position:relative;isolation:isolate;background:transparent;border-color:transparent;
+ box-shadow:none;border-radius:0;
+}
+#game.game .cta::before,#game.game .cta::after{
+ content:"";position:absolute;inset:-1px;pointer-events:none;z-index:-2;clip-path:var(--finish-action);
+ background:linear-gradient(174deg,#c6dae3 0%,#9dbdcd 18%,#7ba4bb 57%,#527d98 83%,#315b74 100%);
+}
+#game.game .cta::after{
+ inset:2px 3px 4px;z-index:-1;background:var(--enamel-light-face);
+ box-shadow:inset 0 2px #d5e5eb82,inset 0 -2px #678fa5;
+}
+/* Distinct button silhouettes: primary tabs have a raised rounded crown,
+   scope buttons keep a lower sculpted wing. Refined light-edge facets. */
+#game.game .rating-switch{
+ border-radius:21px 15px 20px 17px / 15px 21px 16px 20px;
+ background:linear-gradient(180deg,#203e54,#2c526b);border-color:#63899f;
+ box-shadow:inset 0 2px #16384c,inset 0 -1px #7699ad4f;
+}
+#game.game .rating-switch .segment::before{
+ background:linear-gradient(170deg,#acc8d4 0%,#8fB1c1 11%,#729aaf 37%,#4e7b94 68%,#2d5872 88%,#204259 100%);
+}
+#game.game .rating-switch .segment::after{
+ inset:3px 3px 6px;
+ background:linear-gradient(163deg,#496f85,#416b83 43%,#31566d);
+}
+#game.game .rating-switch .segment[aria-pressed=true]::before{
+ background:linear-gradient(170deg,#d1e2e9 0%,#a9c6d4 15%,#8fb6c8 45%,#6f9bb2 72%,#416c84 88%,#295068 100%);
+}
+#game.game .rating-switch .segment[aria-pressed=true]::after{
+ inset:3px 4px 6px;background:var(--enamel-light-face);
+ box-shadow:inset 0 2px #e0ecf094,inset 0 -2px #638da5;
+}
+#game.game .region-switch .region-chip::before{
+ background:linear-gradient(174deg,#9bb9c9,#7099ad 31%,#416f88 73%,#244b65 100%);
+}
+#game.game .region-switch .region-chip[aria-pressed=true]::before{
+ background:linear-gradient(174deg,#c9dfe6,#9bbfce 29%,#759fb6 72%,#3e6a84 90%,#294d65);
+}
+#game.game .region-switch .region-chip::after{inset:2px 3px 4px}
+@supports (clip-path:shape(from 0% 0%, line to 100% 100%, close)){
+ #game.game .rating-switch .segment{
+  --tile-shape:shape(from 0% 35%,
+    curve to 15% 5% with 0% 14% / 7% 7%,
+    curve to 50% 0% with 28% 1% / 39% 0%,
+    curve to 85% 5% with 61% 0% / 72% 1%,
+    curve to 100% 35% with 93% 7% / 100% 14%,
+    curve to 98% 58% with 100% 45% / 98% 52%,
+    curve to 100% 74% with 98% 65% / 100% 68%,
+    curve to 82% 98% with 99% 88% / 92% 97%,
+    curve to 50% 100% with 69% 100% / 60% 100%,
+    curve to 18% 98% with 40% 100% / 31% 100%,
+    curve to 0% 74% with 8% 97% / 1% 88%,
+    curve to 2% 58% with 0% 68% / 2% 65%,
+    curve to 0% 35% with 2% 52% / 0% 45%,close);
+ }
+ #game.game .region-switch .region-chip{
+  --scope-shape:shape(from 0% 26%,
+    curve to 21% 3% with 0% 11% / 10% 4%,
+    curve to 79% 3% with 38% 0% / 62% 0%,
+    curve to 100% 26% with 90% 4% / 100% 11%,
+    curve to 90% 71% with 99% 40% / 95% 57%,
+    curve to 74% 96% with 86% 84% / 81% 94%,
+    curve to 50% 100% with 64% 100% / 57% 100%,
+    curve to 26% 96% with 43% 100% / 36% 100%,
+    curve to 10% 71% with 19% 94% / 14% 84%,
+    curve to 0% 26% with 5% 57% / 1% 40%,close);
+ }
+}
+#game.game .review-dialog.material{
+ background:radial-gradient(ellipse at 0% 0%,#89acbe28,transparent 50%),linear-gradient(160deg,#4d7891,#355e77 72%,#30566e);
+ border-radius:26px 19px 25px 18px / 19px 26px 18px 25px;
+ border-color:#7196aa;box-shadow:inset 0 4px #a1bdcb9c,inset 3px 0 #7d9eaf8c,inset -2px 0 #4f7891,inset 0 -4px #254961,0 6px 12px #0d263b77;
+}
+
+/* The controls now form a family, not three identical repeated buttons.
+   The outside tabs have a rounded outer shoulder and a gently carved
+   inner edge; the middle tab retains the balanced crown. */
+#game.game .rating-switch .segment:first-child{
+ --tile-shape:polygon(0 31%,2% 17%,7% 6%,15% 1%,80% 0%,94% 4%,100% 17%,97% 39%,94% 52%,98% 72%,96% 88%,91% 97%,77% 100%,18% 100%,7% 94%,2% 81%,0 67%);
+}
+#game.game .rating-switch .segment:last-child{
+ --tile-shape:polygon(0 17%,6% 4%,20% 0%,85% 1%,93% 6%,98% 17%,100% 31%,100% 67%,98% 81%,93% 94%,82% 100%,23% 100%,9% 97%,4% 88%,2% 72%,6% 52%,3% 39%);
+}
+#game.game .category-head .head-mark{
+ --enamel-badge:polygon(0 30%,4% 14%,13% 5%,25% 0%,75% 0%,87% 5%,96% 14%,100% 30%,100% 65%,96% 79%,87% 91%,68% 98%,50% 100%,32% 98%,13% 91%,4% 79%,0 65%);
+ background:linear-gradient(160deg,#afd0dc,#8bb3c7 42%,#719bb3 100%);
+ box-shadow:inset 0 2px #d5e6ec,inset 2px 0 #b9d4df,inset 0 -4px #527e98;
+}
+#game.game .home-hud .avatar{
+ border-color:#8eb4c5;box-shadow:inset 0 1px #b9d2dc,0 2px 0 #254e67;
+}
+#game.game .home-hud .banner{
+ border-color:#8db0c2;outline:1px solid #4f7990;outline-offset:1px;
+}
+@supports (clip-path:shape(from 0% 0%, line to 100% 100%, close)){
+ #game.game .rating-switch .segment:first-child{
+  --tile-shape:shape(from 0% 31%,
+    curve to 16% 1% with 0% 12% / 7% 1%,
+    curve to 82% 0% with 37% 0% / 66% 0%,
+    curve to 100% 19% with 94% 0% / 100% 8%,
+    curve to 94% 52% with 100% 31% / 94% 43%,
+    curve to 98% 72% with 94% 60% / 99% 65%,
+    curve to 77% 100% with 98% 89% / 91% 100%,
+    line to 20% 100%,
+    curve to 0% 67% with 7% 100% / 0% 85%,
+    line to 0% 31%,close);
+ }
+ #game.game .rating-switch .segment:last-child{
+  --tile-shape:shape(from 0% 19%,
+    curve to 18% 0% with 0% 8% / 6% 0%,
+    curve to 84% 1% with 34% 0% / 63% 0%,
+    curve to 100% 31% with 93% 1% / 100% 12%,
+    line to 100% 67%,
+    curve to 80% 100% with 100% 85% / 93% 100%,
+    line to 23% 100%,
+    curve to 2% 72% with 9% 100% / 2% 89%,
+    curve to 6% 52% with 1% 65% / 6% 60%,
+    curve to 0% 19% with 6% 43% / 0% 31%,close);
+ }
+ #game.game .category-head .head-mark{
+  --enamel-badge:shape(from 0% 30%,
+   curve to 24% 0% with 0% 10% / 10% 0%,
+   line to 76% 0%,
+   curve to 100% 30% with 90% 0% / 100% 10%,
+   line to 100% 63%,
+   curve to 80% 91% with 100% 76% / 90% 86%,
+   curve to 50% 100% with 70% 97% / 58% 100%,
+   curve to 20% 91% with 42% 100% / 30% 97%,
+   curve to 0% 63% with 10% 86% / 0% 76%,
+   line to 0% 30%,close);
+ }
+}

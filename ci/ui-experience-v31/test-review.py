@@ -2,7 +2,7 @@ from playwright.sync_api import sync_playwright
 from pathlib import Path
 import json, os, sys
 p=Path(__file__).resolve().parent
-file=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else p/'output/UI_Experience_3.1E_Preview.html'
+file=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else p/'output/UI_Experience_3.1F_Preview.html'
 browser_path=os.environ.get('CHROMIUM_EXECUTABLE')
 output=Path(os.environ.get('REVIEW_OUTPUT',str(p/'output'))).resolve();output.mkdir(parents=True,exist_ok=True)
 checks=[]
@@ -43,6 +43,9 @@ with sync_playwright() as pw:
    if w==320:page.screenshot(path=str(output/f'compact-{tab}.png'),animations='allow')
   check(f'{w} lighter selected category with dark text',page.evaluate('''()=>{const a=document.querySelector('.segment[aria-pressed=true]'),b=document.querySelector('.segment[aria-pressed=false]');return getComputedStyle(a).color==='rgb(24, 58, 80)'&&getComputedStyle(a,'::after').backgroundImage!==getComputedStyle(b,'::after').backgroundImage}'''))
   check(f'{w} primary and scope silhouettes differ',page.evaluate('''()=>getComputedStyle(document.querySelector('.segment'),'::after').clipPath!==getComputedStyle(document.querySelector('.region-chip'),'::after').clipPath'''))
+  check(f'{w} primary tabs have three coordinated but distinct silhouettes',page.evaluate('''()=>new Set([...document.querySelectorAll('.segment')].map(el=>getComputedStyle(el,'::after').clipPath)).size===3'''))
+  check(f'{w} sculpted world and action overlays behind controls',page.evaluate('''()=>[...document.querySelectorAll('.world-switch,.cta')].every(el=>['::before','::after'].every(p=>{const s=getComputedStyle(el,p);return Number(s.zIndex)<0&&s.pointerEvents==='none'&&s.clipPath!=='none'}))'''))
+
   check(f'{w} all selector labels fit',page.evaluate('''()=>[...document.querySelectorAll('.segment,.region-chip')].every(x=>x.scrollWidth<=x.clientWidth+1&&x.scrollHeight<=x.clientHeight+1)'''))
   check(f'{w} exactly three rating categories',page.locator('[data-mode]').count()==3)
   check(f'{w} exactly three rating scopes',page.locator('[data-region]').count()==3)
