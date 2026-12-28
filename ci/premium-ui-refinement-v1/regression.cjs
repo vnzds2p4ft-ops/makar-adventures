@@ -33,8 +33,8 @@ for(const f of ['index.html','public/campaign.html']){
  if(page.includes('categories-v4.css'))assert.ok(page.indexOf(link)>page.lastIndexOf('categories-v4.css'));
 }
 const runtime=read('public/adventure-crafted/home-v3/runtime.mjs');
-assert.ok(runtime.includes("g.addColorStop(.46,'#386680')")&&runtime.includes("g.addColorStop(.40,'#3c6c88')"));
+assert.ok(runtime.includes("face.addColorStop(.42,'#3f6881')")&&runtime.includes("face.addColorStop(.58,'#96bbca')")&&runtime.includes("rim.addColorStop(.24,'#7297ac')"));
 const start=runtime.indexOf('function paintTop('),end=runtime.indexOf('\n}',start);
 const draw=runtime.slice(start,end);
-for(const token of ['l.avatar','l.banner','l.coinWell','l.lifeWell','matteShell(c,b,u*.037)'])assert.ok(draw.includes(token),token);
+for(const token of ['l.avatar','l.banner','l.coinWell','l.lifeWell','matteShell(c,b,u*.055,{edge:u*.0077})'])assert.ok(draw.includes(token),token);
 console.log('[Premium UI Refinement] '+pairs+' palette contrast pairs ≥4.5:1, state guards, responsive scope, stylesheet order and HUD paint contract passed'+(parser?' (PostCSS parsed)':' (static syntax check)'));

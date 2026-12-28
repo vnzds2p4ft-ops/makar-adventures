@@ -19,6 +19,7 @@ change("assert(Math.abs(l.toggle[1]-(baseHudY+l.hud[3]+l.u*.0335))<.001);","asse
 change("assert(Math.abs(l.gear[1]-l.hud[1]-l.hud[3]*.79-l.u*.006)<.001);","assert(Math.abs(l.gear[1]-Math.max(l.hud[1]+l.hud[3]*.888-l.gear[3]*.5,l.banner[1]+l.banner[3]+l.u*.002))<.001);");
 change("assert(l.avatar[0]+l.avatar[2]+l.u*.02<l.coinWell[0]);","assert(l.avatar[0]+l.avatar[2]+l.u*.017<l.coinWell[0]);");
 change("assert.equal(l.avatar[2],l.avatar[3]);assert(Math.abs(l.avatar[2]/l.u-.148)<1e-9);assert.deepEqual(hudPixel(l.banner),[440,45,239,101]);","assert.equal(l.avatar[2],l.avatar[3]);assert(Math.abs(l.avatar[2]/l.u-.154)<1e-9);assert(Math.abs(l.banner[2]/l.banner[3]-3.6)<1e-9&&Math.abs(l.banner[2]/l.u-.37)<1e-9);");
+change("runtime.includes('matteShell(c,b,u*.037)')","runtime.includes('matteShell(c,b,u*.055,{edge:u*.0077})')");
 fs.writeFileSync(test,text);
 const p=path.join(root,'package.json'),pkg=JSON.parse(fs.readFileSync(p,'utf8'));
 const step='node ../ci/ui-experience-31n-live/regression.mjs && ';

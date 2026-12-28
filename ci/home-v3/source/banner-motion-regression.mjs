@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import ts from 'typescript';
-import {createBannerMotion,BANNER_WIDTH,BANNER_HEIGHT,BANNER_FRAME_MS,descendingFlow} from '../public/adventure-crafted/home-v3/banner-motion.mjs';
+import {createBannerMotion,BANNER_WIDTH,BANNER_HEIGHT,BANNER_PANORAMA_WIDTH,BANNER_PANORAMA_HEIGHT,BANNER_FRAME_MS,descendingFlow} from '../public/adventure-crafted/home-v3/banner-motion.mjs';
 import {patchHomeBanner} from './banner-host-patch.mjs';
 // Every visible optical sample travels down. The only negative displacement
 // is a hidden wrap whose crossfade weight is effectively zero.
@@ -27,8 +27,8 @@ assert.equal(surfaces.length,0);
 reduce=true;assert.equal(motion.frame(0,true,img,'atlantis',box),undefined);reduce=false;
 hidden=true;assert.equal(motion.frame(0,true,img,'atlantis',box),undefined);hidden=false;
 const f=motion.frame(0,true,img,'atlantis',box);
-assert(f.changed);assert.equal(f.box,box);assert.equal(surfaces.length,4);
-assert(surfaces.every(c=>c.width===BANNER_WIDTH&&c.height===BANNER_HEIGHT));
+assert(f.changed);assert.equal(f.box,box);assert.equal(surfaces.length,5);
+assert.equal(f.canvas,surfaces[0]);assert.equal(f.canvas.width,BANNER_PANORAMA_WIDTH);assert.equal(f.canvas.height,BANNER_PANORAMA_HEIGHT);assert.equal(f.canvas.width/f.canvas.height,3.6);assert(surfaces.slice(1).every(c=>c.width===BANNER_WIDTH&&c.height===BANNER_HEIGHT));
 const n=calls.length;
 assert(!motion.frame(BANNER_FRAME_MS/2,true,img,'atlantis',box).changed);assert.equal(calls.length,n);
 assert(motion.frame(BANNER_FRAME_MS+1,true,img,'atlantis',box).changed);
@@ -36,7 +36,7 @@ for(const id of ['jungle','safari','egypt','dinosaurs','ice']){
  const f=motion.frame(200,true,img,id,box);assert(f.changed);assert.equal(f.canvas,surfaces[0]);
  assert(motion.frame(300,true,img,id,box).changed);
 }
-assert.equal(surfaces.length,4);assert.equal(motion.frame(400,true,img,'unknown',box),undefined);
+assert.equal(surfaces.length,5);assert.equal(motion.frame(400,true,img,'unknown',box),undefined);
 assert.equal(motion.frame(3000,false,img,'ice',box),undefined);
 assert(!motion.frame(30000,true,img,'ice',box).changed,'paused time must not advance animation');
 motion.destroy();assert(surfaces.every(c=>c.width===1&&c.height===1));assert.equal(motion.frame(40000,true,img,'ice',box),undefined);
@@ -103,4 +103,4 @@ sample.showDock=false;sample.renderLatest();assert(!sprite.visible);
 sample.showDock=true;sample.updateMotion(6,true);assert(sprite.visible);
 throwActive=true;sample.updateMotion(7,true);assert(!sprite.visible,'motion failure must reveal static banner');
 sample.destroy();assert(sprite.destroyed);
-console.log('Sapphire Banner Motion PASS — six checked scenes, monotonic down-flow with invisible reset, frame cap, 4 small reusable canvases, visibility suspension, resource release, independent non-interactive Pixi texture.');
+console.log('Sapphire Banner Motion PASS — six checked scenes, monotonic down-flow with invisible reset, frame cap, 4 effect canvases plus 1 reusable panoramic crop, visibility suspension, resource release, independent non-interactive Pixi texture.');
