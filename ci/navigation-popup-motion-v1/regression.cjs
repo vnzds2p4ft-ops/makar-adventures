@@ -35,9 +35,9 @@ const nextTick=()=>Promise.resolve();
  api.reset(modal);assert.equal(modal.inert,false);assert.equal(modal.attrs.has('data-ma-leaving'),false);
  assert.equal(document.events.get('visibilitychange').size,0);
  const category=new Node();api.enter(category,'category',-1);
- assert.equal(category.values.get('--ma-nav-in-x'),'-11px');
+ assert.equal(category.values.get('--ma-nav-origin'),'left');
  const exit=api.leave(category,'category',-1);
- assert.equal(category.values.get('--ma-nav-out-x'),'8px');assert.equal([...timers.values()][0].ms,135);
+ assert.equal(category.values.get('--ma-nav-origin'),'right');assert.equal([...timers.values()][0].ms,135);
  category.emit('animationend',{target:new Node(),animationName:'ma-nav-out'});await exit;api.reset(category);
  const hidden=new Node();const h=api.leave(hidden,'page');document.hidden=true;document.emit('visibilitychange');await h;api.reset(hidden);assert.equal(timers.size,0);
  await api.leave(new Node(),'modal');assert.equal(timers.size,0,'hidden tab skips motion');document.hidden=false;
@@ -50,9 +50,25 @@ const nextTick=()=>Promise.resolve();
  for(let i=0;i<100;i++){const node=new Node();const a=api.leave(node,'page');api.reset(node);await a;assert.equal(node.inert,false);}
  assert.equal(timers.size,0);assert.equal(document.events.get('visibilitychange').size,0,'no listener leaks');
  for(const key of ['ma-nav-in','ma-nav-out','ma-window-in','ma-window-out','ma-page-out','prefers-reduced-motion'])assert.ok(css.includes(key));
+ // Full-width motion must never translate beyond its containing panel. The
+ // compact scale always stays within the original box at either edge.
+ for(const name of ['ma-nav-in','ma-nav-out']){
+  const line=css.split('\n').find(s=>s.startsWith('@keyframes '+name+'{'));
+  assert.ok(line&&line.includes('scale:.985 1')&&line.includes('scale:1 1')&&!line.includes('translate'),name);
+ }
+ assert.ok(css.includes('transform-origin:var(--ma-nav-origin,right) center'));
+ assert.ok(css.includes('transform-origin:var(--ma-nav-origin,left) center'));
+ assert.ok(!js.includes('translate3d('),'tab nudges must not expand scrollWidth');
+ assert.ok(content.animations[1].frames.every(f=>parseFloat(f.scale)<=1));
+ assert.equal(content.animations[1].frames[0].transformOrigin,'right center');
+ for(const width of [320,375,390,430,540])for(const edge of [0,width])for(let i=0;i<=30;i++){
+  const scale=.985+.015*i/30;
+  assert.ok(edge+(0-edge)*scale>=-1e-9&&edge+(width-edge)*scale<=width+1e-9);
+ }
+
  assert.ok(css.includes('dialog.makar-category:is([data-ma-motion=category],[data-ma-leaving=category])[open]'),'reduced rule matches entry specificity');
  assert.ok(!/backdrop-filter|will-change|setInterval/.test(css+js),'no always-on compositing or polling');
- for(const f of ['index.html','public/campaign.html']){const s=read(f);assert.ok(s.includes('navigation-motion-v1.css?v=1'));assert.ok(s.includes('navigation-motion-v1.js?v=1'));}
+ for(const f of ['index.html','public/campaign.html']){const s=read(f);assert.ok(s.includes('navigation-motion-v1.css?v=2'));assert.ok(s.includes('navigation-motion-v1.js?v=2'));}
  const home=read('src/screens/HomeScreen.ts');assert.ok(home.includes('await leaveNavigationSurface(dialog, \'category\', direction)'));assert.ok(home.includes('enterNavigationSurface(this.categoryDialog(i), \'category\', direction)'));assert.ok(home.includes('this.launching || navigation.isScreenTransitioning'));
  const settings=read('src/popups/SettingsPopup.ts');assert.ok(settings.indexOf("await leaveNavigationSurface(dialog, 'modal')")<settings.indexOf('dialog.remove()'));
  const activity=read('src/ui/AdventureCraftedActivityView.ts');assert.ok(activity.includes('this.closing = (async () =>'));assert.ok(activity.includes('enterNavigationSurface(this.dialog, this.motionKind)'));

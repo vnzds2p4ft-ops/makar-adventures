@@ -36,11 +36,28 @@ async function home(p){
  await p.waitForSelector('#makar-shared-dock [data-tab="home"][aria-current="page"]',{timeout:30000});
 }
 const dock=(p,tab)=>p.locator('#makar-shared-dock [data-tab="'+tab+'"]');
+async function waitForMotion(p,selector){
+ await p.waitForFunction(s=>{const n=document.querySelector(s);return !!n&&!n.getAnimations({subtree:true}).some(a=>{const t=a.effect?.getComputedTiming();return (a.playState==='running'||a.pending)&&Number.isFinite(t?.endTime)&&t.endTime<=1000})},selector,{timeout:15000});
+}
+async function categoryBox(p,id){
+ return p.locator(id).evaluate(n=>{
+  const r=n.getBoundingClientRect();
+  return {left:r.left,right:r.right,width:r.width,height:r.height,vw:innerWidth,client:n.clientWidth,scroll:n.scrollWidth,
+   inner:[...n.querySelectorAll('.ac-rating-scroll,.ac-team-scroll,.shop-content,.mc-scroll')].filter(x=>x.clientWidth>0).map(x=>({class:x.className,client:x.clientWidth,scroll:x.scrollWidth}))};
+ });
+}
+const fits=b=>b.width>0&&b.height>0&&b.left>=-2&&b.right<=b.vw+2&&b.scroll<=b.client+2;
+async function checkCategoryMotion(p,tab,id){
+ const during=await categoryBox(p,id);
+ await waitForMotion(p,id);
+ const settled=await categoryBox(p,id);
+ const pass=record(tab+' category during and after motion',fits(during)&&fits(settled)&&settled.inner.every(x=>x.scroll<=x.client+2),{during,settled});
+ if(!pass){await screenshot(p,'failure-'+tab);throw Error(tab+' category overflow');}
+}
 async function category(p,tab,id){
  await dock(p,tab).tap();await p.waitForSelector(id+'[open]');
- await p.waitForFunction(({id,tab})=>document.querySelectorAll('dialog.makar-category[open]').length===1&&document.querySelector(id+'[open]')&&document.querySelector('#makar-shared-dock [data-tab="'+tab+'"][aria-current="page"]'),{id,tab});
- const box=await p.locator(id).evaluate(n=>{const r=n.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,height:r.height,vw:innerWidth,client:n.clientWidth,scroll:n.scrollWidth}});
- requireCheck(tab+' category in viewport',box.width>0&&box.height>0&&box.left>=-2&&box.right<=box.vw+2&&box.scroll<=box.client+2,box);
+ await p.waitForFunction(({id,tab})=>document.querySelectorAll('dialog.makar-category[open]').length===1&&document.querySelector(id+'[open][data-ma-motion=category]')&&document.querySelector('#makar-shared-dock [data-tab="'+tab+'"][aria-current="page"]'),{id,tab});
+ await checkCategoryMotion(p,tab,id);
 }
 async function goHome(p){await dock(p,'home').tap();await p.waitForFunction(()=>!document.querySelector('dialog.makar-category[open]'));await home(p)}
 async function hit(p,name,layout){
@@ -49,6 +66,7 @@ async function hit(p,name,layout){
  await p.touchscreen.tap(c.x+(b[0]+b[2]/2)*c.w/w,c.y+(b[1]+b[3]/2)*c.h/h);
 }
 async function visibleBox(p,selector,label){
+ await waitForMotion(p,selector);
  const b=await p.locator(selector).evaluate(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,w:r.width,h:r.height,vw:innerWidth,vh:innerHeight}});
  requireCheck(label,b.w>0&&b.h>0&&b.x>=-2&&b.y>=-2&&b.right<=b.vw+2&&b.bottom<=b.vh+2,b);
 }
@@ -60,31 +78,52 @@ async function interfaceAudit(browser){
   requireCheck('ordinary home is crafted',await p.evaluate(()=>window.makarAdventureCraftedPreview===true));
   requireCheck('ordinary home has no QA probe',await p.locator('#makar-perf-probe').count()===0);
   const cv=await canvas(p);requireCheck('home canvas bounds',cv.w<=cv.vw+2&&cv.h<=cv.vh+2&&cv.bw*cv.bh<=4050000,cv);await screenshot(p,'01-home-390');
-  const before=await storage(p);
-  await category(p,'map',ids[0]);await p.waitForSelector('.mc-gallery .mc-chapter[data-current=true]');requireCheck('six chapter cards',await p.locator('.mc-gallery .mc-chapter').count()===6);
-  await screenshot(p,'02-map');await p.locator('.mc-chapter[data-current=true] .mc-picture-hit').first().tap();await p.waitForSelector('.mc-sheet[open]');await visibleBox(p,'.mc-sheet','chapter detail within screen');await screenshot(p,'03-map-detail');
-  await p.locator('.mc-sheet .mc-close').tap();await p.waitForFunction(()=>!document.querySelector('.mc-sheet[open]'));
-  await category(p,'rating',ids[1]);await screenshot(p,'04-rating');
-  await category(p,'team',ids[2]);await screenshot(p,'05-team');
-  await category(p,'shop',ids[3]);await screenshot(p,'06-shop');await goHome(p);
-  await hit(p,'avatar',layout);await p.waitForSelector('.ac-profile-root');await p.locator('.ac-profile-tabs button').filter({hasText:'Баннеры'}).tap();await p.waitForSelector('.ac-profile-grid.banners');
-  requireCheck('profile has actual banner choices',await p.locator('.ac-profile-grid.banners .ac-profile-choice').count()>0);await screenshot(p,'07-profile');
-  await p.locator('.ac-profile-close').tap();await p.waitForFunction(()=>!document.querySelector('.ac-profile-root'));await home(p);
-  await hit(p,'gear',layout);await p.waitForSelector('dialog.sapphire-settings[open]');await visibleBox(p,'dialog.sapphire-settings','settings within screen');await screenshot(p,'08-settings');
-  await p.locator('dialog.sapphire-settings .sm-close').tap();await p.waitForFunction(()=>!document.querySelector('dialog.sapphire-settings[open]'));await home(p);
-  for(const [hitName,title,num] of [['tasks','Задания','09'],['events','События','10']]){
-   await hit(p,hitName,layout);const s='dialog.ac-activity[aria-label="'+title+'"][open]';await p.waitForSelector(s,{state:'visible'});await visibleBox(p,s,title+' within screen');await screenshot(p,num+'-'+hitName);
-   await p.locator(s+' .ac-activity-close').tap();await p.waitForFunction(s=>!document.querySelector(s),s);await home(p);
+  const before=await storage(p),failed=[];
+  async function exercise(name,fn){
+   try{await fn()}catch(e){
+    failed.push(name);record(name+' interface exercise',false,String(e));
+    await screenshot(p,'error-'+name).catch(()=>{});
+    await p.goto(url(),{waitUntil:'domcontentloaded',timeout:90000});await home(p);
+   }
   }
+  await exercise('map',async()=>{
+   await category(p,'map',ids[0]);await p.waitForSelector('.mc-gallery .mc-chapter[data-current=true]');requireCheck('six chapter cards',await p.locator('.mc-gallery .mc-chapter').count()===6);
+   await screenshot(p,'02-map');await p.locator('.mc-chapter[data-current=true] .mc-picture-hit').first().tap();await p.waitForSelector('.mc-sheet[open]');await visibleBox(p,'.mc-sheet','chapter detail within screen');await screenshot(p,'03-map-detail');
+   await p.locator('.mc-sheet .mc-close').tap();await p.waitForFunction(()=>!document.querySelector('.mc-sheet[open]'));
+  });
+  await exercise('rating',async()=>{
+   await category(p,'rating',ids[1]);await screenshot(p,'04-rating');
+   const tab=p.locator('.rating-tabs .rating-tab').filter({hasText:'Команды'});
+   await tab.tap();await p.waitForFunction(()=>[...document.querySelectorAll('.rating-tabs .rating-tab')].some(b=>b.textContent.trim()==='Команды'&&b.getAttribute('aria-pressed')==='true'));
+   await checkCategoryMotion(p,'rating teams subtab',ids[1]);
+  });
+  await exercise('team',async()=>{await category(p,'team',ids[2]);await screenshot(p,'05-team')});
+  await exercise('shop',async()=>{await category(p,'shop',ids[3]);await screenshot(p,'06-shop');await goHome(p)});
+  await exercise('profile',async()=>{
+   await home(p);await hit(p,'avatar',layout);await p.waitForSelector('.ac-profile-root');await p.locator('.ac-profile-tabs button').filter({hasText:'Баннеры'}).tap();await p.waitForSelector('.ac-profile-grid.banners');
+   requireCheck('profile has actual banner choices',await p.locator('.ac-profile-grid.banners .ac-profile-choice').count()>0);await screenshot(p,'07-profile');
+   await p.locator('.ac-profile-close').tap();await p.waitForFunction(()=>!document.querySelector('.ac-profile-root'));await home(p);
+  });
+  await exercise('settings',async()=>{
+   await home(p);await hit(p,'gear',layout);await p.waitForSelector('dialog.sapphire-settings[open]');await visibleBox(p,'dialog.sapphire-settings','settings within screen');await screenshot(p,'08-settings');
+   await p.locator('dialog.sapphire-settings .sm-close').tap();await p.waitForFunction(()=>!document.querySelector('dialog.sapphire-settings[open]'));await home(p);
+  });
+  for(const [hitName,title,num] of [['tasks','Задания','09'],['events','События','10']])await exercise(hitName,async()=>{
+   await home(p);await hit(p,hitName,layout);const s='dialog.ac-activity[aria-label="'+title+'"][open]';await p.waitForSelector(s,{state:'visible'});await visibleBox(p,s,title+' within screen');await screenshot(p,num+'-'+hitName);
+   await p.locator(s+' .ac-activity-close').tap();await p.waitForFunction(s=>!document.querySelector(s),s);await home(p);
+  });
   // On a fresh local account, viewing screens must not grant currency or
   // advance a campaign. Ignore wallet timestamp/regen metadata.
   const after=await storage(p),economic=s=>{try{const x=JSON.parse(s||'null');return x?{coins:x.coins,crystals:x.crystals,bestStars:x.bestStars}:null}catch{return s}};
   requireCheck('navigation leaves campaign and currency unchanged',JSON.stringify(economic(before[keys[0]]))===JSON.stringify(economic(after[keys[0]]))&&keys.slice(1).every(k=>before[k]===after[k]));
   // Compact iPhone-like viewport with reduced motion; no device benchmark.
   await p.emulateMedia({reducedMotion:'reduce'});await p.setViewportSize({width:375,height:667});await home(p);
-  await category(p,'shop',ids[3]);await screenshot(p,'11-shop-compact');await goHome(p);
-  await hit(p,'gear',layout);await p.waitForSelector('dialog.sapphire-settings[open]');await visibleBox(p,'dialog.sapphire-settings','compact settings within screen');await screenshot(p,'12-settings-compact');
-  await p.locator('dialog.sapphire-settings .sm-close').tap();await p.waitForFunction(()=>!document.querySelector('dialog.sapphire-settings[open]'));
+  await exercise('compact-shop',async()=>{await category(p,'shop',ids[3]);await screenshot(p,'11-shop-compact');await goHome(p)});
+  await exercise('compact-settings',async()=>{
+   await hit(p,'gear',layout);await p.waitForSelector('dialog.sapphire-settings[open]');await visibleBox(p,'dialog.sapphire-settings','compact settings within screen');await screenshot(p,'12-settings-compact');
+   await p.locator('dialog.sapphire-settings .sm-close').tap();await p.waitForFunction(()=>!document.querySelector('dialog.sapphire-settings[open]'));
+  });
+  if(failed.length)throw Error('Failed interface exercises: '+failed.join(', '));
  }finally{await c.close()}
 }
 async function historyAudit(browser){
@@ -122,15 +161,47 @@ async function gameAudit(browser){
   requireCheck('practice wallet and campaign unchanged',JSON.stringify(await storage(p))===JSON.stringify(before));await screenshot(p,'14-game-settled');
  }finally{await c.close()}
 }
+async function comboAudit(browser){
+ const {c,p}=await context(browser,{reducedMotion:'no-preference',viewport:{width:375,height:667}});
+ try{
+  await p.goto(url({qaLevel:73,qaPlay:1,perf:1,qaObstacle2:'mixed5',qaBonuses:'special-blast,special-row'}),{waitUntil:'domcontentloaded',timeout:90000});
+  await p.waitForSelector('#makar-playtest-badge',{timeout:120000});
+  await p.waitForFunction(()=>!document.getElementById('startup-loading')&&/\d+ FPS/.test(document.querySelector('#makar-perf-probe output')?.textContent||''),{},{timeout:120000});
+  const b=await canvas(p),wallet=await storage(p),first=await report(p,'combo-before');
+  requireCheck('mixed obstacle practice profiler ready',first.schema==='makar-device-profile-v1'&&first.timeline.some(x=>x.level===73));
+  await screenshot(p,'15-combo-before');
+  const scale=Math.max(1,375/b.w,700/b.h),w=Math.ceil(b.w*scale),h=Math.ceil(b.h*scale);
+  const unit=Math.max(.05,Math.min(w/375,h/667,1.45)),top=Math.max(154*unit,h*.23),bottom=h-123*unit;
+  const cell=Math.min((w-43*unit)/367,(bottom-top)/467,2)*50*b.w/w;
+  const x=b.x+b.w/2-cell,y=b.y+(top+bottom)/2*b.h/h;
+  const session=await c.newCDPSession(p),point=x=>({x,y,id:1,radiusX:4,radiusY:4,force:1});
+  try{
+   await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point(x)]});
+   for(let i=1;i<=6;i++){await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[point(x+i*cell/6)]});await p.waitForTimeout(30)}
+   await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  }finally{await session.detach()}
+  await screenshot(p,'16-combo-during');
+  let data=first,seq=0;const deadline=Date.now()+240000;
+  while(Date.now()<deadline){
+   await p.waitForTimeout(6000);data=await report(p,'combo-'+(++seq));
+   if(data.operations.completed>first.operations.completed&&!data.operations.stillActive)break;
+  }
+  requireCheck('mixed obstacle combo action observed',data.phases.action.frames>first.phases.action.frames||data.phases.cascade.frames>first.phases.cascade.frames);
+  requireCheck('mixed obstacle combo settled',data.operations.completed>first.operations.completed&&!data.operations.stillActive,data.operations);
+  requireCheck('mixed obstacle practice wallet and campaign unchanged',JSON.stringify(await storage(p))===JSON.stringify(wallet));
+  await screenshot(p,'17-combo-settled');
+ }finally{await c.close()}
+}
 (async()=>{
  let browser;
  try{
   browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,headless:true,timeout:60000,ignoreDefaultArgs:['--disable-back-forward-cache'],args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   // Continue independent scenarios after a failure to preserve useful evidence.
-  for(const [name,fn] of [['interface',interfaceAudit],['history',historyAudit],['game',gameAudit]]){
+  for(const [name,fn] of [['interface',interfaceAudit],['history',historyAudit],['game',gameAudit],['normal-motion combo',comboAudit]]){
    try{await fn(browser);record(name+' scenario complete',true)}catch(e){record(name+' scenario complete',false,String(e));errors.push({kind:'scenario',name,message:String(e).slice(0,1200)})}
   }
-  record('no JavaScript or local asset errors',errors.length===0,errors);
+  const runtimeErrors=errors.filter(e=>['JavaScript','HTTP','request','unexpected-dialog'].includes(e.kind));
+  record('no JavaScript or local asset errors',runtimeErrors.length===0,runtimeErrors);
  }catch(e){record('browser launch',false,String(e));errors.push({kind:'harness',message:String(e)})}
  finally{
   await browser?.close();const summary={candidate:process.env.GITHUB_SHA||null,environment:'Chromium mobile touch emulation, software WebGL, isolated local artifact; not iPhone measurements',checks,errors,blockedExternalOrigins:[...blocked],passed:checks.filter(x=>x.pass).length,total:checks.length};

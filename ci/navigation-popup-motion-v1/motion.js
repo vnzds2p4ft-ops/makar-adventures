@@ -15,7 +15,7 @@
  function enter(node,kind,dir=1){
   if(!node||!enabled())return;
   reset(node);
-  node.style.setProperty('--ma-nav-in-x',dir<0?'-11px':'11px');
+  node.style.setProperty('--ma-nav-origin',dir<0?'left':'right');
   node.setAttribute('data-ma-motion',kind);
  }
  function leave(node,kind='modal',dir=1){
@@ -37,7 +37,7 @@
   pending.set(node,{promise,finish,inert});
   try{
    node.inert=true;
-   node.style.setProperty('--ma-nav-out-x',dir<0?'8px':'-8px');
+   node.style.setProperty('--ma-nav-origin',dir<0?'right':'left');
    node.addEventListener('animationend',onEnd);
    doc.addEventListener('visibilitychange',onHidden);
    // Bound the delay even when CSS/animation events aren't available.
@@ -50,7 +50,8 @@
   if(!node||!node.isConnected||!allowed()||node.closest('[data-ma-leaving]'))return;
   try{
    nudges.get(node)?.cancel();
-   const anim=node.animate?.([{opacity:.80,transform:'translate3d('+(dir<0?-7:7)+'px,0,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],{duration:155,easing:'cubic-bezier(.22,.76,.26,1)'});
+   const origin=dir<0?'left center':'right center';
+   const anim=node.animate?.([{opacity:.80,scale:'.985 1',transformOrigin:origin},{opacity:1,scale:'1 1',transformOrigin:origin}],{duration:155,easing:'cubic-bezier(.22,.76,.26,1)'});
    if(anim)nudges.set(node,anim);
   }catch{/* Decorative motion has a static fallback. */}
  }

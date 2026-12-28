@@ -1,6 +1,6 @@
-/* Original sapphire movement. No layout geometry, assets, rules or wallet changes. */
-@keyframes ma-nav-in{from{opacity:.68;translate:var(--ma-nav-in-x,11px) 0}to{opacity:1;translate:0 0}}
-@keyframes ma-nav-out{from{opacity:1;translate:0 0}to{opacity:.68;translate:var(--ma-nav-out-x,-8px) 0}}
+/* Sapphire motion — Final Bug Fix 1.0. The direction comes from a bounded inward scale, never from a full-width horizontal translation. */
+@keyframes ma-nav-in{from{opacity:.68;scale:.985 1}to{opacity:1;scale:1 1}}
+@keyframes ma-nav-out{from{opacity:1;scale:1 1}to{opacity:.68;scale:.985 1}}
 @keyframes ma-window-in{0%{opacity:0;scale:.949;translate:0 9px}72%{opacity:1;scale:1.008;translate:0 0}100%{opacity:1;scale:1;translate:0 0}}
 @keyframes ma-window-out{from{opacity:1;scale:1;translate:0 0}to{opacity:0;scale:.974;translate:0 7px}}
 @keyframes ma-page-in{from{opacity:.58}to{opacity:1}}
@@ -11,12 +11,15 @@ html.adventure-crafted-preview body dialog.makar-category[data-ma-motion=categor
  animation:none!important;
 }
 html.adventure-crafted-preview body dialog.makar-category[data-ma-motion=category][open] :is(.rating-header,.team-header,.shop-header,.mc-header,.rating-tabs,.team-tabs,.shop-tabs){
+ transform-origin:var(--ma-nav-origin,right) center;
  animation:ma-nav-in 185ms cubic-bezier(.18,.78,.22,1) both!important;
 }
 html.adventure-crafted-preview body dialog.makar-category[data-ma-motion=category][open] :is(.ac-rating-scroll,.ac-team-scroll,.shop-content,.mc-chapters){
+ transform-origin:var(--ma-nav-origin,right) center;
  animation:ma-nav-in 215ms 24ms cubic-bezier(.18,.78,.22,1) both!important;
 }
 html.adventure-crafted-preview body dialog.makar-category[data-ma-leaving=category][open] :is(.rating-header,.team-header,.shop-header,.mc-header,.rating-tabs,.team-tabs,.shop-tabs,.ac-rating-scroll,.ac-team-scroll,.shop-content,.mc-chapters){
+ transform-origin:var(--ma-nav-origin,left) center;
  animation:ma-nav-out 100ms ease-in both!important;
 }
 /* Ready only when activity styles/content have loaded. */
