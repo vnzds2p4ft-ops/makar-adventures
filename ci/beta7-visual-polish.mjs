@@ -953,3 +953,6 @@ await import('./home-screen-life-v1/install.mjs');
 
 /* Navigation & Popup Motion 1.0: bounded transitions, original Sapphire interfaces. */
 await import('./navigation-popup-motion-v1/install.mjs');
+
+/* Reward & Progression Polish 1.0: bounded original reward flights, real activity feedback and previous fixture compatibility. */
+await import('./reward-progression-polish-v1/install.mjs');

@@ -1,0 +1,16 @@
+/* Real reward state only. No idle pulsing on locked or already collected cards. */
+html.adventure-crafted-preview .ac-activity [data-reward-status=ready] .ac-activity-claim:not(:disabled){
+ border-color:#d9c68b!important;
+ box-shadow:inset 0 1px 1px #ffefbd55,0 2px 4px #243d49a0!important;
+}
+html.adventure-crafted-preview .ac-activity [data-reward-status=claimed] .ac-activity-claim:disabled{
+ background:linear-gradient(#607988,#486271)!important;
+ border-color:#aec0c4!important;color:#f4f2df!important;
+}
+html.adventure-crafted-preview body .ac-activity .ac-activity-notice[data-reward-receipt=true]:not(:empty){
+ background:#365e57!important;color:#fff8dd!important;text-shadow:0 1px 2px #19352d;
+}
+html.adventure-crafted-preview .ac-activity .ac-activity-progress>span{transform-origin:left center}
+@media(prefers-reduced-motion:reduce){
+ html.adventure-crafted-preview .ac-activity [data-reward-row] *{animation:none!important;transition:none!important}
+}
