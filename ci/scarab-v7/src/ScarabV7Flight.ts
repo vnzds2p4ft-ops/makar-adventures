@@ -14,7 +14,7 @@ export async function playScarabV7(h:Host):Promise<boolean>{
     if(!h.active())return false;
     const frames=getScarabV7(h.name),idle=approvedBonusAlias(h.name);
     if(!frames&&!idle)return false;
-    const tile=h.tile,path=createScarabFlight(h.start,h.target,tile,-h.height/2+tile*.42,h.height/2-tile*.42,-h.width/2+tile*.42,h.width/2-tile*.42,Math.random()<.5?-1:1,h.reduced);
+    const tile=h.tile,path=createScarabFlight(h.start,h.target,tile,-h.height/2+tile*.42,h.height/2-tile*.42,-h.width/2+tile*.42,h.width/2-tile*.42,1,h.reduced);
     const root=new Container();root.eventMode='none';
     const model=new Sprite(frames&&!h.reduced?frames[0]:Texture.from(idle??h.name));
     model.anchor.set(.5);model.eventMode='none';
@@ -28,10 +28,10 @@ export async function playScarabV7(h:Host):Promise<boolean>{
         const p=path.sample(age/duration*path.contactTime);
         if(show&&frames)model.texture=frames[p.index];
         model.position.set(p.x,p.y);model.rotation=h.reduced?0:p.heading;
-        // Full flight frame registered to the same closed-body scale as the board icon.
-        model.width=model.height=tile*(show?2.80:1.10)*(h.reduced?1:p.scale);
+        // Centered 108px crop of the 144px full render; retain exactly the same physical registration.
+        model.width=model.height=tile*(show?2.10:1.10)*(h.reduced?1:p.scale);
         shadow.position.set(p.groundX,p.groundY+tile*.25);
-        shadow.width=tile*(.72+.24*p.height);shadow.height=tile*.20;shadow.alpha=p.height>.01?.31/(1+p.height):0;
+        shadow.width=tile*(.72+.30*p.height);shadow.height=tile*(.20+.08*p.height);shadow.alpha=p.height>.01?.31/(1+1.50*p.height):0;
         if(cargo){cargo.position.set(p.x,p.y+tile*.35);cargo.width=cargo.height=tile*.48;cargo.alpha=.95;}
     }
     try{

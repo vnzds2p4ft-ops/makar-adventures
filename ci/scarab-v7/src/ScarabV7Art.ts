@@ -11,12 +11,12 @@ export function getScarabV7(name: string) {
     return color?ready.get(color):undefined;
 }
 async function load(color: Color) {
-    const alias='ac-scarab-v8-flight-'+color;
+    const alias='ac-scarab-v9-flight-'+color;
     try {
-        await Assets.load({alias,src:new URL('adventure-crafted/bonuses/scarab-v8-flight-'+color+'.webp',document.baseURI).href});
+        await Assets.load({alias,src:new URL('adventure-crafted/bonuses/scarab-v9-flight-'+color+'.webp',document.baseURI).href});
         const source=Texture.from(alias).source;
-        if(source.width!==1584||source.height!==1320)throw Error('Scarab V8 flight atlas geometry');
-        ready.set(color,Array.from({length:118},(_,i)=>new Texture({source,frame:new Rectangle(i%12*132+2,Math.floor(i/12)*132+2,128,128)})));
+        if(source.width!==1344||source.height!==1232)throw Error('Scarab V9 flight atlas geometry');
+        ready.set(color,Array.from({length:125},(_,i)=>new Texture({source,frame:new Rectangle(i%12*112+2,Math.floor(i/12)*112+2,108,108)})));
         return true;
     }catch{
         try{await Assets.unload(alias)}catch{/* asset not registered */}
