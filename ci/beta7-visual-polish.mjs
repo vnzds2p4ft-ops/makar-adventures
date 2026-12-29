@@ -973,3 +973,6 @@ await import('./phoenix-b185-final/install.mjs');
 
 /* UI Experience 3.1N: approved five-tab visual integration on live game state. */
 await import('./ui-experience-31n-live/install.mjs');
+
+/* Scarab V7: replace the native Phoenix presentation, preserve all game mechanics. */
+await import('./scarab-v7/install.mjs');
