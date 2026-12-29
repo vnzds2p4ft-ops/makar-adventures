@@ -9,10 +9,9 @@ html.adventure-crafted-preview.makar-home-v3-dock{
  --author-shared-dock-height:var(--ac-dock-height)!important;
  --ac-content-bottom:calc(var(--author-shared-dock-height) - var(--ac-dock-height)*.19);
  --ux32-rail-height:calc(var(--ac-dock-width)*.017);
- --ux32-tile-top:calc(var(--ac-dock-lift) + var(--ux32-rail-height) - 1px);
+ --ux32-tile-top:calc(var(--ac-dock-lift) + var(--ux32-rail-height));
  --ux32-duration:280ms;--ux32-ease:cubic-bezier(.22,.75,.25,1);
  --ux32-blue-rail:linear-gradient(180deg,#a0c0d0 0%,#81a9bb 17%,#6e96ad 40%,#507b94 63%,#31566e 80%,#24485d 100%);
- --ux32-teal-rail:linear-gradient(180deg,#a3c8c3 0%,#8bb8b1 17%,#70a59e 40%,#527f80 63%,#34656c 80%,#244d5b 100%);
 }
 html.adventure-crafted-preview.makar-home-v3-dock body #makar-shared-dock.adventure-crafted-dock[data-v3][data-ux32][data-active]{
  height:var(--ac-dock-height)!important;width:100%!important;background:transparent!important;border:0!important;box-shadow:none!important; padding:0!important;
@@ -60,13 +59,11 @@ html.adventure-crafted-preview.makar-home-v3-dock body #makar-shared-dock[data-v
  box-shadow:inset 0 1px 0 #b4d0c782,inset 1px 0 0 #a1bfb34a,inset -1px -2px 0 #2a596257;
 }
 #makar-shared-dock[data-v3][data-ux32] .ux32-rail{
- inset:var(--ac-dock-lift) 0 auto;height:var(--ux32-rail-height);background:var(--ux32-blue-rail);
+ inset:var(--ac-dock-lift) 0 auto;height:var(--ux32-rail-height);background:transparent!important;
  border-radius:0!important;overflow:hidden;z-index:1;
 }
-#makar-shared-dock[data-v3][data-ux32] .ux32-rail::before{
- content:'';position:absolute;inset:0;background:var(--ux32-teal-rail);border-radius:0!important;opacity:0;
-}
-#makar-shared-dock[data-v3][data-ux32] button[data-ux32-selected] :is(.ux32-tile,.ux32-rail)::before{opacity:1}
+/* UX32_RAIL_UNIFORM: only the full-width rail paints; buttons never tint it. */
+#makar-shared-dock[data-v3][data-ux32] button[data-ux32-selected] .ux32-tile::before{opacity:1}
 #makar-shared-dock[data-v3][data-ux32] .ux32-icon{
  z-index:2;left:50%;top:calc(var(--ac-dock-width)*.075);transform:translateX(-50%);
  width:calc(var(--ac-dock-width)*.145);height:calc(var(--ac-dock-width)*.138);
@@ -92,7 +89,7 @@ html.adventure-crafted-preview.makar-home-v3-dock body #makar-shared-dock[data-v
 #makar-shared-dock[data-v3][data-ux32-ready]:not([hidden]) .ux32-icon{
  transition:top var(--ux32-duration) var(--ux32-ease),width var(--ux32-duration) var(--ux32-ease),height var(--ux32-duration) var(--ux32-ease);
 }
-#makar-shared-dock[data-v3][data-ux32-ready]:not([hidden]) :is(.ux32-tile,.ux32-rail)::before{transition:opacity var(--ux32-duration) var(--ux32-ease)}
+#makar-shared-dock[data-v3][data-ux32-ready]:not([hidden]) .ux32-tile::before{transition:opacity var(--ux32-duration) var(--ux32-ease)}
 #makar-shared-dock[data-v3][data-ux32-ready]:not([hidden]) .ux32-label{transition:opacity 85ms ease,transform 120ms ease}
 #makar-shared-dock[data-v3][data-ux32-ready]:not([hidden]) button[data-ux32-selected] .ux32-label{transition:opacity 145ms ease 105ms,transform 145ms ease 105ms}
 /* Preserve accessibility and reduce-motion behavior without bypassing routing. */
@@ -100,5 +97,5 @@ html.adventure-crafted-preview.makar-home-v3-dock body #makar-shared-dock[data-v
 @media(prefers-reduced-motion:reduce){
  html.adventure-crafted-preview.makar-home-v3-dock body #makar-shared-dock[data-v3][data-ux32-ready] button.ac-dock-hit[data-tab],
  #makar-shared-dock[data-v3][data-ux32-ready] :is(.ux32-icon,.ux32-label),
- #makar-shared-dock[data-v3][data-ux32-ready] :is(.ux32-tile,.ux32-rail)::before{transition:none!important}
+ #makar-shared-dock[data-v3][data-ux32-ready] .ux32-tile::before{transition:none!important}
 }

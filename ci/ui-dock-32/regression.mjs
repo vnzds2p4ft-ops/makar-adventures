@@ -16,21 +16,27 @@ assert(!dock.includes('className=\'v3-lens\'')&&!dock.includes('smoothDockRaster
 assert(css.includes('transition:left var(--ux32-duration) var(--ux32-ease),width var(--ux32-duration) var(--ux32-ease)'));
 assert(css.includes('border-radius:0!important;overflow:hidden;z-index:1')&&css.includes('prefers-reduced-motion:reduce'));
 assert(!/\b(?:backdrop-filter|will-change|animation):/.test(css));
-assert(runtime.includes('bannerBox(){return l?.banner;}')&&runtime.includes('if(externalDock)return;')&&runtime.includes('only used if the shared dock cannot mount')&&runtime.includes('layout.mjs?v=14'));
+assert(css.includes('UX32_RAIL_UNIFORM')&&!css.includes('--ux32-teal-rail')&&!css.includes('.ux32-rail::before'));
+assert(css.includes('height:var(--ux32-rail-height);background:transparent!important;'));
+assert(css.includes('inset:0 0 auto;height:var(--ux32-rail-height);border-radius:0!important;background:var(--ux32-blue-rail)'));
+assert(css.includes('--ux32-tile-top:calc(var(--ac-dock-lift) + var(--ux32-rail-height))'));
+assert(runtime.includes('UX32_RIM_POLISH')&&runtime.includes('rail(0,l.w);')&&!runtime.includes('rail(x,w,selected)'));
+assert(runtime.includes('bannerBox(){return l?.banner;}')&&runtime.includes('if(externalDock)return;')&&runtime.includes('only used if the shared dock cannot mount')&&runtime.includes('layout.mjs?v=15'));
 for(const name of tabs){
  const b=fs.readFileSync(path.join(root,'adventure-crafted/dock-32',name+'.webp'));
  assert.equal(b.subarray(0,4).toString(),'RIFF');assert.equal(b.subarray(8,12).toString(),'WEBP');assert(b.length<40000);
  const registry=JSON.parse(fs.readFileSync(new URL(name+'.json',import.meta.url),'utf8'));assert.equal(crypto.createHash('sha256').update(b).digest('hex'),registry.sha256);
 }
 for(const f of ['campaign.html',fs.existsSync(path.join(root,'index.html'))?'index.html':null].filter(Boolean)){
- const h=read(f);assert(h.includes('shared-dock.js?v=3')&&h.includes('dock-32/dock.css?v=1')&&h.indexOf('dock-32/dock.css')>h.indexOf('ui-experience-31n-r2.css'));
+ const h=read(f);assert(h.includes('shared-dock.js?v=3')&&h.includes('dock-32/dock.css?v=2')&&h.indexOf('dock-32/dock.css')>h.indexOf('ui-experience-31n-r2.css'));
 }
-const rootIndex=path.resolve('index.html');if(!fs.existsSync(path.join(root,'index.html'))&&fs.existsSync(rootIndex)){const h=fs.readFileSync(rootIndex,'utf8');assert(h.includes('shared-dock.js?v=3')&&h.includes('dock-32/dock.css?v=1'))}
+const rootIndex=path.resolve('index.html');if(!fs.existsSync(path.join(root,'index.html'))&&fs.existsSync(rootIndex)){const h=fs.readFileSync(rootIndex,'utf8');assert(h.includes('shared-dock.js?v=3')&&h.includes('dock-32/dock.css?v=2'))}
 const widths=[[320,568,{}],[375,667,{}],[390,844,{top:47,bottom:34}],[393,852,{top:59,bottom:34}],[430,932,{top:59,bottom:34}],[768,1024,{top:24,bottom:20}],[844,390,{left:47,right:20,bottom:21}]];
 let geometries=0,frames=0;
 for(const [w,h,safe] of widths){
  for(const world of [undefined,...WORLDS]){
   const l=layout(w,h,safe,world);
+  near((l.banner[1]-l.shell[1])/l.u,.013);near((l.shell[0]+l.shell[2]-l.banner[0]-l.banner[2])/l.u,.013);near((l.avatarArtwork[0]-l.avatar[0])/l.u,.014);
   near(l.bar[3]/l.u,DOCK_BAR_RATIO);near(l.lens[3]/l.u,DOCK_LENS_RATIO);near(l.lens[2]/l.u,.32);
   l.tabs.forEach((t,i)=>{const p=dockFractions(2)[i];near((t.box[0]-l.x)/l.u,p.left);near(t.box[2]/l.u,p.width);assert(l.hits.some(hit=>hit===t));});
   near(l.tabs[0].box[0],l.x);near(l.tabs[4].box[0]+l.tabs[4].box[2],l.x+l.u);

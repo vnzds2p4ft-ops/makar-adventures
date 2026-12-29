@@ -52,7 +52,7 @@ assert(runtime.includes('captureSwitchBackdrop')&&runtime.includes('switchBackup
 const correction=read('adventure-crafted/ui-experience-31n-r2.css');
 assert(correction.includes('--ux31-scope:shape(')&&correction.includes('data-sapphire-team-locked')&&correction.includes('shop43-featured'));
 assert(!/\b(?:backdrop-filter|will-change|animation):/.test(correction));
-assert(runtime.includes('state.gems??0')&&runtime.includes('J1_A12_purple_diamond.webp')&&runtime.includes('layout.mjs?v=14')&&runtime.includes('paintPortrait')&&runtime.includes('UX32_PROFILE_SHELL'));
+assert(runtime.includes('state.gems??0')&&runtime.includes('J1_A12_purple_diamond.webp')&&runtime.includes('layout.mjs?v=15')&&runtime.includes('paintPortrait')&&runtime.includes('UX32_PROFILE_SHELL'));
 assert(runtime.includes('if(externalDock)return;')&&runtime.includes('paintProfileBanner')&&runtime.includes('state.coins')&&runtime.includes('state.lives'));
 assert(gallery.includes('if(card.current&&card.ready)')&&gallery.includes("button('mc-action','Открыть',()=>details(card))")&&gallery.includes('if(!card.ready)return;'));
 assert(gallery.includes('card.current||large||near')&&gallery.includes('if(card.ready||large)frame.append(fg)'));

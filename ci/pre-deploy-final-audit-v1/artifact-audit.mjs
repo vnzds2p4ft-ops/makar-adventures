@@ -74,7 +74,7 @@ for(const page of ['index.html','campaign.html'])if(exists(page)){const html=rea
 if(exists('adventure-crafted/home-v3/layout.mjs')){
  const {layout}=await import(pathToFileURL(file('adventure-crafted/home-v3/layout.mjs')));
  const {banner,bannerCut,shell}=layout(390,844,{top:47,bottom:34},'atlantis');
- check('compiled 3.2 panorama opening',bannerCut>0&&banner[3]>shell[3]*.85&&banner[2]>shell[2]*.48);
+ check('compiled 3.2 panorama opening',bannerCut>0&&banner[3]>shell[3]*.80&&Math.abs((banner[1]-shell[1])/(shell[3]/.158)-.013)<.00001&&banner[2]>shell[2]*.48);
 }
 if(exists('adventure-crafted/home-v3/layout.mjs')){
  const {layout,HUD_BODY,WORLDS}=await import(pathToFileURL(file('adventure-crafted/home-v3/layout.mjs')));

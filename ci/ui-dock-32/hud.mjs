@@ -16,7 +16,7 @@ export function applyHud32(pub){
  if(!s.includes('UX32_PROFILE_SHELL')){
   s=between(s,'function paintProfileBanner(','// Original compact UI pictograms.',read(path.join(dir,'hud-paint.txt')));
   s=between(s,'function paintTop(','// The three original, reusable sapphire props',read(path.join(dir,'hud-top.txt')));
-  s=once(s,"'./banner-motion.mjs?v=2'","'./banner-motion.mjs?v=3'");
+  s=once(s,"'./banner-motion.mjs?v=2'","'./banner-motion.mjs?v=4'");
   s=once(s,'profile.bannerId,l?.banner);','profile.bannerId,l?.banner,l);');
   write(runtime,s);
  }
@@ -33,10 +33,10 @@ export function applyHud32(pub){
     panorama._shapeKey=shapeKey;
     const ratio=pw/ph,sw=Math.min(W,H*ratio),sh=Math.min(H,W/ratio);
     panoramaCtx.clearRect(0,0,pw,ph);panoramaCtx.save();panoramaCtx.beginPath();
-    panoramaCtx.roundRect(0,0,pw,ph,geometry?geometry.u*.023*ph/box[3]:ph*.23);panoramaCtx.clip();
+    panoramaCtx.roundRect(0,0,pw,ph,geometry?geometry.u*.019*ph/box[3]:ph*.23);panoramaCtx.clip();
     if(geometry){
-     const cut=geometry.bannerCut*pw/box[2]+2;
-     panoramaCtx.beginPath();panoramaCtx.moveTo(2,0);panoramaCtx.lineTo(pw,0);panoramaCtx.lineTo(pw,ph);panoramaCtx.lineTo(cut,ph);panoramaCtx.closePath();panoramaCtx.clip();
+     const cut=geometry.bannerCut*pw/box[2]+5;
+     panoramaCtx.beginPath();panoramaCtx.moveTo(5,0);panoramaCtx.lineTo(pw,0);panoramaCtx.lineTo(pw,ph);panoramaCtx.lineTo(cut,ph);panoramaCtx.closePath();panoramaCtx.clip();
     }
     panoramaCtx.drawImage(canvas,(W-sw)*.5,(H-sh)*.57,sw,sh,0,0,pw,ph);panoramaCtx.restore();
     if(geometry){
