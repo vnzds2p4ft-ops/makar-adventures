@@ -14,7 +14,7 @@ export async function playScarabV7(h:Host):Promise<boolean>{
     if(!h.active())return false;
     const frames=getScarabV7(h.name),idle=approvedBonusAlias(h.name);
     if(!frames&&!idle)return false;
-    const tile=h.tile,path=createScarabFlight(h.start,h.target,tile,-h.height/2+tile*.42,h.height/2-tile*.42);
+    const tile=h.tile,path=createScarabFlight(h.start,h.target,tile,-h.height/2+tile*.42,h.height/2-tile*.42,-h.width/2+tile*.42,h.width/2-tile*.42,Math.random()<.5?-1:1,h.reduced);
     const root=new Container();root.eventMode='none';
     const model=new Sprite(frames&&!h.reduced?frames[0]:Texture.from(idle??h.name));
     model.anchor.set(.5);model.eventMode='none';

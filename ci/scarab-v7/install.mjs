@@ -10,13 +10,13 @@ const pending=new Map();
 const stage=(f,b)=>pending.set(f,b);
 const once=(s,a,b,label)=>{if(s.includes(b))return s;assert.equal(s.split(a).length,2,'Scarab V7 anchor: '+label);return s.replace(a,()=>b)};
 const manifest=JSON.parse(fs.readFileSync(path.join(dir,'assets/scarab-v7.json'),'utf8'));
-assert.equal(manifest.release,'scarab-v7');
+assert.equal(manifest.release,'scarab-v8');
 for(const c of ['coral','aqua'])for(const kind of ['orbit','flight']){
  const m=manifest.variants[c][kind],b=fs.readFileSync(path.join(dir,'assets',m.file));
  assert.equal(b.length,m.bytes);assert.equal(createHash('sha256').update(b).digest('hex'),m.sha256);
  assert.equal(b.toString('ascii',8,12),'WEBP');assert.equal(b.toString('ascii',12,16),'VP8X');assert.ok(b[20]&0x10);
  assert.equal(b.readUIntLE(24,3)+1,m.width);assert.equal(b.readUIntLE(27,3)+1,m.height);
- assert.equal(m.frames,kind==='orbit'?96:45);assert.equal(m.bounds.length,m.frames);
+ assert.equal(m.frames,kind==='orbit'?96:118);assert.equal(m.bounds.length,m.frames);
  assert.ok(m.bounds.every(([a,b,c,d])=>a>=1&&b>=1&&c<m.frameSize&&d<m.frameSize));
  stage('public/adventure-crafted/bonuses/'+m.file,b);
 }
@@ -75,4 +75,4 @@ for(const [key,cmd] of [['prebuild','node scripts/scarab-v7-regression.cjs'],['t
 }
 stage('package.json',JSON.stringify(pkg,null,2)+'\n');
 for(const [f,data] of pending){const dest=path.join(root,f);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,data);}
-console.log('[Scarab V7] exact 96-view rotation atlases and 45 flight frames per colour; native target and combo mechanics preserved.');
+console.log('[Scarab V7] exact 96-view rotation atlases and 118 V8 flight frames per colour; native target and combo mechanics preserved.');
