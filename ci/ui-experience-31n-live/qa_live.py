@@ -15,7 +15,7 @@ def check(label,result):
  checks.append(label);print('PASS',label,flush=True)
 def snap(page,tab,w):page.screenshot(path=str(out/f'live-{w}-{tab}.png'),timeout=45000)
 def category(page,tab):
- page.locator(f'#makar-shared-dock [data-tab={tab}]').tap()
+ page.locator(f'#makar-shared-dock [data-tab={tab}] .ux32-tile').tap()
  if tab=='home':
   page.wait_for_function("!document.querySelector('dialog.makar-category[open]')")
  else:page.wait_for_selector('dialog.makar-category[open]',timeout=20000)
@@ -41,7 +41,7 @@ with sync_playwright() as pw:
   pg.set_viewport_size({'width':w,'height':h});pg.wait_for_timeout(350)
   for tab in ['home','map','rating','team','shop']:
    category(pg,tab)
-   check(f'{w} {tab} one V3 selection, original elevated dock',pg.evaluate("""()=>{let n=document.querySelector('#makar-shared-dock[data-v3]'),a=n.querySelector('.v3-lens'),p=n.querySelector('.v3-lens-plate'),r=a.getBoundingClientRect(),s=n.querySelector('.ac-dock-art').getBoundingClientRect(),c=getComputedStyle(p),i=getComputedStyle(p,'::after');return n.querySelectorAll('.v3-lens').length===1&&n.querySelectorAll('[aria-current=page]').length===1&&Math.abs(r.width/s.width-.225)<.003&&Math.abs(r.height/s.width-.238)<.003&&c.borderBottomLeftRadius==='0px'&&i.borderBottomLeftRadius==='0px'&&c.backgroundImage.includes('rgb(163, 200, 195)')&&i.backgroundImage.includes('rgb(121, 177, 170)')&&r.left>=-1&&r.right<=innerWidth+1}"""))
+   check(f'{w} {tab} one expanded V3 selection and straight rail',pg.evaluate("""()=>{let n=document.querySelector('#makar-shared-dock[data-ux32]'),s=n.querySelector('.ac-dock-art').getBoundingClientRect(),buttons=[...n.querySelectorAll('button[data-tab]')],a=n.querySelector('button[aria-current=page]'),r=a.getBoundingClientRect(),rail=n.querySelector('.ux32-full-bar'),style=getComputedStyle(rail,'::before');return buttons.length===5&&n.querySelectorAll('[aria-current=page]').length===1&&n.querySelectorAll('[data-ux32-selected]').length===1&&Math.abs(r.width/s.width-.32)<.004&&Math.abs(r.height/s.width-.238)<.004&&buttons.every((b,i)=>Math.abs(b.getBoundingClientRect().width/s.width-(b===a?.32:.17))<.004&&(i===4||Math.abs(b.getBoundingClientRect().right-buttons[i+1].getBoundingClientRect().left)<1))&&style.borderTopLeftRadius==='0px'&&style.borderTopRightRadius==='0px'}"""))
    if tab=='map':
     check(f'{w} map current then next accessible through real gallery',pg.locator('.mc-chapter').count()==6 and pg.locator('.mc-chapter').first.get_attribute('data-current')=='true')
     pg.wait_for_function("()=>[...document.querySelectorAll('.mc-chapter:nth-child(-n+2) .mc-picture-bg')].every(im=>im.complete&&im.naturalWidth>0)",timeout=20000)
@@ -87,3 +87,4 @@ with sync_playwright() as pw:
  c.close();b.close()
 (out/'live-audit.json').write_text(json.dumps({'passed':len(checks),'checks':checks,'errors':errors,'http':bad_http},ensure_ascii=False,indent=2))
 print('PASS',len(checks),'live interface checks',flush=True)
+

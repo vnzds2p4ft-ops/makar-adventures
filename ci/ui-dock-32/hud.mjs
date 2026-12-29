@@ -1,0 +1,49 @@
+import fs from 'node:fs';import path from 'node:path';import assert from 'node:assert/strict';import {fileURLToPath} from 'node:url';
+const dir=path.dirname(fileURLToPath(import.meta.url)),read=f=>fs.readFileSync(f,'utf8'),write=(f,s)=>fs.writeFileSync(f,s);
+function between(t,start,end,body){const i=t.indexOf(start),j=t.indexOf(end,i);assert(i>=0&&j>i,'UX32 HUD anchor '+start);return t.slice(0,i)+body+t.slice(j);}
+function once(t,a,b){assert.equal(t.split(a).length,2,'UX32 HUD anchor '+a.slice(0,90));return t.replace(a,b);}
+export function applyHud32(pub){
+ const root=path.join(pub,'adventure-crafted/home-v3'),layout=path.join(root,'layout.mjs'),runtime=path.join(root,'runtime.mjs'),motion=path.join(root,'banner-motion.mjs');
+ let s=read(layout);
+ if(!s.includes('UX32_PROFILE_SHELL')){
+  s=between(s,' // The painted shell is the common alignment reference.',' const islandCard=',read(path.join(dir,'hud-layout.txt')));
+  s=once(s,"{name:'banner',box:banner}","{name:'banner',box:bannerHit}");
+  s=once(s,"{name:'gear',box:[gear[0]-u*.02,gear[1],gear[2]+u*.04,gear[3]+u*.015]}","{name:'gear',box:gear}");
+  s=once(s,'sceneFrame,hud,toggle,avatar,levelBadge,banner,gear','sceneFrame,hud,shell,toggle,avatar,avatarArtwork,levelBadge,banner,bannerCut,bannerHit,gear');
+  write(layout,s);
+ }
+ s=read(runtime);
+ if(!s.includes('UX32_PROFILE_SHELL')){
+  s=between(s,'function paintProfileBanner(','// Original compact UI pictograms.',read(path.join(dir,'hud-paint.txt')));
+  s=between(s,'function paintTop(','// The three original, reusable sapphire props',read(path.join(dir,'hud-top.txt')));
+  s=once(s,"'./banner-motion.mjs?v=2'","'./banner-motion.mjs?v=3'");
+  s=once(s,'profile.bannerId,l?.banner);','profile.bannerId,l?.banner,l);');
+  write(runtime,s);
+ }
+ s=read(motion);
+ if(!s.includes('UX32_DIAGONAL_MASK')){
+  s=once(s,'frame(now,enabled,img,world,box){','frame(now,enabled,img,world,box,geometry){');
+  s=once(s,'const changed=elapsed-lastPaint>=BANNER_FRAME_MS;','const shapeKey=geometry?geometry.bannerCut/box[2]+":"+box[2]/box[3]:"legacy";\n   const changed=elapsed-lastPaint>=BANNER_FRAME_MS||panorama._shapeKey!==shapeKey;');
+  s=between(s,'    const pw=BANNER_PANORAMA_WIDTH,ph=BANNER_PANORAMA_HEIGHT,sh=W/3.6;','    lastPaint=elapsed;',`    // UX32_DIAGONAL_MASK: crop and mask the local animation to the exact
+    // live diagonal opening, including the overlapping settings circle.
+    const ph=BANNER_PANORAMA_HEIGHT,pw=geometry?Math.round(ph*box[2]/box[3]):BANNER_PANORAMA_WIDTH;
+    if(panorama.width!==pw)panorama.width=pw;
+    if(panorama.height!==ph)panorama.height=ph;
+    panorama._shapeKey=shapeKey;
+    const ratio=pw/ph,sw=Math.min(W,H*ratio),sh=Math.min(H,W/ratio);
+    panoramaCtx.clearRect(0,0,pw,ph);panoramaCtx.save();panoramaCtx.beginPath();
+    panoramaCtx.roundRect(0,0,pw,ph,geometry?geometry.u*.023*ph/box[3]:ph*.23);panoramaCtx.clip();
+    if(geometry){
+     const cut=geometry.bannerCut*pw/box[2]+2;
+     panoramaCtx.beginPath();panoramaCtx.moveTo(2,0);panoramaCtx.lineTo(pw,0);panoramaCtx.lineTo(pw,ph);panoramaCtx.lineTo(cut,ph);panoramaCtx.closePath();panoramaCtx.clip();
+    }
+    panoramaCtx.drawImage(canvas,(W-sw)*.5,(H-sh)*.57,sw,sh,0,0,pw,ph);panoramaCtx.restore();
+    if(geometry){
+     const [gx,gy,gw,gh]=geometry.gear,sx=pw/box[2],sy=ph/box[3];
+     panoramaCtx.save();panoramaCtx.globalCompositeOperation='destination-out';
+     panoramaCtx.beginPath();panoramaCtx.ellipse((gx+gw/2-box[0])*sx,(gy+gh/2-box[1])*sy,(gw/2+geometry.u*.008)*sx,(gh/2+geometry.u*.008)*sy,0,0,Math.PI*2);panoramaCtx.fill();panoramaCtx.restore();
+    }
+`);
+  write(motion,s);
+ }
+}

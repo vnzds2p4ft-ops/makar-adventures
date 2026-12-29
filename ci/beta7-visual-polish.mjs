@@ -976,3 +976,6 @@ await import('./ui-experience-31n-live/install.mjs');
 
 /* Scarab V7: replace the native Phoenix presentation, preserve all game mechanics. */
 await import('./scarab-v7/install.mjs');
+
+/* UI Experience 3.2: approved expanding dock and compact two-row profile panel. */
+await import('./ui-dock-32/build.mjs');

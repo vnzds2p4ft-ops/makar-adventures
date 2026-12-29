@@ -1,0 +1,21 @@
+function paintTop(c,a,l,state,profile,view,slide,beforeSwitch){
+ const u=l.u,b=l.shell;
+ paintHudRim(c,b,u*.032,u);
+ paintProfileBanner(c,profile.banner,l);
+ paintPortrait(c,l,profile);
+ const divider=l.coinWell[0]+l.coinWell[2]+u*.006;
+ c.fillStyle='rgba(35,86,95,.36)';c.fillRect(divider,b[1]+b[3]*.16,u*.002,b[3]*.68);
+ c.fillStyle='rgba(181,217,211,.38)';c.fillRect(divider+u*.002,b[1]+b[3]*.16,u*.0015,b[3]*.68);
+ const cw=l.coinWell,gw=l.gemWell,lw=l.lifeWell;
+ for(const [box,key,value] of [[cw,'icons/coin',state.coins],[gw,'icons/gem',state.gems??0]]){
+  c.save();c.beginPath();c.rect(...box);c.clip();
+  shadowedIcon(c,a[key],inset(box,.01,.09,.315,.82));
+  ink(c,value,box[0]+box[2]*.66,box[1]+box[3]*.5,u*.035,box[2]*.65);c.restore();
+ }
+ c.save();c.beginPath();c.rect(...lw);c.clip();
+ shadowedIcon(c,a['icons/heart'],inset(lw,.015,.06,.43,.88));ink(c,state.unlimitedLives?'∞':state.lives,lw[0]+lw[2]*.74,lw[1]+lw[3]*.5,u*.037,lw[2]*.47);c.restore();
+ paintLevelBadge(c,l,state);
+ press(c,state,'gear',l.gear,()=>{paintHudRim(c,l.gear,l.gear[2]*.5,u,true);shadowedIcon(c,a['icons/settings'],inset(l.gear,.18,.18,.64,.64));});
+ beforeSwitch?.();
+ if(Number.isFinite(slide))paintHomeSwitch(c,l.toggle,view,slide);else paintHomeSwitch(c,l.toggle,view);
+}

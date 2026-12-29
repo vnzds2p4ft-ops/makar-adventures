@@ -1,0 +1,70 @@
+// UX32_PROFILE_SHELL. The same muted enamel family as the expanding dock.
+function paintHudRim(c,b,radius,u,blue=false){
+ const [x,y,w,h]=b,edge=u*.008;
+ c.save();round(c,b,radius);c.shadowColor='rgba(15,39,45,.39)';c.shadowBlur=u*.007;c.shadowOffsetY=u*.004;
+ const edgeFill=c.createLinearGradient(x,y,x,y+h);
+ for(const [p,color] of [[0,'#365b72'],[.035,'#3f737e'],[.07,'#b4d7d1'],[.12,'#8fc1bb'],[.25,'#609a9c'],[.8,'#42757f'],[1,'#294e65']])edgeFill.addColorStop(p,color);
+ c.fillStyle=edgeFill;c.fill();c.shadowColor='transparent';c.shadowBlur=0;c.shadowOffsetY=0;
+ round(c,[x+edge,y+edge,w-2*edge,h-2*edge],radius-edge);
+ const face=c.createLinearGradient(x,y,x,y+h);
+ for(const [p,color] of (blue?[[0,'#598da9'],[.5,'#477b93'],[1,'#305b73']]:[[0,'#79b1aa'],[.44,'#5b9b98'],[1,'#39717a']]))face.addColorStop(p,color);
+ c.fillStyle=face;c.fill();c.restore();
+}
+// The supplied portrait series uses the same cyan backdrop. Only the
+// upper strip is keyed, once per decoded portrait, never on each frame.
+// Foreground outline and original face pixels are preserved.
+const portraitHeads=new WeakMap();
+function portraitHead(img){
+ if(!img)return null;if(portraitHeads.has(img))return portraitHeads.get(img);
+ let layer=null;
+ try{
+  const w=192,h=62;
+  layer=Object.assign(document.createElement('canvas'),{width:w,height:h});
+  const z=layer.getContext('2d',{willReadFrequently:true});
+  z.drawImage(img,0,0,img.width,img.height*h/w,0,0,w,h);
+  const im=z.getImageData(0,0,w,h),d=im.data;
+  for(let i=0;i<d.length;i+=4){
+   const r=d[i],g=d[i+1],b=d[i+2];
+   // Cyan backdrop only. Hair, brown/grey fur and skin are untouched.
+   const chroma=Math.min(g-r,b-r);
+   const opacity=1-clamp((chroma-20)/24,0,1)*clamp((b-108)/38,0,1);
+   d[i+3]=Math.round(d[i+3]*opacity);
+  }
+  z.putImageData(im,0,0);
+ }catch{layer=null;}
+ portraitHeads.set(img,layer);return layer;
+}
+function paintPortrait(c,l,profile){
+ const u=l.u,b=l.avatar,a=l.avatarArtwork,[x,y,w,h]=a;
+ paintHudRim(c,b,u*.032,u,true);
+ if(!profile.avatar)return;
+ // One source transform for the clipped portrait and the head overlay:
+ // no double hair, no cyan rectangle sticking above the rim.
+ const size=w*1.20,dx=x+(w-size)/2,dy=y-u*.028;
+ c.save();round(c,a,u*.023);c.clip();c.fillStyle='#65b7ca';c.fill();
+ draw(c,profile.avatar,[dx,dy,size,size]);c.restore();
+ if(profile.frame)draw(c,profile.frame,b);
+ const head=portraitHead(profile.avatar);
+ if(head){
+  c.save();c.beginPath();c.rect(b[0]+u*.004,b[1]-u*.033,b[2]-u*.008,a[1]-b[1]+u*.033);c.clip();
+  draw(c,head,[dx,dy,size,size*62/192]);c.restore();
+ }
+}
+function paintProfileBanner(c,img,l){
+ if(!img)return;
+ const b=l.banner,[x,y,w,h]=b,k=Math.max(w/img.width,h/img.height),iw=img.width*k,ih=img.height*k;
+ c.save();round(c,b,l.u*.023);c.clip();c.beginPath();c.moveTo(x,y);c.lineTo(x+w,y);c.lineTo(x+w,y+h);c.lineTo(x+l.bannerCut,y+h);c.closePath();c.clip();
+ c.drawImage(img,x+(w-iw)*.5,y+(h-ih)*.57,iw,ih);c.restore();
+ c.save();c.beginPath();c.moveTo(x,y);c.lineTo(x+l.bannerCut,y+h);
+ c.strokeStyle='#b1d1c9';c.lineWidth=l.u*.004;c.stroke();c.restore();
+}
+function paintLevelBadge(c,l,state){
+ const [x,y,w,h]=l.levelBadge,sz=l.u*.039,cy=y+h/2,cx=x+l.u*.025;
+ const radius=sz/2,g=c.createLinearGradient(cx,cy-radius,cx,cy+radius);
+ g.addColorStop(0,'#fff0a5');g.addColorStop(.4,'#f3c35d');g.addColorStop(1,'#d49432');
+ c.save();c.beginPath();
+ for(let i=0;i<10;i++){const theta=-Math.PI/2+i*Math.PI/5,radiusI=i%2?radius*.51:radius,px=cx+Math.cos(theta)*radiusI,py=cy+Math.sin(theta)*radiusI;i?c.lineTo(px,py):c.moveTo(px,py);}
+ c.closePath();c.lineJoin='round';c.strokeStyle='#805728';c.lineWidth=l.u*.003;c.stroke();c.fillStyle=g;c.fill();c.restore();
+ const level=Number.isFinite(Number(state.level))?Math.max(1,Math.trunc(Number(state.level))):1;
+ ink(c,level,x+w*.68,cy,l.u*.033,w*.65,'#fff9e9','#23415c');
+}

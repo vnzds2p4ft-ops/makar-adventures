@@ -66,15 +66,15 @@ if(exists('shared-dock.js')){
 if(exists('adventure-crafted/map/chapter-gallery.mjs'))check('compiled history restoration',read('adventure-crafted/map/chapter-gallery.mjs').includes("window.addEventListener('pageshow',onPageShow)"));
 if(exists('adventure-crafted/home-v3/runtime.mjs')){
  const runtime=read('adventure-crafted/home-v3/runtime.mjs');
- check('compiled premium HUD material',runtime.includes("face.addColorStop(.42,'#3f6881')")&&runtime.includes("face.addColorStop(.58,'#96bbca')")&&runtime.includes("rim.addColorStop(.24,'#7297ac')")&&runtime.includes('matteShell(c,b,u*.055,{edge:u*.0077})'));
+ check('compiled premium HUD material',runtime.includes("face.addColorStop(.42,'#3f6881')")&&runtime.includes("face.addColorStop(.58,'#96bbca')")&&runtime.includes("rim.addColorStop(.24,'#7297ac')")&&runtime.includes('paintHudRim(c,b,u*.032,u)')&&runtime.includes('paintPortrait(c,l,profile)'));
 }
 const matte='adventure-crafted/ui-experience-31n.css';
 check('compiled 3.1N matte stylesheet',exists(matte));
 for(const page of ['index.html','campaign.html'])if(exists(page)){const html=read(page);check(page+' 3.1N stylesheet order',html.includes(matte+'?v=1')&&html.indexOf(matte)>html.indexOf('interface-finish-v2.css'));}
 if(exists('adventure-crafted/home-v3/layout.mjs')){
  const {layout}=await import(pathToFileURL(file('adventure-crafted/home-v3/layout.mjs')));
- const {banner}=layout(390,844,{top:47,bottom:34},'atlantis');
- check('compiled 3.1N panorama width and aspect ratio', Math.abs(banner[2]/banner[3]-3.6)<.0001);
+ const {banner,bannerCut,shell}=layout(390,844,{top:47,bottom:34},'atlantis');
+ check('compiled 3.2 panorama opening',bannerCut>0&&banner[3]>shell[3]*.85&&banner[2]>shell[2]*.48);
 }
 if(exists('adventure-crafted/home-v3/layout.mjs')){
  const {layout,HUD_BODY,WORLDS}=await import(pathToFileURL(file('adventure-crafted/home-v3/layout.mjs')));
@@ -87,11 +87,11 @@ if(exists('adventure-crafted/home-v3/layout.mjs')){
   }
   if(!Array.isArray(HUD_BODY))continue;
   for(const [w,h,top,bottom] of [[320,568,20,0],[375,667,20,0],[390,844,47,34],[430,932,59,34]]){
-   const l=layout(w,h,{top,bottom},world),[x,y,hw,hh]=l.hud,body=[x+hw*HUD_BODY[0],y+hh*HUD_BODY[1],hw*HUD_BODY[2],hh*HUD_BODY[3]];
+   const l=layout(w,h,{top,bottom},world),body=l.shell;
    const inside=([x,y,w,h],[bx,by,bw,bh])=>x>=bx-.1&&y>=by-.1&&x+w<=bx+bw+.1&&y+h<=by+bh+.1;
    const center=b=>b[1]+b[3]/2;
    const overlap=(a,b)=>Math.max(a[0],b[0])<Math.min(a[0]+a[2],b[0]+b[2])&&Math.max(a[1],b[1])<Math.min(a[1]+a[3],b[1]+b[3]);
-   const ok=inside(l.avatar,body)&&inside(l.banner,body)&&Math.abs(center(l.avatar)-center(l.banner))<.1&&!overlap(l.avatar,l.levelBadge)&&!overlap(l.banner,l.gear);
+   const ok=l.avatar[0]<body[0]&&l.avatar[1]<body[1]&&l.avatar[1]+l.avatar[3]>body[1]+body[3]&&inside(l.banner,body)&&Math.abs(center(l.avatar)-center(l.banner))<.1&&!overlap(l.avatar,l.levelBadge)&&overlap(l.banner,l.gear)&&!overlap(l.bannerHit,l.gear);
    check('HUD geometry '+world+' '+w+'x'+h,ok,{avatar:l.avatar,banner:l.banner});
   }
  }
@@ -101,3 +101,4 @@ const summary={candidate:process.env.GITHUB_SHA||null,indexSha256:sha,kind:'comp
 fs.writeFileSync(path.join(out,'artifact-audit.json'),JSON.stringify(summary,null,2));
 console.log('Compiled artifact checks:',summary.passed+'/'+summary.total,missing.length?missing:'PASS');
 if(missing.length)process.exitCode=1;
+

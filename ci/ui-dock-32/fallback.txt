@@ -1,0 +1,29 @@
+function paintDock(c,a,l,state,externalDock=false){
+ // The shared native button dock owns all five categories. This painter is
+ // only used if the shared dock cannot mount, and uses its exact geometry.
+ if(externalDock)return;
+ const u=l.u,barH=l.bar[3],railH=u*.017;
+ const gradient=c.createLinearGradient(0,l.barY,0,l.h);
+ gradient.addColorStop(0,'#416b82');gradient.addColorStop(1,'#32576d');
+ c.fillStyle=gradient;c.fillRect(...l.bar);
+ function rail(x,w,selected){
+  const g=c.createLinearGradient(0,l.barY,0,l.barY+railH);
+  const stops=selected?['#a3c8c3','#8bb8b1','#70a59e','#527f80','#244d5b']:['#a0c0d0','#81a9bb','#6e96ad','#507b94','#24485d'];
+  for(let i=0;i<stops.length;i++)g.addColorStop([0,.17,.40,.63,1][i],stops[i]);
+  c.fillStyle=g;c.fillRect(x,l.barY,w,railH);
+ }
+ rail(0,l.w,false);
+ // All five raised tiles share one horizontal baseline and straight rail.
+ for(let n=0;n<TABS.length;n++){
+  const slot=l.tabs[n].box,selected=n===2,x=slot[0],w=slot[2],y=l.barY+railH-1,h=barH-railH+1;
+  const face=c.createLinearGradient(x,y,x+w,y+h);
+  face.addColorStop(0,selected?'#639e98':'#49738a');face.addColorStop(.34,selected?'#538f88':'#3d667f');face.addColorStop(1,selected?'#3b7979':'#2e5268');
+  round(c,[x+.4,y,w-.8,h],u*.012);c.fillStyle=face;c.fill();
+  c.lineWidth=.85;c.strokeStyle='#254b60';c.stroke();
+  rail(x,w,selected);
+  const iw=u*(selected?.242:.145),ih=u*(selected?.180:.138),iy=l.h-u*.238+u*(selected?0:.075);
+  const name=TABS[n],icon=a['icons/'+(name==='rating'?'ranking':name)];
+  contain(c,icon,[x+w/2-iw/2,iy,iw,ih]);
+  if(selected)ink(c,LABELS[n],x+w/2,l.h-u*.027,u*.0425,w-4);
+ }
+}
