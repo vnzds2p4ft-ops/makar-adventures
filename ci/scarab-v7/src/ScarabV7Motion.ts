@@ -16,6 +16,8 @@ const lerp=(a:number,b:number,t:number)=>a+(b-a)*t;
 const easeOut=(x:number)=>1-Math.pow(1-clamp(x,0,1),3);
 export function createScarabFlight(start:ScarabPoint,target:ScarabPoint,cell:number,
     safeTop:number,safeBottom:number,safeLeft:number,safeRight:number,_direction=1,reduced=false){
+    // V9 deliberately scans right then left; keep the legacy positional API.
+    void _direction;
     // Let the model actually leave the cell, retaining space for its enlarged wings.
     // Narrow/edge starts move towards the board interior before the fixed right-left scan.
     const halfWidth=Math.max(0,(safeRight-safeLeft)/2);
