@@ -34,6 +34,8 @@ change("assert.equal(l.avatar[2],l.avatar[3]);assert(Math.abs(l.avatar[2]/l.u-.1
 change("runtime.includes('matteShell(c,b,u*.037)')","runtime.includes('matteShell(c,b,u*.055,{edge:u*.0077})')");
 change("assert(Math.abs(bx+bw/2-l.avatar[0]-l.avatar[2]/2)<.001);","assert(Math.abs(bx-(l.hud[0]+l.hud[2]*HUD_BODY[0]))<.001);");
 change("const centerY=l.hud[1]+l.hud[3]*(HUD_BODY[1]+HUD_BODY[3]/2);","const centerY=l.hud[1]+l.hud[3]*(HUD_BODY[1]+HUD_BODY[3]/2)-l.u*.005;");
+// The approved crystal row shares the clipped counter renderer with coins.
+change("assert(runtime.includes('c.fillRect(...l.bar)')&&runtime.includes('c.rect(...cw);c.clip()'));","assert(runtime.includes('c.fillRect(...l.bar)')&&runtime.includes('c.rect(...box);c.clip()')&&runtime.includes(\"[[cw,'icons/coin',state.coins],[gw,'icons/gem',state.gems??0]]\")&&runtime.includes('ink(c,value,box[0]+box[2]*.66'),'each approved coin/crystal well has a clip and live value');");
 fs.writeFileSync(test,text);
 // Archived AC.06.4 tests exercise the actual chapter gallery at current
 // chapter 2. Preserve the route, lock, save and fallback assertions; only
