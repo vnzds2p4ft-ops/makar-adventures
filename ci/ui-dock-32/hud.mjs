@@ -20,6 +20,7 @@ export function applyHud32(pub){
   s=once(s,'profile.bannerId,l?.banner);','profile.bannerId,l?.banner,l);');
   write(runtime,s);
  }
+ if(!s.includes('bannerBox(){')){s=once(s,'  hitBoxes(){return l?l.hits:[];},','  bannerBox(){return l?.banner;},\n  hitBoxes(){return l?l.hits:[];},');write(runtime,s);}
  s=read(motion);
  if(!s.includes('UX32_DIAGONAL_MASK')){
   s=once(s,'frame(now,enabled,img,world,box){','frame(now,enabled,img,world,box,geometry){');

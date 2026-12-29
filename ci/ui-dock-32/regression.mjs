@@ -16,7 +16,7 @@ assert(!dock.includes('className=\'v3-lens\'')&&!dock.includes('smoothDockRaster
 assert(css.includes('transition:left var(--ux32-duration) var(--ux32-ease),width var(--ux32-duration) var(--ux32-ease)'));
 assert(css.includes('border-radius:0!important;overflow:hidden;z-index:1')&&css.includes('prefers-reduced-motion:reduce'));
 assert(!/\b(?:backdrop-filter|will-change|animation):/.test(css));
-assert(runtime.includes('if(externalDock)return;')&&runtime.includes('only used if the shared dock cannot mount')&&runtime.includes('layout.mjs?v=14'));
+assert(runtime.includes('bannerBox(){return l?.banner;}')&&runtime.includes('if(externalDock)return;')&&runtime.includes('only used if the shared dock cannot mount')&&runtime.includes('layout.mjs?v=14'));
 for(const name of tabs){
  const b=fs.readFileSync(path.join(root,'adventure-crafted/dock-32',name+'.webp'));
  assert.equal(b.subarray(0,4).toString(),'RIFF');assert.equal(b.subarray(8,12).toString(),'WEBP');assert(b.length<40000);
@@ -90,7 +90,8 @@ assert(!nav.hidden&&nav.dataset.ux32==='true'&&nav.dataset.ux32Ready==='true');
 assert.equal(nav.children.filter(c=>c.className==='ux32-full-bar').length,1);assert(!nav.querySelector('.v3-lens'));
 assert.equal(inner.querySelector('.ac-dock-image').src,'');
 let clicks=0;
-for(let k=0;k<20;k++)for(const i of [0,4,1,3,2]){
+for(let k=0;k<5;k++)for(let from=0;from<5;from++)for(let i=0;i<5;i++)if(i!==from){
+ controller.setActive(from);env.flush();
  buttons[i].onclick();env.flush();assert.equal(selected,i);
  const slots=dockFractions(i);
  buttons.forEach((b,n)=>{

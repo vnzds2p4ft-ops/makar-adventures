@@ -5,11 +5,32 @@ import {fileURLToPath} from 'node:url';
 import {applyDock32} from './install.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../puzzling-potions');
 applyDock32(path.join(root,'public'),[path.join(root,'index.html'),path.join(root,'public/campaign.html')]);
-const home=path.join(root,'src/ui/AdventureCraftedHome.ts'),s=fs.readFileSync(home,'utf8');
+const home=path.join(root,'src/ui/AdventureCraftedHome.ts');let s=fs.readFileSync(home,'utf8');
 if(!s.includes('home-v3/runtime.mjs?v=32')){
  assert.equal(s.split('home-v3/runtime.mjs?v=31').length,2,'UX32 Home runtime cache key');
- fs.writeFileSync(home,s.replace('home-v3/runtime.mjs?v=31','home-v3/runtime.mjs?v=32'));
+ s=s.replace('home-v3/runtime.mjs?v=31','home-v3/runtime.mjs?v=32');
 }
+// The original banner host used the banner click box as its sprite box.
+ // Its fully visible art is deliberately wider than the safe click region now.
+ // Resolve the art rectangle independently and retain the stale-frame guard.
+ if(!s.includes('bannerBox?:')){
+  const anchor=/hitBoxes:\s*\(\)\s*=>\s*Hit\[\];/;
+  assert(anchor.test(s),'banner type anchor');
+  s=s.replace(anchor,m=>m+'\n    bannerBox?: () => [number, number, number, number] | undefined;');
+  const slot=/this\.runtime\.hitBoxes\(\)\.find\(\(hit\)\s*=>\s*hit\.name\s*===\s*['"]banner['"]\)\?\.box/;
+  assert(slot.test(s),'banner host rectangle anchor');
+  s=s.replace(slot,m=>'this.runtime.bannerBox?.() ?? '+m);
+ }
+ fs.writeFileSync(home,s);
+ // Update the exact cosmetic-frame contract (real painting and live choice
+ // remain covered, while the old portrait mask has intentionally changed).
+ const economy=path.join(root,'scripts/economy-balance-13-regression.cjs');
+ if(fs.existsSync(economy)){
+  let e=fs.readFileSync(economy,'utf8');
+  const old=String.raw`assert.match(runtime,/masked\(c,profile\.avatar,l\.avatar,110,110,20\);\s*if\(profile\.frame\)draw\(c,profile\.frame,l\.avatar\);/);`;
+  const updated=String.raw`assert.match(runtime,/function paintPortrait\(c,l,profile\)/);assert.match(runtime,/if\(profile\.frame\)draw\(c,profile\.frame,b\);/);assert.match(runtime,/paintPortrait\(c,l,profile\);/);`;
+  if(!e.includes(updated)){assert(e.includes(old),'economy portrait test anchor');e=e.replace(old,updated);fs.writeFileSync(economy,e);}
+ }
 const test=path.join(root,'scripts/home-v3-regression.mjs');
 if(fs.existsSync(test)){
  // Update only explicit retired-lens width geometry expectations, if they
@@ -39,6 +60,23 @@ if(fs.existsSync(test)){
  // Assertions on a retired lens position, not the still-valid dock height.
  t=t.replace(/(l\.lens\[0\]\s*-\s*l\.x\s*-\s*l\.u\s*\*\s*)\.3875\b/g,'$1.34')
     .replace(/(l\.lens\[0\]\s*-\s*\(l\.x\s*\+\s*l\.u\s*\*\s*)\.3875\b/g,'$1.34');
+ // Replace the retired separate lens fixture with the expanded-tile
+ // fixture. The new fixture covers each of the 20 directed transitions,
+ // rapid selection, original routes, ownership, hidden and release.
+ const oldStart=t.indexOf('function checkDockLifecycle('),oldEnd=t.indexOf("assert(dock.includes('--ac-dock-tail:0px;'))",oldStart);
+ if(oldStart>=0){
+  assert(oldEnd>oldStart,'retired lens fixture end');
+  t=t.slice(0,oldStart)+"await import('../../ci/ui-dock-32/regression.mjs');\nconst dockCss=fs.readFileSync('public/adventure-crafted/dock-32/dock.css','utf8');\n"+t.slice(oldEnd);
+  for(const token of ['--ac-dock-tail:0px;','--ac-dock-bar-height:calc(var(--ac-dock-width)*.185);','--ac-dock-lift:calc(var(--ac-dock-height) - var(--ac-dock-bar-height));'])
+   t=t.replace("assert(dock.includes('"+token+"'));","assert(dockCss.includes('"+token+"'));");
+  t=t.replace("assert(dock.includes('.ac-dock-art::before{display:none!important;content:none!important;background:none!important}'));","assert(dockCss.includes('.ac-dock-art::before')&&dockCss.includes('display:none!important;content:none!important;background:none!important'));");
+  t=t.replace("assert(dock.includes('controller.acquireV3HomeDock')&&dock.includes('visible||sharedHome')&&dock.includes('transition:transform .28s')&&dock.includes('translate3d(var(--v3-lens-x'));","assert(dock.includes('controller.acquireV3HomeDock')&&dock.includes('visible||sharedHome')&&dock.includes('UX32_EXPANDING_DOCK')&&dockCss.includes('transition:left var(--ux32-duration)'));");
+  t=t.replace("assert(dock.includes('.v3-lens-plate')&&dock.includes('#6194b1')&&dock.includes('#2d5c79'));","assert(dockCss.includes('.ux32-tile')&&dockCss.includes('#639e98')&&dockCss.includes('#32586e'));");
+  t=t.replace("assert(dock.includes('nav.insertBefore(bar,inner)')&&dock.includes('border-radius:0!important'));","assert(dock.includes('nav.insertBefore(bar,inner)')&&dockCss.includes('border-radius:0!important'));");
+  t=t.replace("for(const [,color] of DOCK_STOPS)assert(dock.includes(color),color+' dock colour drift');","for(const color of ['#a0c0d0','#81a9bb','#6e96ad','#507b94','#31566e','#24485d'])assert(dockCss.includes(color),color+' dock colour drift');");
+  t=t.replace('badgeDraw.includes("\'Уровень \'+level")', "badgeDraw.includes('ink(c,level,')&&badgeDraw.includes('state.level')");
+  t=t.replace('text-free sapphire play triangle with independent level plaque under avatar','text-free sapphire play triangle and numeric level under lives').replace('20 directed transitions on one shared lens','20 directed transitions on five persistent tiles');
+ }
  fs.writeFileSync(test,t);
 }
 const pkgPath=path.join(root,'package.json'),pkg=JSON.parse(fs.readFileSync(pkgPath,'utf8')),step='node ../ci/ui-dock-32/regression.mjs && ';
