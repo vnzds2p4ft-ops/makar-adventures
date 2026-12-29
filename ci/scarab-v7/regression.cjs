@@ -47,5 +47,5 @@ const A=require('../src/ui/ScarabV7Art.ts'),M=require('../src/ui/ScarabV7Motion.
  age=0;land=0;host.wait=async()=>{age+=16;return age<128};assert.equal(await F.playScarabV7(host),false);assert.equal(land,0);assert.equal(parent.children.length,0);
  host.wait=async()=>true;host.reduced=true;assert.equal(await F.playScarabV7(host),true);assert.equal(land,1);
  const board=fs.readFileSync('src/match3/Match3Board.ts','utf8');assert.ok(board.indexOf('return playScarabV7({')<board.indexOf('return playPhoenixB185({'));
- console.log('[Scarab V9] '+routes+' exact contacts, 2 atlases, 125 actual 3D orbit frames with camera approach and field search, cargo, cancellation/reduced motion passed.');
+ console.log('[Scarab V10] '+routes+' exact contacts, 2 atlases, 125 actual 3D orbit frames with camera approach and field search, cargo, cancellation/reduced motion passed.');
 })().catch(e=>{console.error(e);process.exitCode=1});

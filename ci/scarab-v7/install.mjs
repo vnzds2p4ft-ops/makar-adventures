@@ -10,7 +10,7 @@ const pending=new Map();
 const stage=(f,b)=>pending.set(f,b);
 const once=(s,a,b,label)=>{if(s.includes(b))return s;assert.equal(s.split(a).length,2,'Scarab V7 anchor: '+label);return s.replace(a,()=>b)};
 const manifest=JSON.parse(fs.readFileSync(path.join(dir,'assets/scarab-v7.json'),'utf8'));
-assert.equal(manifest.release,'scarab-v9');
+assert.equal(manifest.release,'scarab-v10');
 for(const c of ['coral','aqua'])for(const kind of ['orbit','flight']){
  const m=manifest.variants[c][kind],b=fs.readFileSync(path.join(dir,'assets',m.file));
  assert.equal(b.length,m.bytes);assert.equal(createHash('sha256').update(b).digest('hex'),m.sha256);
@@ -75,4 +75,4 @@ for(const [key,cmd] of [['prebuild','node scripts/scarab-v7-regression.cjs'],['t
 }
 stage('package.json',JSON.stringify(pkg,null,2)+'\n');
 for(const [f,data] of pending){const dest=path.join(root,f);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,data);}
-console.log('[Scarab V7] exact 96-view rotation atlases and 125 V9 flight frames per colour; native target and combo mechanics preserved.');
+console.log('[Scarab V7] exact 96-view rotation atlases and 125 V10 flight frames per colour; native target and combo mechanics preserved.');
