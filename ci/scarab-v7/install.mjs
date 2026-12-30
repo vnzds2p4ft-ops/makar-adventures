@@ -10,7 +10,7 @@ const pending=new Map();
 const stage=(f,b)=>pending.set(f,b);
 const once=(s,a,b,label)=>{if(s.includes(b))return s;assert.equal(s.split(a).length,2,'Scarab V7 anchor: '+label);return s.replace(a,()=>b)};
 const manifest=JSON.parse(fs.readFileSync(path.join(dir,'assets/scarab-v7.json'),'utf8'));
-assert.equal(manifest.release,'scarab-v11');
+assert.equal(manifest.release,'scarab-v12');
 for(const c of ['coral','aqua'])for(const kind of ['orbit','flight']){
  const m=manifest.variants[c][kind],b=fs.readFileSync(path.join(dir,'assets',m.file));
  assert.equal(b.length,m.bytes);assert.equal(createHash('sha256').update(b).digest('hex'),m.sha256);
@@ -23,9 +23,9 @@ for(const c of ['coral','aqua'])for(const kind of ['orbit','flight']){
 stage('public/adventure-crafted/bonuses/scarab-v7.json',JSON.stringify(manifest)+'\n');
 for(const f of ['ScarabV7Art.ts','ScarabV7Flight.ts','ScarabV7Motion.ts'])stage('src/ui/'+f,fs.readFileSync(path.join(dir,'src',f)));
 const art='src/ui/BonusArt214.ts';
-let a=read(art).replaceAll('scarab-v7-orbit-','scarab-v11-orbit-');
+let a=read(art).replaceAll('scarab-v7-orbit-','scarab-v12-orbit-').replaceAll('scarab-v11-orbit-','scarab-v12-orbit-');
 a=once(a,"const modelFile = 'rigid-' + model + (model === 'spear-horizontal' || model === 'spear-vertical' ? '-preview-2.webp' : '-preview-1.webp');",
-"const modelFile = isPhoenix ? 'scarab-v11-orbit-' + (model === 'phoenix-coral' ? 'coral' : 'aqua') + '.webp' : 'rigid-' + model + (model === 'spear-horizontal' || model === 'spear-vertical' ? '-preview-2.webp' : '-preview-1.webp');",'exact rig atlas');
+"const modelFile = isPhoenix ? 'scarab-v12-orbit-' + (model === 'phoenix-coral' ? 'coral' : 'aqua') + '.webp' : 'rigid-' + model + (model === 'spear-horizontal' || model === 'spear-vertical' ? '-preview-2.webp' : '-preview-1.webp');",'exact rig atlas');
 a=once(a,'loadPreferredPhoenixB185(loadPhoenixHunter)','loadPreferredScarabV7(() => loadPreferredPhoenixB185(loadPhoenixHunter))','scarab flight preloading instead of B18.5');
 if(!a.includes("import { loadPreferredScarabV7 }"))a="import { loadPreferredScarabV7 } from './ScarabV7Art';\n"+a;
 stage(art,a);
@@ -54,10 +54,10 @@ stage(board,b);
 // Keep the historical source and binary checks. Only update the registered
 // live model fixture for the two replaced skins and preserve the fallback test.
 const modelTest='scripts/models-preview-1-regression.cjs';
-let t=read(modelTest).replaceAll('scarab-v7-orbit-','scarab-v11-orbit-');
+let t=read(modelTest).replaceAll('scarab-v7-orbit-','scarab-v12-orbit-').replaceAll('scarab-v11-orbit-','scarab-v12-orbit-');
 t=once(t,"const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,'models-preview-1-manifest.json'),'utf8'));",
 "const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,'models-preview-1-manifest.json'),'utf8'));\nconst scarab=JSON.parse(fs.readFileSync(path.join(root,'public/adventure-crafted/bonuses/scarab-v7.json'),'utf8'));\nObject.assign(manifest.models,scarab.legacyModelEntries);",'live regression model manifest');
-t=once(t,"r.src.endsWith('rigid-phoenix-aqua-preview-1.webp')","r.src.endsWith('scarab-v11-orbit-aqua.webp')",'isolated fallback test');
+t=once(t,"r.src.endsWith('rigid-phoenix-aqua-preview-1.webp')","r.src.endsWith('scarab-v12-orbit-aqua.webp')",'isolated fallback test');
 stage(modelTest,t);
 for(const f of ['src/match3/Campaign.ts','src/match3/LiveTutorial.ts']){
  if(!fs.existsSync(path.join(root,f)))continue;
@@ -75,5 +75,5 @@ for(const [key,cmd] of [['prebuild','node scripts/scarab-v7-regression.cjs'],['t
 }
 stage('package.json',JSON.stringify(pkg,null,2)+'\n');
 for(const [f,data] of pending){const dest=path.join(root,f);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,data);}
-console.log('[Scarab V7] exact 96-view rotation atlases and 125 V11 flight frames per colour; native target and combo mechanics preserved.');
+console.log('[Scarab V7] exact 96-view rotation atlases and 125 V12 flight frames per colour; native target and combo mechanics preserved.');
 
