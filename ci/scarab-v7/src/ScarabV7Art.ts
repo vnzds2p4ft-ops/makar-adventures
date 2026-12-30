@@ -11,12 +11,12 @@ export function getScarabV7(name: string) {
     return color?ready.get(color):undefined;
 }
 async function load(color: Color) {
-    const alias='ac-scarab-v10-flight-'+color;
+    const alias='ac-scarab-v11-flight-'+color;
     try {
-        await Assets.load({alias,src:new URL('adventure-crafted/bonuses/scarab-v10-flight-'+color+'.webp',document.baseURI).href});
+        await Assets.load({alias,src:new URL('adventure-crafted/bonuses/scarab-v11-flight-'+color+'.webp',document.baseURI).href});
         const source=Texture.from(alias).source;
-        if(source.width!==1344||source.height!==1232)throw Error('Scarab V10 flight atlas geometry');
-        ready.set(color,Array.from({length:125},(_,i)=>new Texture({source,frame:new Rectangle(i%12*112+2,Math.floor(i/12)*112+2,108,108)})));
+        if(source.width!==1776||source.height!==1276)throw Error('Scarab V11 flight atlas geometry');
+        ready.set(color,Array.from({length:125},(_,i)=>new Texture({source,frame:new Rectangle(i%12*148+2,Math.floor(i/12)*116+2,144,112)})));
         return true;
     }catch{
         try{await Assets.unload(alias)}catch{/* asset not registered */}
@@ -27,3 +27,4 @@ export async function loadPreferredScarabV7(fallback:()=>Promise<unknown>){
     pending??=Promise.all([load('coral'),load('aqua')]).then(r=>r.every(Boolean));
     if(!(await pending))await fallback();
 }
+

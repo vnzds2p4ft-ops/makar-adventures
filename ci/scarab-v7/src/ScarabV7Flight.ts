@@ -28,8 +28,10 @@ export async function playScarabV7(h:Host):Promise<boolean>{
         const p=path.sample(age/duration*path.contactTime);
         if(show&&frames)model.texture=frames[p.index];
         model.position.set(p.x,p.y);model.rotation=h.reduced?0:p.heading;
-        // Centered 108px crop of the 144px full render; retain exactly the same physical registration.
-        model.width=model.height=tile*(show?2.10:1.10)*(h.reduced?1:p.scale);
+        // Centered 144x112 crop of the 192px render; preserve the original physical registration.
+        const visualScale=tile*(h.reduced?1:p.scale);
+        model.width=visualScale*(show?2.10:1.10);
+        model.height=visualScale*(show?2.10*112/144:1.10);
         shadow.position.set(p.groundX,p.groundY+tile*.25);
         shadow.width=tile*(.72+.30*p.height);shadow.height=tile*(.20+.08*p.height);shadow.alpha=p.height>.01?.31/(1+1.50*p.height):0;
         if(cargo){cargo.position.set(p.x,p.y+tile*.35);cargo.width=cargo.height=tile*.48;cargo.alpha=.95;}
@@ -48,3 +50,4 @@ export async function playScarabV7(h:Host):Promise<boolean>{
         return h.active();
     }finally{if(!root.destroyed)root.destroy({children:true});}
 }
+

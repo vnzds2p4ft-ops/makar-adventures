@@ -16,14 +16,14 @@ const requests=[],cache=new Map();
 class Texture{constructor(x){Object.assign(this,x)}static from(k){return cache.get(k)??{source:k}}}
 class Rectangle{constructor(x,y,width,height){Object.assign(this,{x,y,width,height})}}
 const original=Module._load;
-Module._load=function(r,m,i){if(r==='pixi.js')return {Container,Sprite,Texture,Rectangle,Assets:{load:async a=>{requests.push(a);cache.set(a.alias,{source:{width:1344,height:1232}})},unload:async a=>cache.delete(a)}};if(r==='./BonusArt214')return {approvedBonusAlias:n=>n};return original.call(this,r,m,i)};
+Module._load=function(r,m,i){if(r==='pixi.js')return {Container,Sprite,Texture,Rectangle,Assets:{load:async a=>{requests.push(a);cache.set(a.alias,{source:{width:1776,height:1276}})},unload:async a=>cache.delete(a)}};if(r==='./BonusArt214')return {approvedBonusAlias:n=>n};return original.call(this,r,m,i)};
 global.document={baseURI:'https://fixture.invalid/'};
 const A=require('../src/ui/ScarabV7Art.ts'),M=require('../src/ui/ScarabV7Motion.ts'),F=require('../src/ui/ScarabV7Flight.ts');
 (async()=>{
  let fallback=0;
  await Promise.all([A.loadPreferredScarabV7(async()=>fallback++),A.loadPreferredScarabV7(async()=>fallback++)]);
  assert.equal(requests.length,2);assert.equal(fallback,0);
- for(const name of ['special-snitch-green','special-snitch-gold']){const frames=A.getScarabV7(name);assert.equal(frames.length,125);assert.equal(frames[124].frame.x,450);assert.equal(frames[124].frame.y,1122);}
+ for(const name of ['special-snitch-green','special-snitch-gold']){const frames=A.getScarabV7(name);assert.equal(frames.length,125);assert.equal(frames[124].frame.x,594);assert.equal(frames[124].frame.y,1162);assert.equal(frames[124].frame.width,144);assert.equal(frames[124].frame.height,112);}
  let routes=0;
  for(const nr of [3,5,9,11])for(const nc of [3,5,7]){
   let cells=[];for(let y=0;y<nr;y++)for(let x=0;x<nc;x++)cells.push({x:(x+.5-nc/2)*50,y:(y+.5-nr/2)*50});
@@ -47,5 +47,6 @@ const A=require('../src/ui/ScarabV7Art.ts'),M=require('../src/ui/ScarabV7Motion.
  age=0;land=0;host.wait=async()=>{age+=16;return age<128};assert.equal(await F.playScarabV7(host),false);assert.equal(land,0);assert.equal(parent.children.length,0);
  host.wait=async()=>true;host.reduced=true;assert.equal(await F.playScarabV7(host),true);assert.equal(land,1);
  const board=fs.readFileSync('src/match3/Match3Board.ts','utf8');assert.ok(board.indexOf('return playScarabV7({')<board.indexOf('return playPhoenixB185({'));
- console.log('[Scarab V10] '+routes+' exact contacts, 2 atlases, 125 actual 3D orbit frames with camera approach and field search, cargo, cancellation/reduced motion passed.');
+ console.log('[Scarab V11] '+routes+' exact contacts, 2 atlases, 125 actual 3D orbit frames with camera approach and field search, cargo, cancellation/reduced motion passed.');
 })().catch(e=>{console.error(e);process.exitCode=1});
+
