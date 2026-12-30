@@ -67,9 +67,9 @@ function paintPortrait(c,l,profile){
 }
 function paintProfileBanner(c,img,l){
  if(!img)return;
- const b=l.banner,[x,y,w,h]=b,k=Math.max(w/img.width,h/img.height),iw=img.width*k,ih=img.height*k;
+ const b=l.banner,[x,y,w,h]=b,source=bannerSourceCrop(img,w/h);
  c.save();round(c,b,l.u*.019);c.clip();c.beginPath();c.moveTo(x,y);c.lineTo(x+w,y);c.lineTo(x+w,y+h);c.lineTo(x+l.bannerCut,y+h);c.closePath();c.clip();
- c.drawImage(img,x+(w-iw)*.5,y+(h-ih)*.57,iw,ih);c.restore();
+ c.drawImage(img,...source,x,y,w,h);c.restore();
  c.save();c.beginPath();c.moveTo(x,y);c.lineTo(x+l.bannerCut,y+h);
  c.strokeStyle='#254e5f';c.lineWidth=l.u*.010;c.stroke();
  c.strokeStyle='#88b8b9';c.lineWidth=l.u*.0045;c.stroke();c.restore();

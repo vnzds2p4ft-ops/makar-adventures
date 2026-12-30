@@ -11,8 +11,10 @@ export function resolveAtlantisViewport(v) {
   const reported=Math.max(height,Number.isFinite(v.visualBottom)?v.visualBottom:0);
   const gap=screenHeight-reported;
   if (gap < -2 || gap > 80) return null;
-  // screen.width is the physical CSS width; using a stale innerWidth widened
-  // the HUD and clipped the fifth tab. Height includes the native tail.
-  return {width:screenWidth,height:screenHeight,reportedHeight:reported};
+  // Both directions of WebKit width disagreement occur (including Display Zoom).
+  // Never extend the native canvas beyond the narrower visible portrait viewport.
+  // Keep the previous bounded physical-height recovery.
+  const visualWidth=Number.isFinite(v.visualWidth)&&v.visualWidth>0&&Math.abs(v.visualWidth-screenWidth)<=Math.max(2,screenWidth*.05)?v.visualWidth:screenWidth;
+  return {width:Math.min(width,screenWidth,visualWidth),height:screenHeight,reportedHeight:reported};
 }
 

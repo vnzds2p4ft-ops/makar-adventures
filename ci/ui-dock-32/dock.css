@@ -1,9 +1,9 @@
 /* UX32 expanding dock: original five sculpted matte tiles and square-ended rail.
    One short transition, no continuous animation, filter or overlay controls. */
 html.adventure-crafted-preview.makar-home-v3-dock{
- --ac-dock-width:min(calc(100vw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)),540px,calc(var(--atlantis-screen-height,100dvh)*.57));
- --ac-dock-height:calc(var(--ac-dock-width)*.238);
- --ac-dock-bar-height:calc(var(--ac-dock-width)*.185);
+ --ac-dock-width:min(calc(var(--atlantis-screen-width,100vw) - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)),540px,calc(var(--atlantis-screen-height,100dvh)*.57));
+ --ac-dock-height:calc(var(--ac-dock-width)*.267);
+ --ac-dock-bar-height:calc(var(--ac-dock-width)*.214);
  --ac-dock-lift:calc(var(--ac-dock-height) - var(--ac-dock-bar-height));
  --ac-dock-drop:0px;--ac-dock-tail:0px;
  --author-shared-dock-height:var(--ac-dock-height)!important;
@@ -65,15 +65,15 @@ html.adventure-crafted-preview.makar-home-v3-dock body #makar-shared-dock[data-v
 /* UX32_RAIL_UNIFORM: only the full-width rail paints; buttons never tint it. */
 #makar-shared-dock[data-v3][data-ux32] button[data-ux32-selected] .ux32-tile::before{opacity:1}
 #makar-shared-dock[data-v3][data-ux32] .ux32-icon{
- z-index:2;left:50%;top:calc(var(--ac-dock-width)*.075);transform:translateX(-50%);
- width:calc(var(--ac-dock-width)*.145);height:calc(var(--ac-dock-width)*.138);
+ z-index:2;left:50%;top:calc(var(--ac-dock-width)*.085);transform:translateX(-50%);
+ width:calc(var(--ac-dock-width)*.152);height:calc(var(--ac-dock-width)*.145);
  max-width:none!important;max-height:none!important;object-fit:contain;filter:none!important;
 }
 #makar-shared-dock[data-v3][data-ux32] button[data-ux32-selected] .ux32-icon{
- top:0;width:calc(var(--ac-dock-width)*.242);height:calc(var(--ac-dock-width)*.180);
+ top:0;width:calc(var(--ac-dock-width)*.252);height:calc(var(--ac-dock-width)*.192);
 }
 #makar-shared-dock[data-v3][data-ux32] .ux32-label{
- z-index:3;inset:calc(var(--ac-dock-width)*.182) 2px 0;
+ z-index:3;inset:calc(var(--ac-dock-width)*.192) 2px 0;
  display:flex;align-items:center;justify-content:center;overflow:hidden;
  font:900 clamp(11px,calc(var(--ac-dock-width)*.0425),23px)/1.05 "Makar Sapphire Soft","M PLUS Rounded 1c",Arial,sans-serif;
  white-space:nowrap;color:#fff6df;text-shadow:0 1px 2px #213e4d;

@@ -11,7 +11,7 @@ const overlap=(a,b)=>a[0]+a[2]>b[0]+.01&&b[0]+b[2]>a[0]+.01&&a[1]+a[3]>b[1]+.01&
 const near=(a,b)=>assert(Math.abs(a-b)<.001,a+' vs '+b);
 const center=b=>[b[0]+b[2]/2,b[1]+b[3]/2];
 let cases=0;
-for(const [w,h,safe] of [[320,568,{}],[375,667,{}],[390,844,{top:47,bottom:34}],[393,852,{top:59,bottom:34}],[430,932,{top:59,bottom:34}],[768,1024,{top:24,bottom:20}],[844,390,{left:47,right:20,bottom:21}]]){
+for(const [w,h,safe] of [[320,568,{}],[375,667,{}],[390,844,{top:47,bottom:34}],[393,852,{top:59,bottom:34}],[420,912,{top:62,bottom:34}],[430,932,{top:59,bottom:34}],[768,1024,{top:24,bottom:20}],[844,390,{left:47,right:20,bottom:21}]]){
  for(const world of [undefined,...WORLDS]){
   const l=layout(w,h,safe,world),u=l.u,bottom=l.shell[1]+l.shell[3];
   near(l.avatar[2]/u,.174);near(l.avatar[2],l.avatar[3]);
@@ -52,7 +52,7 @@ assert(runtime.includes('captureSwitchBackdrop')&&runtime.includes('switchBackup
 const correction=read('adventure-crafted/ui-experience-31n-r2.css');
 assert(correction.includes('--ux31-scope:shape(')&&correction.includes('data-sapphire-team-locked')&&correction.includes('shop43-featured'));
 assert(!/\b(?:backdrop-filter|will-change|animation):/.test(correction));
-assert(runtime.includes('state.gems??0')&&runtime.includes('J1_A12_purple_diamond.webp')&&runtime.includes('layout.mjs?v=15')&&runtime.includes('paintPortrait')&&runtime.includes('UX32_PROFILE_SHELL'));
+assert(runtime.includes('state.gems??0')&&runtime.includes('J1_A12_purple_diamond.webp')&&runtime.includes('layout.mjs?v=16')&&runtime.includes('paintPortrait')&&runtime.includes('UX32_PROFILE_SHELL'));
 assert(runtime.includes('if(externalDock)return;')&&runtime.includes('paintProfileBanner')&&runtime.includes('state.coins')&&runtime.includes('state.lives'));
 assert(gallery.includes('if(card.current&&card.ready)')&&gallery.includes("button('mc-action','Открыть',()=>details(card))")&&gallery.includes('if(!card.ready)return;'));
 assert(gallery.includes('card.current||large||near')&&gallery.includes('if(card.ready||large)frame.append(fg)'));

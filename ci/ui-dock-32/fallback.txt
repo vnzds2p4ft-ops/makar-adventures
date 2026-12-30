@@ -20,9 +20,9 @@ function paintDock(c,a,l,state,externalDock=false){
   face.addColorStop(0,selected?'#639e98':'#49738a');face.addColorStop(.34,selected?'#538f88':'#3d667f');face.addColorStop(1,selected?'#3b7979':'#2e5268');
   round(c,[x+.45,y+.45,w-.9,h-.9],u*.012);c.fillStyle=face;c.fill();
   c.lineWidth=.85;c.strokeStyle='#254b60';c.stroke();
-  const iw=u*(selected?.242:.145),ih=u*(selected?.180:.138),iy=l.h-u*.238+u*(selected?0:.075);
+  const iw=u*(selected?.252:.152),ih=u*(selected?.192:.145),iy=l.lens[1]+u*(selected?0:.085);
   const name=TABS[n],icon=a['icons/'+(name==='rating'?'ranking':name)];
   contain(c,icon,[x+w/2-iw/2,iy,iw,ih]);
-  if(selected)ink(c,LABELS[n],x+w/2,l.h-u*.027,u*.0425,w-4);
+  if(selected)ink(c,LABELS[n],x+w/2,l.h-u*.036,u*.0425,w-4);
  }
 }

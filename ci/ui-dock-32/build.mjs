@@ -6,9 +6,9 @@ import {applyDock32} from './install.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../puzzling-potions');
 applyDock32(path.join(root,'public'),[path.join(root,'index.html'),path.join(root,'public/campaign.html')]);
 const home=path.join(root,'src/ui/AdventureCraftedHome.ts');let s=fs.readFileSync(home,'utf8');
-if(!s.includes('home-v3/runtime.mjs?v=33')){
+if(!s.includes('home-v3/runtime.mjs?v=34')){
  assert.equal(s.split('home-v3/runtime.mjs?v=31').length,2,'UX32 Home runtime cache key');
- s=s.replace('home-v3/runtime.mjs?v=31','home-v3/runtime.mjs?v=33');
+ s=s.replace('home-v3/runtime.mjs?v=31','home-v3/runtime.mjs?v=34');
 }
 // The original banner host used the banner click box as its sprite box.
  // Its fully visible art is deliberately wider than the safe click region now.
@@ -47,14 +47,14 @@ if(fs.existsSync(test)){
  ["assert(bx>=l.x&&bx+bw<l.toggle[0]&&by+bh<l.play[1]);","assert(bx>=l.x&&bx+bw<l.banner[0]+l.bannerCut&&by+bh<l.play[1]);"],
  ["assert(Math.abs(l.gear[1]-Math.max(l.hud[1]+l.hud[3]*.888-l.gear[3]*.62,l.banner[1]+l.banner[3]+l.u*.004))<.001);","assert(Math.abs(l.gear[1]-(l.shell[1]+l.shell[3]-l.gear[3]*.65))<.001);"],
  ["assert(l.avatar[0]+l.avatar[2]+l.u*.017<l.coinWell[0]);","assert(l.avatar[0]+l.avatar[2]+l.u*.010<l.coinWell[0]);"],
- ["assert.equal(l.avatar[2],l.avatar[3]);assert(Math.abs(l.avatar[2]/l.u-.139)<1e-9);assert(Math.abs(l.banner[2]/l.banner[3]-3.6)<1e-9&&Math.abs(l.banner[2]/l.u-.37)<1e-9);","assert.equal(l.avatar[2],l.avatar[3]);assert(Math.abs(l.avatar[2]/l.u-.174)<1e-9);assert(Math.abs(l.bannerCut/l.u-.074)<1e-9&&Math.abs(l.banner[2]/l.u-.434)<1e-9);"],
+ ["assert.equal(l.avatar[2],l.avatar[3]);assert(Math.abs(l.avatar[2]/l.u-.139)<1e-9);assert(Math.abs(l.banner[2]/l.banner[3]-3.6)<1e-9&&Math.abs(l.banner[2]/l.u-.37)<1e-9);","assert.equal(l.avatar[2],l.avatar[3]);assert(Math.abs(l.avatar[2]/l.u-.174)<1e-9);assert(Math.abs(l.bannerCut/l.u-.074)<1e-9&&Math.abs(l.banner[2]/l.u-.419)<1e-9);"],
  ["const centerY=l.hud[1]+l.hud[3]*(HUD_BODY[1]+HUD_BODY[3]/2)-l.u*.005;","const centerY=l.shell[1]+l.shell[3]/2;"],
  ["assert(slot[1]>=l.hud[1]+l.hud[3]*HUD_BODY[1]+l.u*.005,'top inset');","assert(slot===l.avatar?slot[1]<l.shell[1]:slot[1]>=l.shell[1],'intentional portrait overhang');"],
  ["assert(slot[1]+slot[3]<=l.hud[1]+l.hud[3]*(HUD_BODY[1]+HUD_BODY[3])-l.u*.005,'bottom inset');","assert(slot===l.avatar?slot[1]+slot[3]>l.shell[1]+l.shell[3]:slot[1]+slot[3]<=l.shell[1]+l.shell[3],'intentional portrait overhang');"],
  ["assert(l.levelBadge[1]>l.avatar[1]+l.avatar[3]);","assert(l.levelBadge[1]===l.gemWell[1]);"],
  ["assert(l.gear[1]>l.banner[1]+l.banner[3]);","assert(l.gear[1]<l.banner[1]+l.banner[3]&&l.gear[1]+l.gear[3]>l.shell[1]+l.shell[3]);"],
  ["runtime.includes('matteShell(c,b,u*.055,{edge:u*.0077})')","runtime.includes('paintHudRim(c,b,u*.032,u)')"],
- ["runtime.includes('layout.mjs?v=13')","runtime.includes('layout.mjs?v=15')"]
+ ["runtime.includes('layout.mjs?v=13')","runtime.includes('layout.mjs?v=16')"]
  ];
  for(const [old,next] of checks)t=t.replace(old,next);
  // Assertions on a retired lens position, not the still-valid dock height.
@@ -68,7 +68,7 @@ if(fs.existsSync(test)){
   assert(oldEnd>oldStart,'retired lens fixture end');
   t=t.slice(0,oldStart)+"await import('../../ci/ui-dock-32/regression.mjs');\nconst dockCss=fs.readFileSync('public/adventure-crafted/dock-32/dock.css','utf8');\n"+t.slice(oldEnd);
   for(const token of ['--ac-dock-tail:0px;','--ac-dock-bar-height:calc(var(--ac-dock-width)*.185);','--ac-dock-lift:calc(var(--ac-dock-height) - var(--ac-dock-bar-height));'])
-   t=t.replace("assert(dock.includes('"+token+"'));","assert(dockCss.includes('"+token+"'));");
+   t=t.replace("assert(dock.includes('"+token+"'));","assert(dockCss.includes('"+token.replace('*.185','*.214')+"'));");
   t=t.replace("assert(dock.includes('.ac-dock-art::before{display:none!important;content:none!important;background:none!important}'));","assert(dockCss.includes('.ac-dock-art::before')&&dockCss.includes('display:none!important;content:none!important;background:none!important'));");
   t=t.replace("assert(dock.includes('controller.acquireV3HomeDock')&&dock.includes('visible||sharedHome')&&dock.includes('transition:transform .28s')&&dock.includes('translate3d(var(--v3-lens-x'));","assert(dock.includes('controller.acquireV3HomeDock')&&dock.includes('visible||sharedHome')&&dock.includes('UX32_EXPANDING_DOCK')&&dockCss.includes('transition:left var(--ux32-duration)'));");
   t=t.replace("assert(dock.includes('.v3-lens-plate')&&dock.includes('#6194b1')&&dock.includes('#2d5c79'));","assert(dockCss.includes('.ux32-tile')&&dockCss.includes('#639e98')&&dockCss.includes('#32586e'));");

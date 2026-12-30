@@ -107,6 +107,9 @@ assert(layout(390,844,{},'atlantis').composedScene);
 
 const ios={home:true,ios:true,standalone:true,editing:false,hidden:false,width:401,height:820,screenWidth:390,screenHeight:844,visualBottom:820,visualScale:1};
 assert.deepEqual(resolveAtlantisViewport(ios),{width:390,height:844,reportedHeight:820});
+assert.deepEqual(resolveAtlantisViewport({...ios,width:378,visualWidth:378}),{width:378,height:844,reportedHeight:820});
+assert.deepEqual(resolveAtlantisViewport({...ios,width:390,visualWidth:378}),{width:378,height:844,reportedHeight:820});
+assert.deepEqual(resolveAtlantisViewport({...ios,width:420,height:910,screenWidth:430,screenHeight:932,visualWidth:417,visualBottom:910}),{width:417,height:932,reportedHeight:910});
 for(const bad of [{width:420},{visualScale:1.2},{editing:true},{standalone:false},{height:740,visualBottom:740}])assert.equal(resolveAtlantisViewport({...ios,...bad}),null);
 assert(fs.readFileSync('public/golden-home-polish.css','utf8').includes('HOME_V34_PHYSICAL_VIEWPORT'));
 const cases=[[320,568,{}],[375,667,{}],[390,844,{top:47,bottom:34}],[393,852,{top:59,bottom:34}],[430,932,{top:59,bottom:34}],[768,1024,{top:24,bottom:20}],[844,390,{left:47,right:20,bottom:21}]];

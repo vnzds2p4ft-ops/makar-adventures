@@ -73,8 +73,8 @@ check('compiled 3.1N matte stylesheet',exists(matte));
 for(const page of ['index.html','campaign.html'])if(exists(page)){const html=read(page);check(page+' 3.1N stylesheet order',html.includes(matte+'?v=1')&&html.indexOf(matte)>html.indexOf('interface-finish-v2.css'));}
 if(exists('adventure-crafted/home-v3/layout.mjs')){
  const {layout}=await import(pathToFileURL(file('adventure-crafted/home-v3/layout.mjs')));
- const {banner,bannerCut,shell}=layout(390,844,{top:47,bottom:34},'atlantis');
- check('compiled 3.2 panorama opening',bannerCut>0&&banner[3]>shell[3]*.80&&Math.abs((banner[1]-shell[1])/(shell[3]/.158)-.013)<.00001&&banner[2]>shell[2]*.48);
+ const {banner,bannerCut,shell,gear,x,u,bar,lens}=layout(420,912,{top:62,bottom:34},'atlantis');
+ check('compiled 3.2 panorama opening',bannerCut>0&&banner[3]>shell[3]*.80&&Math.abs((banner[1]-shell[1])/(shell[3]/.158)-.013)<.00001&&banner[2]>shell[2]*.48&&shell[0]+shell[2]<=x+u*.96001&&gear[0]+gear[2]<=x+u*.96001&&Math.abs(bar[3]/u-.214)<.00001&&Math.abs(lens[3]/u-.267)<.00001);
 }
 if(exists('adventure-crafted/home-v3/layout.mjs')){
  const {layout,HUD_BODY,WORLDS}=await import(pathToFileURL(file('adventure-crafted/home-v3/layout.mjs')));

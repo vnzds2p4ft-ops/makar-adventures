@@ -39,6 +39,7 @@ export function applyDock32(pub,entries){
  }
  const home=path.join(pub,'adventure-crafted/home-v3'),layout=path.join(home,'layout.mjs'),runtime=path.join(home,'runtime.mjs');
  s=read(layout);
+ s=once(s,'DOCK_BAR_RATIO=.185,DOCK_LENS_RATIO=.238','DOCK_BAR_RATIO=.214,DOCK_LENS_RATIO=.267','taller dock ratios');
  s=once(s,'export function layout(w,h,safe={},world){','export '+dockFractions.toString()+'\nexport function layout(w,h,safe={},world){','shared slot geometry');
  s=once(s,"const tabs=TABS.map((name,i)=>({name,box:r(i*.2,i===2?lensY:barY,.2,dockBottom-(i===2?lensY:barY))}));",
   "const tabs=dockFractions(2).map((slot,i)=>({name:TABS[i],box:r(slot.left,slot.selected?lensY:barY,slot.width,dockBottom-(slot.selected?lensY:barY))}));");
@@ -46,7 +47,7 @@ export function applyDock32(pub,entries){
  s=once(s,'lens:r(.3875,lensY,.225,lensH)','lens:tabs[2].box');
  write(layout,s);
  s=read(runtime);
- s=once(s,"'./layout.mjs?v=13'","'./layout.mjs?v=15'","layout cache key");
+ s=once(s,"'./layout.mjs?v=13'","'./layout.mjs?v=16'","layout cache key");
  s=once(s,"const imageUrl=name=>name==='icons/gem'?", "const dockIconNames=Object.freeze({'icons/map':'map','icons/ranking':'rating','icons/home':'home','icons/team':'team','icons/shop':'shop'});\nconst imageUrl=name=>dockIconNames[name]?new URL('../dock-32/'+dockIconNames[name]+'.webp?v=1',import.meta.url).href:name==='icons/gem'?");
  s=once(s,"list.map(async key=>[key,await image(imageUrl(key))])", "list.map(async key=>[key,await image(imageUrl(key)).catch(error=>{if(dockIconNames[key])return image(new URL('assets/'+key+'.webp',import.meta.url).href);throw error;})])",'fallback icon loading');
  if(!s.includes('only used if the shared dock cannot mount')){
@@ -58,7 +59,7 @@ export function applyDock32(pub,entries){
  applyHud32(pub);
  for(const entry of entries){
   s=read(entry);s=once(s,'src="./shared-dock.js?v=2"','src="./shared-dock.js?v=3"','shared dock cache key');
-  const tag='<link rel="stylesheet" href="./adventure-crafted/dock-32/dock.css?v=2">';
+  const tag='<link rel="stylesheet" href="./adventure-crafted/dock-32/dock.css?v=3">';
   if(!s.includes(tag)){assert.equal(s.split('</head>').length,2);s=s.replace('</head>',tag+'</head>');}
   write(entry,s);
  }
@@ -69,5 +70,5 @@ if(process.argv[2]==='--dist'){
  const root=path.resolve(dir,'../../puzzling-potions');
  applyDock32(path.join(root,'public'),[path.join(root,'index.html'),path.join(root,'public/campaign.html')]);
  const home=path.join(root,'src/ui/AdventureCraftedHome.ts');
- write(home,once(read(home),'home-v3/runtime.mjs?v=31','home-v3/runtime.mjs?v=33','Home runtime cache key'));
+ write(home,once(read(home),'home-v3/runtime.mjs?v=31','home-v3/runtime.mjs?v=34','Home runtime cache key'));
 }

@@ -58,7 +58,13 @@ const viewportFile=path.join(root,'src/utils/AtlantisViewport.mjs');
 const viewportSource=fs.readFileSync(viewportFile,'utf8');
 const viewportResolver=/export function resolveAtlantisViewport\(v\)\s*\{[\s\S]*?\n\}\s*(?=function isIOSStandalone\()/;
 if(!viewportResolver.test(viewportSource))throw Error('Home V3.4 viewport resolver anchor missing');
-fs.writeFileSync(viewportFile,viewportSource.replace(viewportResolver,()=>source('viewport-resolver.mjs')+'\n'));
+let viewportUpdated=viewportSource.replace(viewportResolver,()=>source('viewport-resolver.mjs')+'\n');
+const visibleWidthAnchor=/visualScale:\s*vv\?\.scale/;
+if(!viewportUpdated.includes('visualWidth:vv?.width')){
+ if(!visibleWidthAnchor.test(viewportUpdated))throw Error('Home V3.4 visible viewport width anchor missing');
+ viewportUpdated=viewportUpdated.replace(visibleWidthAnchor,m=>'visualWidth:vv?.width,'+m);
+}
+fs.writeFileSync(viewportFile,viewportUpdated);
 // Paint the native-safe background with the same colour as the actual dock.
 // This is scoped to Home; other views retain their existing backgrounds.
 const cssPath=path.join(root,'public/golden-home-polish.css');

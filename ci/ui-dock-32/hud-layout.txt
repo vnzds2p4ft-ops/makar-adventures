@@ -1,6 +1,6 @@
  // UX32_PROFILE_SHELL: independently framed portrait, shorter teal
  // body, two aligned resource rows and a diagonal panorama opening.
- const shell=r(.105,hudY+u*.034,.87,u*.158),centerY=shell[1]+shell[3]/2,bottomY=shell[1]+shell[3];
+ const shell=r(.105,hudY+u*.034,.855,u*.158),centerY=shell[1]+shell[3]/2,bottomY=shell[1]+shell[3];
  const avatarSize=u*.174;
  const avatar=r(.025,centerY-avatarSize/2,.174,avatarSize);
  const avatarArtwork=[avatar[0]+u*.014,avatar[1]+u*.014,avatarSize-u*.028,avatarSize-u*.028];
@@ -9,10 +9,10 @@
  const gemWell=r(.211,centerY+rowShift-rowH/2,.159,rowH);
  const lifeWell=r(.384,coinWell[1],.129,rowH);
  const levelBadge=r(.384,gemWell[1],.166,rowH);
- const rim=u*.013,banner=r(.528,shell[1]+rim,.434,shell[3]-rim*2);
+ const rim=u*.013,banner=r(.528,shell[1]+rim,.419,shell[3]-rim*2);
  const bannerCut=u*.074;
  const gearSize=u*.074;
- const gear=r(.902,bottomY-gearSize*.65,.074,gearSize);
+ const gear=r(.886,bottomY-gearSize*.65,.074,gearSize);
  // The settings circle deliberately overlaps the picture, but the click
  // rectangles stay disjoint and the animated picture masks the circle.
  const bannerHit=[banner[0]+bannerCut,banner[1],gear[0]-u*.006-banner[0]-bannerCut,banner[3]];
