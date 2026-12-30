@@ -2,7 +2,7 @@ function paintDock(c,a,l,state,externalDock=false){
  // The shared native button dock owns all five categories. This painter is
  // only used if the shared dock cannot mount, and uses its exact geometry.
  if(externalDock)return;
- const u=l.u,barH=l.bar[3],railH=u*.017;
+ const u=l.u,barH=l.bar[3],railH=u*.017,growth=l.lens[3]/u-.238;
  const gradient=c.createLinearGradient(0,l.barY,0,l.h);
  gradient.addColorStop(0,'#416b82');gradient.addColorStop(1,'#32576d');
  c.fillStyle=gradient;c.fillRect(...l.bar);
@@ -20,9 +20,9 @@ function paintDock(c,a,l,state,externalDock=false){
   face.addColorStop(0,selected?'#639e98':'#49738a');face.addColorStop(.34,selected?'#538f88':'#3d667f');face.addColorStop(1,selected?'#3b7979':'#2e5268');
   round(c,[x+.45,y+.45,w-.9,h-.9],u*.012);c.fillStyle=face;c.fill();
   c.lineWidth=.85;c.strokeStyle='#254b60';c.stroke();
-  const iw=u*(selected?.252:.152),ih=u*(selected?.192:.145),iy=l.lens[1]+u*(selected?0:.085);
+  const iw=u*(selected?.242+growth*.3448:.145+growth*.2414),ih=u*(selected?.180+growth*.4138:.138+growth*.2414),iy=l.lens[1]+u*(selected?0:.075+growth*.345);
   const name=TABS[n],icon=a['icons/'+(name==='rating'?'ranking':name)];
   contain(c,icon,[x+w/2-iw/2,iy,iw,ih]);
-  if(selected)ink(c,LABELS[n],x+w/2,l.h-u*.036,u*.0425,w-4);
+  if(selected)ink(c,LABELS[n],x+w/2,l.h-u*(.027+growth*.3103),u*.0425,w-4);
  }
 }

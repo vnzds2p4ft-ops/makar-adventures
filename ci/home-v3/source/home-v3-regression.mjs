@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {resolveAtlantisViewport} from '../src/utils/AtlantisViewport.mjs';
-import {layout,WORLDS,TABS,LABELS,worldFile,toggleParts,DOCK_BAR_RATIO,DOCK_LENS_RATIO,DOCK_STOPS,SWITCH_OPACITY,FOREGROUND_SCALE,HUD_BODY} from '../public/adventure-crafted/home-v3/layout.mjs';
+import {layout,WORLDS,TABS,LABELS,worldFile,toggleParts,DOCK_BAR_RATIO,DOCK_LENS_RATIO,dockGrowth,DOCK_STOPS,SWITCH_OPACITY,FOREGROUND_SCALE,HUD_BODY} from '../public/adventure-crafted/home-v3/layout.mjs';
 import {AVATARS,BANNERS,cleanAppearance,readAppearance,PROFILE_KEY} from '../public/adventure-crafted/home-v3/appearance.mjs';
 import {paintEventRewardBadge,paintSwitchGlyph,paintHomePuzzle,paintHomeForeground,resampleRockBand,releaseRockBand,HOME_PUZZLE_VEIL,HOME_PUZZLE_DESAT,HOME_PUZZLE_TONE,HOME_PUZZLE_SEAM,HOME_PUZZLE_GROOVE,HOME_PUZZLE_LINE_WIDTH,HOME_PUZZLE_GROOVE_WIDTH,HOME_PUZZLE_BEVEL,harmonizeTerrainPixels} from '../public/adventure-crafted/home-v3/runtime.mjs';
 import {scenePieceCount,scenePieceOrder} from '../public/adventure-crafted/scene/scene.mjs';
@@ -186,9 +186,9 @@ for(const [w,h,safe] of cases){
  assert(Math.abs(l.play[3]-l.u*.219*FOREGROUND_SCALE)<.001);
  // Home and the shared DOM dock are physical-bottom aligned, without
  // stretching their images to account for the iOS home-indicator inset.
- assert(Math.abs(l.bar[3]-l.u*DOCK_BAR_RATIO)<.001);
+ assert(Math.abs(l.bar[3]-l.u*(DOCK_BAR_RATIO+dockGrowth(l.u,h)))<.001);
  assert.deepEqual(l.bar.slice(0,3),[0,l.barY,w]);
- assert(Math.abs(l.lens[3]-l.u*DOCK_LENS_RATIO)<.001);
+ assert(Math.abs(l.lens[3]-l.u*(DOCK_LENS_RATIO+dockGrowth(l.u,h)))<.001);
  assert(l.fg[1]+l.fg[3]>=l.barY+l.u*.075);
  assert(l.avatar[0]+l.avatar[2]+l.u*.02<l.coinWell[0]);
  assert(l.coinWell[0]+l.coinWell[2]<l.lifeWell[0]);

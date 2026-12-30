@@ -5,7 +5,7 @@ import {pathToFileURL} from 'node:url';
 const root=path.resolve(process.argv[2]||'public');
 const rel=f=>path.join(root,f);
 const read=f=>fs.readFileSync(rel(f),'utf8');
-const {layout,HUD_BODY,toggleParts,DOCK_BAR_RATIO,DOCK_LENS_RATIO,WORLDS}=await import(pathToFileURL(rel('adventure-crafted/home-v3/layout.mjs')));
+const {layout,HUD_BODY,toggleParts,DOCK_BAR_RATIO,DOCK_LENS_RATIO,dockGrowth,WORLDS}=await import(pathToFileURL(rel('adventure-crafted/home-v3/layout.mjs')));
 const {BANNER_WIDTH,BANNER_HEIGHT,BANNER_PANORAMA_WIDTH,BANNER_PANORAMA_HEIGHT,BANNER_FRAME_MS}=await import(pathToFileURL(rel('adventure-crafted/home-v3/banner-motion.mjs')));
 const overlap=(a,b)=>a[0]+a[2]>b[0]+.01&&b[0]+b[2]>a[0]+.01&&a[1]+a[3]>b[1]+.01&&b[1]+b[3]>a[1]+.01;
 const near=(a,b)=>assert(Math.abs(a-b)<.001,a+' vs '+b);
@@ -29,7 +29,7 @@ for(const [w,h,safe] of [[320,568,{}],[375,667,{}],[390,844,{top:47,bottom:34}],
   assert(overlap(l.gear,l.banner)&&l.gear[1]+l.gear[3]>bottom,'gear intentionally overlaps art');
   assert(l.levelBadge[0]+l.levelBadge[2]<l.banner[0]+l.bannerCut*(l.levelBadge[1]-l.banner[1])/l.banner[3],'level remains left of diagonal');
   assert(l.toggle[1]>bottom&&l.toggle[1]>l.gear[1]+l.gear[3]);
-  near(l.toggle[2]/u,.4);near(l.lens[3]/u,DOCK_LENS_RATIO);near(l.bar[3]/u,DOCK_BAR_RATIO);near(l.lens[1]+l.lens[3],h);
+  near(l.toggle[2]/u,.4);near(l.lens[3]/u,DOCK_LENS_RATIO+dockGrowth(u,h));near(l.bar[3]/u,DOCK_BAR_RATIO+dockGrowth(u,h));near(l.lens[1]+l.lens[3],h);
   for(let i=0;i<l.hits.length;i++){
    const a=l.hits[i];assert(a.box[0]>=0&&a.box[1]>=0&&a.box[0]+a.box[2]<=w+.01&&a.box[1]+a.box[3]<=h+.01,a.name);
    assert(!overlap(a.box,l.levelBadge),a.name+' covers level');

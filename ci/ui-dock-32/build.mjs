@@ -68,7 +68,7 @@ if(fs.existsSync(test)){
   assert(oldEnd>oldStart,'retired lens fixture end');
   t=t.slice(0,oldStart)+"await import('../../ci/ui-dock-32/regression.mjs');\nconst dockCss=fs.readFileSync('public/adventure-crafted/dock-32/dock.css','utf8');\n"+t.slice(oldEnd);
   for(const token of ['--ac-dock-tail:0px;','--ac-dock-bar-height:calc(var(--ac-dock-width)*.185);','--ac-dock-lift:calc(var(--ac-dock-height) - var(--ac-dock-bar-height));'])
-   t=t.replace("assert(dock.includes('"+token+"'));","assert(dockCss.includes('"+token.replace('*.185','*.214')+"'));");
+   t=t.replace("assert(dock.includes('"+token+"'));","assert(dockCss.includes('"+token.replace('*.185);','*.185 + var(--ux32-dock-extra));')+"'));");
   t=t.replace("assert(dock.includes('.ac-dock-art::before{display:none!important;content:none!important;background:none!important}'));","assert(dockCss.includes('.ac-dock-art::before')&&dockCss.includes('display:none!important;content:none!important;background:none!important'));");
   t=t.replace("assert(dock.includes('controller.acquireV3HomeDock')&&dock.includes('visible||sharedHome')&&dock.includes('transition:transform .28s')&&dock.includes('translate3d(var(--v3-lens-x'));","assert(dock.includes('controller.acquireV3HomeDock')&&dock.includes('visible||sharedHome')&&dock.includes('UX32_EXPANDING_DOCK')&&dockCss.includes('transition:left var(--ux32-duration)'));");
   t=t.replace("assert(dock.includes('.v3-lens-plate')&&dock.includes('#6194b1')&&dock.includes('#2d5c79'));","assert(dockCss.includes('.ux32-tile')&&dockCss.includes('#639e98')&&dockCss.includes('#32586e'));");

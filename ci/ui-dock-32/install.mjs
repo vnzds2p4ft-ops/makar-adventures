@@ -39,7 +39,9 @@ export function applyDock32(pub,entries){
  }
  const home=path.join(pub,'adventure-crafted/home-v3'),layout=path.join(home,'layout.mjs'),runtime=path.join(home,'runtime.mjs');
  s=read(layout);
- s=once(s,'DOCK_BAR_RATIO=.185,DOCK_LENS_RATIO=.238','DOCK_BAR_RATIO=.214,DOCK_LENS_RATIO=.267','taller dock ratios');
+ s=once(s,'export const DOCK_BAR_RATIO=.185,DOCK_LENS_RATIO=.238,SWITCH_OPACITY=.60;',
+  'export const DOCK_BAR_RATIO=.185,DOCK_LENS_RATIO=.238,SWITCH_OPACITY=.60;\nexport const dockGrowth=(u,h)=>Math.min(.029,Math.max(0,(h/u-1.82)*.16));','adaptive dock growth');
+ s=once(s,'barH=u*DOCK_BAR_RATIO,lensH=u*DOCK_LENS_RATIO','barH=u*(DOCK_BAR_RATIO+dockGrowth(u,h)),lensH=u*(DOCK_LENS_RATIO+dockGrowth(u,h))','adaptive dock heights');
  s=once(s,'export function layout(w,h,safe={},world){','export '+dockFractions.toString()+'\nexport function layout(w,h,safe={},world){','shared slot geometry');
  s=once(s,"const tabs=TABS.map((name,i)=>({name,box:r(i*.2,i===2?lensY:barY,.2,dockBottom-(i===2?lensY:barY))}));",
   "const tabs=dockFractions(2).map((slot,i)=>({name:TABS[i],box:r(slot.left,slot.selected?lensY:barY,slot.width,dockBottom-(slot.selected?lensY:barY))}));");
