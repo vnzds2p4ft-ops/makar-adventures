@@ -991,3 +991,6 @@ await import('./dock-b10/install.mjs');
 
 /* Home C03: locked reference scene and existing activity routes. */
 await import('./home-c03/install.mjs');
+
+/* C04.01: matte dock volume and safe-area refinement, no new artwork. */
+await import('./dock-c0401/install.mjs');

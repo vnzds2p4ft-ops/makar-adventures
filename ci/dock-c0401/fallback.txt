@@ -1,0 +1,32 @@
+function paintDock(c,a,l,state,externalDock=false){
+ // B.01–B.05: planar faces with a single common rail; C04.01 matte bevel.
+ if(externalDock)return;
+ const u=l.u,m=l.dockC0401||dockC0401Metrics(u,l.h,l.bottom),y=l.barY+m.rail,h=l.dockBottom-y;
+ const grad=(y0,y1,stops)=>{const g=c.createLinearGradient(0,y0,0,y1);for(const [p,col] of stops)g.addColorStop(p,col);return g;};
+ c.fillStyle=grad(l.barY,l.dockBottom,[[0,'#8050bd'],[1,'#542a94']]);c.fillRect(...l.bar);
+ c.fillStyle=grad(l.barY,y,[[0,'#3c146e'],[.10,'#7f48cb'],[.23,'#b590ec'],[.32,'#e1caff'],[.40,'#c3a2f1'],[.52,'#a078db'],[.68,'#8250c1'],[.83,'#60329c'],[1,'#3c176d']]);c.fillRect(0,l.barY,l.w,m.rail);
+ for(let n=0;n<TABS.length;n++){
+  const [x,,w]=l.tabs[n].box,selected=n===2;
+  c.fillStyle=grad(y,l.dockBottom,[[0,'#986bd8'],[.15,'#8854cd'],[.53,'#7843bd'],[.82,'#6736ad'],[1,'#552a96']]);c.fillRect(x,y,w,h);
+  c.fillStyle='#ead1ff68';c.fillRect(x,y,w,1);
+  if(selected){
+   c.save();c.beginPath();c.roundRect(x+1,y+1,w-2,h-1,[5,5,0,0]);c.clip();
+   c.fillStyle=grad(y,l.dockBottom,[[0,'#ccadf7'],[.12,'#b98ded'],[.42,'#a677e4'],[.74,'#9261d6'],[1,'#7947bc']]);c.fillRect(x,y,w,h);
+   c.fillStyle='#fff0ffb0';c.fillRect(x+1,y+1,w-2,1);c.restore();
+  }
+  if(n>0){
+   c.fillStyle='#49217f88';c.fillRect(x,y,u*.0021,h);
+   c.fillStyle='#d4b4fa45';c.fillRect(x+u*.0021,y,u*.0021,h);
+  }
+ }
+ const tail=Math.max(u*.035,l.bottom||0);
+ c.fillStyle=grad(l.dockBottom-tail,l.dockBottom,[[0,'#4f268d00'],[1,'#4f268d']]);c.fillRect(l.x,l.dockBottom-tail,u,tail);
+ c.fillStyle=grad(y,y+u*.0065,[[0,'#32105265'],[1,'#32105200']]);c.fillRect(l.x,y,u,u*.0065);
+ for(let n=0;n<TABS.length;n++){
+  const [x,,w]=l.tabs[n].box,selected=n===2,iw=u*(selected?.2365:.1492),ih=selected?m.selectedHeight:m.iconHeight;
+  const bottom=l.dockBottom-(selected?m.selectedBottom:m.iconBottom);
+  const name=TABS[n],icon=a['icons/'+(name==='rating'?'ranking':name)];
+  if(icon){const scale=Math.min(iw/icon.width,ih/icon.height),dw=icon.width*scale,dh=icon.height*scale;c.drawImage(icon,x+w/2-dw/2,bottom-dh,dw,dh);}
+  if(selected)ink(c,LABELS[n],x+w/2,l.dockBottom-m.captionInset-m.captionHeight/2,u*.0325,w-4,'#fffaf4','#3b1769');
+ }
+}

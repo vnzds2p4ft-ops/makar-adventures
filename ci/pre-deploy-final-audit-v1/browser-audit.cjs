@@ -77,13 +77,16 @@ async function interfaceAudit(browser){
  const {layout:baseLayout}=await import(pathToFileURL(path.join(dist,'adventure-crafted/home-v3/layout.mjs')));
  const {hudLayoutV4}=await import(pathToFileURL(path.join(dist,'adventure-crafted/home-v3/hud-v4.mjs')));
  const {homeC03Layout}=await import(pathToFileURL(path.join(dist,'adventure-crafted/home-v3/reference-home.mjs')));
- const layout=(...args)=>homeC03Layout(hudLayoutV4(baseLayout(...args)),true);
+ const {dockC0401Layout}=await import(pathToFileURL(path.join(dist,'adventure-crafted/home-v3/dock-c0401.mjs')));
+ const layout=(...args)=>homeC03Layout(hudLayoutV4(dockC0401Layout(baseLayout(...args))),true);
  const {c,p}=await context(browser);
  try{
   await p.goto(url(),{waitUntil:'domcontentloaded',timeout:90000});await home(p);
   requireCheck('ordinary home is crafted',await p.evaluate(()=>window.makarAdventureCraftedPreview===true));
   requireCheck('ordinary home has no QA probe',await p.locator('#makar-perf-probe').count()===0);
   const cv=await canvas(p);requireCheck('home canvas bounds',cv.w<=cv.vw+2&&cv.h<=cv.vh+2&&cv.bw*cv.bh<=4050000,cv);await screenshot(p,'01-home-390');
+  const readDock=()=>p.evaluate(()=>{const bar=document.querySelector('.ux32-full-bar'),active=document.querySelector('button[data-ux32-selected]'),label=active?.querySelector('.ux32-label');return {rail:getComputedStyle(bar,'::before').backgroundImage,railY:bar.getBoundingClientRect().y,railHeight:parseFloat(getComputedStyle(bar,'::before').height),labelBottom:label?.getBoundingClientRect().bottom,viewport:innerHeight,selected:active?.dataset.tab};});
+  const initialDock=await readDock();requireCheck('C04.01 volume and raised label',initialDock.rail.includes('rgb(60, 20, 110)')&&initialDock.railHeight>=6&&initialDock.labelBottom<=initialDock.viewport-3,initialDock);
   const before=await storage(p),failed=[];
   async function exercise(name,fn){
    try{await fn()}catch(e){
@@ -114,6 +117,7 @@ async function interfaceAudit(browser){
    const starts=Date.now();
    for(const [tab,id] of [['map',ids[0]],['rating',ids[1]],['team',ids[2]],['shop',ids[3]],['rating',ids[1]],['team',ids[2]],['shop',ids[3]]]){
     await category(p,tab,id);
+    await waitForMotion(p,'#makar-shared-dock');const d=await readDock();requireCheck('C04.01 rail unchanged '+tab,d.rail===initialDock.rail&&Math.abs(d.railY-initialDock.railY)<=1&&d.selected===tab&&d.labelBottom<=d.viewport-3,d);
    }
    await goHome(p);requireCheck('seven repeat dock switches remain usable',true,{elapsedMs:Date.now()-starts,environment:'software Chromium; not device latency'});
   });

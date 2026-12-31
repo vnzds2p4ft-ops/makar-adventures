@@ -1,0 +1,53 @@
+/* C04.01 — continuous violet bevel, soft recessed partitions and safe-area-aware icons.
+   The rail never changes with selection; only the face within each slot does. */
+html.adventure-crafted-preview.makar-home-v3-dock {
+ --c0401-safe-inset:env(safe-area-inset-bottom,0px);
+ --c0401-lift:min(calc(var(--ac-dock-width)*.035),max(calc(var(--ac-dock-width)*.010),calc(var(--c0401-safe-inset)*.5)));
+ --ac-dock-height:calc(var(--ac-dock-width)*.238 + var(--ux32-dock-extra) + var(--c0401-lift));
+ --ac-dock-bar-height:calc(var(--ac-dock-width)*.185 + var(--ux32-dock-extra) + var(--c0401-lift));
+ --ux32-rail-height:calc(var(--ac-dock-width)*.0225);
+ --ux32-blue-rail:linear-gradient(180deg,#3c146e 0%,#7f48cb 10%,#b590ec 23%,#e1caff 32%,#c3a2f1 40%,#a078db 52%,#8250c1 68%,#60329c 83%,#3c176d 100%)!important;
+ --c0401-tail:max(calc(var(--ac-dock-width)*.035),var(--c0401-safe-inset));
+ --c0401-caption-inset:max(calc(var(--ac-dock-width)*.018),var(--c0401-safe-inset));
+ --c0401-caption-height:calc(var(--ac-dock-width)*.041 + var(--ux32-dock-extra)*.10);
+ --c0401-selected-bottom:calc(var(--c0401-caption-inset) + var(--c0401-caption-height));
+ --c0401-icon-bottom:max(calc(var(--ac-dock-width)*.032 + var(--ux32-dock-extra)*.065),calc(var(--c0401-safe-inset) - var(--ac-dock-width)*.014));
+}
+#makar-shared-dock[data-v3][data-ux32] .ux32-full-bar {
+ background:linear-gradient(180deg,#8050bd 0%,#542a94 100%)!important;
+ box-shadow:0 -2px 5px #30154d40!important;
+}
+#makar-shared-dock[data-v3][data-ux32] .ux32-tile{
+ background:linear-gradient(180deg,#986bd8 0%,#8854cd 15%,#7843bd 53%,#6736ad 82%,#552a96 100%)!important;
+ border:0!important;border-radius:0!important;
+ box-shadow:inset 0 1px 0 #ead1ff68,inset 0 -2px 4px #39126338!important;
+}
+#makar-shared-dock[data-v3][data-ux32] .ux32-tile::before{
+ inset:1px 1px 0;
+ background:linear-gradient(180deg,#ccadf7 0%,#b98ded 12%,#a677e4 42%,#9261d6 74%,#7947bc 100%)!important;
+ border-radius:5px 5px 0 0!important;
+ box-shadow:inset 0 1px 0 #fff0ffb0,inset 1px 0 0 #e5cbff60,inset -1px 0 0 #5e339c45,inset 0 -3px 6px #4a208a30!important;
+}
+#makar-shared-dock[data-v3][data-ux32] .ux32-tile::after{
+ background:linear-gradient(180deg,#4f268d00,#4f268d) 0 100% / 100% var(--c0401-tail) no-repeat,
+ linear-gradient(180deg,#32105265,transparent) 0 0 / 100% calc(var(--ac-dock-width)*.0065) no-repeat!important;
+}
+#makar-shared-dock[data-v3][data-ux32] button:not([data-tab="map"]) .ux32-tile::after{
+ background:linear-gradient(180deg,#4f268d00,#4f268d) 0 100% / 100% var(--c0401-tail) no-repeat,
+ linear-gradient(180deg,#32105265,transparent) 0 0 / 100% calc(var(--ac-dock-width)*.0065) no-repeat,
+ linear-gradient(90deg,#49217f88 0 50%,#d4b4fa45 50% 100%) 0 0 / max(1px,calc(var(--ac-dock-width)*.0042)) 100% no-repeat!important;
+}
+#makar-shared-dock[data-v3][data-ux32] .ux32-icon{
+ bottom:var(--c0401-icon-bottom);
+ height:max(1px,min(calc(var(--ac-dock-width)*.131 + var(--ux32-dock-extra)*.69),calc(var(--ac-dock-bar-height) - var(--ux32-rail-height) - var(--c0401-icon-bottom) - var(--ac-dock-width)*.007)));
+}
+#makar-shared-dock[data-v3][data-ux32] button[data-ux32-selected] .ux32-icon{
+ bottom:var(--c0401-selected-bottom);
+ height:max(1px,min(calc(var(--ac-dock-width)*.164 + var(--ux32-dock-extra)*.98),calc(var(--ac-dock-height) - var(--c0401-selected-bottom) - var(--ac-dock-width)*.002)));
+}
+#makar-shared-dock[data-v3][data-ux32] .ux32-label{
+ inset:auto 2px var(--c0401-caption-inset);
+ height:var(--c0401-caption-height);
+ color:#fffaf4!important;
+ text-shadow:0 1px 1px #3b1769,0 2px 2px #3b17694a!important;
+}
