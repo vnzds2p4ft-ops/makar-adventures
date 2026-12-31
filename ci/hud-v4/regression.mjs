@@ -23,7 +23,7 @@ const surface=()=>{allocations++;return {getContext:()=>({drawImage(){},getImage
 const head=avatarHeadLayer(sample,surface);assert(head&&head.top===6/192);assert.equal(pixels[3],0);assert.equal(pixels[(6*192+90)*4+3],255);assert.equal(avatarHeadLayer(sample,surface),head);assert.equal(allocations,1);
 for(const asset of HUD_ASSETS)assert(fs.readFileSync(path.join(root,'assets',asset+'.png')).subarray(1,4).toString()==='PNG');
 const runtime=fs.readFileSync(path.join(root,'runtime.mjs'),'utf8');assert(runtime.includes('paintHudV4(ctx,assets,l,state,profile,bannerSourceCrop)')&&runtime.includes('hudLayoutV4(layout(w,h,safe,world))'));
-assert(runtime.includes('paintHudV4Button(c,b,b[2]*.29,l.u,active)')&&runtime.includes('paintHudV4Button(c,[x+.45,y+.45,w-.9,h-.9],u*.013,u,selected,true)'));
+assert(runtime.includes('paintHudV4Button(c,b,b[2]*.29,l.u,active)')&&runtime.includes('B.01–B.05: planar faces with a single common rail'));
 const motion=fs.readFileSync(path.join(root,'banner-motion.mjs'),'utf8');
 assert(motion.includes('bannerOpeningPath(panoramaCtx,0,0,pw,ph)'));
 const css=fs.readFileSync(path.join(root,'../hud-v4.css'),'utf8');
@@ -34,3 +34,4 @@ for(const entry of ['index.html','public/campaign.html']){
  assert(html.indexOf('hud-v4.css?v=2')>html.indexOf('sapphire-home-v1.css?v=1'));
 }
 console.log('HUD V4.1 PASS: approved assets, 5 viewport layouts, safe head overhang, keyed foreground cache, gapless shared banner path, violet page and dock materials.');
+

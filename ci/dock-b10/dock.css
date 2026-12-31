@@ -1,0 +1,56 @@
+/* Approved Makar B.01–B.10, independent art and one invariant upper bevel.
+   Keep the existing adaptive dock reservation and native routing intact. */
+html.adventure-crafted-preview.makar-home-v3-dock {
+ --ux32-rail-height:calc(var(--ac-dock-width)*.018254);
+ --ux32-blue-rail:linear-gradient(180deg,#4c169a 0%,#8b53e1 6.5%,#d1a9ff 12%,#f1dcff 20%,#d5b2ff 27%,#a67aef 39%,#9560de 53%,#7540cb 65%,#5926ab 77%,#43147f 90%,#2e0b66 100%)!important;
+ --ux32-duration:280ms;
+}
+#makar-shared-dock[data-v3][data-ux32] .ux32-full-bar {
+ background:linear-gradient(180deg,#8755c9,#592ca0)!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+#makar-shared-dock[data-v3][data-ux32] .ux32-full-bar::before{
+ background:var(--ux32-blue-rail)!important;
+}
+#makar-shared-dock[data-v3][data-ux32] .ux32-tile{
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+ background:linear-gradient(180deg,#8755c9 0%,#905bd5 16%,#8050c8 44%,#6d3bb4 76%,#592ca0 100%)!important;
+}
+#makar-shared-dock[data-v3][data-ux32] .ux32-tile::before{
+ background:linear-gradient(180deg,#b293f0 0%,#bd9cf7 16%,#ac80ef 44%,#9563d8 76%,#7448bd 100%)!important;
+ border-radius:0!important;box-shadow:none!important;
+}
+/* Only interior partitions, never a left, right or bottom outer rim.
+   A single understated shadow directly below the invariant rail. */
+#makar-shared-dock[data-v3][data-ux32] .ux32-tile::after{
+ content:'';position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(180deg,rgba(37,10,76,.40),rgba(37,10,76,0)) 0 0 / 100% calc(var(--ac-dock-width)*.00873) no-repeat;
+}
+#makar-shared-dock[data-v3][data-ux32] button:not([data-tab="map"]) .ux32-tile::after{
+ background:linear-gradient(180deg,rgba(37,10,76,.40),rgba(37,10,76,0)) 0 0 / 100% calc(var(--ac-dock-width)*.00873) no-repeat,
+ linear-gradient(90deg,#2b0a52 0 56%,rgba(219,189,255,.28) 56% 100%) 0 0 / max(1px,calc(var(--ac-dock-width)*.00278)) 100% no-repeat;
+}
+#makar-shared-dock[data-v3][data-ux32] .ux32-icon{
+ top:auto;bottom:calc(var(--ac-dock-width)*.026 + var(--ux32-dock-extra)*.065);
+ width:calc(var(--ac-dock-width)*.1492);
+ height:calc(var(--ac-dock-width)*.131 + var(--ux32-dock-extra)*.69);
+ object-position:center bottom;
+}
+#makar-shared-dock[data-v3][data-ux32] button[data-ux32-selected] .ux32-icon{
+ top:auto;bottom:calc(var(--ac-dock-width)*.045 + var(--ux32-dock-extra)*.117);
+ width:calc(var(--ac-dock-width)*.2365);
+ height:calc(var(--ac-dock-width)*.164 + var(--ux32-dock-extra)*.98);
+}
+#makar-shared-dock[data-v3][data-ux32] .ux32-label{
+ inset:auto 2px 0;height:calc(var(--ac-dock-width)*.045 + var(--ux32-dock-extra)*.117);
+ font-size:clamp(11px,calc(var(--ac-dock-width)*.0325),20px);
+ color:#fff9f1!important;text-shadow:0 1px 1px #30106a!important;
+}
+/* Selection animates along the existing shared left/width timeline.
+   Bottom anchoring keeps the actual silhouette attached to the panel. */
+#makar-shared-dock[data-v3][data-ux32-ready]:not([hidden]) .ux32-icon{
+ transition:bottom var(--ux32-duration) var(--ux32-ease),width var(--ux32-duration) var(--ux32-ease),height var(--ux32-duration) var(--ux32-ease);
+}
+@media(prefers-reduced-motion:reduce){
+ #makar-shared-dock[data-v3][data-ux32-ready]:not([hidden]) .ux32-icon{transition:none!important}
+}

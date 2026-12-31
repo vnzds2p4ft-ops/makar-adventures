@@ -985,3 +985,6 @@ await import('./sapphire-home-v1/install.mjs');
 
 /* Approved independent A V4 HUD sprites and transparent responsive composition. */
 await import('./hud-v4/install.mjs');
+
+await import('./dock-b10/install.mjs');
+

@@ -1,0 +1,43 @@
+function paintDock(c,a,l,state,externalDock=false){
+ // The shared native button dock owns all five categories. This painter is
+ // only used if the shared dock cannot mount, and uses its exact geometry.
+ if(externalDock)return;
+ const u=l.u,barH=l.bar[3],railH=u*.018254,growth=l.lens[3]/u-.238;
+ const y=l.barY+railH,h=barH-railH;
+ const gradient=c.createLinearGradient(0,l.barY,0,l.h);
+ gradient.addColorStop(0,'#8755c9');gradient.addColorStop(1,'#592ca0');
+ c.fillStyle=gradient;c.fillRect(...l.bar);
+ function rail(x,w){
+  const g=c.createLinearGradient(0,l.barY,0,l.barY+railH);
+  const stops=[[0,'#4c169a'],[.065,'#8b53e1'],[.12,'#d1a9ff'],[.20,'#f1dcff'],[.27,'#d5b2ff'],[.39,'#a67aef'],[.53,'#9560de'],[.65,'#7540cb'],[.77,'#5926ab'],[.90,'#43147f'],[1,'#2e0b66']];
+  for(const [p,color] of stops)g.addColorStop(p,color);
+  c.fillStyle=g;c.fillRect(x,l.barY,w,railH);
+ }
+ rail(0,l.w);
+ // B.01–B.05: planar faces with a single common rail, no outer side/bottom framing.
+ for(let n=0;n<TABS.length;n++){
+  const [x,,w]=l.tabs[n].box,selected=n===2;
+  const g=c.createLinearGradient(0,y,0,l.dockBottom);
+  const colors=selected?['#b293f0','#bd9cf7','#ac80ef','#9563d8','#7448bd']:['#8755c9','#905bd5','#8050c8','#6d3bb4','#592ca0'];
+  for(let i=0;i<5;i++)g.addColorStop([0,.16,.44,.76,1][i],colors[i]);
+  c.fillStyle=g;c.fillRect(x,y,w,h);
+  if(n>0){
+   c.fillStyle='#2b0a52';c.fillRect(x,y,u*.00155,h);
+   c.fillStyle='rgba(219,189,255,.28)';c.fillRect(x+u*.00155,y,u*.00123,h);
+  }
+ }
+ const shadow=c.createLinearGradient(0,y,0,y+u*.00873);
+ shadow.addColorStop(0,'rgba(37,10,76,.40)');shadow.addColorStop(1,'rgba(37,10,76,0)');
+ c.fillStyle=shadow;c.fillRect(l.x,y,u,u*.00873);
+ for(let n=0;n<TABS.length;n++){
+  const [x,,w]=l.tabs[n].box,selected=n===2;
+  const iw=u*(selected?.2365:.1492),ih=u*(selected?.164+growth*.98:.131+growth*.69);
+  const bottom=l.dockBottom-u*(selected?.045+growth*.117:.026+growth*.065);
+  const name=TABS[n],icon=a['icons/'+(name==='rating'?'ranking':name)];
+  if(icon){
+   const scale=Math.min(iw/icon.width,ih/icon.height),dw=icon.width*scale,dh=icon.height*scale;
+   c.drawImage(icon,x+w/2-dw/2,bottom-dh,dw,dh);
+  }
+  if(selected)ink(c,LABELS[n],x+w/2,l.dockBottom-u*(.0225+growth*.0585),u*.0325,w-4,'#fff9f1','#30106a');
+ }
+}
