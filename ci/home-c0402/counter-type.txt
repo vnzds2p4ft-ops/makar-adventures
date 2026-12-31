@@ -1,0 +1,15 @@
+// C04.02: use the established rounded game face, fit whole glyphs instead of horizontally
+// squeezing large balances and translated status strings, and add a subtle same-colour weight.
+function fitText(c,text,x,y,size,maxWidth,white=false){
+ c.save();c.textAlign='center';c.textBaseline='alphabetic';c.lineJoin='round';
+ const val=String(text),face='"Makar Sapphire Soft", "M PLUS Rounded 1c", Arial, sans-serif';
+ const setFont=n=>{c.font='900 '+n+'px '+face;};
+ setFont(size);let m=c.measureText(val);
+ if(m.width>maxWidth){size*=maxWidth/m.width;setFont(size);m=c.measureText(val);}
+ if(Number.isFinite(m.actualBoundingBoxAscent)&&Number.isFinite(m.actualBoundingBoxDescent))y+=(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;
+ if(Number.isFinite(m.actualBoundingBoxLeft)&&Number.isFinite(m.actualBoundingBoxRight))x+=(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2;
+ const fill=white?'#ffffff':'#281568';
+ c.strokeStyle=white?'#ae091d':'#ffffff';c.lineWidth=white?3.5:2.5;c.strokeText(val,x,y,maxWidth);
+ c.strokeStyle=fill;c.lineWidth=Math.min(1.15,size*.030);c.strokeText(val,x,y,maxWidth);
+ c.fillStyle=fill;c.fillText(val,x,y,maxWidth);c.restore();
+}

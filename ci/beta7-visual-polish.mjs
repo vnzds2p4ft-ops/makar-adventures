@@ -997,3 +997,6 @@ await import('./dock-c0401/install.mjs');
 
 /* C04.01 reference glyph correction: compact map, podium, tent, group and red-white shop. */
 await import('./dock-c0401-icons/install.mjs');
+
+/* C04.01 finishing touches and C04.02 home typography: no art or route changes. */
+await import('./home-c0402/install.mjs');

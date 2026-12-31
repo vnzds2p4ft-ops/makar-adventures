@@ -1,0 +1,16 @@
+/* C04.01 final refinement: enlarge the active glyph without moving the continuous rail.
+   Keep the caption above the device's real safe-area inset. */
+html.adventure-crafted-preview.makar-home-v3-dock {
+ --c0402-original-lens:calc(var(--ac-dock-width)*.238 + var(--ux32-dock-extra) + var(--c0401-lift));
+ --ac-dock-height:calc(var(--c0402-original-lens) + var(--ac-dock-width)*.020);
+ --c0401-caption-inset:max(calc(var(--ac-dock-width)*.014),var(--c0401-safe-inset));
+ --c0401-icon-bottom:max(calc(var(--ac-dock-width)*.026 + var(--ux32-dock-extra)*.065),calc(var(--c0401-safe-inset) - var(--ac-dock-width)*.024));
+ --c0402-original-selected:max(1px,min(calc(var(--ac-dock-width)*.164 + var(--ux32-dock-extra)*.98),calc(var(--c0402-original-lens) - max(var(--ac-dock-width)*.018,var(--c0401-safe-inset)) - var(--c0401-caption-height) - var(--ac-dock-width)*.002)));
+}
+#makar-shared-dock[data-v3][data-ux32] button[data-ux32-selected] .ux32-icon {
+ width:calc(var(--ac-dock-width)*.26015);
+ height:max(1px,min(calc(var(--c0402-original-selected)*1.10),calc(var(--ac-dock-height) - var(--c0401-selected-bottom) - var(--ac-dock-width)*.002)));
+}
+#makar-shared-dock[data-v3][data-ux32] .ux32-label {
+ font-size:min(clamp(12.32px,calc(var(--ac-dock-width)*.0364),22.4px),calc(var(--c0401-caption-height)/1.05));
+}

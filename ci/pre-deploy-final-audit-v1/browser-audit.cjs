@@ -85,10 +85,12 @@ async function interfaceAudit(browser){
   requireCheck('ordinary home is crafted',await p.evaluate(()=>window.makarAdventureCraftedPreview===true));
   requireCheck('ordinary home has no QA probe',await p.locator('#makar-perf-probe').count()===0);
   const cv=await canvas(p);requireCheck('home canvas bounds',cv.w<=cv.vw+2&&cv.h<=cv.vh+2&&cv.bw*cv.bh<=4050000,cv);await screenshot(p,'01-home-390');
-  const readDock=()=>p.evaluate(()=>{const bar=document.querySelector('.ux32-full-bar'),active=document.querySelector('button[data-ux32-selected]'),label=active?.querySelector('.ux32-label');return {rail:getComputedStyle(bar,'::before').backgroundImage,railY:bar.getBoundingClientRect().y,railHeight:parseFloat(getComputedStyle(bar,'::before').height),labelBottom:label?.getBoundingClientRect().bottom,viewport:innerHeight,selected:active?.dataset.tab};});
+  const readDock=()=>p.evaluate(()=>{const bar=document.querySelector('.ux32-full-bar'),active=document.querySelector('button[data-ux32-selected]'),label=active?.querySelector('.ux32-label');return {rail:getComputedStyle(bar,'::before').backgroundImage,railY:bar.getBoundingClientRect().y,railHeight:parseFloat(getComputedStyle(bar,'::before').height),labelBottom:label?.getBoundingClientRect().bottom,viewport:innerHeight,selected:active?.dataset.tab,barWidth:bar.getBoundingClientRect().width,iconWidth:active?.querySelector('.ux32-icon')?.getBoundingClientRect().width,labelFont:parseFloat(getComputedStyle(label).fontSize),labelHeight:label?.getBoundingClientRect().height,labelFits:label?.scrollWidth<=label?.clientWidth+1};});
   await p.waitForFunction(()=>{const icons=[...document.querySelectorAll('#makar-shared-dock .ux32-icon')];return icons.length===5&&icons.every(i=>i.complete&&i.naturalWidth>0&&i.src.includes('/dock-c0401-icons/'));});
   requireCheck('C04.01 five reference glyphs loaded',true);
   const initialDock=await readDock();requireCheck('C04.01 volume and raised label',initialDock.rail.includes('rgb(60, 20, 110)')&&initialDock.railHeight>=6&&initialDock.labelBottom<=initialDock.viewport-3,initialDock);
+  const polishedDock=d=>Math.abs(d.iconWidth/d.barWidth-.26015)<.003&&Math.abs(d.labelFont-Math.min(d.labelHeight/1.05,Math.max(12.32,Math.min(d.barWidth*.0364,22.4))))<.3&&d.labelFits;
+  requireCheck('C04.02 active icon and caption scale in the real DOM',polishedDock(initialDock),initialDock);
   const before=await storage(p),failed=[];
   async function exercise(name,fn){
    try{await fn()}catch(e){
@@ -119,7 +121,7 @@ async function interfaceAudit(browser){
    const starts=Date.now();
    for(const [tab,id] of [['map',ids[0]],['rating',ids[1]],['team',ids[2]],['shop',ids[3]],['rating',ids[1]],['team',ids[2]],['shop',ids[3]]]){
     await category(p,tab,id);
-    await waitForMotion(p,'#makar-shared-dock');const d=await readDock();requireCheck('C04.01 rail unchanged '+tab,d.rail===initialDock.rail&&Math.abs(d.railY-initialDock.railY)<=1&&d.selected===tab&&d.labelBottom<=d.viewport-3,d);
+    await waitForMotion(p,'#makar-shared-dock');const d=await readDock();requireCheck('C04.01 rail unchanged '+tab,d.rail===initialDock.rail&&Math.abs(d.railY-initialDock.railY)<=1&&d.selected===tab&&d.labelBottom<=d.viewport-3&&polishedDock(d),d);
    }
    await goHome(p);requireCheck('seven repeat dock switches remain usable',true,{elapsedMs:Date.now()-starts,environment:'software Chromium; not device latency'});
   });
