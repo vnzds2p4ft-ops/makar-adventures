@@ -1,0 +1,37 @@
+[
+  {
+    "name": "frame.png",
+    "bytes": 289202,
+    "sha256": "a1a1653bb356cdea86f2b313dbc6c59658cae50a98340a88278999a1df8db59b"
+  },
+  {
+    "name": "counter.png",
+    "bytes": 82319,
+    "sha256": "a600724f41f84a47fabd3c3f7026a837abaf0562c2590c1d529041365d1f921d"
+  },
+  {
+    "name": "coin.png",
+    "bytes": 60146,
+    "sha256": "7088836bd1a1fa1ae816300d2c39a1b3664ac198ddf10e76e8597c18a56cb6d0"
+  },
+  {
+    "name": "plus.png",
+    "bytes": 17743,
+    "sha256": "6e1bf89ff3466ce367d80ae9f05d02c1075c9b7a3839ffdc571d43995b710502"
+  },
+  {
+    "name": "heart.png",
+    "bytes": 47532,
+    "sha256": "16c0a1d2491e7b5ac45da106a511dd96c76b88116c5c7cb0d3743a11fa21dfad"
+  },
+  {
+    "name": "banner.png",
+    "bytes": 182148,
+    "sha256": "7079b2a1d15df3b6bb00db80a7f761994293d50206a13045ca1380b6ea0adae6"
+  },
+  {
+    "name": "gear.png",
+    "bytes": 79169,
+    "sha256": "1f2861162b0a967071f73138b15b4b16e8c986dd8ccd87049caa7191e8f75366"
+  }
+]

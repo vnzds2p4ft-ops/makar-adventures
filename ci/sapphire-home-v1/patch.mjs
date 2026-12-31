@@ -102,7 +102,9 @@ export function patchHome(s){
  const r=(a,b,label)=>{s=replaceOne(s,a,b,label);};
  r("setView?: (view: 'puzzle' | 'island') => boolean;","setView?: (view: 'home' | 'puzzle' | 'island') => boolean;\n    isMainActive?: () => boolean;");
  r('home-v3/runtime.mjs?v=34','home-v3/runtime.mjs?v=35');
- r("node.eventMode = this.runtime.isIslandActive?.() ? 'none' : 'static';","node.eventMode = (this.runtime.isMainActive?.() ?? !this.runtime.isIslandActive?.()) ? 'static' : 'none';");
+ const hitMode=/\b(\w+)\.eventMode\s*=\s*this\.runtime\.isIslandActive\?\.\(\)\s*\?\s*'none'\s*:\s*'static';/g;
+ assert.equal([...s.matchAll(hitMode)].length,1,'Sapphire Home: hidden action hit mode');
+ s=s.replace(hitMode,(_,node)=>node+".eventMode = (this.runtime.isMainActive?.() ?? !this.runtime.isIslandActive?.()) ? 'static' : 'none';");
  r("node.eventMode = island ? 'none' : 'static';","node.eventMode = (this.runtime.isMainActive?.() ?? !island) ? 'static' : 'none';");
  r('    private syncIslandInputMode() {',`    public returnToHome() {
         if (this.runtime.isMainActive?.() === false && this.runtime.setView?.('home')) {

@@ -982,3 +982,6 @@ await import('./ui-dock-32/build.mjs');
 
 /* Sapphire Home V1: independent home, puzzle and island pages; original art, unified blue satin material. */
 await import('./sapphire-home-v1/install.mjs');
+
+/* Approved independent A V4 HUD sprites and transparent responsive composition. */
+await import('./hud-v4/install.mjs');
