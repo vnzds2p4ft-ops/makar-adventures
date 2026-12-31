@@ -1,10 +1,12 @@
 function paintDock(c,a,l,state,externalDock=false){
+ // The fallback is only used if the shared dock cannot mount.
  // B.01–B.05: planar faces with a single common rail; C04.01 matte bevel.
  if(externalDock)return;
  const u=l.u,m=l.dockC0401||dockC0401Metrics(u,l.h,l.bottom),y=l.barY+m.rail,h=l.dockBottom-y;
  const grad=(y0,y1,stops)=>{const g=c.createLinearGradient(0,y0,0,y1);for(const [p,col] of stops)g.addColorStop(p,col);return g;};
  c.fillStyle=grad(l.barY,l.dockBottom,[[0,'#8050bd'],[1,'#542a94']]);c.fillRect(...l.bar);
- c.fillStyle=grad(l.barY,y,[[0,'#3c146e'],[.10,'#7f48cb'],[.23,'#b590ec'],[.32,'#e1caff'],[.40,'#c3a2f1'],[.52,'#a078db'],[.68,'#8250c1'],[.83,'#60329c'],[1,'#3c176d']]);c.fillRect(0,l.barY,l.w,m.rail);
+ function rail(x,w){c.fillStyle=grad(l.barY,y,[[0,'#3c146e'],[.10,'#7f48cb'],[.23,'#b590ec'],[.32,'#e1caff'],[.40,'#c3a2f1'],[.52,'#a078db'],[.68,'#8250c1'],[.83,'#60329c'],[1,'#3c176d']]);c.fillRect(x,l.barY,w,m.rail);}
+ rail(0,l.w);
  for(let n=0;n<TABS.length;n++){
   const [x,,w]=l.tabs[n].box,selected=n===2;
   c.fillStyle=grad(y,l.dockBottom,[[0,'#986bd8'],[.15,'#8854cd'],[.53,'#7843bd'],[.82,'#6736ad'],[1,'#552a96']]);c.fillRect(x,y,w,h);
