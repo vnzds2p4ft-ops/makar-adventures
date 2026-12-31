@@ -1000,3 +1000,6 @@ await import('./dock-c0401-icons/install.mjs');
 
 /* C04.01 finishing touches and C04.02 home typography: no art or route changes. */
 await import('./home-c0402/install.mjs');
+
+/* C04.03: original stone contour glow, lightweight cached overlay. */
+await import('./home-c0403/install.mjs');

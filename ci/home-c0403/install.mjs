@@ -1,0 +1,15 @@
+import fs from 'node:fs';import path from 'node:path';import assert from 'node:assert/strict';import {fileURLToPath} from 'node:url';
+const dir=path.dirname(fileURLToPath(import.meta.url)),root=path.resolve(dir,'../../puzzling-potions'),home=path.join(root,'public/adventure-crafted/home-v3');
+const read=p=>fs.readFileSync(p,'utf8'),write=(p,s)=>fs.writeFileSync(p,s);
+const replace=(s,a,b)=>{assert.equal(s.split(a).length,2,'C04.03 anchor: '+a.slice(0,120));return s.replace(a,b);};
+fs.copyFileSync(path.join(dir,'play-glow.mjs'),path.join(home,'play-glow.mjs'));
+let p=path.join(home,'reference-home.mjs'),s=read(p);
+s="import {paintPlayGlow} from './play-glow.mjs?v=1';\n"+s;
+s=replace(s,'const frame=l.referenceScene;paintBackdrop(c,img,frame,l.w,l.h);','const frame=l.referenceScene;paintBackdrop(c,img,frame,l.w,l.h);\n if(state.showDock!==false)paintPlayGlow(c,frame,state.pressed===\'play\');');
+write(p,s);
+p=path.join(home,'runtime.mjs');write(p,replace(read(p),'./reference-home.mjs?v=1','./reference-home.mjs?v=2'));
+p=path.join(root,'src/ui/AdventureCraftedHome.ts');write(p,replace(read(p),'home-v3/runtime.mjs?v=42','home-v3/runtime.mjs?v=43'));
+p=path.join(root,'package.json');const pkg=JSON.parse(read(p));
+for(const k of ['prebuild','test:build-output'])pkg.scripts[k]='node ../ci/home-c0403/regression.mjs && '+pkg.scripts[k];
+write(p,JSON.stringify(pkg,null,2)+'\n');
+console.log('[Home C04.03] exterior Play stone glow: cached source-sized aura, no new scene art, unchanged interactive hit geometry.');
