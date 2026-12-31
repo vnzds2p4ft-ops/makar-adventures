@@ -69,5 +69,5 @@ const play=root.children.find(s=>s.rotation===.34),event=root.children.find(s=>s
 assert.equal(play.x,50);assert.equal(play.y,47);assert.ok(event);
 motion.destroy();motion.destroy();assert.equal(freed,made);assert.deepEqual(host.children,[base,hit]);assert.equal(liveSprites,1);
 for(const needle of ['this.updateHomeLife(now, active)','this.reduceHomeLife?.matches','this.homeLife?.destroy()','this.latest?.eventRewardReady === true','!this.puzzleFlight.active && !this.rewardFlight.active'])assert.ok(home.includes(needle),needle);
-for(const needle of ['homeLifeSpec(){','lifeSpecLayout!==l','view!==\'puzzle\'','x+w*.885,y+h*.205,Math.min(w,h)*.087'])assert.ok(runtime.includes(needle),needle);
+for(const needle of ['homeLifeSpec(){','lifeSpecLayout!==l','view!==\'home\'','x+w*.885,y+h*.205,Math.min(w,h)*.087'])assert.ok(runtime.includes(needle),needle);
 console.log('[Home Life 1.0] '+worlds.length+' worlds, '+checks+' sampled poses; 3600 updates; '+made+' textures / '+canvasBytes+' raw bytes; no recurring allocation/upload; visibility and cleanup OK');

@@ -979,3 +979,6 @@ await import('./scarab-v7/install.mjs');
 
 /* UI Experience 3.2: approved expanding dock and compact two-row profile panel. */
 await import('./ui-dock-32/build.mjs');
+
+/* Sapphire Home V1: independent home, puzzle and island pages; original art, unified blue satin material. */
+await import('./sapphire-home-v1/install.mjs');

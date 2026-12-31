@@ -1,0 +1,52 @@
+/* Sapphire Home V1: original existing silhouettes, unified satin enamel.
+   Only material changes to the five-tab dock. Its geometry, options and touch targets stay intact. */
+html.adventure-crafted-preview.makar-home-v3-dock {
+ --ux32-blue-rail:linear-gradient(180deg,#b4d1f1 0%,#8eb7e6 17%,#6898d0 40%,#4d77b1 63%,#2f528b 80%,#193762 100%)!important;
+}
+#makar-shared-dock[data-v3][data-ux32] .ux32-full-bar{
+ background:linear-gradient(180deg,#2c5089,#19345f 90%)!important;
+}
+#makar-shared-dock[data-v3][data-ux32] .ux32-tile{
+ background:linear-gradient(160deg,#3e6da9,#315993 30%,#274a80 86%,#203e72)!important;
+ border-color:#193761!important;
+ box-shadow:inset 0 1px 0 #a5c7ed85,inset 1px 0 0 #7da6dc55,inset -1px -2px 0 #122e5879!important;
+}
+#makar-shared-dock[data-v3][data-ux32] .ux32-tile::before{
+ background:linear-gradient(155deg,#548fcd,#407cbe 34%,#2c5593 100%)!important;
+ box-shadow:inset 0 1px 0 #c4dff394,inset 1px 0 0 #a2c5ef60,inset -1px -2px 0 #1d3c7757!important;
+}
+/* Existing bounded entrance/exit animations are kept. Give the modal body,
+   raised heading and recessed content distinct material layers instead of
+   adding continuous animation or additional backdrop blur. */
+html.adventure-crafted-preview body dialog:is(.sapphire-settings,.ac-activity[aria-label="Задания"],.ac-activity[aria-label="События"]){
+ background:radial-gradient(ellipse at 50% 0,#497ebc,#285594 48%,#1b3c70 100%)!important;
+ border-color:#8ab5e6!important;
+ box-shadow:0 12px 26px #071b3c9c,inset 0 2px #d2e8ff85,inset 0 -3px #132c548f!important;
+}
+html.adventure-crafted-preview body dialog:is(.sapphire-settings,.ac-activity[aria-label="Задания"],.ac-activity[aria-label="События"]) :is(.sm-header,.ac-activity-header){
+ background:linear-gradient(180deg,#679bd1,#3b71b4 42%,#244f89)!important;
+ color:#f4f8ff!important;
+ box-shadow:inset 0 1px #d8eaff96,inset 0 -2px #1b4178,0 3px 6px #102b5680!important;
+}
+html.adventure-crafted-preview body dialog.sapphire-settings :is(.sm-volume-group,.sm-toggle-wrap){
+ background:linear-gradient(180deg,#1c3f73,#2b5791)!important;
+ color:#f4f8ff!important;border-color:#719bcb!important;
+ box-shadow:inset 0 2px 4px #0b224d65,0 1px #a4c9ec55!important;
+}
+html.adventure-crafted-preview body dialog.sapphire-settings .sm-action:not(:disabled),
+html.adventure-crafted-preview body dialog.ac-activity [data-reward-status=ready] .ac-activity-claim:not(:disabled){
+ background:linear-gradient(180deg,#77b2e6,#4386c9 36%,#3064a4)!important;
+ color:#fff!important;border-color:#b1d6f9!important;
+ box-shadow:inset 0 1px #e4f1ff96,inset 0 -2px #23528f,0 3px 5px #0b234e77!important;
+}
+html.adventure-crafted-preview body dialog.ac-activity:is([aria-label="Задания"],[aria-label="События"]) .ac-activity-frame{
+ background:linear-gradient(180deg,#e2efff,#b9d4ef)!important;color:#183760!important;
+ border-color:#a4c8ed!important;box-shadow:inset 0 1px white,0 3px 6px #102d5870!important;
+}
+.ac-profile-root .ac-profile-card{
+ background:linear-gradient(180deg,#467bb8,#234a85)!important;border-color:#8ab5e6!important;
+ box-shadow:0 12px 26px #071b3c90,inset 0 2px #d2e8ff85,inset 0 -3px #132c548f!important;
+}
+.ac-profile-root .ac-profile-tabs button{background:linear-gradient(180deg,#3e6da9,#254a83)!important;border-color:#739fd1!important;color:#f3f8ff!important}
+.ac-profile-root .ac-profile-tabs button[aria-pressed=true]:not(:disabled){background:linear-gradient(180deg,#78ade0,#4989cb 38%,#2c60a0)!important;border-color:#b1d6f9!important}
+.ac-profile-root .ac-profile-choice[aria-pressed=true]{border-color:#c7e3ff!important;box-shadow:0 0 0 1px #b6daff,0 3px 6px #10283e85!important}
