@@ -73,7 +73,10 @@ async function visibleBox(p,selector,label){
  requireCheck(label,b.w>0&&b.h>0&&b.x>=-2&&b.y>=-2&&b.right<=b.vw+2&&b.bottom<=b.vh+2,b);
 }
 async function interfaceAudit(browser){
- const {layout}=await import(pathToFileURL(path.join(dist,'adventure-crafted/home-v3/layout.mjs')));
+ // Interact with the deployed HUD's geometry, not the underlying legacy layout.
+ const {layout:baseLayout}=await import(pathToFileURL(path.join(dist,'adventure-crafted/home-v3/layout.mjs')));
+ const {hudLayoutV4}=await import(pathToFileURL(path.join(dist,'adventure-crafted/home-v3/hud-v4.mjs')));
+ const layout=(...args)=>hudLayoutV4(baseLayout(...args));
  const {c,p}=await context(browser);
  try{
   await p.goto(url(),{waitUntil:'domcontentloaded',timeout:90000});await home(p);
