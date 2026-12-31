@@ -1,0 +1,21 @@
+/* HUD V4.1 — the existing five-tab native dock, now in violet enamel.
+   The rail is one continuous, selection-independent surface. No layout
+   properties, icons, labels, hit targets or transition durations change. */
+html.adventure-crafted-preview.makar-home-v3-dock {
+ --ux32-blue-rail:linear-gradient(180deg,#ead8ff 0%,#c5a0ff 17%,#995ce9 40%,#7539cc 63%,#4c1c9f 80%,#2b096a 100%)!important;
+}
+#makar-shared-dock[data-v3][data-ux32] .ux32-full-bar{
+ background:linear-gradient(180deg,#4f229b,#290d68 90%)!important;
+}
+#makar-shared-dock[data-v3][data-ux32] .ux32-tile{
+ background:linear-gradient(180deg,#9768e8,#7544cb 45%,#502399)!important;
+ border-color:#39107d!important;
+ box-shadow:inset 0 0 0 1px #c9a9ff,inset 0 3px 0 #ceafff,inset 0 -3px 0 #3b147f,inset 2px 0 0 #a478f4,inset -2px 0 0 #5c2cb2!important;
+}
+#makar-shared-dock[data-v3][data-ux32] .ux32-tile::before{
+ background:linear-gradient(180deg,#be9cf9,#9b6ce7 38%,#7141c8)!important;
+ box-shadow:inset 0 0 0 1px #d9c1ff,inset 0 3px 0 #e8d6ff,inset 0 -3px 0 #502399,inset 2px 0 0 #c6a6f8,inset -2px 0 0 #8050ce!important;
+}
+#makar-shared-dock[data-v3][data-ux32] .ux32-label{
+ color:#fff!important;text-shadow:0 1px 2px #30106a!important;
+}
