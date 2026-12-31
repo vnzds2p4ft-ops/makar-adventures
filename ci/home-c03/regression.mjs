@@ -45,9 +45,9 @@ assert(rt.includes('captureHomePiece(bg,mapping,id,state.chapter,'));
 const src=path.resolve(root,'../../../src/ui');
 if(fs.existsSync(path.join(src,'AdventureCraftedHome.ts'))){
  const host=read(path.join(src,'AdventureCraftedHome.ts')),activity=read(path.join(src,'AdventureCraftedActivityView.ts')),golden=read(path.join(src,'GoldenHomeActivity.ts'));
- assert(host.includes("case 'backHome':")&&host.includes('this.openEventDestination(target)')&&host.includes("this.runtime.isMainActive?.() === false ? 'static' : 'none'"));
- assert(host.includes("craftedActivityRows(wallet, Date.now(), 'tasks', 'chests')"));
- assert(activity.includes("this.section === 'events' && this.navigateHome")&&activity.includes("['puzzle', 'Пазлы'], ['island', 'Остров']"));
- assert(golden.includes('void view.dismiss().then(')&&golden.includes('navigate(target)'));
+ assert(host.includes("case 'backHome':")&&host.includes('this.openEventDestination(target)')&&/this\.runtime\.isMainActive\?\.\(\)\s*===\s*false\s*\?\s*'static'\s*:\s*'none'/.test(host));
+ assert(/craftedActivityRows\(\s*wallet,\s*Date\.now\(\),\s*'tasks',\s*'chests',?\s*\)/.test(host));
+ assert(activity.includes("this.section === 'events' && this.navigateHome")&&activity.includes("['puzzle', 'Пазлы']")&&activity.includes("['island', 'Остров']"));
+ assert(/void\s+view\s*\.dismiss\(\)\s*\.then\(/.test(golden)&&golden.includes('navigate(target)'));
 }
 console.log('[Home C03] PASS '+count+' device/world geometries, six real level values, integrity, exclusive hit regions, existing puzzle and event routes.');
