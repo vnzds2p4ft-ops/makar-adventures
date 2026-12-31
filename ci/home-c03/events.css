@@ -1,0 +1,17 @@
+/* Event hub links live inside the existing activity scroll area. */
+.ac-event-hub-tabs {
+ display:grid!important; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px;
+ margin:4px 0 9px; padding:3px; box-sizing:border-box;
+}
+.ac-event-hub-tabs button {
+ min-width:0; min-height:40px; padding:7px 3px; border-radius:11px; 
+ border:1px solid #be9cf9; box-shadow:inset 0 1px #d0b5ff,0 2px 0 #35107a;
+ color:#fff8ff; background:linear-gradient(#8151c7,#4c2391); font:800 clamp(12px,3.6vw,16px)/1.16 "Makar Sapphire Soft",system-ui,sans-serif;
+ text-shadow:0 1px 1px #321063; white-space:nowrap; touch-action:manipulation;
+}
+.ac-event-hub-tabs button[aria-pressed="true"] {
+ background:linear-gradient(#bb9df8,#8b55d8); border-color:#e1c8ff;
+}
+.ac-event-hub-tabs button:focus-visible {outline:2px solid #ffe4a0;outline-offset:2px}
+.ac-event-hub-tabs button:active {transform:translateY(1px)}
+@media(prefers-reduced-motion:reduce){.ac-event-hub-tabs button:active{transform:none}}

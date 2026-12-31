@@ -1,0 +1,39 @@
+{
+  "scene": {
+    "name": "scene.webp",
+    "bytes": 1823684,
+    "sha256": "35368a59206727c77cdf03ee9a1a21a780a9ef8a2f69dd56a5b44310f650c762"
+  },
+  "badge": {
+    "name": "task-badge.png",
+    "bytes": 14349,
+    "sha256": "0694b584cd8fe9719544b2f53c0aced01a48bfa30d978c4e6df016333577673d"
+  },
+  "parts": [
+    {
+      "name": "scene-part-00",
+      "bytes": 450000,
+      "sha256": "336708920112d4606b9a2132da48fda21fb3375653a39f4bfa7358456381f2a2"
+    },
+    {
+      "name": "scene-part-01",
+      "bytes": 450000,
+      "sha256": "3f336c4a28fdc971b3ee2202edb36095434784e18ef09a87d999f2ab7c6f8a4a"
+    },
+    {
+      "name": "scene-part-02",
+      "bytes": 450000,
+      "sha256": "813f23ff5fa43bae5d651eb1d95d7dcf62ee36e00faf29a00d545bc16d294474"
+    },
+    {
+      "name": "scene-part-03",
+      "bytes": 450000,
+      "sha256": "b0d6be967fc3c50bc794477ab518019fded019c571389138979137d5db2aa9fa"
+    },
+    {
+      "name": "scene-part-04",
+      "bytes": 23684,
+      "sha256": "215871482f052c3d0d2882f9d6ab03e7f092ced61ea1b89b8138054bdca2e3e1"
+    }
+  ]
+}

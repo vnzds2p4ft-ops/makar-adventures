@@ -1,0 +1,30 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import assert from 'node:assert/strict';
+import {fileURLToPath} from 'node:url';
+import {patchRuntime,patchHome,patchActivity,patchGolden,patchLife} from './patch.mjs';
+const here=path.dirname(fileURLToPath(import.meta.url)),root=path.resolve(here,'../../puzzling-potions'),pub=path.join(root,'public'),base=path.join(pub,'adventure-crafted/home-v3');
+const digest=b=>crypto.createHash('sha256').update(b).digest('hex');
+const read=p=>fs.readFileSync(p,'utf8'),manifest=JSON.parse(read(path.join(here,'assets.json')));
+function verify(b,m){assert.equal(b.length,m.bytes,m.name);assert.equal(digest(b),m.sha256,m.name);return b;}
+const scene=verify(Buffer.concat(manifest.parts.map(m=>verify(fs.readFileSync(path.join(here,'assets',m.name)),m))),manifest.scene);
+assert(scene.subarray(0,4).toString()==='RIFF'&&scene.subarray(8,12).toString()==='WEBP');
+const badge=verify(fs.readFileSync(path.join(here,'assets',manifest.badge.name)),manifest.badge);
+assert.equal(badge.subarray(1,4).toString(),'PNG');
+const assets=path.join(base,'assets/home-c03');fs.mkdirSync(assets,{recursive:true});
+fs.writeFileSync(path.join(assets,manifest.scene.name),scene);fs.writeFileSync(path.join(assets,manifest.badge.name),badge);
+fs.copyFileSync(path.join(here,'reference-home.mjs'),path.join(base,'reference-home.mjs'));
+const edit=(file,fn)=>{const p=path.join(root,file);fs.writeFileSync(p,fn(read(p)));};
+edit('public/adventure-crafted/home-v3/runtime.mjs',patchRuntime);
+edit('src/ui/AdventureCraftedHome.ts',patchHome);
+edit('src/ui/AdventureCraftedActivityView.ts',patchActivity);
+edit('src/ui/GoldenHomeActivity.ts',patchGolden);
+edit('src/ui/HomeLifeMotion.ts',patchLife);
+const css=read(path.join(here,'events.css'));
+for(const file of ['public/adventure-crafted/activities/activities.css','public/golden-home-polish.css'])
+ edit(file,s=>s+'\n'+css);
+const pkgPath=path.join(root,'package.json'),pkg=JSON.parse(read(pkgPath));
+for(const k of ['prebuild','test:build-output'])pkg.scripts[k]='node ../ci/home-c03/regression.mjs && '+pkg.scripts[k];
+fs.writeFileSync(pkgPath,JSON.stringify(pkg,null,2)+'\n');
+console.log('[Home C03] Locked artwork, actual level and notifications, events hub with original puzzle/island routes, no gameplay save changes.');

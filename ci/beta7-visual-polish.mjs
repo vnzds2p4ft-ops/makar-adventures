@@ -988,3 +988,6 @@ await import('./hud-v4/install.mjs');
 
 await import('./dock-b10/install.mjs');
 
+
+/* Home C03: locked reference scene and existing activity routes. */
+await import('./home-c03/install.mjs');

@@ -56,7 +56,7 @@ for(const view of ['home','puzzle','island']) {
  }
  assert.deepEqual(homeSceneLayers(view),{puzzle:view==='puzzle',foreground:view==='home',actions:view==='home',island:view==='island'});
 }
-assert(runtime.includes('switchMotion=null;view=target')&&runtime.includes('paintPageButtons(ctx,l,state,view)'));
+assert(runtime.includes('switchMotion=null;view=target')&&runtime.includes("if(view!=='home')paintHomeReturn(ctx,l,state,paintHudV4Button)"));
 assert(runtime.includes('paintHudV4(ctx,assets,l,state,profile,bannerSourceCrop)')&&runtime.includes('hudLayoutV4(layout(w,h,safe,world))'));
 const hud=read('adventure-crafted/home-v3/hud-v4.mjs');
 const correction=read('adventure-crafted/ui-experience-31n-r2.css');

@@ -76,7 +76,8 @@ async function interfaceAudit(browser){
  // Interact with the deployed HUD's geometry, not the underlying legacy layout.
  const {layout:baseLayout}=await import(pathToFileURL(path.join(dist,'adventure-crafted/home-v3/layout.mjs')));
  const {hudLayoutV4}=await import(pathToFileURL(path.join(dist,'adventure-crafted/home-v3/hud-v4.mjs')));
- const layout=(...args)=>hudLayoutV4(baseLayout(...args));
+ const {homeC03Layout}=await import(pathToFileURL(path.join(dist,'adventure-crafted/home-v3/reference-home.mjs')));
+ const layout=(...args)=>homeC03Layout(hudLayoutV4(baseLayout(...args)),true);
  const {c,p}=await context(browser);
  try{
   await p.goto(url(),{waitUntil:'domcontentloaded',timeout:90000});await home(p);
@@ -128,6 +129,21 @@ async function interfaceAudit(browser){
   for(const [hitName,title,num] of [['tasks','Задания','09'],['events','События','10']])await exercise(hitName,async()=>{
    await home(p);await hit(p,hitName,layout);const s='dialog.ac-activity[aria-label="'+title+'"][open]';await p.waitForSelector(s,{state:'visible'});await visibleBox(p,s,title+' within screen');await screenshot(p,num+'-'+hitName);
    await p.locator(s+' .ac-activity-close').tap();await p.waitForFunction(s=>!document.querySelector(s),s);await home(p);
+  });
+  await exercise('events hub puzzle and island navigation',async()=>{
+   const selector='dialog.ac-activity[aria-label="События"][open]';
+   for(const title of ['Пазлы','Остров']){
+    await home(p);await hit(p,'events',layout);await p.waitForSelector(selector);
+    const tabs=p.locator(selector+' .ac-event-hub-tabs button');
+    requireCheck('events hub has three real routes',await tabs.count()===3);
+    await tabs.filter({hasText:title}).tap();
+    await p.waitForFunction(s=>!document.querySelector(s),selector);
+    await screenshot(p,title==='Пазлы'?'10-puzzle':'10-island');
+    await hit(p,'backHome',layout);await home(p);
+    await hit(p,'events',layout);await p.waitForSelector(selector);
+    await p.locator(selector+' .ac-activity-close').tap();
+    await p.waitForFunction(s=>!document.querySelector(s),selector);
+   }
   });
   // On a fresh local account, viewing screens must not grant currency or
   // advance a campaign. Ignore wallet timestamp/regen metadata.

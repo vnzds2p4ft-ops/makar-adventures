@@ -11,7 +11,7 @@ function check(name,condition,details){results.push({name,pass:!!condition,...(d
 function file(p){const dest=path.resolve(root,p);assert(dest.startsWith(root+path.sep),'path outside artifact');return dest}
 function exists(p){try{return fs.statSync(file(p)).isFile()&&fs.statSync(file(p)).size>0}catch{return false}}
 function read(p){return fs.readFileSync(file(p),'utf8')}
-const canonical=['index.html','campaign.html','story.html','editor.html','manifest.webmanifest','assets/assets-manifest.json','adventure-crafted/home-v3/runtime.mjs','adventure-crafted/home-v3/layout.mjs','adventure-crafted/map/live-map.mjs','adventure-crafted/map/chapter-gallery.mjs','shared-dock.js'];
+const canonical=['index.html','campaign.html','story.html','editor.html','manifest.webmanifest','assets/assets-manifest.json','adventure-crafted/home-v3/runtime.mjs','adventure-crafted/home-v3/layout.mjs','adventure-crafted/home-v3/reference-home.mjs','adventure-crafted/home-v3/assets/home-c03/scene.webp','adventure-crafted/home-v3/assets/home-c03/task-badge.png','adventure-crafted/map/live-map.mjs','adventure-crafted/map/chapter-gallery.mjs','shared-dock.js'];
 for(const f of canonical)check('output '+f,exists(f));
 function reference(ref,from){
  if(!ref||/^(#|https?:|data:|blob:|mailto:|\/\/)/i.test(ref))return;
