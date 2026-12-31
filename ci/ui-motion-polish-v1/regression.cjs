@@ -80,7 +80,7 @@ function moduleOf(file,deps,globals={}){
  // The Sapphire Home split keeps characters on Home only, not on the puzzle screen.
  assert.ok(runtime.includes("if(view==='home')draw(ctx,assets['scenes/'+world+'-foreground'],l.sceneFrame)"));
  assert.ok(runtime.includes("if(view==='puzzle')paintHomePuzzle(ctx,l,state,bg)"));
- assert.ok(runtime.includes("m.globalCompositeOperation='destination-out';")&&runtime.includes("for(const box of [l.hud,l.avatar,l.levelBadge,l.banner,l.gear,l.toggle,l.bar,l.lens,puzzleSummaryBox(l)])if(box)m.fillRect(...box)"),'puzzle flight still masks all active control surfaces');
+ assert.ok(runtime.includes("m.globalCompositeOperation='destination-out';")&&runtime.includes("for(const box of [l.hud,l.avatar,l.levelBadge,l.banner,l.gear,l.backHome,l.bar,l.lens,puzzleSummaryBox(l)])if(box)m.fillRect(...box)"),'puzzle flight still masks all active control surfaces');
  assert.ok(!runtime.includes("m.globalCompositeOperation='destination-out';draw(m,assets['scenes/'+world+'-foreground'],l.sceneFrame)"),'no invisible Home character mask on Puzzle');
  assert.ok(runtime.includes('Math.sqrt(450000/(l.w*l.h))'));
  assert.ok(runtime.includes('if(!clipMask){art.canvas.width=art.canvas.height=1;return;}'));
