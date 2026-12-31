@@ -48,17 +48,27 @@ assert(css.includes('grid-template-columns:1fr 1.08fr 1.36fr .90fr 1.12fr')&&css
 assert(css.includes('clip-path:none!important;overflow:visible!important')&&css.includes('shape(from'));
 assert(!/\b(?:backdrop-filter|will-change|animation):/.test(css),'no new ambient animation or expensive backdrop effect');
 assert(dock.includes('controller.acquireV3HomeDock')&&dock.includes('UX32_EXPANDING_DOCK')&&dock.includes('dockFractions'));
-assert(runtime.includes('captureSwitchBackdrop')&&runtime.includes('switchBackup,px,py,pw,ph')&&runtime.includes('235')&&runtime.includes('prefers-reduced-motion'));
+// The approved Sapphire Home V1 supersedes the old animated two-page slider.
+const {homeDestination,homeSceneLayers,pageButtonBoxes}=await import(pathToFileURL(rel('adventure-crafted/home-v3/runtime.mjs')));
+for(const view of ['home','puzzle','island']) {
+ for(const dest of ['home','puzzle','island']) {
+  assert.equal(homeDestination(view,dest),dest===view?'home':dest);
+ }
+ assert.deepEqual(homeSceneLayers(view),{puzzle:view==='puzzle',foreground:view==='home',actions:view==='home',island:view==='island'});
+}
+assert(runtime.includes('switchMotion=null;view=target')&&runtime.includes('paintPageButtons(ctx,l,state,view)'));
+assert(runtime.includes('paintHudV4(ctx,assets,l,state,profile,bannerSourceCrop)')&&runtime.includes('hudLayoutV4(layout(w,h,safe,world))'));
+const hud=read('adventure-crafted/home-v3/hud-v4.mjs');
 const correction=read('adventure-crafted/ui-experience-31n-r2.css');
 assert(correction.includes('--ux31-scope:shape(')&&correction.includes('data-sapphire-team-locked')&&correction.includes('shop43-featured'));
 assert(!/\b(?:backdrop-filter|will-change|animation):/.test(correction));
-assert(runtime.includes('state.gems??0')&&runtime.includes('J1_A12_purple_diamond.webp')&&runtime.includes('layout.mjs?v=16')&&runtime.includes('paintPortrait')&&runtime.includes('UX32_PROFILE_SHELL'));
-assert(runtime.includes('if(externalDock)return;')&&runtime.includes('paintProfileBanner')&&runtime.includes('state.coins')&&runtime.includes('state.lives'));
+assert(runtime.includes('layout.mjs?v=16')&&hud.includes('gemWell:null,levelBadge:null')&&hud.includes('profile.avatar')&&hud.includes('profile.frame'));
+assert(runtime.includes('if(externalDock)return;')&&hud.includes('profile.banner')&&hud.includes('state.coins')&&hud.includes('state.lives'));
 assert(gallery.includes('if(card.current&&card.ready)')&&gallery.includes("button('mc-action','Открыть',()=>details(card))")&&gallery.includes('if(!card.ready)return;'));
 assert(gallery.includes('card.current||large||near')&&gallery.includes('if(card.ready||large)frame.append(fg)'));
 for(const entry of ['campaign.html'])assert(read(entry).includes('ui-experience-31n.css?v=1')&&read(entry).includes('ui-experience-31n-r2.css?v=1'));
 const indexPath=fs.existsSync(rel('index.html'))?rel('index.html'):path.resolve('index.html');
 assert(fs.readFileSync(indexPath,'utf8').includes('ui-experience-31n.css?v=1')&&fs.readFileSync(indexPath,'utf8').includes('ui-experience-31n-r2.css?v=1'));
-console.log('[UI Experience 3.1N] PASS '+cases+' real layout/world/viewport combinations, diagonal full-height banner, two aligned wallet rows, expanding dock and no overlapping hit targets; static skin and bounded local switch checks.');
+console.log('[UI Experience 3.1N] PASS '+cases+' real layout/world/viewport combinations, legacy base geometry, expanding dock, no overlapping hit targets, approved three-page routing and active A V4 HUD integration.');
 
 

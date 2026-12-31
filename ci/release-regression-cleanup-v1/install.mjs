@@ -57,7 +57,7 @@ controller.abort();assert(!inlineHost.querySelector('.ac-map-shell'));assert.equ
  assert(inlineHost.querySelector('.mc-gallery'));assert(!inlineHost.querySelector('.ac-map-shell'),'no legacy road in the production home tab');
  const cards=inlineHost.querySelectorAll('.mc-chapter');assert.deepEqual(cards.map(c=>Number(c.dataset.chapter)),[6,5,4,3,2,1]);
  const current=cards.find(c=>c.dataset.current==='true');assert.equal(current.dataset.chapter,'2');
- assert.equal(cards[0].dataset.state,'locked');assert.equal(cards[0].querySelector('.mc-picture-hit'),null);
+ const future=cards.filter(c=>Number(c.dataset.chapter)>2);assert.equal(future.length,4);\n for(const card of future){assert.equal(card.dataset.state,'locked');assert.equal(card.querySelector('.mc-picture-hit'),null);}
  current.querySelector('.mc-picture-hit').click();assert.equal(inlineHost.querySelector('.mc-continue').href,'./?game=1&level=31');
  const levels=inlineHost.querySelectorAll('.mc-level');assert.equal(levels.length,30);
  assert.equal(levels.find(e=>e.textContent==='31').href,'./?game=1&level=31');

@@ -6,7 +6,15 @@ import { createHash } from 'node:crypto';
 const here=path.dirname(fileURLToPath(import.meta.url)),root=path.resolve(here,'..');
 const old=JSON.parse(fs.readFileSync(path.join(here,'phoenix-v80-manifest.json'),'utf8'));
 const assets='adventure-crafted/bonuses';
-const preferred=JSON.parse(fs.readFileSync(path.join(root,'public',assets,'models-preview-1.json'),'utf8'));
+const historical=JSON.parse(fs.readFileSync(path.join(root,'public',assets,'models-preview-1.json'),'utf8'));
+const scarab=JSON.parse(fs.readFileSync(path.join(root,'public',assets,'scarab-v7.json'),'utf8'));
+assert.equal(scarab.release,'scarab-v12');
+for(const model of ['phoenix-aqua','phoenix-coral']){
+ const current=scarab.legacyModelEntries[model];
+ assert.equal(current.file,'scarab-v12-orbit-'+model.slice(8)+'.webp');
+ assert.equal(current.frameSize,112);assert.equal(current.frames,96);
+}
+const preferred={models:{...historical.models,...scarab.legacyModelEntries}};
 const hash=b=>createHash('sha256').update(b).digest('hex');
 function checkAtlas(dir,record,frameSize=112){
  const b=fs.readFileSync(path.join(root,dir,assets,record.file));
@@ -20,7 +28,8 @@ function checkAtlas(dir,record,frameSize=112){
 for(const r of Object.values(old)){checkAtlas('public',r);if(process.argv.includes('--dist'))checkAtlas('dist',r);}
 const models={'special-row':'spear-horizontal','special-column':'spear-vertical','special-snitch-green':'phoenix-coral','special-snitch-gold':'phoenix-aqua','special-colour':'sphere','special-tnt':'tnt'};
 for(const model of Object.values(models)){
- const r=preferred.models[model];assert.ok(r,model+' current manifest');checkAtlas('public',r);if(process.argv.includes('--dist'))checkAtlas('dist',r);
+ const oldRecord=historical.models[model],r=preferred.models[model];assert.ok(oldRecord&&r,model+' current and historical manifests');
+ for(const record of new Set([oldRecord,r])){checkAtlas('public',record);if(process.argv.includes('--dist'))checkAtlas('dist',record);}
 }
 const src=fs.readFileSync(path.join(root,'src/ui/BonusArt214.ts'),'utf8');
 const start=src.indexOf('async function loadRigidModels()'),end=src.indexOf('\nlet energyRegistered',start);
@@ -61,4 +70,4 @@ for(const {failure,depth} of cases){
   for(let i=0;i<96;i++){const f=cache.get(name+':'+i);assert.ok(f,name+' frame '+i);assert.deepEqual([f.frame.x,f.frame.y,f.frame.width,f.frame.height],[i%12*116+2,Math.floor(i/12)*116+2,112,112]);assert.equal(f.source,expected);}
  }
 }
-console.log('Phoenix V80 + Models Preview PASS: all current/fallback atlas bytes, 2,880 frame rectangles, color registration, isolated V80/original and non-Phoenix fallbacks'+(process.argv.includes('--dist')?', published bytes':'')+'.');
+console.log('Scarab V12 + legacy Phoenix V80 + Models Preview PASS: all current/fallback atlas bytes, 2,880 frame rectangles, color registration, isolated V80/original and non-Phoenix fallbacks'+(process.argv.includes('--dist')?', published bytes':'')+'.');
