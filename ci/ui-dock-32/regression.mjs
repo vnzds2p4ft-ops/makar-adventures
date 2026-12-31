@@ -119,7 +119,7 @@ for(let k=0;k<5;k++)for(let from=0;from<5;from++)for(let i=0;i<5;i++)if(i!==from
  buttons.forEach((b,n)=>{
   const a=b.getAttribute('aria-current')==='page';assert.equal(a,n===i);assert.equal(b.getAttribute('data-ux32-selected')!==null,n===i);
   near(parseFloat(b.style['--ux32-left'])/100,slots[n].left);near(parseFloat(b.style['--ux32-width'])/100,slots[n].width);
-  assert.equal(b.children.length,4);assert(b.querySelector('.ux32-icon').src.endsWith('/dock-b10/'+tabs[n]+'.webp?v=1'));
+  assert.equal(b.children.length,4);assert(b.querySelector('.ux32-icon').src.endsWith('/dock-c0401-icons/'+tabs[n]+'.webp?v=1'));
   assert.equal(b.querySelector('.ux32-label').textContent,labels[n]);assert.equal(b.getAttribute('aria-label'),labels[n]);
  });
  clicks++;

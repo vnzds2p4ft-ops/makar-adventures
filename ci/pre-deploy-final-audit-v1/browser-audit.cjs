@@ -86,6 +86,8 @@ async function interfaceAudit(browser){
   requireCheck('ordinary home has no QA probe',await p.locator('#makar-perf-probe').count()===0);
   const cv=await canvas(p);requireCheck('home canvas bounds',cv.w<=cv.vw+2&&cv.h<=cv.vh+2&&cv.bw*cv.bh<=4050000,cv);await screenshot(p,'01-home-390');
   const readDock=()=>p.evaluate(()=>{const bar=document.querySelector('.ux32-full-bar'),active=document.querySelector('button[data-ux32-selected]'),label=active?.querySelector('.ux32-label');return {rail:getComputedStyle(bar,'::before').backgroundImage,railY:bar.getBoundingClientRect().y,railHeight:parseFloat(getComputedStyle(bar,'::before').height),labelBottom:label?.getBoundingClientRect().bottom,viewport:innerHeight,selected:active?.dataset.tab};});
+  await p.waitForFunction(()=>{const icons=[...document.querySelectorAll('#makar-shared-dock .ux32-icon')];return icons.length===5&&icons.every(i=>i.complete&&i.naturalWidth>0&&i.src.includes('/dock-c0401-icons/'));});
+  requireCheck('C04.01 five reference glyphs loaded',true);
   const initialDock=await readDock();requireCheck('C04.01 volume and raised label',initialDock.rail.includes('rgb(60, 20, 110)')&&initialDock.railHeight>=6&&initialDock.labelBottom<=initialDock.viewport-3,initialDock);
   const before=await storage(p),failed=[];
   async function exercise(name,fn){

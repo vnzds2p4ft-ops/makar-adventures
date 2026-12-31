@@ -1,0 +1,37 @@
+[
+  {
+    "name": "map.webp",
+    "bytes": 18352,
+    "sha256": "7d8eee0c7a4bcfa5d99998e7234e80cbe643b9be04f1edde3b2e061b908eae96",
+    "width": 320,
+    "height": 247
+  },
+  {
+    "name": "rating.webp",
+    "bytes": 13564,
+    "sha256": "ef69bf499b79df2285bac34313f4b0aa7e155568561f2a20d217a83120a2b6e7",
+    "width": 320,
+    "height": 286
+  },
+  {
+    "name": "home.webp",
+    "bytes": 22640,
+    "sha256": "81d5d4e01be785f03d20a1f9123c9d8ccc3d83af6676aacf01e6a56ceda51127",
+    "width": 320,
+    "height": 282
+  },
+  {
+    "name": "team.webp",
+    "bytes": 16296,
+    "sha256": "4d3122fd190b8b316b580090e3f6e94baa2af257db13527c8b218cb7953bbcf4",
+    "width": 320,
+    "height": 250
+  },
+  {
+    "name": "shop.webp",
+    "bytes": 12734,
+    "sha256": "a26f48b712777ee506a0a29af91abace26cd42082c0385448fef3820e29e7381",
+    "width": 320,
+    "height": 251
+  }
+]

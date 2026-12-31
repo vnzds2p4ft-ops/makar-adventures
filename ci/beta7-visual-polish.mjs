@@ -994,3 +994,6 @@ await import('./home-c03/install.mjs');
 
 /* C04.01: matte dock volume and safe-area refinement, no new artwork. */
 await import('./dock-c0401/install.mjs');
+
+/* C04.01 reference glyph correction: compact map, podium, tent, group and red-white shop. */
+await import('./dock-c0401-icons/install.mjs');
