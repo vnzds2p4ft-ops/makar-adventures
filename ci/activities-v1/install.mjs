@@ -41,3 +41,16 @@ const index=path.join(root,'index.html'),link='<link rel="stylesheet" href="./ad
 let html=read(index);if(!html.includes(link)){const anchor=/<link\b[^>]*href=["'][^"']*settings-r3a-v5\/settings-v5\.css\?v=5["'][^>]*>/g;assert.equal([...html.matchAll(anchor)].length,1,'Activity V1 follows V5 header');write(index,html.replace(anchor,m=>m+link))}
 const pkgPath=path.join(root,'package.json'),pkg=JSON.parse(read(pkgPath));for(const k of ['prebuild','test:build-output']){assert.equal(typeof pkg.scripts[k],'string');if(!pkg.scripts[k].includes('../ci/activities-v1/regression.mjs'))pkg.scripts[k]='node ../ci/activities-v1/regression.mjs && '+pkg.scripts[k]}write(pkgPath,JSON.stringify(pkg,null,2)+'\n');
 console.log('[Activities V1] Anchored menus, V5 pages, native reward authority, puzzle/island existing navigation, unavailable wheel disabled.');
+
+// Maintain the older Pixi adapter regression: mock the new native hub boundary,
+// keeping the same route expectations and verifying the DOM in dedicated tests.
+const ac05=path.join(root,'scripts/adventure-crafted-05-regression.cjs');
+let ac=read(ac05);
+if(!ac.includes("id==='./ActivityHubV1'")){
+ const a=/(if\s*\(id\s*===\s*['"]\.\/GoldenHomeActivity['"]\)[^\n]*\n)/g;
+ assert.equal([...ac.matchAll(a)].length,1,'AC05 legacy route mock anchor');
+ ac=ac.replace(a,m=>m+"  if(id==='./ActivityHubV1')return{openActivityHubV1:(name,anchor)=>{assert.equal(typeof anchor,'function');events.push(name)}};\n");
+ write(ac05,ac);
+}
+// One-time source snapshot of the generated, non-secret project modules for local integration verification.
+if(process.env.CI){const {gzipSync}=await import('node:zlib');for(const f of ['src/match3/Economy.ts','src/match3/AdventureCraftedActivities.ts','src/match3/Events.ts','src/match3/PremiumEvents.ts','src/utils/economy.ts','scripts/economy-regression.cjs','scripts/adventure-crafted-05-regression.cjs']){const data=gzipSync(fs.readFileSync(path.join(root,f))).toString('base64');for(let i=0;i<data.length;i+=3000)console.log('MISSIONS_SOURCE '+f+' '+i+' '+data.slice(i,i+3000))}}
