@@ -185,23 +185,43 @@ async function interfaceAudit(browser){
    await d.locator('.sv5-back').tap();requireCheck('V5 returns to settings with current values',await d.locator('.sv5-main').isVisible()&&!(await d.locator('.sv5-volume').isVisible())&&await range.inputValue()===beforeMusic);
    await p.locator('dialog.sapphire-settings .sm-close').tap();await p.waitForFunction(()=>!document.querySelector('dialog.sapphire-settings[open]'));await home(p);
   });
-  for(const [hitName,title,num] of [['tasks','Задания','09'],['events','События','10']])await exercise(hitName,async()=>{
-   await home(p);await hit(p,hitName,layout);const s='dialog.ac-activity[aria-label="'+title+'"][open]';await p.waitForSelector(s,{state:'visible'});await visibleBox(p,s,title+' within screen');await screenshot(p,num+'-'+hitName);
-   await p.locator(s+' .ac-activity-close').tap();await p.waitForFunction(s=>!document.querySelector(s),s);await home(p);
+  // V1: anchored menu only; every selected real destination is a full-height V5 page.
+  const hubSelector=(name)=>'dialog.activity-v1-menu[data-hub="'+name+'"][open]';
+  const pageSelector=(name)=>'dialog.activity-v1-page[data-route="'+name+'"][open]';
+  async function openHub(name){
+   await home(p);await hit(p,name,layout);const sel=hubSelector(name);await p.waitForSelector(sel);await visibleBox(p,sel,name+' anchored menu within screen');
+   const c=await canvas(p),scale=Math.max(1,375/c.w,700/c.h),b=layout(c.w*scale,c.h*scale,{},'atlantis').hits.find(x=>x.name===name).box;
+   const expected={x:c.x+(b[0]+b[2]/2)/scale,y:c.y+b[1]/scale};
+   const box=await p.locator(sel).evaluate(n=>{const r=n.getBoundingClientRect();return {left:r.left,right:r.right,bottom:r.bottom,point:parseFloat(n.style.getPropertyValue('--av1-arrow'))}});
+   requireCheck(name+' menu points to its own stone button',box.left+box.point>=expected.x-24&&box.left+box.point<=expected.x+24&&box.bottom<=expected.y+12, {box,expected});
+   return sel;
+  }
+  await exercise('V1 tasks and events',async()=>{
+   for(const [name,routeList,num] of [['tasks',['daily','weekly','treasures'],'09'],['events',['race','challenges','team'],'10']]){
+    let sel=await openHub(name);
+    requireCheck(name+' correct V1 item count',await p.locator(sel+' .av1-menu-row').count()===(name==='tasks'?3:6));
+    if(name==='events')requireCheck('wheel is visibly unavailable; no chance mechanic or fake reward',await p.locator(sel+' [data-route=wheel]').isDisabled());
+    await screenshot(p,num+'-'+name+'-menu');await p.keyboard.press('Escape');await p.waitForFunction(s=>!document.querySelector(s),sel);
+    for(const route of routeList){
+     sel=await openHub(name);await p.locator(sel+' [data-route="'+route+'"]').tap();const r=pageSelector(route);
+     await p.waitForSelector(r,{state:'visible'});await visibleBox(p,r,route+' page within screen');await checkV5Header(p,r+' .av1-page-header',route);
+     requireCheck(route+' has real progress and no duplicate visible reward rows',await p.locator(r+' .av1-card [role=progressbar]').count()>0&&await p.locator(r+' .av1-card').evaluateAll(list=>new Set(list.map(n=>n.dataset.rewardRow)).size===list.length));
+     await screenshot(p,num+'-'+route);
+     if(route==='treasures'){
+      await p.locator(r+' .av1-page-tab').filter({hasText:'Ежедневный подарок'}).tap();
+      await p.waitForSelector(pageSelector('gift'));requireCheck('real daily gift available through treasures',await p.locator(pageSelector('gift')+' .av1-card').count()>0);
+     }
+     await p.locator('dialog.activity-v1-page[open] .av1-close').tap();await p.waitForFunction(()=>!document.querySelector('dialog.activity-v1-page[open]'));await home(p);
+    }
+   }
   });
   await exercise('events hub puzzle and island navigation',async()=>{
-   const selector='dialog.ac-activity[aria-label="События"][open]';
-   for(const title of ['Пазлы','Остров']){
-    await home(p);await hit(p,'events',layout);await p.waitForSelector(selector);
-    const tabs=p.locator(selector+' .ac-event-hub-tabs button');
-    requireCheck('events hub has three real routes',await tabs.count()===3);
-    await tabs.filter({hasText:title}).tap();
-    await p.waitForFunction(s=>!document.querySelector(s),selector);
-    await screenshot(p,title==='Пазлы'?'10-puzzle':'10-island');
+   for(const route of ['puzzle','island']){
+    const sel=await openHub('events');
+    await p.locator(sel+' [data-route="'+route+'"]').tap();await p.waitForFunction(s=>!document.querySelector(s),sel);
+    await screenshot(p,'10-'+route);
     await hit(p,'backHome',layout);await home(p);
-    await hit(p,'events',layout);await p.waitForSelector(selector);
-    await p.locator(selector+' .ac-activity-close').tap();
-    await p.waitForFunction(s=>!document.querySelector(s),selector);
+    const next=await openHub('events');await p.keyboard.press('Escape');await p.waitForFunction(s=>!document.querySelector(s),next);
    }
   });
   // On a fresh local account, viewing screens must not grant currency or
@@ -214,6 +234,11 @@ async function interfaceAudit(browser){
   await exercise('compact-settings',async()=>{
    await hit(p,'gear',layout);await p.waitForSelector('dialog.sapphire-settings[open][data-settings-v5]');await visibleBox(p,'dialog.sapphire-settings','compact settings within screen');await checkV5Header(p,'dialog.sapphire-settings .sm-header','compact settings');await screenshot(p,'12-settings-compact');
    await p.locator('dialog.sapphire-settings .sm-close').tap();await p.waitForFunction(()=>!document.querySelector('dialog.sapphire-settings[open]'));
+  });
+  await exercise('compact V1 events menu and race',async()=>{
+   await home(p);await hit(p,'events',layout);const sel=hubSelector('events');await p.waitForSelector(sel);await visibleBox(p,sel,'compact events menu within screen');
+   await p.locator(sel+' [data-route=race]').tap();await p.waitForSelector(pageSelector('race'));await visibleBox(p,pageSelector('race'),'compact race page within screen');
+   await p.locator(pageSelector('race')+' .av1-close').tap();await p.waitForFunction(()=>!document.querySelector('dialog.activity-v1-page[open]'));
   });
   if(failed.length)throw Error('Failed interface exercises: '+failed.join(', '));
  }finally{await c.close()}

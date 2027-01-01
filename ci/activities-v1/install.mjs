@@ -1,0 +1,37 @@
+import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import assert from 'node:assert/strict';import {fileURLToPath} from 'node:url';
+const here=path.dirname(fileURLToPath(import.meta.url)),root=path.resolve(here,'../../puzzling-potions'),pub=path.join(root,'public'),dest=path.join(pub,'adventure-crafted/activities-v1'),ui=path.join(root,'src/ui');
+const read=p=>fs.readFileSync(p,'utf8'),write=(p,s)=>fs.writeFileSync(p,s);
+fs.mkdirSync(dest,{recursive:true});
+for(const a of JSON.parse(read(path.join(here,'assets.json')))){assert.match(a.name,/^(target|wheel)\.png$/);const b=Buffer.from(a.data,'base64');assert.equal(b.length,a.bytes);assert.equal(crypto.createHash('sha256').update(b).digest('hex'),a.sha256);fs.writeFileSync(path.join(dest,a.name),b)}
+fs.copyFileSync(path.join(here,'activities-v1.css'),path.join(dest,'activities-v1.css'));
+for(const [from,to] of [['ActivityHubV1.ts','ActivityHubV1.ts'],['model.mjs','ActivityHubModel.mjs'],['model.d.mts','ActivityHubModel.d.mts']])fs.copyFileSync(path.join(here,from),path.join(ui,to));
+const p=path.join(ui,'AdventureCraftedHome.ts');let s=read(p);
+const replace=(from,to,label)=>{assert.equal([...s.matchAll(from)].length,1,'Activities V1 patch anchor: '+label);s=s.replace(from,to)};
+if(!s.includes("from './ActivityHubV1'")){
+ replace(/import\s*\{\s*openHomeActivity\s*\}\s*from\s*'\.\/GoldenHomeActivity';/g,m=>m+"\nimport { openActivityHubV1 } from './ActivityHubV1';",'native import');
+ replace(/private dispatch\(name: string\)\s*\{/g,m=>`private activityV1Anchor(name: 'tasks' | 'events') {
+        const h = this.runtime.hitBoxes().find((x) => x.name === name);
+        const candidate = Array.from(document.querySelectorAll('canvas')).map((c) => c.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0).sort((a,b)=>b.width*b.height-a.width*a.height)[0];
+        if (h && candidate && this.widthPx > 0 && this.heightPx > 0)
+            return { x: candidate.left + (h.box[0] + h.box[2] / 2) * candidate.width / this.widthPx, y: candidate.top + h.box[1] * candidate.height / this.heightPx };
+        return { x: window.innerWidth * (name === 'tasks' ? .21 : .77), y: window.innerHeight * .71 };
+    }
+    `+m,'runtime button anchor');
+ replace(/case 'tournament':\s*case 'tasks':\s*openHomeActivity\(name\);\s*return;\s*case 'events':\s*openHomeActivity\(name,\s*this\.runtime\.setView\s*\?\s*\(target\)\s*=>\s*this\.openEventDestination\(target\)\s*:\s*undefined\);\s*return;/g,`case 'tournament':
+                openHomeActivity(name);
+                return;
+            case 'tasks':
+                openActivityHubV1(name, () => this.activityV1Anchor(name));
+                return;
+            case 'events':
+                openActivityHubV1(name, () => this.activityV1Anchor(name), this.runtime.setView ? (target) => this.openEventDestination(target) : undefined);
+                return;`,'existing home activity dispatch');
+ // The notification dot now includes real rewards from newly-browsable native paths.
+ replace(/craftedActivityRows\(wallet,\s*Date\.now\(\),\s*'events',\s*'chests'\)\.some\(\(row\)\s*=>\s*row\.status\s*===\s*'ready'\)/g,`[...craftedActivityRows(wallet, Date.now(), 'events', 'chests'), ...craftedActivityRows(wallet, Date.now(), 'tournament', 'chests')].some((row) => row.status === 'ready')`,'events notification');
+ replace(/craftedActivityRows\(wallet,\s*Date\.now\(\),\s*'tasks',\s*'chests'\)\.some\(\(row\)\s*=>\s*row\.status\s*===\s*'ready'\)/g,`[...craftedActivityRows(wallet, Date.now(), 'tasks', 'chests'), ...craftedActivityRows(wallet, Date.now(), 'treasures', 'chests'), ...craftedActivityRows(wallet, Date.now(), 'treasures', 'daily')].some((row) => row.status === 'ready')`,'task notification');
+ write(p,s);
+}
+const index=path.join(root,'index.html'),link='<link rel="stylesheet" href="./adventure-crafted/activities-v1/activities-v1.css?v=1">';
+let html=read(index);if(!html.includes(link)){const anchor=/<link\b[^>]*href=["'][^"']*settings-r3a-v5\/settings-v5\.css\?v=5["'][^>]*>/g;assert.equal([...html.matchAll(anchor)].length,1,'Activity V1 follows V5 header');write(index,html.replace(anchor,m=>m+link))}
+const pkgPath=path.join(root,'package.json'),pkg=JSON.parse(read(pkgPath));for(const k of ['prebuild','test:build-output']){assert.equal(typeof pkg.scripts[k],'string');if(!pkg.scripts[k].includes('../ci/activities-v1/regression.mjs'))pkg.scripts[k]='node ../ci/activities-v1/regression.mjs && '+pkg.scripts[k]}write(pkgPath,JSON.stringify(pkg,null,2)+'\n');
+console.log('[Activities V1] Anchored menus, V5 pages, native reward authority, puzzle/island existing navigation, unavailable wheel disabled.');

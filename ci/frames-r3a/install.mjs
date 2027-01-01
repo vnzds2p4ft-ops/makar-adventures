@@ -48,3 +48,6 @@ await import('../shop-r3a-v1/install.mjs');
 
 // C04.06: full-screen Settings V5 and shared mastheads; native settings retained.
 await import('../settings-r3a-v5/install.mjs');
+
+// C04.07: approved anchored activity hub and native V5 full-screen routes.
+await import('../activities-v1/install.mjs');
