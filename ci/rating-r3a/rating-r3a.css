@@ -1,3 +1,6 @@
+/* V3 is the final rating skin. Its important declarations must take precedence
+   over unlayered historical category skins without modifying other tabs. */
+@layer makar-rating-r3a-v3 {
 /* C04.02 / V3 — original Sapphire Arena.
    Presentation only: no demo users, fake results, scores or unlocking changes. */
 html.adventure-crafted-preview body dialog#makar-premium-rankings.ac-rating.makar-category.premium-rating[open] {
@@ -22,6 +25,7 @@ html.adventure-crafted-preview body dialog#makar-premium-rankings.ac-rating.maka
  content:''!important;display:block!important;position:absolute!important;left:calc(var(--rr-w)*.025)!important;bottom:calc(var(--rr-w)*-.0095)!important;
  width:calc(var(--rr-w)*.1857)!important;height:calc(var(--rr-w)*.1857)!important;
  background:url('../home-v3/assets/visual-harmony-c2/dock-rating.webp') center/contain no-repeat!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
  pointer-events:none;
 }
 html.adventure-crafted-preview body dialog#makar-premium-rankings.ac-rating.makar-category.premium-rating[open] > .rating-header > .rating-title {
@@ -201,3 +205,5 @@ html.adventure-crafted-preview body dialog#makar-premium-rankings.ac-rating.maka
 html.adventure-crafted-preview body dialog#makar-premium-rankings.ac-rating.makar-category.premium-rating[open] .rating43-advanced .rating-button[aria-pressed=true]{background:url('./selection.png') center/100% 100% no-repeat!important;}
 html.adventure-crafted-preview body dialog#makar-premium-rankings.ac-rating.makar-category.premium-rating[open] [hidden]{display:none!important;}
 html.adventure-crafted-preview body dialog#makar-premium-rankings.ac-rating.makar-category.premium-rating[open] button:focus-visible{outline:2px solid #e2d5f3!important;outline-offset:-3px!important;}
+
+}
