@@ -33,3 +33,6 @@ for(const f of [path.join(root,'index.html'),path.join(pub,'campaign.html')])if(
 const host=path.join(root,'src/ui/AdventureCraftedHome.ts');write(host,one(read(host),'home-v3/runtime.mjs?v=44&badge=1&harmony=c2','home-v3/runtime.mjs?v=44&badge=1&harmony=c2&frames=r3a'));
 const pkgPath=path.join(root,'package.json'),pkg=JSON.parse(read(pkgPath));for(const k of ['prebuild','test:build-output'])pkg.scripts[k]='node ../ci/frames-r3a/regression.mjs && '+pkg.scripts[k];write(pkgPath,JSON.stringify(pkg,null,2)+'\n');
 console.log('[R3A] Three approved faceted HUD textures, shared static/animated mask, fixed rail. C2 tab face gradients and hit targets unchanged.');
+
+// C04.02: approved Sapphire Arena rating V3, with live data and controls.
+await import('../rating-r3a/install.mjs');

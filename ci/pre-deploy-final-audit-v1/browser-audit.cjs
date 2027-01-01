@@ -105,10 +105,25 @@ async function interfaceAudit(browser){
    await p.locator('.mc-sheet .mc-close').tap();await p.waitForFunction(()=>!document.querySelector('.mc-sheet[open]'));
   });
   await exercise('rating',async()=>{
-   await category(p,'rating',ids[1]);await screenshot(p,'04-rating');
+   await category(p,'rating',ids[1]);
+   const podium=await p.locator('#makar-premium-rankings .rating43-podium').evaluate(async el=>{
+    const root=el.closest('dialog'),b=el.getBoundingClientRect();
+    const seats=[...el.querySelectorAll('.rating43-podium-seat')].map(n=>{
+     const r=n.getBoundingClientRect(),css=getComputedStyle(n),a=n.querySelector('.rating-avatar').getBoundingClientRect();
+     return {rank:n.className.match(/rank-(\d)/)?.[1],image:css.backgroundImage,left:r.left,right:r.right,bottom:r.bottom,avatarTop:a.top,avatarBottom:a.bottom,visible:r.width>0&&r.height>0};
+    });
+    const sources=[getComputedStyle(el).backgroundImage,...seats.map(r=>r.image)].map(s=>s.match(/url\(["']?(.*?)["']?\)/)?.[1]);
+    const loaded=await Promise.all(sources.map(src=>new Promise(resolve=>{const im=new Image();im.onload=()=>resolve(im.naturalWidth>0);im.onerror=()=>resolve(false);im.src=src||'about:blank';})));
+    return {seats,loaded,stage:{left:b.left,right:b.right,top:b.top,bottom:b.bottom},gradient:getComputedStyle(root).backgroundImage,beta:!!root.querySelector('.rating-empty')};
+   });
+   const p1=podium.seats.find(r=>r.rank==='1'),p2=podium.seats.find(r=>r.rank==='2'),p3=podium.seats.find(r=>r.rank==='3');
+   requireCheck('Rating R3A V3 stage preserved real seats, gradient and exact assets',podium.beta&&podium.seats.length===3&&podium.loaded.every(Boolean)&&podium.gradient.includes('radial-gradient')&&!podium.gradient.includes('url(')&&p2.left<p1.left&&p1.left<p3.left&&p1.avatarTop<p2.avatarTop&&p1.avatarTop<p3.avatarTop&&podium.seats.every(s=>s.visible&&s.left>=podium.stage.left-1&&s.right<=podium.stage.right+1&&s.avatarBottom<=podium.stage.bottom&&s.image.includes('/rating-r3a/pedestal-'+s.rank+'.png')),podium);
+   await screenshot(p,'04-rating');
    const tab=p.locator('.rating-tabs .rating-tab').filter({hasText:'Команды'});
    await tab.tap();await p.waitForFunction(()=>[...document.querySelectorAll('.rating-tabs .rating-tab')].some(b=>b.textContent.trim()==='Команды'&&b.getAttribute('aria-pressed')==='true'));
    await checkCategoryMotion(p,'rating teams subtab',ids[1]);
+   await p.waitForSelector('#makar-premium-rankings .rating-r3a-team-guide');
+   requireCheck('Rating R3A V3 real team beta message and guide',await p.locator('#makar-premium-rankings .rating-empty p').textContent()==='Командные очки пока не подключены.'&&await p.locator('#makar-premium-rankings .rating-r3a-team-guide').textContent()==='Управление командой — в нижней вкладке «Команда».');
   });
   await exercise('team',async()=>{await category(p,'team',ids[2]);await screenshot(p,'05-team')});
   await exercise('shop',async()=>{
