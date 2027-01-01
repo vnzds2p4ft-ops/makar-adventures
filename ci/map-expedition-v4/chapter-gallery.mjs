@@ -39,7 +39,7 @@ export function mountChapterGallery({getSnapshot,providedHost,onAction,signal,qa
  let previous;try{previous=JSON.parse(globalThis.localStorage?.getItem(seenKey)||'null')}catch{}
  const reduce=()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  let snapshot,models=[],disposed=false,frame=0,lastFocus=null,moved=[];
- function bar(card){const outer=E('div','mc-expedition-progress');outer.setAttribute('role','progressbar');outer.setAttribute('aria-label','Прогресс главы');outer.setAttribute('aria-valuemin','0');outer.setAttribute('aria-valuemax',String(card.last-card.first+1));outer.setAttribute('aria-valuenow',String(card.count));const fill=E('span','mc-expedition-fill');fill.style.width=(100*card.count/(card.last-card.first+1))+'%';outer.append(fill);return outer}
+ function bar(card,from){const outer=E('div','mc-expedition-progress');outer.setAttribute('role','progressbar');outer.setAttribute('aria-label','Прогресс главы');outer.setAttribute('aria-valuemin','0');outer.setAttribute('aria-valuemax',String(card.last-card.first+1));outer.setAttribute('aria-valuenow',String(card.count));const fill=E('span','mc-expedition-fill');fill.style.width=(100*card.count/(card.last-card.first+1))+'%';if(from!==undefined&&card.count>from){fill.style.setProperty('--me-bar-from',String(from/card.count));fill.dataset.animate='true'}outer.append(fill);return outer}
  
  function restoreAux(){for(const {node,placeholder} of moved)if(placeholder.parentNode)placeholder.replaceWith(node);moved=[];content.replaceChildren()}
  function closeSheet(){if(sheet.open)sheet.close();window.makarNavigationMotion?.reset(sheet)}
@@ -120,7 +120,7 @@ export function mountChapterGallery({getSnapshot,providedHost,onAction,signal,qa
    const unlock=E('div','mc-chapter-unlock','Уровень '+card.first);
    unlock.setAttribute('aria-label','Глава открывается с уровня '+card.first);
    if(card.current&&card.ready){
-    const foot=E('div','mc-expedition-footer');const left=E('div','mc-expedition-stats');left.append(E('p','mc-range','Уровни '+card.first+'–'+card.last),bar(card),E('span','mc-progress-caption',card.count+' / '+(card.last-card.first+1)));
+    const foot=E('div','mc-expedition-footer');const left=E('div','mc-expedition-stats');left.append(E('p','mc-range','Уровни '+card.first+'–'+card.last),bar(card,plan.from[index].count),E('span','mc-progress-caption',card.count+' / '+(card.last-card.first+1)));
     foot.append(left,button('mc-action','Открыть',()=>details(card)));el.append(unlock,foot);unlock.hidden=true;
    }else{
     const status=E('div','mc-expedition-status');status.append(E('strong','',card.finished?'Глава пройдена':card.ready?'Глава открыта':'Откроется с уровня '+card.first),E('small','','Уровни '+card.first+'–'+card.last));el.append(status,unlock);unlock.hidden=true;

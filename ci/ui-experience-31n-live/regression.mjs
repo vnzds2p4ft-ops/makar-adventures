@@ -65,7 +65,7 @@ assert(!/\b(?:backdrop-filter|will-change|animation):/.test(correction));
 assert(runtime.includes('layout.mjs?v=16')&&hud.includes('gemWell:null,levelBadge:null')&&hud.includes('profile.avatar')&&hud.includes('profile.frame'));
 assert(runtime.includes('if(externalDock)return;')&&hud.includes('profile.banner')&&hud.includes('state.coins')&&hud.includes('state.lives'));
 assert(gallery.includes('if(card.current&&card.ready)')&&gallery.includes("button('mc-action','Открыть',()=>details(card))")&&gallery.includes('if(!card.ready)return;'));
-assert(gallery.includes('card.current||large||near')&&gallery.includes('if(card.ready||large)frame.append(fg)'));
+assert(gallery.includes('card.current||large||near')&&gallery.includes('if(card.current&&!large)frame.append(fg)'));
 for(const entry of ['campaign.html'])assert(read(entry).includes('ui-experience-31n.css?v=1')&&read(entry).includes('ui-experience-31n-r2.css?v=1'));
 const indexPath=fs.existsSync(rel('index.html'))?rel('index.html'):path.resolve('index.html');
 assert(fs.readFileSync(indexPath,'utf8').includes('ui-experience-31n.css?v=1')&&fs.readFileSync(indexPath,'utf8').includes('ui-experience-31n-r2.css?v=1'));
