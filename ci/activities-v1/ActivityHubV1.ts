@@ -67,7 +67,9 @@ export function openActivityHubV1(section:HubSection,anchor:()=>ActivityAnchor,n
   const a=anchor(),vw=window.innerWidth,vh=window.innerHeight;
   const scale= Math.min(vw,540)/420;
   const w=(section==='events'?232:259)*scale;
-  const h=(47+48*menus[section].length)*scale;
+  const count=menus[section].length;
+  // Respect the 42px minimum touch target even on compact iPhones.
+  const h=Math.ceil(Math.max(30,Math.min(vw,540)*.081)+count*Math.max(42,Math.min(vw,540)*.103)+(count-1)*5+21);
   const p=placeMenu(a,vw,vh,w,h,section);
   d.style.setProperty('--av1-x',p.x+'px');d.style.setProperty('--av1-y',p.top+'px');
   d.style.setProperty('--av1-width',p.width+'px');d.style.setProperty('--av1-height',p.height+'px');
@@ -131,7 +133,7 @@ function showPage(initial:Route){
   if(row.pending)a.append(el('p','av1-pending','Незабранная награда'));
   if(route!=='daily'&&route!=='race')a.append(el('h2','av1-card-title',row.title));
   if(!hero&&(route==='daily'||row.id==='team'||row.id==='secret')){
-   const f=el('div',route==='daily'?'av1-feature-art':'av1-event-art');f.append(picture(row.id));a.append(f);
+   const f=el('div',route==='daily'?'av1-feature-art':'av1-event-art');f.append(picture(row.id,'',row.id==='team'||row.id==='secret'?'activities/'+row.id+'.webp':undefined));a.append(f);
   }else if(!hero){const f=el('div','av1-feature-art av1-small-art');f.append(picture(row.id));a.append(f)}
   if(row.description)a.append(el('p','av1-description',row.description));
   if(hero){const f=el('div','av1-feature-art av1-small-art');f.append(picture('race'));a.append(f)}

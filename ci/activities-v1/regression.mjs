@@ -16,7 +16,8 @@ assert.deepEqual(routeRows('team',readRows).map(e=>e.row.id),['team']);
 const all=Object.keys(destinations).flatMap(id=>routeRows(id,readRows));const keys=all.map(e=>e.row.id+e.row.period);assert.equal(new Set(keys).size,keys.length);
 for(const [w,h] of [[320,568],[375,667],[390,844],[420,912],[540,960],[844,390]]){
  for(const section of ['tasks','events']){const anchor={x:w*(section==='tasks'?.21:.77),y:h*.71},scale=Math.min(w,540)/420;
-  const box=placeMenu(anchor,w,h,(section==='tasks'?259:232)*scale,(47+48*menus[section].length)*scale,section);
+  const n=menus[section].length,menuH=Math.ceil(Math.max(30,Math.min(w,540)*.081)+n*Math.max(42,Math.min(w,540)*.103)+(n-1)*5+21);
+  const box=placeMenu(anchor,w,h,(section==='tasks'?259:232)*scale,menuH,section);
   assert.ok(box.x>=10&&box.x+box.width<=w-10+1e-6&&box.top>=10&&box.top+box.height<=h-10+1e-6);
   assert.ok(box.arrow>=18&&box.arrow<=box.width-18+1e-6);
  }
