@@ -33,6 +33,12 @@ for(const f of [path.join(root,'index.html'),path.join(pub,'campaign.html')]){
 const adapter=path.join(pub,'adventure-crafted/categories-v4.js');
 const base=read(adapter),anchor="if(tabs&&filters&&tabs.parentNode!==rating)rating.insertBefore(tabs,filters);";
 const addition=`
+   // The rating body is re-rendered asynchronously when a tab changes.
+   // Observe only child changes and tab selection, never styles (apply writes CSS variables).
+   if(!watched.has(rating)){
+    watched.add(rating);
+    new MutationObserver(apply).observe(rating,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed']});
+   }
    const card=rating.querySelector('.rating-empty'),copy=card?.querySelector?.('p');
    const teamSelected=tabs?.querySelector?.('.rating-tab:nth-child(3)[aria-pressed=true]');
    const exact='Командные очки пока не подключены. Управление командой — в нижней вкладке «Команда».';
