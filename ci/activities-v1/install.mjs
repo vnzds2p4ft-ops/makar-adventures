@@ -26,9 +26,15 @@ if(!s.includes("from './ActivityHubV1'")){
             case 'events':
                 openActivityHubV1(name, () => this.activityV1Anchor(name), this.runtime.setView ? (target) => this.openEventDestination(target) : undefined);
                 return;`,'existing home activity dispatch');
- // The notification dot now includes real rewards from newly-browsable native paths.
- replace(/craftedActivityRows\(wallet,\s*Date\.now\(\),\s*'events',\s*'chests'\)\.some\(\(row\)\s*=>\s*row\.status\s*===\s*'ready'\)/g,`[...craftedActivityRows(wallet, Date.now(), 'events', 'chests'), ...craftedActivityRows(wallet, Date.now(), 'tournament', 'chests')].some((row) => row.status === 'ready')`,'events notification');
- replace(/craftedActivityRows\(wallet,\s*Date\.now\(\),\s*'tasks',\s*'chests'\)\.some\(\(row\)\s*=>\s*row\.status\s*===\s*'ready'\)/g,`[...craftedActivityRows(wallet, Date.now(), 'tasks', 'chests'), ...craftedActivityRows(wallet, Date.now(), 'treasures', 'chests'), ...craftedActivityRows(wallet, Date.now(), 'treasures', 'daily')].some((row) => row.status === 'ready')`,'task notification');
+ // Keep the previously verified native notification checks; extend only after state creation.
+ replace(/(avatarId:\s*readCraftedProfileAppearance\(\)\.avatarId,\s*\};)(\s*if\s*\(state\.chapter\s*!==)/g,`$1
+        if (wallet.rewards && wallet.events) {
+            const now = Date.now();
+            state.eventRewardReady ||= craftedActivityRows(wallet, now, 'tournament', 'chests').some((row) => row.status === 'ready');
+            state.taskRewardReady ||= craftedActivityRows(wallet, now, 'treasures', 'chests').some((row) => row.status === 'ready') ||
+                craftedActivityRows(wallet, now, 'treasures', 'daily').some((row) => row.status === 'ready');
+        }
+        $2`,'extend native notifications');
  write(p,s);
 }
 const index=path.join(root,'index.html'),link='<link rel="stylesheet" href="./adventure-crafted/activities-v1/activities-v1.css?v=1">';

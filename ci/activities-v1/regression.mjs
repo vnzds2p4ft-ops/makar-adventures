@@ -27,6 +27,10 @@ for(const a of assets){const b=fs.readFileSync(path.join(pub,a.name));assert.equ
 const h=read(path.join(ui,'AdventureCraftedHome.ts')),hub=read(path.join(ui,'ActivityHubV1.ts')),css=read(path.join(pub,'activities-v1.css')),html=read(path.join(root,'index.html'));
 assert.match(h,/openActivityHubV1\(name,\s*\(\)\s*=>\s*this\.activityV1Anchor\(name\)/);
 assert.match(h,/this\.runtime\.setView\s*\?\s*\(target\)\s*=>\s*this\.openEventDestination\(target\)/);
+assert.match(h,/eventRewardReady:\s*!!wallet\.rewards\s*&&\s*!!wallet\.events\s*&&\s*craftedActivityRows\(\s*wallet,\s*Date\.now\(\),\s*['"]events['"],\s*['"]chests['"],?\s*\)\s*\.some\(\s*\(?row\)?\s*=>\s*row\.status\s*===\s*['"]ready['"],?\s*\)/);
+assert.match(h,/taskRewardReady:\s*!!wallet\.rewards\s*&&\s*!!wallet\.events\s*&&\s*craftedActivityRows\(\s*wallet,\s*Date\.now\(\),\s*['"]tasks['"],\s*['"]chests['"],?\s*\)\s*\.some\(\s*\(?row\)?\s*=>\s*row\.status\s*===\s*['"]ready['"],?\s*\)/);
+assert.match(h,/state\.eventRewardReady\s*\|\|=\s*craftedActivityRows\(wallet,\s*now,\s*['"]tournament['"]/);
+assert.match(h,/state\.taskRewardReady\s*\|\|=\s*craftedActivityRows\(wallet,\s*now,\s*['"]treasures['"]/);
 assert.match(hub,/claimCraftedActivity\(economy,\s*Date\.now\(\),\s*e\.section,\s*e\.tab,\s*row\)/);
 assert.match(hub,/if\s*\(id\s*===\s*['"]wheel['"]/);assert.match(hub,/b\.disabled\s*=\s*true/);
 assert.match(hub,/routeRows\(route/);assert.match(hub,/clearInterval/);assert.match(hub,/navigate\?\.\(id\)/);assert.match(hub,/showModal/);
