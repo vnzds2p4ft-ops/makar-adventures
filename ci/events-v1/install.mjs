@@ -10,9 +10,9 @@ const once=(s,a,b,label)=>{assert.equal(typeof a==='string'?s.split(a).length-1:
 export function patchWallet(s){
  if(s.includes(mark))return s;
  s=once(s,'export interface EconomyState {',m=>m+'\n    eventSeason?: EventSeason;','compatible wallet field');
- s=once(s,'    const cosmetics = restoreProfileCosmetics(r.cosmetics);',m=>m+'\n    const eventSeason = restoreSeason(r.eventSeason, weekOf(now), Object.keys(bestStars).length >= 5);','restore current season');
+ s=once(s,'    const cosmetics = restoreProfileCosmetics(r.cosmetics);',m=>m+'\n    const eventSeason = r.eventSeason ? restoreSeason(r.eventSeason, weekOf(now), Object.keys(bestStars).length >= 5) : undefined;','restore current season');
  s=once(s,'            ...(cosmetics ? { cosmetics } : {}),',m=>m+'\n            ...(eventSeason ? { eventSeason } : {}),','optional legacy save field');
- s=once(s,"(id !== 'treasure' || !s.missions || !modernMissionPeriod(s.missions, 'weekly', s.events.week)) &&",m=>m+"\n                (id === 'treasure' || !seasonModern(s.eventSeason, s.events.week)) &&",'no retired period archive');
+ s=once(s,"(id !== 'treasure' || !s.missions || !modernMissionPeriod(s.missions, 'weekly', s.events.week)) &&",m=>m+"\n                (id === 'treasure' || !s.eventSeason || !seasonModern(s.eventSeason, s.events.week)) &&",'no retired period archive');
  s=once(s,'    return { ...s, lives, nextLifeAt, unlimitedUntil, rewards, events,',m=>`    const eventSeason = s.eventSeason ? rollSeason(s.eventSeason, weekOf(now), Object.keys(s.bestStars).length >= 5) : undefined;
     return { ...s, ...(eventSeason ? { eventSeason } : {}), lives, nextLifeAt, unlimitedUntil, rewards, events,`,'weekly rotation and pending rewards');
  s=once(s,'            updated.missions !== this.state.missions',m=>m+' ||\n            updated.eventSeason !== this.state.eventSeason','save rollover');
@@ -21,13 +21,13 @@ export function patchWallet(s){
  s=once(s,"        if (s.missions) {\n            if (durableVictory) s.missions = recordMissionOutcome(",m=>`        if (s.eventSeason && durableVictory)
             s.eventSeason = recordSeason(s.eventSeason, now, details.first && previous === 0, stars,
                 settleGameplay(details.missionGameplay, this.lastContinueOffer > 0, payoutTier !== 'easy'));
-        if (seasonModern(s.eventSeason, s.events.week)) {
+        if (s.eventSeason && seasonModern(s.eventSeason, s.events.week)) {
             for (const id of eventIds) if (id !== 'treasure') s.events.counts[id] = 0;
             s.events.streak = 0;
         }
 `+m,'real first win and suppression of replaced legacy events');
- s=once(s,"        if (id === 'treasure' && s.missions && modernMissionPeriod(s.missions, 'weekly', e.week)) return false;",m=>m+"\n        if (id !== 'treasure' && seasonModern(s.eventSeason, e.week)) return false;",'prevent parallel legacy payout');
- s=once(s,'        const index = s.pendingRewards?.findIndex((r) => r.id === id && r.period === period) ?? -1;',m=>"        if (id !== 'quest' && id !== 'treasure' && seasonModern(s.eventSeason, period)) return false;\n"+m,'retired pending guard, preserve earlier receipts');
+ s=once(s,"        if (id === 'treasure' && s.missions && modernMissionPeriod(s.missions, 'weekly', e.week)) return false;",m=>m+"\n        if (id !== 'treasure' && s.eventSeason && seasonModern(s.eventSeason, e.week)) return false;",'prevent parallel legacy payout');
+ s=once(s,'        const index = s.pendingRewards?.findIndex((r) => r.id === id && r.period === period) ?? -1;',m=>"        if (id !== 'quest' && id !== 'treasure' && s.eventSeason && seasonModern(s.eventSeason, period)) return false;\n"+m,'retired pending guard, preserve earlier receipts');
  s=once(s,'    claimQuest() {',m=>`
     activateEventsV1(): boolean {
         if (this.attempt || !this.storage) return false;
@@ -54,7 +54,7 @@ export function patchWallet(s){
 export function patchActivities(s){
  if(s.includes(mark))return s;
  s=once(s,"return [...eventIds.filter((id) => activitySection(id) === section).map(event), ...pending];",
- "return [...eventIds.filter((id) => activitySection(id) === section && (id === 'treasure' || !seasonModern(s.eventSeason, s.events.week))).map(event), ...pending];",'retire legacy current rows only');
+ "return [...eventIds.filter((id) => activitySection(id) === section && (id === 'treasure' || !s.eventSeason || !seasonModern(s.eventSeason, s.events.week))).map(event), ...pending];",'retire legacy current rows only');
  return mark+"\nimport { seasonModern } from './EventSeason';\n"+s;
 }
 export function patchInit(s){
@@ -63,7 +63,7 @@ export function patchInit(s){
 }
 export function patchHome(s){
  if(s.includes(mark))return s;
- s=once(s,'state.taskRewardReady ||= missionReady(wallet.missions);',m=>m+'\n            state.eventRewardReady ||= seasonReady(wallet.eventSeason, now);','unified event badge');
+ s=once(s,'state.taskRewardReady ||= missionReady(wallet.missions);',m=>m+'\n            state.eventRewardReady ||= !!wallet.eventSeason && seasonReady(wallet.eventSeason, now);','unified event badge');
  return mark+"\nimport { seasonReady } from '../match3/EventSeason';\n"+s;
 }
 export function patchHub(s){
