@@ -101,6 +101,8 @@ async function interfaceAudit(browser){
   }
   await exercise('map',async()=>{
    await category(p,'map',ids[0]);await p.waitForSelector('.mc-gallery .mc-chapter[data-current=true]');requireCheck('six chapter cards',await p.locator('.mc-gallery .mc-chapter').count()===6);
+   requireCheck('V4 chronological expedition path and six waypoints',await p.evaluate(()=>{const cards=[...document.querySelectorAll('.mc-expedition .mc-chapter')],route=document.querySelector('.mc-expedition .mc-route');return cards.map(x=>+x.dataset.chapter).join(',')==='1,2,3,4,5,6'&&document.querySelectorAll('.mc-route-node').length===6&&route?.width>0&&route?.height>0&&getComputedStyle(route).pointerEvents==='none'&&cards.filter(c=>c.dataset.state==='locked').every(c=>!c.querySelector('.mc-picture-hit'))}));
+   requireCheck('V4 actual progress bar',await p.locator('.mc-chapter[data-current=true] [role=progressbar]').count()===1);
    await screenshot(p,'02-map');await p.locator('.mc-chapter[data-current=true] .mc-picture-hit').first().tap();await p.waitForSelector('.mc-sheet[open]');await visibleBox(p,'.mc-sheet','chapter detail within screen');await screenshot(p,'03-map-detail');
    await p.locator('.mc-sheet .mc-close').tap();await p.waitForFunction(()=>!document.querySelector('.mc-sheet[open]'));
   });

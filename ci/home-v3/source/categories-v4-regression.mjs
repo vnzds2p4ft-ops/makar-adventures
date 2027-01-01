@@ -53,10 +53,10 @@ const levelFor=(n,p)=>({open:n<=p.unlocked,href:n<=p.unlocked?'./?game=1&level='
 {
  const {host}=fixture(),snapshot=realSnapshot(77),called=[];
  const stop=mountChapterGallery({providedHost:host,getSnapshot:()=>snapshot,levelFor:(n,p,w)=>{called.push(n);assert.equal(p,snapshot.progress);return levelFor(n,p,w)}});
- assert.equal(typeof stop,'function');const cards=host.querySelectorAll('.mc-chapter');assert.deepEqual(cards.map(c=>+c.dataset.chapter),[3,4,5,6,2,1]);
- assert.equal(cards[1].dataset.state,'locked');assert.equal(cards[1].querySelector('.mc-picture-hit'),undefined);
- const current=cards[0];assert.equal(current.dataset.state,'current');assert.equal(current.querySelector('.mc-chapter-unlock').textContent,'Уровень 61');
- assert(cards[1].querySelector('.mc-lock').src.endsWith('sapphire-lock.webp?v=7'));assert.equal(cards[1].querySelector('.mc-lock').alt,'Глава закрыта');
+ assert.equal(typeof stop,'function');const cards=host.querySelectorAll('.mc-chapter');assert.deepEqual(cards.map(c=>+c.dataset.chapter),[1,2,3,4,5,6]);
+ assert.equal(cards[3].dataset.state,'locked');assert.equal(cards[3].querySelector('.mc-picture-hit'),undefined);
+ const current=cards[2];assert.equal(current.dataset.state,'current');assert.equal(current.querySelector('.mc-chapter-unlock').textContent,'Уровень 61');
+ assert(cards[3].querySelector('.mc-lock').src.endsWith('sapphire-lock.webp?v=7'));assert.equal(cards[3].querySelector('.mc-lock').alt,'Глава закрыта');
  current.querySelector('.mc-action').click();
  assert(current.querySelector('.mc-picture-hit'),'existing picture action remains wired');
  assert.equal(host.querySelector('.mc-continue').href,'./?game=1&level=77');
@@ -67,8 +67,8 @@ const levelFor=(n,p)=>({open:n<=p.unlocked,href:n<=p.unlocked?'./?game=1&level='
 {
  const {host}=fixture();let selected=0;const stop=mountChapterGallery({providedHost:host,getSnapshot:()=>realSnapshot(1),qa:{level:77,select:n=>selected=n,picker(){},exit(){}},levelFor:()=>{throw Error('QA must not use production launch URLs')}});
  const cards=host.querySelectorAll('.mc-chapter');assert(cards.every(c=>c.dataset.state!=='locked'));
- cards[0].querySelector('.mc-picture-hit').click();host.querySelector('.mc-continue').click();assert.equal(selected,77);
- cards[3].querySelector('.mc-picture-hit').click();
+ cards[2].querySelector('.mc-picture-hit').click();host.querySelector('.mc-continue').click();assert.equal(selected,77);
+ cards[5].querySelector('.mc-picture-hit').click();
  const levels=host.querySelectorAll('.mc-level');assert.equal(levels.length,50);assert(levels.every(n=>!n.href&&!n.disabled));levels.at(-1).click();assert.equal(selected,200);stop();
 }
 const css=fs.readFileSync('public/adventure-crafted/categories-v4.css','utf8'),script=fs.readFileSync('public/adventure-crafted/categories-v4.js','utf8');
@@ -81,11 +81,11 @@ assert(campaign.includes('data-chapter-gallery="true"'));
 assert(campaign.includes('mountCraftedMap({getSnapshot,mapDifficulty,mapResourceSummary,storage})'));
 assert(map.includes("chapterGallery=globalThis.document?.body?.dataset?.chapterGallery==='true'"));
 // The existing rating tabs move as a node; never replace their event handlers.
-let moves=0,observed=0,src='';
+let moves=0,observed=0,src='';const watchedTargets=[];
 const tabs={parentNode:{}},filters={},rating={querySelector:q=>q==='.rating-tabs'?tabs:filters,insertBefore(n,b){assert.equal(n,tabs);assert.equal(b,filters);tabs.parentNode=this;moves++},style:{setProperty(){}}};
 const im={dataset:{},set src(s){src=s}},shop={querySelector:()=>im};
-vm.runInNewContext(script,{document:{body:{},baseURI:'https://test.invalid/',querySelector:q=>q.includes('rankings')?rating:q.includes('shop')?shop:null},MutationObserver:class {observe(){observed++}},URL,localStorage:{getItem:()=>null}});
-assert.equal(moves,1);assert.equal(observed,2);assert(src.endsWith('/premium-shop/author-v1/ui/featured-chest.webp'));
+vm.runInNewContext(script,{document:{body:{},baseURI:'https://test.invalid/',querySelector:q=>q.includes('rankings')?rating:q.includes('shop')?shop:null},MutationObserver:class {observe(node,options){observed++;watchedTargets.push({node,options})}},URL,localStorage:{getItem:()=>null}});
+assert.equal(moves,1);assert.equal(observed,3);assert(watchedTargets.some(({node,options})=>node===rating&&options.childList&&options.subtree&&options.attributes&&options.attributeFilter.includes('aria-pressed')));assert(src.endsWith('/premium-shop/author-v1/ui/featured-chest.webp'));
 const repair=css.slice(css.indexOf('/* Categories V4.1'));
 assert(repair.includes('flex:0 0 auto!important;min-width:0!important;max-width:100%!important'));
 assert(repair.includes('grid-template-columns:minmax(0,36%) minmax(0,1fr)!important'));

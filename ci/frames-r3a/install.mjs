@@ -36,3 +36,6 @@ console.log('[R3A] Three approved faceted HUD textures, shared static/animated m
 
 // C04.02: approved Sapphire Arena rating V3, with live data and controls.
 await import('../rating-r3a/install.mjs');
+
+// C04.03 Map: approved Expedition V4, original routes and chapter progress.
+await import('../map-expedition-v4/install.mjs');
