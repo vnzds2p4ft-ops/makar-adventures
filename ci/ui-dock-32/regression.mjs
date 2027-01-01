@@ -119,11 +119,12 @@ for(let k=0;k<5;k++)for(let from=0;from<5;from++)for(let i=0;i<5;i++)if(i!==from
  buttons.forEach((b,n)=>{
   const a=b.getAttribute('aria-current')==='page';assert.equal(a,n===i);assert.equal(b.getAttribute('data-ux32-selected')!==null,n===i);
   near(parseFloat(b.style['--ux32-left'])/100,slots[n].left);near(parseFloat(b.style['--ux32-width'])/100,slots[n].width);
-  assert.equal(b.children.length,4);assert(b.querySelector('.ux32-icon').src.endsWith('/dock-c0401-icons/'+tabs[n]+'.webp?v=1'));
+  assert.equal(b.children.length,4);assert(b.querySelector('.ux32-icon').src.endsWith(dock.includes('assets/visual-harmony-c2/dock-')?'/assets/visual-harmony-c2/dock-'+tabs[n]+'.webp?v=1':'/dock-c0401-icons/'+tabs[n]+'.webp?v=1'));
   assert.equal(b.querySelector('.ux32-label').textContent,labels[n]);assert.equal(b.getAttribute('aria-label'),labels[n]);
  });
  clicks++;
 }
+if(dock.includes('assets/visual-harmony-c2/dock-')){const sprite=buttons[0].querySelector('.ux32-icon');sprite.onerror();assert(sprite.src.endsWith('/dock-c0401-icons/map.webp?v=1'));sprite.onerror();assert(sprite.src.endsWith('/dock-b10/map.webp?v=1'));sprite.onerror();assert(sprite.src.endsWith('/home-v3/assets/icons/map.webp'));}
 assert.equal(actions,clicks);assert.equal(inner.querySelector('.ac-dock-image').src,'','legacy dock raster must not reload on tab change');
 controller.hide();env.flush();assert(nav.hidden);controller.mount(2,undefined,false);env.flush();assert(!nav.hidden,'owned Home remains visible');
 release();controller.mount(2,undefined,false);env.flush();assert(nav.hidden,'released Home can hide');
