@@ -210,8 +210,19 @@ async function interfaceAudit(browser){
       requireCheck(route+' has real progress and unique mission rows',await p.locator(r+' [data-mission] [role=progressbar]').count()===(route==='daily'?4:5)&&await p.locator(r+' [data-mission]').evaluateAll(list=>new Set(list.map(n=>n.dataset.mission)).size===list.length));
       requireCheck(route+' all fresh goals are not yet claimable',await p.locator(r+' .mv1-claim:not(:disabled)').count()===0);
       requireCheck(route+' page uses native tabs',await p.locator(r+' .mv1-tab').count()===2);
+     }else if(route==='race'||route==='challenges'){
+      const expected=route==='race'?['race']:['challenge','weekend'];
+      const modes=await p.locator(r+' [data-event-mode]').evaluateAll(list=>list.map(n=>n.dataset.eventMode));
+      requireCheck(route+' renders exactly its personal event tracks',JSON.stringify(modes)===JSON.stringify(expected),modes);
+      const stages=p.locator(r+' [data-event-stage]');
+      requireCheck(route+' has three unique progress stages per track',await stages.count()===expected.length*3&&await stages.evaluateAll(list=>new Set(list.map(n=>n.dataset.eventStage)).size===list.length)&&await p.locator(r+' [data-event-stage] [role=progressbar]').count()===expected.length*3);
+      requireCheck(route+' zero progress and no fresh reward claims',await stages.evaluateAll(list=>list.every(n=>n.querySelector('[role=progressbar]')?.getAttribute('aria-valuenow')==='0'&&n.querySelector('button')?.disabled)));
+      await p.waitForFunction(sel=>[...document.querySelectorAll(sel+' .ev1-art img, '+sel+' img.ev1-art')].every(i=>i.complete&&i.naturalWidth>0),r);
+      requireCheck(route+' exact event header art loaded',await p.locator(r+' img.ev1-art').count()===expected.length);
+     }else if(route==='team'){
+      requireCheck('team explicitly unavailable instead of fake competition',await p.locator(r+' .av1-scope').textContent()==='Командные соревнования пока недоступны. Ранее заработанные награды можно забрать.'&&await p.locator(r+' [data-event-stage], '+r+' .av1-claim:not(:disabled)').count()===0);
      }else{
-      requireCheck(route+' has real progress and no duplicate visible reward rows',await p.locator(r+' .av1-card [role=progressbar]').count()>0&&await p.locator(r+' .av1-card').evaluateAll(list=>new Set(list.map(n=>n.dataset.rewardRow)).size===list.length));
+      requireCheck(route+' has real progress and no duplicate visible reward rows',await p.locator(r+' .av1-card [role=progressbar]').count()>0&&await p.locator(r+' .av1-card[data-reward-row]').evaluateAll(list=>new Set(list.map(n=>n.dataset.rewardRow)).size===list.length));
      }
      await screenshot(p,num+'-'+route);
      if(route==='treasures'){
@@ -256,6 +267,30 @@ async function interfaceAudit(browser){
    await screenshot(p,'09c-missions-crate');
    await p.locator(weekly+' .av1-close').tap();await home(p);
   });
+  // Isolated fixture only: load a previously earned race stage from native wallet storage.
+  // Tap the real button, verify native persisted currency and a single receipt after reload.
+  await exercise('Events 1.0 native stage payout',async()=>{
+   const old=await p.evaluate(()=>{const key='makar.economy.v1',wallet=JSON.parse(localStorage.getItem(key));
+    if(!wallet.eventSeason)throw Error('Events season absent');
+    wallet.eventSeason.current.race.value=2;
+    localStorage.setItem(key,JSON.stringify(wallet));
+    return {coins:wallet.coins,crystals:wallet.crystals,week:wallet.eventSeason.current.week};
+   });
+   await p.reload({waitUntil:'domcontentloaded',timeout:90000});await home(p);
+   let sel=await openHub('events');await p.locator(sel+' [data-route=race]').tap();
+   const r=pageSelector('race'),stage=r+' [data-event-stage="'+old.week+':race:0"]';
+   await p.waitForSelector(stage+' [role=progressbar]');
+   requireCheck('earned race stage is ready and only it can be claimed',await p.locator(stage+' [role=progressbar]').getAttribute('aria-valuenow')==='2'&&await p.locator(stage+' .av1-claim').isEnabled()&&await p.locator(r+' .av1-claim:not(:disabled)').count()===1);
+   await screenshot(p,'10b-event-race-ready');
+   await p.locator(stage+' .av1-claim').tap();
+   await p.waitForFunction(sel=>document.querySelector(sel)?.dataset.rewardStatus==='claimed',stage);
+   const after=await p.evaluate(()=>JSON.parse(localStorage.getItem('makar.economy.v1')));
+   requireCheck('native event claim pays 30 coins once',after.coins===old.coins+30&&after.crystals===old.crystals&&after.eventSeason.current.race.claimed.join(',')==='0');
+   await p.locator(r+' .av1-close').tap();await p.reload({waitUntil:'domcontentloaded',timeout:90000});await home(p);
+   sel=await openHub('events');await p.locator(sel+' [data-route=race]').tap();await p.waitForSelector(stage+' .av1-claim:disabled');
+   requireCheck('event reward remains claimed after reload',await p.locator(stage).getAttribute('data-reward-status')==='claimed'&&await p.evaluate(()=>JSON.parse(localStorage.getItem('makar.economy.v1')).coins)===old.coins+30);
+   await screenshot(p,'10c-event-race-claimed');await p.locator(r+' .av1-close').tap();await home(p);
+  });
   // Compact iPhone-like viewport with reduced motion; no device benchmark.
   await p.emulateMedia({reducedMotion:'reduce'});await p.setViewportSize({width:375,height:667});await home(p);
   await exercise('compact-shop',async()=>{await category(p,'shop',ids[3]);await screenshot(p,'11-shop-compact');await goHome(p)});
@@ -266,7 +301,13 @@ async function interfaceAudit(browser){
   await exercise('compact V1 events menu and race',async()=>{
    await home(p);await hit(p,'events',layout);const sel=hubSelector('events');await p.waitForSelector(sel);await visibleBox(p,sel,'compact events menu within screen');
    await p.locator(sel+' [data-route=race]').tap();await p.waitForSelector(pageSelector('race'));await visibleBox(p,pageSelector('race'),'compact race page within screen');
+   requireCheck('compact race stage controls stay inside viewport',await p.locator(pageSelector('race')+' .ev1-stage button').evaluateAll(list=>list.length===3&&list.every(n=>{const r=n.getBoundingClientRect();return r.width>0&&r.left>=-2&&r.right<=innerWidth+2})));
+   await screenshot(p,'12b-events-race-compact');
    await p.locator(pageSelector('race')+' .av1-close').tap();await p.waitForFunction(()=>!document.querySelector('dialog.activity-v1-page[open]'));
+   await home(p);await hit(p,'events',layout);await p.waitForSelector(sel);await p.locator(sel+' [data-route=challenges]').tap();await p.waitForSelector(pageSelector('challenges'));await visibleBox(p,pageSelector('challenges'),'compact challenge page within screen');
+   requireCheck('compact challenge and weekend stage controls stay inside viewport',await p.locator(pageSelector('challenges')+' .ev1-stage button').evaluateAll(list=>list.length===6&&list.every(n=>{const r=n.getBoundingClientRect();return r.width>0&&r.left>=-2&&r.right<=innerWidth+2})));
+   await screenshot(p,'12c-events-challenges-compact');
+   await p.locator(pageSelector('challenges')+' .av1-close').tap();await p.waitForFunction(()=>!document.querySelector('dialog.activity-v1-page[open]'));
   });
   if(failed.length)throw Error('Failed interface exercises: '+failed.join(', '));
  }finally{await c.close()}
