@@ -1,0 +1,57 @@
+[
+  {
+    "name": "atlantis.webp",
+    "bytes": 200684,
+    "sha256": "65e2770a3148dd2e2a7fdb5d5d677395a3b7d1c9e7c1bab223257203dd644558"
+  },
+  {
+    "name": "banner.png",
+    "bytes": 170693,
+    "sha256": "f35172ee3a22ca79bb86b70e6c76ddd19a374aeb714d13b64b3af8e966e5881a"
+  },
+  {
+    "name": "counter.png",
+    "bytes": 78314,
+    "sha256": "b3131aa0d406a2916727c94a4d23042e281ebcab3398dc16aadd3e38df3e174d"
+  },
+  {
+    "name": "dock-home.webp",
+    "bytes": 80332,
+    "sha256": "d1a319caf91f3043f653f806e886d747e4748ddbf79a27442dd144de6711fd0d"
+  },
+  {
+    "name": "dock-map.webp",
+    "bytes": 64642,
+    "sha256": "30a92e6f061960b851ac49fa597b55347d189d7a6b4d2c257010ebc114248a9a"
+  },
+  {
+    "name": "dock-rating.webp",
+    "bytes": 35094,
+    "sha256": "fdac9fbde3b67ad03a88f4a9cc414b3ae4e5ead97be534de2e3e4f732a586447"
+  },
+  {
+    "name": "dock-shop.webp",
+    "bytes": 44318,
+    "sha256": "303d4573ae3db54d52cbe1ec618c409f7183bb0956e654df202e70a9a5f24811"
+  },
+  {
+    "name": "dock-team.webp",
+    "bytes": 49200,
+    "sha256": "0ef96e77a26cf03fde14efce463cc6294a91ee07f9d90b6566176532279c4680"
+  },
+  {
+    "name": "frame.png",
+    "bytes": 260877,
+    "sha256": "b35ca9901df8fdd27987337a97d15d0bb7d604c32a504a13125a0e8adb639038"
+  },
+  {
+    "name": "gear.png",
+    "bytes": 74982,
+    "sha256": "3bdc93c7e85a25db0cf1c74c20e2207f404eb2d79eb7527e0e89df8541758140"
+  },
+  {
+    "name": "scene.webp",
+    "bytes": 1699666,
+    "sha256": "0b69dc3fc0f7fcf000e39dcc6aec1c46bebc0f4801cba72a69bc37718497d5ab"
+  }
+]

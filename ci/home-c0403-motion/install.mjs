@@ -81,3 +81,6 @@ for(const [cx,cy] of Object.values(REFERENCE_BADGE_CENTERS)){
 assert.equal(referenceLifeSpec({events:[590,1300,205,180],w:850,h:1850,referenceScene:[0,0,850,1850]}).event[2],0);
 console.log('[Home Badge] PASS same source, same dimensions, same animation anchors; hidden badge stays hidden.');
 console.log('[Home C04.03 Motion] finite Play press, true level transition and new reward badges; one small transient texture, reduced motion and navigation preserved.');
+
+// C2 is a late, asset-only harmony pass, after the locked home/motion installers.
+await import('../visual-harmony-c2/install.mjs');
