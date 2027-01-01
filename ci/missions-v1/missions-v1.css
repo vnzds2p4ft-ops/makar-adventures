@@ -1,0 +1,33 @@
+/* Approved Missions R3A V1. Matte original palette; no change to other V5 pages. */
+@layer makar-activities-v1{
+.mission-v1-page .av1-page-header h1{font-size:clamp(22px,calc(var(--av1-unit)*.079),42px)!important}
+.mission-v1-page .av1-page-body{gap:8px!important;padding-inline:clamp(10px,4.05vw,22px)!important;padding-top:12px!important}
+.mission-v1-page .mv1-tabs{display:flex!important;gap:4px!important;box-sizing:border-box!important;padding:4px!important;background:#493963!important;border:1.4px solid #b09acb!important;border-radius:14px!important;flex:none!important}
+.mission-v1-page .mv1-tab{appearance:none!important;flex:1 1 0!important;min-width:0!important;min-height:41px!important;padding:4px!important;border:1px solid transparent!important;border-radius:11px!important;background:none!important;color:#c8b8e1!important;font:900 clamp(13px,4.05vw,21px)/1.12 var(--av1-font)!important;text-align:center!important}
+.mission-v1-page .mv1-tab[aria-pressed=true]{color:#fffaf6!important;border-color:#ddcbf3!important;background:linear-gradient(#bba4df,#9173be)!important;text-shadow:0 1px #684d94!important}
+.mission-v1-page .av1-timer{margin-block:2px 7px!important}
+.mission-v1-page :is(.mv1-card,.mv1-chest){flex:none!important;display:flex!important;align-items:center!important;gap:10px!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;margin:0!important;padding:8px 9px!important;border:1.3px solid #b09acf!important;border-radius:16px!important;background:linear-gradient(#8774b2,#6b5791)!important;box-shadow:0 3px 2px #392d54!important}
+.mission-v1-page .mv1-chest{gap:9px!important;min-height:clamp(117px,36.6vw,186px)!important;padding:10px 12px!important;border:2px solid #baa5dd!important;border-radius:21px!important;box-shadow:0 4px 7px #2f234780,inset 0 0 0 3px #604b86!important;margin-block-end:4px!important}
+.mission-v1-page .mv1-icon{box-sizing:border-box!important;flex:none!important;width:clamp(43px,15.25vw,80px)!important;aspect-ratio:1!important;padding:4px!important;border-radius:13px!important;background:linear-gradient(#aaa0d0,#67538d)!important;border:1px solid #c3aedf!important;display:grid!important;place-items:center!important}
+.mission-v1-page .mv1-chest .mv1-icon{width:clamp(74px,27vw,142px)!important;background:none!important;border:0!important;padding:0!important}
+.mission-v1-page .mv1-icon img{width:100%!important;height:100%!important;object-fit:contain!important;max-width:100%!important;max-height:100%!important}
+.mission-v1-page .mv1-info{flex:1 1 0!important;min-width:0!important;display:flex!important;flex-direction:column!important;gap:5px!important}
+.mission-v1-page .mv1-title{position:static!important;min-width:0!important;margin:0!important;padding:0!important;text-align:left!important;color:#fff9f5!important;font:900 clamp(13px,4.1vw,22px)/1.16 var(--av1-font)!important;text-shadow:0 1px #4f3b6c!important;overflow-wrap:break-word!important}
+.mission-v1-page .mv1-chest .mv1-title{font-size:clamp(17px,5.45vw,28px)!important;color:#fff6e6!important}
+.mission-v1-page .mv1-subtitle{margin:0!important;padding:0!important;font:700 clamp(11px,3.4vw,17px)/1.16 var(--av1-font)!important;color:#eee5f7!important;text-align:left!important}
+.mission-v1-page .mv1-meter{position:relative!important;box-sizing:border-box!important;width:100%!important;height:clamp(16px,4.3vw,23px)!important;border-radius:7px!important;border:1px solid #594971!important;background:#44375f!important;overflow:hidden!important}
+.mission-v1-page .mv1-fill{display:block!important;height:100%!important;border-radius:6px!important;background:linear-gradient(#b5d591,#77a46b)!important;transition:width .25s ease-out!important}
+.mission-v1-page .mv1-meter-label{position:absolute!important;inset:0!important;display:grid!important;place-items:center!important;color:#fffaf6!important;text-shadow:0 1px 1px #3d3852!important;font:900 clamp(11px,3.15vw,17px)/1 var(--av1-font)!important}
+.mission-v1-page .mv1-actions{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:4px!important;min-width:0!important}
+.mission-v1-page .mv1-actions .av1-reward{border:0!important;background:none!important;padding:0!important;gap:5px!important}
+.mission-v1-page .mv1-actions .av1-currency{font-size:clamp(15px,4.7vw,24px)!important;gap:3px!important}
+.mission-v1-page .mv1-actions .av1-currency img{width:clamp(20px,6.15vw,33px)!important;height:clamp(20px,6.15vw,33px)!important}
+.mission-v1-page .mv1-claim{appearance:none!important;display:grid!important;place-items:center!important;flex:none!important;box-sizing:border-box!important;min-height:38px!important;min-width:clamp(71px,26vw,142px)!important;max-width:100%!important;padding:4px 7px!important;margin:0!important;border-radius:10px!important;border:1px solid #afd094!important;background:linear-gradient(#83ad6c,#567e52)!important;color:#fff9f4!important;font:900 clamp(11px,3.3vw,18px)/1.1 var(--av1-font)!important;text-shadow:0 1px 1px #34523f!important;text-align:center!important}
+.mission-v1-page .mv1-chest .mv1-claim{min-width:0!important;min-height:34px!important;font-size:clamp(10px,3vw,15px)!important}
+.mission-v1-page .mv1-claim:disabled{cursor:default!important;background:#514267!important;border-color:transparent!important;color:#d2c1e9!important;text-shadow:none!important}
+.mission-v1-page .mv1-claim[data-state=claimed]{background:#536e58!important;border-color:#91ac8b!important;color:#e4f4d3!important}
+.mission-v1-page .mv1-hint,.mission-v1-page .mv1-transition{margin:3px 0!important;padding:12px!important;border-radius:13px!important;background:#514268!important;border:1px solid #8d77b0!important;text-align:center!important;color:#eee4f5!important;font:800 clamp(12px,3.45vw,17px)/1.3 var(--av1-font)!important}
+.mission-v1-page .mv1-hint{background:transparent!important;border-color:transparent!important;color:#cdbce6!important;padding:7px 0!important}
+@media(max-width:360px){.mission-v1-page .mv1-chest .mv1-icon{width:64px!important}.mission-v1-page .mv1-chest{padding-inline:8px!important}.mission-v1-page .mv1-chest .mv1-actions{flex-wrap:wrap!important}.mission-v1-page .mv1-title{font-size:13px!important}}
+@media(prefers-reduced-motion:reduce){.mission-v1-page .mv1-fill{transition:none!important}}
+}

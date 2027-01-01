@@ -205,7 +205,14 @@ async function interfaceAudit(browser){
     for(const route of routeList){
      sel=await openHub(name);await p.locator(sel+' [data-route="'+route+'"]').tap();const r=pageSelector(route);
      await p.waitForSelector(r,{state:'visible'});await visibleBox(p,r,route+' page within screen');await checkV5Header(p,r+' .av1-page-header',route);
+     if(route==='daily'||route==='weekly'){
+      requireCheck(route+' compact mission cards and chest',await p.locator(r+' .mv1-card[data-mission]').count()===(route==='daily'?3:4)&&await p.locator(r+' .mv1-chest[data-mission]').count()===1);
+      requireCheck(route+' has real progress and unique mission rows',await p.locator(r+' [data-mission] [role=progressbar]').count()===(route==='daily'?4:5)&&await p.locator(r+' [data-mission]').evaluateAll(list=>new Set(list.map(n=>n.dataset.mission)).size===list.length));
+      requireCheck(route+' all fresh goals are not yet claimable',await p.locator(r+' .mv1-claim:not(:disabled)').count()===0);
+      requireCheck(route+' page uses native tabs',await p.locator(r+' .mv1-tab').count()===2);
+     }else{
      requireCheck(route+' has real progress and no duplicate visible reward rows',await p.locator(r+' .av1-card [role=progressbar]').count()>0&&await p.locator(r+' .av1-card').evaluateAll(list=>new Set(list.map(n=>n.dataset.rewardRow)).size===list.length));
+     }
      await screenshot(p,num+'-'+route);
      if(route==='treasures'){
       await p.locator(r+' .av1-page-tab').filter({hasText:'Ежедневный подарок'}).tap();

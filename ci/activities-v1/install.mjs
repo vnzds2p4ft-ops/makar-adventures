@@ -52,5 +52,6 @@ if(!ac.includes("id==='./ActivityHubV1'")){
  ac=ac.replace(a,m=>m+"  if(id==='./ActivityHubV1')return{openActivityHubV1:(name,anchor)=>{assert.equal(typeof anchor,'function');events.push(name)}};\n");
  write(ac05,ac);
 }
-// One-time source snapshot of the generated, non-secret project modules for local integration verification.
-if(process.env.CI){const {gzipSync}=await import('node:zlib');for(const f of ['src/match3/Economy.ts','src/match3/AdventureCraftedActivities.ts','src/match3/Events.ts','src/match3/PremiumEvents.ts','src/utils/economy.ts','scripts/economy-regression.cjs','scripts/adventure-crafted-05-regression.cjs']){const data=gzipSync(fs.readFileSync(path.join(root,f))).toString('base64');for(let i=0;i<data.length;i+=3000)console.log('MISSIONS_SOURCE '+f+' '+i+' '+data.slice(i,i+3000))}}
+
+// Missions 1.0 extends the existing activity hub and wallet, after all native patches.
+await import('../missions-v1/install.mjs');
