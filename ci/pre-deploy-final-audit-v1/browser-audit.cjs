@@ -368,6 +368,16 @@ async function gameAudit(browser){
   requireCheck('single spear actual operation observed',data.phases.action.frames>first.phases.action.frames||data.phases.cascade.frames>first.phases.cascade.frames);
   requireCheck('single spear settled',data.operations.completed>first.operations.completed&&!data.operations.stillActive,data.operations);
   requireCheck('practice wallet and campaign unchanged',JSON.stringify(await storage(p))===JSON.stringify(before));await screenshot(p,'14-game-settled');
+  // Presentation-only evidence from the same settled attempt: hide QA overlays
+  // in the screenshot, not in the production bundle, then exercise both tall sizes.
+  await p.evaluate(()=>{for(const id of ['makar-perf-probe','makar-playtest-badge']){const n=document.getElementById(id);if(n)n.style.visibility='hidden';}});
+  for(const [width,height] of [[390,844],[402,874]]){
+   await p.setViewportSize({width,height});await p.waitForTimeout(2400);
+   const resized=await canvas(p);
+   requireCheck('Field V3 resized canvas '+width,resized.w>0&&resized.h>0&&resized.x>=-2&&resized.y>=-2&&resized.x+resized.w<=width+2&&resized.y+resized.h<=height+2,resized);
+   await screenshot(p,'field-v3-'+width);
+  }
+  requireCheck('Field V3 resize preserves practice wallet',JSON.stringify(await storage(p))===JSON.stringify(before));
  }finally{await c.close()}
 }
 async function comboAudit(browser){
@@ -417,4 +427,5 @@ async function comboAudit(browser){
   fs.writeFileSync(path.join(out,'browser-audit.json'),JSON.stringify(summary,null,2));console.log('Browser audit',summary.passed+'/'+summary.total);if(errors.length||checks.some(x=>!x.pass))process.exitCode=1;
  }
 })().catch(e=>{console.error(e);process.exitCode=1});
+
 
