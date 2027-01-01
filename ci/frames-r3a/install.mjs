@@ -45,3 +45,6 @@ await import('../team-r3a-v3/install.mjs');
 
 // C04.05: Approved Shop V1, presentation-only and real economy intact.
 await import('../shop-r3a-v1/install.mjs');
+
+// C04.06: full-screen Settings V5 and shared mastheads; native settings retained.
+await import('../settings-r3a-v5/install.mjs');

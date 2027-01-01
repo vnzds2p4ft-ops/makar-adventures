@@ -60,6 +60,12 @@ async function category(p,tab,id){
  await dock(p,tab).tap();await p.waitForSelector(id+'[open]');
  await p.waitForFunction(({id,tab})=>document.querySelectorAll('dialog.makar-category[open]').length===1&&document.querySelector(id+'[open][data-ma-motion=category]')&&document.querySelector('#makar-shared-dock [data-tab="'+tab+'"][aria-current="page"]'),{id,tab});
  await checkCategoryMotion(p,tab,id);
+ await checkV5Header(p,id+' :is(.rating-header,.team-header,.shop-header,.mc-header)',tab);
+}
+async function checkV5Header(p,selector,name){
+ const h=p.locator(selector).first();await h.waitFor({state:'visible'});
+ const v=await h.evaluate(n=>{const r=n.getBoundingClientRect(),c=getComputedStyle(n),pseudo=getComputedStyle(n,'::before');return {x:r.x,y:r.y,right:r.right,viewport:innerWidth,background:c.backgroundImage,decoration:pseudo.display}});
+ requireCheck('V5 '+name+' full-width top header',Math.abs(v.x)<=2&&Math.abs(v.y)<=2&&Math.abs(v.right-v.viewport)<=2&&v.background.includes('rgb(101, 64, 163)')&&v.background.includes('rgb(142, 104, 201)')&&v.decoration==='none',v);
 }
 async function goHome(p){await dock(p,'home').tap();await p.waitForFunction(()=>!document.querySelector('dialog.makar-category[open]'));await home(p)}
 async function hit(p,name,layout){
@@ -163,7 +169,20 @@ async function interfaceAudit(browser){
    await p.locator('.ac-profile-close').tap();await p.waitForFunction(()=>!document.querySelector('.ac-profile-root'));await home(p);
   });
   await exercise('settings',async()=>{
-   await home(p);await hit(p,'gear',layout);await p.waitForSelector('dialog.sapphire-settings[open]');await visibleBox(p,'dialog.sapphire-settings','settings within screen');await screenshot(p,'08-settings');
+   await home(p);await hit(p,'gear',layout);await p.waitForSelector('dialog.sapphire-settings[open][data-settings-v5]');
+   await visibleBox(p,'dialog.sapphire-settings','settings within screen');
+   await checkV5Header(p,'dialog.sapphire-settings .sm-header','settings');
+   const d=p.locator('dialog.sapphire-settings[open]');
+   const music=d.locator('.sv5-round[data-kind=music]'),range=d.locator('.sm-slider input').nth(1);
+   const beforeMusic=await range.inputValue(),beforeState=await music.getAttribute('aria-checked');
+   await music.tap();requireCheck('V5 quick music changes original native range',await music.getAttribute('aria-checked')!==beforeState&&(beforeState==='true'?await range.inputValue()==='0':Number(await range.inputValue())>0));
+   await music.tap();requireCheck('V5 unmute restores previous native volume',await range.inputValue()===beforeMusic);
+   requireCheck('V5 unavailable features cannot be activated',await d.locator('.sv5-future:disabled').count()===4);
+   await screenshot(p,'08-settings');
+   await d.locator('.sv5-volume-entry').tap();await d.locator('.sv5-volume .sm-slider input').first().waitFor({state:'visible'});
+   requireCheck('V5 detail page exposes three real sliders',await d.locator('.sv5-volume .sm-slider input:visible').count()===3&&await d.locator('.sm-header h1').textContent()==='Громкость');
+   await screenshot(p,'08b-settings-volume');
+   await d.locator('.sv5-back').tap();requireCheck('V5 returns to settings with current values',await d.locator('.sv5-main').isVisible()&&!(await d.locator('.sv5-volume').isVisible())&&await range.inputValue()===beforeMusic);
    await p.locator('dialog.sapphire-settings .sm-close').tap();await p.waitForFunction(()=>!document.querySelector('dialog.sapphire-settings[open]'));await home(p);
   });
   for(const [hitName,title,num] of [['tasks','Задания','09'],['events','События','10']])await exercise(hitName,async()=>{
@@ -193,7 +212,7 @@ async function interfaceAudit(browser){
   await p.emulateMedia({reducedMotion:'reduce'});await p.setViewportSize({width:375,height:667});await home(p);
   await exercise('compact-shop',async()=>{await category(p,'shop',ids[3]);await screenshot(p,'11-shop-compact');await goHome(p)});
   await exercise('compact-settings',async()=>{
-   await hit(p,'gear',layout);await p.waitForSelector('dialog.sapphire-settings[open]');await visibleBox(p,'dialog.sapphire-settings','compact settings within screen');await screenshot(p,'12-settings-compact');
+   await hit(p,'gear',layout);await p.waitForSelector('dialog.sapphire-settings[open][data-settings-v5]');await visibleBox(p,'dialog.sapphire-settings','compact settings within screen');await checkV5Header(p,'dialog.sapphire-settings .sm-header','compact settings');await screenshot(p,'12-settings-compact');
    await p.locator('dialog.sapphire-settings .sm-close').tap();await p.waitForFunction(()=>!document.querySelector('dialog.sapphire-settings[open]'));
   });
   if(failed.length)throw Error('Failed interface exercises: '+failed.join(', '));
