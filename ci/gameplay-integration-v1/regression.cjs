@@ -82,7 +82,7 @@ function results(){
  });
  function screen(id){
   const level=new L.MakarLevel();level.reset({...actualDefinition(1).spec,id});level.remaining=level.remaining.map(()=>0);
-  return {level,attempt:economy.begin(qa?0:id),living:{reset:nop,play:nop},refreshPortrait:nop,obstaclesV2:{active:false},resultStars:{children:[{},{},{}]},next:{},retry:{},premium:{closeTools:nop,select:nop},toolHighlight:graphic,match3:{stopPlaying:nop},gameContainer:{},worldTransition:{preloadPaintings:nop},clearVictorySaveRecovery:nop,showVictorySaveRecovery(){recoveries++;},showVictory(...args){shown.push(args);}};
+  return {level,missionGameplay:new (runtimeModule('MissionGameplay').MissionGameplay)(),attempt:economy.begin(qa?0:id),living:{reset:nop,play:nop},refreshPortrait:nop,obstaclesV2:{active:false},resultStars:{children:[{},{},{}]},next:{},retry:{},premium:{closeTools:nop,select:nop},toolHighlight:graphic,match3:{stopPlaying:nop},gameContainer:{},worldTransition:{preloadPaintings:nop},clearVictorySaveRecovery:nop,showVictorySaveRecovery(){recoveries++;},showVictory(...args){shown.push(args);}};
  }
  const start=economy.snapshot();
  const practice=screen(0);ok(practice.attempt.practice);finish.call(practice,true);eq(recoveries,0);eq(shown.length,1);eq(shown[0][0],0);eq(shown[0][2],undefined);eq(economy.snapshot(),start);eq(unlock,[]);eq(progress,[]);ok(practice.retry.visible);eq(practice.attempt,undefined);
