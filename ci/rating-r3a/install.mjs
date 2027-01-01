@@ -33,8 +33,8 @@ for(const f of [path.join(root,'index.html'),path.join(pub,'campaign.html')]){
 const adapter=path.join(pub,'adventure-crafted/categories-v4.js');
 const base=read(adapter),anchor="if(tabs&&filters&&tabs.parentNode!==rating)rating.insertBefore(tabs,filters);";
 const addition=`
-   const card=rating.querySelector('.rating-empty'),copy=card?.querySelector('p');
-   const teamSelected=tabs?.querySelector('.rating-tab:nth-child(3)[aria-pressed=true]');
+   const card=rating.querySelector('.rating-empty'),copy=card?.querySelector?.('p');
+   const teamSelected=tabs?.querySelector?.('.rating-tab:nth-child(3)[aria-pressed=true]');
    const exact='Командные очки пока не подключены. Управление командой — в нижней вкладке «Команда».';
    if(teamSelected&&copy?.textContent.trim()===exact){
     copy.textContent='Командные очки пока не подключены.';
