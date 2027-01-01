@@ -16,7 +16,8 @@ const boardRecover=extract('match3/Match3Board.ts','Match3Board','recoverIfStuck
 const actMove=extract('screens/GameScreen.ts','GameScreen','onMove',{spentMoveWarning:()=>undefined,feedback:zero});
 const actPop=extract('screens/GameScreen.ts','GameScreen','onPop',{feedback:zero,specialCue:()=>undefined,tileCue:()=>undefined});
 const complete=extract('screens/GameScreen.ts','GameScreen','onProcessComplete');
-const dismiss=extract('screens/GameScreen.ts','GameScreen','dismissTutorial',{acknowledgeOnboardingLesson});
+const tutorialAnalytics=[];
+const dismiss=extract('screens/GameScreen.ts','GameScreen','dismissTutorial',{acknowledgeOnboardingLesson,economy:{analyticsTutorial:action=>tutorialAnalytics.push(action)}});
 const checkpoint=extract('match3/Match3Process.ts','Match3Process','processCheckpoint',{...U});
 function withGoals(level){level.remaining=level.remaining.map(()=>0);}
 function ui(h){
@@ -128,10 +129,10 @@ async function auditLastCascade(){
 async function auditTutorial(){
  const s=memory(),{spec,encounter}=actualDefinition(2),lesson=selectOnboardingLesson(spec,encounter,s);
  ok(lesson);const host={tutorialLesson:lesson,attempt:{},tutorial:{visible:true,interactiveChildren:true,hide:noop},tutorialStore:()=>s,finished:false,resetSmartHint:zero,started:0,startLevelPlay(){this.started++;}};
- await dismiss.call(host,true);eq(host.started,1);eq(host.guideFirstMove,false);eq(host.onboardingBonuses,undefined);eq(selectOnboardingLesson(spec,encounter,s),undefined);await dismiss.call(host,false);eq(host.started,1);
+ await dismiss.call(host,true);eq(host.started,1);eq(host.guideFirstMove,false);eq(host.onboardingBonuses,undefined);eq(selectOnboardingLesson(spec,encounter,s),undefined);await dismiss.call(host,false);eq(host.started,1);eq(tutorialAnalytics,['skipped']);
  const d=actualDefinition(3),l=selectOnboardingLesson(d.spec,d.encounter,s);ok(l);
  let release;host.tutorialLesson=l;host.attempt={};host.tutorial.visible=host.tutorial.interactiveChildren=true;host.tutorial.hide=()=>new Promise(r=>release=r);
- const delayed=dismiss.call(host,false);host.attempt={};release();await delayed;eq(host.started,1,'stale tutorial never starts replacement attempt');
+ const delayed=dismiss.call(host,false);host.attempt={};release();await delayed;eq(host.started,1,'stale tutorial never starts replacement attempt');eq(tutorialAnalytics,['skipped','accepted']);
 }
 async function main(){
  const opening=A.auditOpenings(32);eq(opening.bad,[]);eq([opening.total,opening.active,opening.voids,opening.vines,opening.treasure],[6400,381952,21248,448,96]);
