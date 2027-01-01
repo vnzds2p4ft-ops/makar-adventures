@@ -43,6 +43,12 @@ ticket=e.begin(1);ok(ticket);e.analyticsTutorial('shown');e.analyticsTutorial('a
 t.block(ECONOMY_KEY);eq(e.buyContinue(ticket,1),false);eq(funded.report().currency.continue.coinsOut,0);
 t.block('');ok(e.buyContinue(ticket,1));eq(e.buyContinue(ticket,1),false);eq(funded.report().currency.continue.coinsOut,250);eq(funded.report().currency.continue.transactions,1);
 ok(e.finish(ticket,true,details));eq(funded.report().totals.assisted,1);eq(funded.report().totals.tutorialAccepted,1);
+// Native mini-treasure settlement must use the exact credited amount and persist once.
+t=setup();e=t.wallet();const treasureAnalytics=t.analytics();e.installAnalytics(treasureAnalytics);
+ticket=e.begin(5);ok(ticket);ok(e.finish(ticket,true,details));t.store.setItem('makar.campaign.completed.v2','[1,2,3,4,5]');
+t.block(ECONOMY_KEY);eq(e.claimMiniTreasure(5,['drain','gold','chest']),undefined);eq(treasureAnalytics.report().currency.treasure.transactions,0);
+t.block('');eq(e.claimMiniTreasure(5,['drain','gold','chest']),10);eq(e.claimMiniTreasure(5,['drain','gold','chest']),undefined);
+eq(treasureAnalytics.report().currency.treasure.coinsIn,10);eq(treasureAnalytics.report().currency.treasure.transactions,1);
 // Local return-day flags, no population metrics or identities, bounded history.
 t=setup();let m=t.analytics();m.visit();
 for(const n of [1,6,23,20]){t.move(n*day);m=t.analytics();m.visit()}
