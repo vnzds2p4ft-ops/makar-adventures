@@ -15,7 +15,7 @@ const setup=(now=MON)=>{
  const store={getItem:k=>data.get(k)??null,setItem:(k,v)=>{if(fail)throw Error('storage fail');data.set(k,v)}};
  return {store,data,clock:()=>t,advance:days=>t+=days*DAY,setFail:x=>fail=x,make:()=>new Economy(store,()=>t)};
 };
-const details=(stars=3,first=true)=>({difficulty:'easy',first,stars,chapter:false,campaignReward:true,settlementVersion:2});
+const details=(stars=3,first=true)=>({difficulty:'easy',first,stars,chapter:false,campaignReward:true,settlementVersion:2,missionGameplay:{spear:12,bomb:8,scarab:5,combo:5,crate:16,ice:24,extraMoves:false}});
 function win(e,id,stars=3,first=true){const a=e.begin(id);ok(a);ok(e.finish(a,true,details(stars,first)));return a}
 let x=setup(),e=x.make();
 ok(e.activateMissions());eq(e.snapshot().coins,0);eq(e.snapshot().missions.daily.wins,0);
@@ -69,3 +69,54 @@ eq(missionRows(e.snapshot().missions,'weekly').length,5);eq(e.claimEvent('treasu
 // Daily gift and other event wallets are still independent.
 const giftBefore=e.snapshot().coins;eq(e.claimDaily(),true);eq(e.snapshot().coins,giftBefore+50);
 console.log('Missions 1.0 actual wallet: '+n+' assertions; real first wins, atomic failure/retry, replay, migration, pending, reload, other rewards and cap PASS');
+// Actual wallet: gameplay stats are committed with the current attempt, not the displayed UI.
+const {MissionGameplay,availableGameplay,settleGameplay}=require('../src/match3/MissionGameplay.ts');
+const {gameplayMetrics,gameplayTarget}=require('../src/match3/MissionModel.ts');
+const tracker=new MissionGameplay();
+tracker.created('special-row');tracker.created('special-column');tracker.created('special-blast');
+tracker.activated('special-blast');tracker.activated('special-tnt');
+tracker.activated('special-snitch-green');tracker.activated('special-snitch-gold');
+tracker.combined();tracker.destroyed('crate');tracker.destroyed('v2-crate');tracker.destroyed('ice');tracker.destroyed('v2-iceV2');tracker.destroyed('vine');
+eq(tracker.snapshot(),{extraMoves:false,spear:2,bomb:1,scarab:2,combo:1,crate:2,ice:2});
+const frozen=tracker.snapshot();tracker.extraMoves();eq(frozen.extraMoves,false);eq(settleGameplay(tracker.snapshot(),false,true).noExtra,undefined);eq(settleGameplay(frozen,true,false).noExtra,undefined);eq(settleGameplay(frozen,false,true).hard,1);
+eq(settleGameplay(undefined,false,true),{});eq(settleGameplay({bomb:-1,scarab:NaN,combo:9999,extraMoves:false},false,false),{noExtra:1});
+tracker.reset();eq(tracker.snapshot(),{extraMoves:false});
+const early=availableGameplay({});ok(!early.daily.includes('spear')&&!early.daily.includes('crate')&&!early.daily.includes('ice'));
+const stars={};for(let i=1;i<=200;i++)stars[i]=3;
+eq(availableGameplay(stars),{daily:[],weekly:[]});
+const seen={daily:new Set(),weekly:new Set()};const progress={};
+for(let i=1;i<=200;i++){
+ const available=availableGameplay(progress);
+ for(const kind of ['daily','weekly'])for(const metric of available[kind])seen[kind].add(metric);
+ progress[i]=3;
+}
+eq([...seen.daily].sort(),[...gameplayMetrics].sort());eq([...seen.weekly].sort(),[...gameplayMetrics].sort());
+function withVariant(metric){
+ const t=setup(),wallet=t.make();ok(wallet.activateMissions());const st=wallet.snapshot();
+ st.missions.daily.variant=metric;st.missions.daily.gameplay=0;st.coins=1000;
+ t.store.setItem(ECONOMY_KEY,JSON.stringify(st));return {t,e:t.make()};
+}
+for(const metric of gameplayMetrics){
+ const {t,e}=withVariant(metric);const a=e.begin(8);ok(a);
+ // Actual campaign loss does not bank work.
+ e.finish(a,false);eq(e.snapshot().missions.daily.gameplay,0);
+ const practice=e.begin(0);eq(e.finish(practice,true,details()),undefined);eq(e.snapshot().missions.daily.gameplay,0);
+ const receipt=e.begin(8);const stat=details();const expected=metric==='noExtra'||metric==='hard'?1:gameplayTarget('daily',metric);
+ t.setFail(true);eq(e.finish(receipt,true,stat),undefined);eq(e.snapshot().missions.daily.gameplay,0);
+ // A retried client payload cannot change the original stored pending victory.
+ const retry={...details(),missionGameplay:{extraMoves:true}};
+ t.setFail(false);ok(e.finish(receipt,true,retry));eq(e.snapshot().missions.daily.gameplay,expected);
+ eq(e.finish(receipt,true,stat),undefined);
+ const repeat=e.begin(8);ok(e.finish(repeat,true,details()));eq(e.snapshot().missions.daily.gameplay,expected);
+ eq(t.make().snapshot().missions.daily.gameplay,expected);
+}
+{
+ const {e}=withVariant('noExtra');const a=e.begin(1);ok(e.buyContinue(a,1));ok(e.finish(a,true,details()));eq(e.snapshot().missions.daily.gameplay,0);
+ const b=e.begin(2);ok(e.finish(b,true,{...details(),missionGameplay:{extraMoves:true}}));eq(e.snapshot().missions.daily.gameplay,0);
+ const c=e.begin(3);ok(e.finish(c,true,{...details(),missionGameplay:undefined}));eq(e.snapshot().missions.daily.gameplay,0);
+ win(e,4);eq(e.snapshot().missions.daily.gameplay,1);
+}
+{
+ const {e}=withVariant('hard');win(e,1);eq(e.snapshot().missions.daily.gameplay,0);win(e,8);eq(e.snapshot().missions.daily.gameplay,1);
+}
+console.log('Missions 1.1 gameplay wallet: '+n+' total assertions; real settlement retry, assisted win, authoritative difficulty, practice/replay/loss isolation, availability PASS');

@@ -211,7 +211,7 @@ async function interfaceAudit(browser){
       requireCheck(route+' all fresh goals are not yet claimable',await p.locator(r+' .mv1-claim:not(:disabled)').count()===0);
       requireCheck(route+' page uses native tabs',await p.locator(r+' .mv1-tab').count()===2);
      }else{
-     requireCheck(route+' has real progress and no duplicate visible reward rows',await p.locator(r+' .av1-card [role=progressbar]').count()>0&&await p.locator(r+' .av1-card').evaluateAll(list=>new Set(list.map(n=>n.dataset.rewardRow)).size===list.length));
+      requireCheck(route+' has real progress and no duplicate visible reward rows',await p.locator(r+' .av1-card [role=progressbar]').count()>0&&await p.locator(r+' .av1-card').evaluateAll(list=>new Set(list.map(n=>n.dataset.rewardRow)).size===list.length));
      }
      await screenshot(p,num+'-'+route);
      if(route==='treasures'){
@@ -235,6 +235,27 @@ async function interfaceAudit(browser){
   // advance a campaign. Ignore wallet timestamp/regen metadata.
   const after=await storage(p),economic=s=>{try{const x=JSON.parse(s||'null');return x?{coins:x.coins,crystals:x.crystals,bestStars:x.bestStars}:null}catch{return s}};
   requireCheck('navigation leaves campaign and currency unchanged',JSON.stringify(economic(before[keys[0]]))===JSON.stringify(economic(after[keys[0]]))&&keys.slice(1).every(k=>before[k]===after[k]));
+  // Isolated browser fixture: the native wallet is loaded again, not DOM-injected.
+  await exercise('Missions 1.1 rotating art and progress',async()=>{
+   await p.evaluate(()=>{const key='makar.economy.v1',wallet=JSON.parse(localStorage.getItem(key));
+    wallet.missions.daily.variant='scarab';wallet.missions.daily.gameplay=0;
+    wallet.missions.weekly.variant='crate';wallet.missions.weekly.gameplay=0;
+    localStorage.setItem(key,JSON.stringify(wallet));
+   });
+   await p.reload({waitUntil:'domcontentloaded',timeout:90000});await home(p);
+   const sel=await openHub('tasks');await p.locator(sel+' [data-route=daily]').tap();
+   const daily=pageSelector('daily'),scarab=p.locator(daily+' .mv1-card').filter({hasText:'Активируй 2 скарабея'});
+   await scarab.waitFor({state:'visible'});
+   requireCheck('daily scarab icon uses current scarab atlas and zero native progress',await scarab.locator('.mv1-scarab-frame').evaluate(n=>getComputedStyle(n).backgroundImage.includes('scarab-v12-orbit-aqua.webp'))&&await scarab.locator('[role=progressbar]').getAttribute('aria-valuenow')==='0'&&await scarab.locator('.mv1-claim').isDisabled());
+   await screenshot(p,'09b-missions-scarab');
+   await p.locator(daily+' .mv1-tab').filter({hasText:'Еженедельные'}).tap();
+   const weekly=pageSelector('weekly'),crate=p.locator(weekly+' .mv1-card').filter({hasText:'Разрушь 16 ящиков'});
+   await crate.waitFor({state:'visible'});
+   await p.waitForFunction(()=>[...document.querySelectorAll('dialog.mission-v1-page[open] .mv1-icon img')].some(i=>i.src.includes('crate-1.webp')&&i.complete&&i.naturalWidth>0));
+   requireCheck('weekly crate mission has real icon, correct target and blocked claim',await crate.locator('[role=progressbar]').getAttribute('aria-valuemax')==='16'&&await crate.locator('.mv1-claim').isDisabled());
+   await screenshot(p,'09c-missions-crate');
+   await p.locator(weekly+' .av1-close').tap();await home(p);
+  });
   // Compact iPhone-like viewport with reduced motion; no device benchmark.
   await p.emulateMedia({reducedMotion:'reduce'});await p.setViewportSize({width:375,height:667});await home(p);
   await exercise('compact-shop',async()=>{await category(p,'shop',ids[3]);await screenshot(p,'11-shop-compact');await goHome(p)});
@@ -332,3 +353,4 @@ async function comboAudit(browser){
   fs.writeFileSync(path.join(out,'browser-audit.json'),JSON.stringify(summary,null,2));console.log('Browser audit',summary.passed+'/'+summary.total);if(errors.length||checks.some(x=>!x.pass))process.exitCode=1;
  }
 })().catch(e=>{console.error(e);process.exitCode=1});
+

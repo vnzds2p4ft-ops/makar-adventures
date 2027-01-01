@@ -99,17 +99,12 @@ if(!process.argv.includes('--patch-functions-only')){
  const pkgPath='package.json',pkg=JSON.parse(read(pkgPath));
  for(const k of ['prebuild','test:build-output']){
   assert.equal(typeof pkg.scripts[k],'string');
-  if(!pkg.scripts[k].includes('../ci/missions-v1/model-regression.mjs'))pkg.scripts[k]='node ../ci/missions-v1/model-regression.mjs && '+pkg.scripts[k];
+  if(!pkg.scripts[k].includes('../ci/missions-v1/model-regression.mjs'))pkg.scripts[k]='node ../ci/missions-v1/model-regression.mjs && node ../ci/missions-v1/engine-regression.mjs && node scripts/missions-v1-regression.cjs && '+pkg.scripts[k];
  }
  write(pkgPath,JSON.stringify(pkg,null,2)+'\n');
  console.log('Missions 1.0: 3 daily and 4 weekly objectives, 2 chests, legacy period migration, atomic native wallet claims, V5 interface.');
 }
 
-// Temporary engineering snapshot of gameplay sources (removed before final commit).
-if (!process.argv.includes('--patch-functions-only')) {
- const {gzipSync}=await import('node:zlib');
- for(const f of ['src/screens/GameScreen.ts','src/match3/Match3Special.ts','src/match3/Match3Board.ts','src/match3/Match3Actions.ts','src/match3/Match3Combo.ts','src/match3/Match3Process.ts','src/match3/Match3.ts','src/match3/Campaign.ts','src/match3/MakarLevel.ts','src/ui/ObstacleLayer.ts','src/match3/Match3Config.ts','src/match3/LevelDesignV1.ts','src/match3/LevelVarietyV1.ts']) {
-  if(!fs.existsSync(path.join(root,f)))continue;
-  const b=gzipSync(read(f)).toString('base64');for(let i=0;i<b.length;i+=3000)console.log('GAMEPLAY_MISSION_SOURCE '+f+' '+i+' '+b.slice(i,i+3000));
- }
-}
+// Missions 1.1 connects gameplay telemetry after the compatible wallet and UI patches.
+if(!process.argv.includes('--patch-functions-only'))await import('./gameplay-install.mjs');
+

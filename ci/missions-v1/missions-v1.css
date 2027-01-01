@@ -11,6 +11,7 @@
 .mission-v1-page .mv1-icon{box-sizing:border-box!important;flex:none!important;width:clamp(43px,15.25vw,80px)!important;aspect-ratio:1!important;padding:4px!important;border-radius:13px!important;background:linear-gradient(#aaa0d0,#67538d)!important;border:1px solid #c3aedf!important;display:grid!important;place-items:center!important}
 .mission-v1-page .mv1-chest .mv1-icon{width:clamp(74px,27vw,142px)!important;background:none!important;border:0!important;padding:0!important}
 .mission-v1-page .mv1-icon img{width:100%!important;height:100%!important;object-fit:contain!important;max-width:100%!important;max-height:100%!important}
+.mission-v1-page .mv1-scarab-frame{display:block!important;width:100%!important;aspect-ratio:1!important;background:url(../bonuses/scarab-v12-orbit-aqua.webp) 0 0 / 1242.857% 828.571% no-repeat!important}
 .mission-v1-page .mv1-info{flex:1 1 0!important;min-width:0!important;display:flex!important;flex-direction:column!important;gap:5px!important}
 .mission-v1-page .mv1-title{position:static!important;min-width:0!important;margin:0!important;padding:0!important;text-align:left!important;color:#fff9f5!important;font:900 clamp(13px,4.1vw,22px)/1.16 var(--av1-font)!important;text-shadow:0 1px #4f3b6c!important;overflow-wrap:break-word!important}
 .mission-v1-page .mv1-chest .mv1-title{font-size:clamp(17px,5.45vw,28px)!important;color:#fff6e6!important}

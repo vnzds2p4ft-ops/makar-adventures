@@ -13,6 +13,7 @@ type Entry = {section:Source;tab:Tab;row:ActivityRow};
 const base='adventure-crafted/';
 const art=(file:string)=>new URL(base+file,document.baseURI).href;
 const icons:Record<string,string>={
+ missionSpear:'loading-motion-v1/spear-horizontal.webp',missionBomb:'loading-motion-v1/bomb.webp',missionCrate:'obstacles2509/crate-1.webp',missionIce:'obstacles2509/iceV2-2.webp',
  tasks:'home-v3/assets/icons/tasks.webp',magic:'activities/magic.webp',chest15:'activities/chest15.webp',
  race:'activities/race.webp',target:'activities-v1/target.png',wheel:'activities-v1/wheel.png',
  team:'home-v3/assets/visual-harmony-c2/dock-team.webp',puzzle:'home-v3/assets/icons/puzzle.webp',island:'home-v3/assets/icons/island.webp',
@@ -218,7 +219,9 @@ function showMissions(initial:MissionKind){
  }
  function modernCard(row:MissionRow){
   const a=el('article',row.chest?'mv1-chest':'mv1-card');a.dataset.mission=[row.kind,row.period,row.slot].join(':');a.dataset.rewardStatus=row.status;
-  const icon=el('div','mv1-icon');icon.append(picture(row.icon));
+  const icon=el('div','mv1-icon');
+  if(row.icon==='missionScarab'){const scarab=el('span','mv1-scarab-frame');scarab.setAttribute('aria-hidden','true');icon.append(scarab)}
+  else icon.append(picture(row.icon));
   const info=el('div','mv1-info');info.append(el('h2','mv1-title',row.title));
   if(row.pending)info.append(el('p','mv1-subtitle','Незабранная награда'));
   else if(row.chest)info.append(el('p','mv1-subtitle','Выполни все задания'));
@@ -263,7 +266,7 @@ function showMissions(initial:MissionKind){
     const current=rows.filter(r=>!r.pending);
     for(const row of [...current.filter(r=>r.chest),...current.filter(r=>!r.chest)])body.append(modernCard(row));
    }
-   if(modern&&kind==='daily')body.append(el('p','mv1-hint','Прогресс обновляется после победы'));
+   if(modern)body.append(el('p','mv1-hint','Прогресс засчитывается за победы на новых уровнях'));
    body.scrollTop=offset;
   }
   const v=kind==='daily'?dailyClock(state.rewards.day,now):'До конца недели  '+eventCountdown(state.events.week,now);

@@ -68,3 +68,39 @@ eq(takeMission(rollback,{kind:'daily',period:start,slot:0},start,week)?.coins,15
 const tampered=cloneMissions(rollback);tampered.pending.push(...tampered.pending,{kind:'daily',period:start+30,slot:0},{kind:'weekly',period:week,slot:9});
 const restored=restoreMissions(tampered,start+1,week);eq(restored.pending.length,rollback.pending.length);
 console.log('Missions 1.0 model: '+assertions+' assertions; 890 coins and 3 crystals max/week; migration, pending, reload, rollback, duplicate claims PASS');
+const full={daily:['spear','bomb','scarab','combo','crate','ice','noExtra','hard'],weekly:['spear','bomb','scarab','combo','crate','ice','noExtra','hard']};
+const captured=new Set();
+for(let offset=1;offset<=8;offset++){
+ const day=start+offset,wk=week+offset;
+ let v=createMissions(day-1,wk-1,false,false);
+ v=rollMissions(v,day,wk,full);
+ const variant=v.daily.variant;captured.add(variant);
+ eq(missionRows(v,'daily').reduce((n,r)=>n+r.coins,0),90);
+ eq(missionRows(v,'weekly').reduce((n,r)=>n+r.coins,0),260);
+ const chosen=missionRows(v,'daily')[2];
+ const base=v;
+ v=recordMissionOutcome(v,day,wk,'loss',false,0,{[variant]:1000});eq(v.daily.gameplay,0);
+ v=recordMissionOutcome(v,day,wk,'win',false,3,{[variant]:1000});eq(v.daily.gameplay,0);
+ v=recordMissionOutcome(v,day,wk,'win',true,3,{[variant]:-1});eq(v.daily.gameplay,0);
+ v=recordMissionOutcome(v,day,wk,'win',true,3,{[variant]:1e9});eq(v.daily.gameplay,0);
+ for(let i=0;i<chosen.target;i++)v=recordMissionOutcome(v,day,wk,'win',true,3,{[variant]:1});eq(v.daily.gameplay,chosen.target);
+ eq(missionRows(v,'daily')[2].status,'ready');
+ const same=rollMissions(v,day,wk,{daily:[],weekly:[]});eq(same,v);
+ eq(restoreMissions(JSON.parse(JSON.stringify(v)),day,wk,full),v);
+ const p=rollMissions(v,day+1,wk+1,full);
+ const old=missionRows(p,'daily').find(r=>r.pending&&r.slot===2);
+ eq(old.title,chosen.title);eq(old.target,chosen.target);eq(old.coins,30);
+ const restored=restoreMissions(JSON.parse(JSON.stringify(p)),day+1,wk+1,full);eq(restored,p);
+ const claim=takeMission(restored,old,day+1,wk+1);eq(claim.coins,30);eq(takeMission(claim.state,old,day+1,wk+1),undefined);
+}
+eq(captured.size,8);
+let unavailable=rollMissions(createMissions(start,week,false,false),start+1,week+1,{daily:['noExtra'],weekly:[]});
+eq(unavailable.daily.variant,'noExtra');eq(unavailable.weekly.variant,undefined);
+let budget=createMissions(start-1,week-1,false,false),paid=0,paidCrystals=0;
+for(let i=0;i<7;i++){
+ budget=rollMissions(budget,start+i,week,full);
+ for(let j=0;j<6;j++)budget=recordMissionOutcome(budget,start+i,week,'win',true,3,Object.fromEntries(full.daily.map(k=>[k,k==='noExtra'||k==='hard'?1:40])));
+ const out=payAll(budget,start+i,week);budget=out.s;paid+=out.coins;paidCrystals+=out.crystals;
+}
+eq(paid,890);eq(paidCrystals,3);
+console.log('Missions 1.1 gameplay rotation: '+assertions+' total assertions; all eight variants, stable assignments, pending receipt, no loss/replay progress and unchanged budget PASS');
