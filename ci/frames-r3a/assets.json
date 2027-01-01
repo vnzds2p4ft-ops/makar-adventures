@@ -1,0 +1,23 @@
+[
+  {
+    "name": "counter.png",
+    "bytes": 5448,
+    "sha256": "0553d2cf950e6c4c2d716d69f65443e80e1085fcd27080aac736d086c3a1ff9f",
+    "width": 474,
+    "height": 156
+  },
+  {
+    "name": "frame.png",
+    "bytes": 17618,
+    "sha256": "4b4491500ca2f08e68b6de55d3ce8afeb02b478ff522a3fd181c9116543d157a",
+    "width": 1216,
+    "height": 246
+  },
+  {
+    "name": "gear.png",
+    "bytes": 61325,
+    "sha256": "ce98d8d086e9efc78454e7cbeaba250bc99cdf9b56348e9a387c8bd6a48ebc8a",
+    "width": 226,
+    "height": 230
+  }
+]

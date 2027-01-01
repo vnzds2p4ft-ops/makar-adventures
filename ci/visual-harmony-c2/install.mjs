@@ -33,3 +33,6 @@ for(const f of [path.join(root,'index.html'),path.join(pub,'campaign.html')])if(
 const host=path.join(root,'src/ui/AdventureCraftedHome.ts');write(host,one(read(host),'home-v3/runtime.mjs?v=44&badge=1','home-v3/runtime.mjs?v=44&badge=1&harmony=c2'));
 const pkgPath=path.join(root,'package.json'),pkg=JSON.parse(read(pkgPath));for(const k of ['prebuild','test:build-output'])pkg.scripts[k]='node ../ci/visual-harmony-c2/regression.mjs && '+pkg.scripts[k];write(pkgPath,JSON.stringify(pkg,null,2)+'\n');
 console.log('[Visual Harmony C2] lossless pre-graded scene, HUD, Atlantis and dock; original geometry, dynamic text and motion preserved.');
+
+// The approved R3A frame material follows C2; no experimental dock faces.
+await import('../frames-r3a/install.mjs');

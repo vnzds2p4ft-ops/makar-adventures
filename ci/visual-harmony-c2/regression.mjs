@@ -7,6 +7,7 @@ const rt=read(path.join(home,'runtime.mjs')),dock=read(path.join(pub,'shared-doc
 assert(rt.includes("image(harmonyUrl('scene.webp')).catch(")&&rt.includes('homeControlMotion.frame(')&&rt.includes('profile.banner,profile.bannerId'));
 assert(rt.includes('profile[kind]=await loadAppearance(')&&rt.includes('loadAppearance(kind,id).then(')&&rt.includes('paintReferenceHome(ctx,reference,badge')&&rt.includes('paintHudV4(ctx,assets,l,state,profile'));
 assert(dock.includes('assets/visual-harmony-c2/dock-')&&dock.includes('im.src=url(tabs[i])'));
-assert(css.includes('#916fc1')&&css.includes('#ab8fd5')&&rt.includes('#916fc1')&&rt.includes('#ab8fd5'));
+assert(css.includes('#916fc1')&&rt.includes('#916fc1'));
+const railColor=rt.includes('assets/frames-r3a/')?'#bea6e5':'#ab8fd5';assert(css.includes(railColor)&&rt.includes(railColor));
 const rgba=new Uint8ClampedArray([0,150,255,255,200,100,50,230,12,20,30,0]);gradeBannerPixels(rgba);assert.deepEqual([...rgba],[48,141,206,255,185,104,64,230,12,20,30,0]);
 console.log('[Visual Harmony C2] PASS 11 lossless assets verified, matching render paths, palette, fallback, unchanged alpha.');
