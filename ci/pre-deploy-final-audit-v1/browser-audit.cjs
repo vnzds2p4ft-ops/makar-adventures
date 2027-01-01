@@ -90,6 +90,7 @@ async function interfaceAudit(browser){
   await p.goto(url(),{waitUntil:'domcontentloaded',timeout:90000});await home(p);
   requireCheck('ordinary home is crafted',await p.evaluate(()=>window.makarAdventureCraftedPreview===true));
   requireCheck('ordinary home has no QA probe',await p.locator('#makar-perf-probe').count()===0);
+  requireCheck('ordinary home has no analytics collection or interface',await p.locator('#makar-analytics-toggle').count()===0&&await p.evaluate(()=>localStorage.getItem('makar.analytics.local.v1')===null));
   const cv=await canvas(p);requireCheck('home canvas bounds',cv.w<=cv.vw+2&&cv.h<=cv.vh+2&&cv.bw*cv.bh<=4050000,cv);await screenshot(p,'01-home-390');
   const readDock=()=>p.evaluate(()=>{const bar=document.querySelector('.ux32-full-bar'),active=document.querySelector('button[data-ux32-selected]'),label=active?.querySelector('.ux32-label');return {rail:getComputedStyle(bar,'::before').backgroundImage,railY:bar.getBoundingClientRect().y,railHeight:parseFloat(getComputedStyle(bar,'::before').height),labelBottom:label?.getBoundingClientRect().bottom,viewport:innerHeight,selected:active?.dataset.tab,barWidth:bar.getBoundingClientRect().width,iconWidth:active?.querySelector('.ux32-icon')?.getBoundingClientRect().width,labelFont:parseFloat(getComputedStyle(label).fontSize),labelHeight:label?.getBoundingClientRect().height,labelFits:label?.scrollWidth<=label?.clientWidth+1};});
   await p.waitForFunction(()=>{const icons=[...document.querySelectorAll('#makar-shared-dock .ux32-icon')];return icons.length===5&&icons.every(i=>i.complete&&i.naturalWidth>0&&i.src.includes('/assets/visual-harmony-c2/dock-'));});
@@ -325,11 +326,33 @@ async function historyAudit(browser){
 async function report(p,name){
  const pending=p.waitForEvent('download',{timeout:30000});await p.getByRole('button',{name:'Отчёт JSON'}).click();const d=await pending,file=path.join(out,name+'.json');await d.saveAs(file);return JSON.parse(fs.readFileSync(file,'utf8'));
 }
+async function analyticsAudit(browser){
+ const {c,p}=await context(browser,{reducedMotion:'reduce'});
+ const key='makar.analytics.local.v1';
+ const read=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)||'null'),key);
+ try {
+  await p.goto(url({analytics:1}),{waitUntil:'domcontentloaded',timeout:90000});await home(p);
+  await p.locator('#makar-analytics-toggle').tap();await p.waitForSelector('#makar-analytics-dialog[open]');
+  const first=await read(),before=await storage(p);
+  requireCheck('opt-in diagnostics has one local visit and no fabricated plays',Object.values(first.days).reduce((a,d)=>a+d.visits,0)===1&&Object.keys(first.levels).length===0);
+  requireCheck('analytics summary has zero actual attempts',(await p.locator('#makar-analytics-summary').textContent()).includes('Попытки: 0'));
+  const downloading=p.waitForEvent('download');await p.locator('#makar-analytics-export').tap();const downloaded=await downloading;
+  const report=JSON.parse(fs.readFileSync(await downloaded.path(),'utf8'));
+  requireCheck('analytics manual export is a local report',report.schema==='makar-analytics-local-v1'&&report.totals.starts===0&&report.winRate===null&&report.retention.D1===null);
+  await screenshot(p,'18-local-analytics');
+  await p.locator('#makar-analytics-close').tap();await p.reload({waitUntil:'domcontentloaded',timeout:90000});await home(p);
+  requireCheck('opt-in local visit persists through reload',Object.values((await read()).days).reduce((a,d)=>a+d.visits,0)===2);
+  await p.locator('#makar-analytics-toggle').tap();await p.locator('#makar-analytics-clear').tap();
+  requireCheck('analytics clear deletes only diagnostic records',await read()===null&&JSON.stringify(await storage(p))===JSON.stringify(before));
+  await p.locator('#makar-analytics-close').tap();
+ }finally{await c.close()}
+}
 async function gameAudit(browser){
  const {c,p}=await context(browser,{reducedMotion:'reduce',viewport:{width:375,height:667}});
  try{
-  await p.goto(url({qaLevel:2,qaPlay:1,perf:1,qaBonuses:'special-row'}),{waitUntil:'domcontentloaded',timeout:90000});
+  await p.goto(url({qaLevel:2,qaPlay:1,perf:1,analytics:1,qaBonuses:'special-row'}),{waitUntil:'domcontentloaded',timeout:90000});
   await p.waitForSelector('#makar-playtest-badge',{timeout:120000});await p.waitForFunction(()=>!document.getElementById('startup-loading')&&/\d+ FPS/.test(document.querySelector('#makar-perf-probe output')?.textContent||''),{},{timeout:120000});
+  requireCheck('QA level never installs analytics even with flag',await p.locator('#makar-analytics-toggle').count()===0&&await p.evaluate(()=>localStorage.getItem('makar.analytics.local.v1')===null));
   const b=await canvas(p),before=await storage(p);requireCheck('test level render buffer',b.w>0&&b.h>0&&b.bw*b.bh<=4050000,b);
   const first=await report(p,'game-before');requireCheck('opt-in profiler is live',first.schema==='makar-device-profile-v1'&&first.foreground.frames>0&&first.timeline.some(x=>x.level===2));await screenshot(p,'13-game-before');
   // One centered test spear, not a heavy simultaneous combo benchmark.
@@ -383,7 +406,7 @@ async function comboAudit(browser){
  try{
   browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,headless:true,timeout:60000,ignoreDefaultArgs:['--disable-back-forward-cache'],args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   // Continue independent scenarios after a failure to preserve useful evidence.
-  for(const [name,fn] of [['interface',interfaceAudit],['history',historyAudit],['game',gameAudit],['normal-motion combo',comboAudit]]){
+  for(const [name,fn] of [['interface',interfaceAudit],['history',historyAudit],['analytics',analyticsAudit],['game',gameAudit],['normal-motion combo',comboAudit]]){
    try{await fn(browser);record(name+' scenario complete',true)}catch(e){record(name+' scenario complete',false,String(e));errors.push({kind:'scenario',name,message:String(e).slice(0,1200)})}
   }
   const runtimeErrors=errors.filter(e=>['JavaScript','HTTP','request','unexpected-dialog'].includes(e.kind));

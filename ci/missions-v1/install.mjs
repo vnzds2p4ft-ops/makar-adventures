@@ -111,3 +111,6 @@ if(!process.argv.includes('--patch-functions-only'))await import('./gameplay-ins
 
 // Events 1.0 uses the final native mission telemetry and wallet settlement.
 if(!process.argv.includes('--patch-functions-only'))await import('../events-v1/install.mjs');
+
+// Analytics 1.0 observes the final native wallet and mission gameplay hooks.
+if(!process.argv.includes('--patch-functions-only'))await import('../analytics-v1/install.mjs');
