@@ -1003,3 +1003,6 @@ await import('./home-c0402/install.mjs');
 
 /* C04.03: original stone contour glow, lightweight cached overlay. */
 await import('./home-c0403/install.mjs');
+
+/* C04.03 Motion: finite responsive control feedback without changing the locked art. */
+await import('./home-c0403-motion/install.mjs');

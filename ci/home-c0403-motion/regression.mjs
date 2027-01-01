@@ -1,0 +1,57 @@
+import fs from 'node:fs';import path from 'node:path';import assert from 'node:assert/strict';import {pathToFileURL} from 'node:url';
+const root=path.resolve(process.argv[2]||'public/adventure-crafted/home-v3'),imp=n=>import(pathToFileURL(path.join(root,n)));
+const {createControlMotionModel,createHomeControlMotion,CONTROL_BOX,DURATIONS}=await imp('control-motion.mjs');
+const {layout}=await imp('layout.mjs'),{hudLayoutV4}=await imp('hud-v4.mjs'),{dockC0401Layout}=await imp('dock-c0401.mjs'),{homeC03Layout,referenceBox}=await imp('reference-home.mjs');
+const state=(level=39,task=false,event=false,pressed=null)=>({level,taskRewardReady:task,eventRewardReady:event,pressed});
+const m=createControlMotionModel();
+assert.equal(m.sample(state(),0),undefined,'first layout is static');
+assert.equal(m.sample(state(39,false,false,'play'),100).press,0);
+assert(Math.abs(m.sample(state(39,false,false,'play'),140).press-.5)<1e-8);
+const hold=m.sample(state(39,false,false,'play'),180);assert.equal(hold.press,1);assert(!hold.moving);
+assert.equal(m.sample(state(39,false,false,'play'),800).press,1);
+assert.equal(m.sample(state(),801).press,1);
+assert(Math.abs(m.sample(state(),881).press-.5)<1e-8);
+assert.equal(m.sample(state(),961),undefined);
+let pose=m.sample(state(40),1000);assert.deepEqual(pose.level,{from:39,to:40,p:0});
+pose=m.sample(state(40),1150);assert.equal(pose.level.p,.5);
+assert.equal(m.sample(state(40),1300),undefined);
+pose=m.sample(state(40,true,true),1400);assert.equal(pose.task,0);assert.equal(pose.event,0);
+pose=m.sample(state(40,true,true),1520);assert.equal(pose.task,.5);assert.equal(pose.event,.5);
+pose=m.sample(state(40,false,true),1550);assert(!pose.taskAppearing&&!pose.actual.task);assert(pose.eventAppearing);
+assert.equal(m.sample(state(40,false,true),1640),undefined);
+assert.equal(m.sample(state(40,false,true),3000),undefined,'no repeated badge bounce');
+assert.equal(m.sample(state(41,true,true),3010,true,true),undefined,'reduced motion snaps to actual state');
+assert.equal(m.sample(state(41,true,true),3020),undefined);
+assert(m.sample(state(42,true,true,'play'),3030));assert.equal(m.sample(state(42,true,true,'play'),3040,false),undefined);
+assert.equal(m.sample(state(42,true,true),3050),undefined,'hidden cancels pending motion, no stuck press');
+let n=0;
+for(const [w,h,safe] of [[320,568,{}],[390,844,{top:47,bottom:34}],[420,912,{top:62,bottom:34}],[430,932,{top:59,bottom:34}],[768,1024,{top:24,bottom:20}],[844,390,{left:47,right:20,bottom:21}]]){
+ const l=homeC03Layout(hudLayoutV4(dockC0401Layout(layout(w,h,safe,'atlantis'))),true);
+ const b=referenceBox(l.referenceScene,CONTROL_BOX);assert(b[0]>=0&&b[0]+b[2]<=w&&b[1]>l.hud[1]+l.hud[3]&&b[1]+b[3]<l.barY);n++;
+}
+// Instrument both texture allocation and draw calls. No native canvas dependency.
+let allocations=0,draws=0;const gradient={addColorStop(){}};
+const makeCanvas=()=>{allocations++;const c={drawImage(){draws++;},createImageData(w,h){return {data:new Uint8ClampedArray(w*h*4)};},createLinearGradient(){return gradient;},createRadialGradient(){return gradient;},getTransform(){return {a:1};}};
+return {width:1,height:1,getContext:()=>new Proxy(c,{get(t,k){return k in t?t[k]:(()=>{});}})};};
+const l=homeC03Layout(hudLayoutV4(dockC0401Layout(layout(420,912,{top:62,bottom:34},'atlantis'))),true),scene={},badge={},eventBadge=()=>{};
+const a=createHomeControlMotion(makeCanvas);
+assert.equal(a.frame(0,true,false,l,state(),scene,badge,eventBadge),undefined);assert.equal(allocations,0);
+let f=a.frame(10,true,false,l,state(39,false,false,'play'),scene,badge,eventBadge);assert(f?.changed);
+assert.deepEqual(f.box,referenceBox(l.referenceScene,CONTROL_BOX));assert.equal(allocations,2);
+const firstDraws=draws;
+f=a.frame(20,true,false,l,state(39,false,false,'play'),scene,badge,eventBadge);assert.equal(f.changed,false);assert.equal(draws,firstDraws);
+f=a.frame(90,true,false,l,state(39,false,false,'play'),scene,badge,eventBadge);assert(f.changed);
+const heldDraws=draws;
+f=a.frame(200,true,false,l,state(39,false,false,'play'),scene,badge,eventBadge);assert.equal(f.changed,false);assert.equal(draws,heldDraws);
+assert.equal(allocations,2);
+assert.equal(a.frame(220,false,false,l,state(),scene,badge,eventBadge),undefined);
+assert.equal(a.frame(221,true,false,l,state(),scene,badge,eventBadge),undefined);
+const texture=f.canvas;a.destroy();assert.equal(texture.width,1);
+const newHome=createHomeControlMotion(makeCanvas);
+const next=newHome.frame(1000,true,false,l,state(40,true,false),scene,badge,eventBadge);assert(next?.changed,'real next level animates across Home recreation');
+newHome.destroy();
+const rt=fs.readFileSync(path.join(root,'runtime.mjs'),'utf8');assert(rt.includes('homeControlMotionFrame(enabled)')&&rt.includes("view==='home'")&&rt.includes('homeControlMotion.destroy()'));
+const host=path.resolve(root,'../../../src/ui/AdventureCraftedHome.ts');
+if(fs.existsSync(host)){const s=fs.readFileSync(host,'utf8');assert(s.includes('this.updateHomeControlsMotion(enabled)')&&s.includes('this.updateHomeControlsMotion(true)')&&s.includes('sprite.eventMode')&&s.includes('this.homeControlsTexture?.source.update()')&&s.includes('this.releaseHomeControlsMotion()')&&s.includes('runtime.mjs?v=44'));}
+assert(DURATIONS.interval>=33&&DURATIONS.level<=350&&DURATIONS.badge<=250);
+console.log('[Home C04.03 Motion] PASS '+n+' viewport alignments; real level/badge edges, press/release/hold, 30fps texture budget, recreation, reduced motion, visibility, teardown and static idle.');
