@@ -127,7 +127,14 @@ async function interfaceAudit(browser){
    await p.waitForSelector('#makar-premium-rankings .rating-r3a-team-guide');
    requireCheck('Rating R3A V3 real team beta message and guide',await p.locator('#makar-premium-rankings .rating-empty p').textContent()==='Командные очки пока не подключены.'&&await p.locator('#makar-premium-rankings .rating-r3a-team-guide').textContent()==='Управление командой — в нижней вкладке «Команда».');
   });
-  await exercise('team',async()=>{await category(p,'team',ids[2]);await screenshot(p,'05-team')});
+  await exercise('team',async()=>{
+   await category(p,'team',ids[2]);await p.waitForSelector('#makar-premium-teams[data-team-v3] .team-v3-welcome');
+   requireCheck('Team V3 actual closed beta uses native disabled controls',await p.evaluate(()=>{const d=document.querySelector('#makar-premium-teams[data-team-v3]'),gate=d.querySelector('.team-v3-gate'),actions=gate?.querySelector('.team43-actions');return d.dataset.state==='discovery'&&!!gate?.querySelector('.team43-unavailable')&&!!actions?.querySelector('.team43-search-btn:disabled')&&!!actions?.querySelector('.team43-create-btn:disabled')&&d.querySelectorAll('.team-v3-welcome').length===1&&!d.querySelector('.team-v3-message-btn')}));
+   await p.locator('#makar-premium-teams .team-controls button').filter({hasText:'Обновить'}).tap();
+   await p.waitForSelector('#makar-premium-teams .team-v3-gate .team43-create-btn:disabled');
+   requireCheck('Team V3 refresh preserves gate and only one welcome panel',await p.locator('#makar-premium-teams .team-v3-welcome').count()===1);
+   await screenshot(p,'05-team')
+  });
   await exercise('shop',async()=>{
    await category(p,'shop',ids[3]);
    await p.waitForFunction(()=>{const a=[...document.querySelectorAll('.shop43-featured img,.shop43-product-art,.ac-shop-daily img')];return a.length>=4&&a.every(x=>x.complete&&x.naturalWidth>0)});

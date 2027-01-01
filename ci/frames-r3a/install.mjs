@@ -39,3 +39,6 @@ await import('../rating-r3a/install.mjs');
 
 // C04.03 Map: approved Expedition V4, original routes and chapter progress.
 await import('../map-expedition-v4/install.mjs');
+
+// C04.04: Team V3, approved matte style and real existing controls.
+await import('../team-r3a-v3/install.mjs');

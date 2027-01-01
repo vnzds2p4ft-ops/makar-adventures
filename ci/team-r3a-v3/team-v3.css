@@ -1,0 +1,153 @@
+/* Approved Team R3A V3. Presentation only; real controls and data in place.
+   Layered important rules override the previous sapphire/wood skin. */
+@layer makar-team-v3 {
+ #makar-premium-teams.ac-team.makar-category.premium-team[open][data-team-v3]{
+  --tv-w:var(--ac-dock-width,min(100vw,540px));--tv-font:var(--mc-font,"Makar Sapphire Soft",system-ui,sans-serif);
+  --tv-card:linear-gradient(180deg,#a28bcc,#7c64ae);--tv-panel:linear-gradient(180deg,#70628e,#554772);--tv-ink:#484058;
+  box-sizing:border-box!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;
+  padding-top:max(env(safe-area-inset-top,0px),calc(var(--tv-w)*.14))!important;
+  padding-bottom:var(--author-shared-dock-height,23.8vw)!important;background:radial-gradient(ellipse 110% 51% at 50% 5%,#c2b3ed31,transparent 95%),linear-gradient(180deg,#554b76 0%,#4b4268 47%,#403853 100%)!important;color:#f4edf7!important;
+  font-family:var(--tv-font)!important;
+ }
+ #makar-premium-teams[data-team-v3] [hidden]{display:none!important}
+ #makar-premium-teams[data-team-v3]>.team-header{
+  position:relative!important;flex:none!important;display:grid!important;place-items:center!important;width:calc(var(--tv-w)*.957)!important;max-width:none!important;
+  height:calc(var(--tv-w)*.155)!important;min-height:0!important;aspect-ratio:auto!important;padding:0!important;margin:0 auto calc(var(--tv-w)*.026)!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent url('../rating-r3a/header.png') center/100% 100% no-repeat!important;overflow:visible!important;clip-path:none!important
+ }
+ #makar-premium-teams[data-team-v3]>.team-header:before{
+  content:''!important;display:block!important;position:absolute!important;left:2%!important;top:-13%!important;width:21%!important;height:124%!important;
+  background:url('../home-v3/assets/visual-harmony-c2/dock-team.webp') center/contain no-repeat!important;border:0!important;pointer-events:none!important
+ }
+ #makar-premium-teams[data-team-v3]>.team-header>.team-sr{
+  position:static!important;inset:auto!important;display:block!important;width:auto!important;height:auto!important;overflow:visible!important;clip-path:none!important;margin:0!important;padding:0!important;
+  color:#fffaf4!important;font:900 clamp(24px,calc(var(--tv-w)*.077),40px)/1.1 var(--tv-font)!important;text-shadow:0 1px 2px #2b234e!important
+ }
+ #makar-premium-teams[data-team-v3] .ac-team-scroll{
+  flex:1 1 0!important;min-height:0!important;width:calc(var(--tv-w)*.9333)!important;max-width:100%!important;height:auto!important;margin:0 auto!important;
+  padding:calc(var(--tv-w)*.018) 0 calc(var(--ac-dock-lift,5.3vw) + 8px)!important;overflow-x:hidden!important;overflow-y:auto!important;
+  border:0!important;border-image:none!important;background:transparent!important;scrollbar-width:none!important;scroll-padding-bottom:18px!important
+ }
+ #makar-premium-teams[data-team-v3] .team-body{width:100%!important;display:flex!important;flex-direction:column!important;gap:7px!important;padding:0!important;margin:0!important;background:none!important}
+ #makar-premium-teams[data-team-v3] :is(.team-v3-welcome,.team-v3-gate,.team-info,.ac-team-duel-banner){
+  box-sizing:border-box!important;border:1px solid #b4a4d7!important;border-radius:20px!important;background:var(--tv-card)!important;
+  box-shadow:0 3px 6px #231c3a5c,inset 0 0 0 2px #6d5d8e,inset 0 4px 2px #d1c5eb36!important;color:#fffaf4!important
+ }
+ #makar-premium-teams[data-team-v3] .team-v3-welcome{
+  display:flex!important;flex-direction:column!important;align-items:center!important;padding:calc(var(--tv-w)*.026) calc(var(--tv-w)*.038) calc(var(--tv-w)*.052)!important;
+  margin:0 0 calc(var(--tv-w)*.035)!important;min-height:calc(var(--tv-w)*.55)!important;gap:calc(var(--tv-w)*.008)!important
+ }
+ #makar-premium-teams[data-team-v3] .team-v3-welcome .team43-camp{
+  position:static!important;display:block!important;flex:none!important;width:calc(var(--tv-w)*.36)!important;height:calc(var(--tv-w)*.29)!important;max-width:none!important;
+  aspect-ratio:auto!important;background:transparent url('../../premium-team/author-v1/ui/team-crest.webp') center/contain no-repeat!important;border:0!important;filter:drop-shadow(0 2px 3px #3328484d)!important
+ }
+ #makar-premium-teams[data-team-v3] .team-v3-welcome .ac-team-find-title{
+  position:static!important;display:block!important;width:100%!important;height:auto!important;aspect-ratio:auto!important;background:none!important;border:0!important;margin:0!important;padding:4px 0!important;
+  color:#fffaf2!important;font:900 clamp(19px,calc(var(--tv-w)*.059),31px)/1.15 var(--tv-font)!important;text-align:center!important;text-shadow:0 1px 2px #493966!important
+ }
+ #makar-premium-teams[data-team-v3] .team-v3-welcome-copy{
+  color:#eee7f5!important;font:800 clamp(13px,calc(var(--tv-w)*.038),20px)/1.25 var(--tv-font)!important;text-align:center!important;margin:0!important;max-width:95%!important
+ }
+ #makar-premium-teams[data-team-v3] .team-v3-gate{display:flex!important;flex-direction:column!important;padding:9px 10px 12px!important;gap:8px!important;background:var(--tv-panel)!important;border-color:#8f86b1!important;box-shadow:0 3px 6px #231c3a5c,inset 0 0 0 2px #5a5277!important}
+ #makar-premium-teams[data-team-v3] .team-v3-gate .team43-unavailable{
+  position:relative!important;min-height:calc(var(--tv-w)*.195)!important;width:100%!important;display:flex!important;flex-direction:column!important;justify-content:center!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;text-align:left!important;padding:4px 0 4px calc(var(--tv-w)*.17)!important;margin:0!important
+ }
+ #makar-premium-teams[data-team-v3] .team-v3-gate .team43-unavailable:before{
+  content:''!important;position:absolute!important;left:0!important;top:50%!important;transform:translateY(-50%)!important;width:calc(var(--tv-w)*.145)!important;height:calc(var(--tv-w)*.163)!important;
+  background:url('../home-v3/assets/actions/sapphire-lock.webp') center/contain no-repeat!important;border:0!important;box-shadow:none!important
+ }
+ #makar-premium-teams[data-team-v3] .team-v3-gate .team43-unavailable h3{
+  margin:0 0 6px!important;color:#fcf8f0!important;text-align:left!important;font:900 clamp(15px,calc(var(--tv-w)*.045),24px)/1.14 var(--tv-font)!important
+ }
+ #makar-premium-teams[data-team-v3] .team-v3-gate .team43-unavailable p{
+  margin:0!important;color:#e4def0!important;text-align:left!important;font:700 clamp(12px,calc(var(--tv-w)*.0357),18px)/1.25 var(--tv-font)!important
+ }
+ #makar-premium-teams[data-team-v3] .team43-actions{
+  position:static!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch!important;gap:7px!important;width:100%!important;height:auto!important;
+  min-height:0!important;aspect-ratio:auto!important;padding:0!important;margin:0!important;background:none!important;border:0!important
+ }
+ #makar-premium-teams[data-team-v3] :is(.team-button,.team-v3-info-btn,.team-v3-message-btn,.team-tab){
+  --tv-button:url('./action.png');background:transparent var(--tv-button) center/100% 100% no-repeat!important;
+  font:900 clamp(13px,calc(var(--tv-w)*.041),22px)/1.1 var(--tv-font)!important;color:#fffaf2!important;box-shadow:none!important;border:0!important;border-radius:0!important;border-image:none!important;
+  clip-path:none!important;position:relative!important;min-height:42px!important;height:calc(var(--tv-w)*.112)!important;max-height:none!important;padding:7px 10px!important;text-shadow:0 1px 2px #40375d!important;
+  opacity:1!important;transform:none!important;white-space:normal!important;word-break:normal!important;cursor:pointer
+ }
+ #makar-premium-teams[data-team-v3] :is(.team-button,.team-v3-info-btn,.team-v3-message-btn,.team-tab):disabled{
+  --tv-button:url('./disabled.png');color:#c4c5d2!important;text-shadow:none!important;cursor:default!important;opacity:.88!important
+ }
+ #makar-premium-teams[data-team-v3] :is(.team-button,.team-v3-info-btn,.team-v3-message-btn,.team-tab):focus-visible{outline:2px solid #e7def9!important;outline-offset:-4px!important}
+ #makar-premium-teams[data-team-v3] .team43-actions>.team-button{width:100%!important;min-height:42px!important;align-self:stretch!important}
+ #makar-premium-teams[data-team-v3] .team-controls{
+  display:flex!important;align-items:center!important;justify-content:center!important;flex:none!important;gap:5px!important;width:100%!important;padding:0!important;margin:calc(var(--tv-w)*.03) auto 0!important;border:0!important;box-shadow:none!important;background:none!important
+ }
+ #makar-premium-teams[data-team-v3] .team-controls>.team-button{--tv-button:url('./refresh.png');width:calc(var(--tv-w)*.557)!important;margin:0!important}
+ #makar-premium-teams[data-team-v3] .team-status{background:none!important;color:#e8e1f0!important}
+ #makar-premium-teams[data-team-v3] .team-status:empty{display:none!important}
+ /* Native directory/member/detail surfaces, not a second set of controls. */
+ #makar-premium-teams[data-team-v3] :is(.team43-directory,.team43-searchbox,.team43-invite,.team-card,.team-member,.team43-directory-row){
+  background:var(--tv-panel)!important;border:1px solid #9184b2!important;border-radius:15px!important;box-shadow:0 2px 3px #29243f60!important;border-image:none!important;color:#fffaf2!important
+ }
+ #makar-premium-teams[data-team-v3] :is(.team-card,.team43-searchbox,.team43-invite,.team43-directory-row,.team-member) :is(h3,p,strong,small,label,summary){color:#f3edf9!important;text-shadow:none!important}
+ #makar-premium-teams[data-team-v3] .team43-directory-row .team43-crest{background:url('../../premium-team/author-v1/ui/team-crest.webp') center/contain no-repeat!important;clip-path:none!important}
+ #makar-premium-teams[data-team-v3] .team-field input,#makar-premium-teams[data-team-v3] textarea{background:#ece7f2!important;color:#484058!important;border:1px solid #a297bb!important;border-radius:10px!important;max-width:100%!important;min-height:40px!important}
+ /* Joined layout activates only when the existing system reports joined. */
+ #makar-premium-teams[data-team-v3][data-state=joined]>.team-info{
+  display:flex!important;align-items:center!important;gap:6px!important;flex:none!important;width:calc(var(--tv-w)*.9333)!important;height:calc(var(--tv-w)*.20)!important;min-height:68px!important;max-width:100%!important;aspect-ratio:auto!important;
+  padding:5px 9px!important;margin:0 auto calc(var(--tv-w)*.026)!important;overflow:hidden!important
+ }
+ #makar-premium-teams[data-team-v3] .team43-profile-open{
+  position:static!important;display:grid!important;grid-template-columns:calc(var(--tv-w)*.17) minmax(0,1fr)!important;grid-template-rows:1fr auto!important;gap:0 7px!important;align-items:center!important;flex:1!important;width:auto!important;height:100%!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;text-align:left!important
+ }
+ #makar-premium-teams[data-team-v3] .team43-profile-open>.team43-crest{
+  grid-column:1;grid-row:1/3;position:static!important;width:100%!important;height:100%!important;min-height:48px!important;background:url('../../premium-team/author-v1/ui/team-crest.webp') center/contain no-repeat!important;clip-path:none!important
+ }
+ #makar-premium-teams[data-team-v3] .team43-profile-open .team-name{grid-column:2;position:static!important;width:100%!important;overflow:hidden;min-width:0!important}
+ #makar-premium-teams[data-team-v3] .team43-profile-open .team-name h3{font:900 clamp(15px,calc(var(--tv-w)*.0476),25px)/1.15 var(--tv-font)!important;color:#fff8eb!important;text-align:left!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+ #makar-premium-teams[data-team-v3] .team43-profile-open .team-name small,#makar-premium-teams[data-team-v3] .team43-profile-open .team43-capacity{grid-column:2;position:static!important;font:700 clamp(11px,calc(var(--tv-w)*.0333),18px)/1.1 var(--tv-font)!important;color:#eee6f6!important}
+ #makar-premium-teams[data-team-v3] .team-v3-info-btn{--tv-button:url('./info.png');width:calc(var(--tv-w)*.20)!important;flex:none!important;min-height:42px!important;height:calc(var(--tv-w)*.128)!important;padding:5px!important}
+ #makar-premium-teams[data-team-v3][data-state=joined]>.ac-team-duel-banner{
+  position:relative!important;flex:none!important;width:calc(var(--tv-w)*.9333)!important;height:calc(var(--tv-w)*.188)!important;min-height:61px!important;max-width:100%!important;aspect-ratio:auto!important;
+  margin:0 auto 7px!important;padding:5px 14px 5px calc(var(--tv-w)*.23)!important;display:flex!important;align-items:center!important;text-align:left!important;background:var(--tv-panel)!important;border-color:#9184b2!important;
+  font:900 clamp(15px,calc(var(--tv-w)*.0476),24px)/1.13 var(--tv-font)!important;color:#fff4e3!important
+ }
+ #makar-premium-teams[data-team-v3] .ac-team-duel-banner:before{position:absolute!important;content:''!important;left:6px!important;top:6px!important;bottom:6px!important;width:calc(var(--tv-w)*.21)!important;background:url('../../premium-team/author-v1/ui/duel-emblem.webp') center/contain no-repeat!important;pointer-events:none!important}
+ #makar-premium-teams[data-team-v3][data-state=joined][data-v3-nav=closed]>.team-tabs{display:none!important}
+ #makar-premium-teams[data-team-v3][data-state=joined][data-v3-nav=open]>.team-tabs:not([hidden]){
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important;flex:none!important;width:calc(var(--tv-w)*.9333)!important;height:auto!important;padding:0!important;margin:0 auto 6px!important;background:none!important;aspect-ratio:auto!important;border:0!important
+ }
+ #makar-premium-teams[data-team-v3] .team-tab{font-size:clamp(10px,calc(var(--tv-w)*.03),17px)!important;padding:5px 2px!important}
+ #makar-premium-teams[data-team-v3] .team-tab[aria-pressed=true]{--tv-button:url('./message.png')}
+ #makar-premium-teams[data-team-v3] .team-tab:before,#makar-premium-teams[data-team-v3] .team-tab:after{display:none!important;content:none!important}
+ #makar-premium-teams[data-team-v3][data-state=joined] :is(.ac-team-chat,.ac-team-lives){display:contents!important}
+ #makar-premium-teams[data-team-v3][data-state=joined] :is(.team-message,.team-life-row){
+  position:relative!important;isolation:isolate!important;display:grid!important;grid-template-columns:calc(var(--tv-w)*.14) minmax(0,1fr) minmax(80px,29%)!important;
+  gap:4px 8px!important;align-items:center!important;min-height:calc(var(--tv-w)*.18)!important;margin:0!important;padding:9px 11px 9px 0!important;background:none!important;border:0!important;box-shadow:none!important;color:#484058!important
+ }
+ #makar-premium-teams[data-team-v3][data-state=joined] :is(.team-message,.team-life-row):before{content:'';position:absolute;inset:0 0 0 calc(var(--tv-w)*.152);border-radius:14px;background:linear-gradient(#f3eff8,#e4e0ed);z-index:-1;box-shadow:0 2px 3px #28243e60;pointer-events:none}
+ #makar-premium-teams[data-team-v3] .ac-team-message-avatar{grid-column:1!important;grid-row:1/5!important;align-self:center!important;justify-self:start!important;width:calc(var(--tv-w)*.121)!important;max-width:100%!important;aspect-ratio:1!important;border:2px solid #a7a3c8!important;border-radius:12px!important;background-color:#7377a4!important;color:#fff!important}
+ #makar-premium-teams[data-team-v3] .team43-self-avatar{background:#7377a4 var(--mc-own-avatar) center/cover no-repeat!important}
+ #makar-premium-teams[data-team-v3] :is(.team-message,.team-life-row)>strong{grid-column:2/-1!important;color:#554777!important;text-shadow:none!important;font:900 clamp(12px,calc(var(--tv-w)*.0357),19px)/1.15 var(--tv-font)!important;padding:0 4px!important}
+ #makar-premium-teams[data-team-v3] .team-message>p{grid-column:2/-1!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;color:#444058!important;padding:3px 4px!important;font:700 clamp(13px,calc(var(--tv-w)*.038),20px)/1.27 var(--tv-font)!important;overflow-wrap:anywhere!important}
+ #makar-premium-teams[data-team-v3] :is(.team-message,.team-life-row)>:is(time,small){grid-column:2/-1!important;justify-self:end!important;color:#817a97!important;font-size:12px!important}
+ #makar-premium-teams[data-team-v3] .team-life-row{min-height:calc(var(--tv-w)*.23)!important}
+ #makar-premium-teams[data-team-v3] .team-life-row:after{content:'';position:absolute;left:calc(var(--tv-w)*.175);top:50%;transform:translateY(-22%);width:calc(var(--tv-w)*.115);height:calc(var(--tv-w)*.115);background:url('../home-v3/assets/hud-v4/heart.png') center/contain no-repeat;pointer-events:none}
+ #makar-premium-teams[data-team-v3] .team-life-row progress{grid-column:2!important;grid-row:2!important;width:calc(100% - var(--tv-w)*.12)!important;margin-left:calc(var(--tv-w)*.12)!important;height:18px!important;accent-color:#86a96f!important}
+ #makar-premium-teams[data-team-v3] .team-life-row progress::-webkit-progress-bar{background:#c2bfd0!important;border-radius:9px!important}
+ #makar-premium-teams[data-team-v3] .team-life-row progress::-webkit-progress-value{background:linear-gradient(#b3d394,#79a769)!important;border-radius:9px!important}
+ #makar-premium-teams[data-team-v3] .team-life-row>span:not(.ac-team-message-avatar){grid-column:2!important;color:#484058!important;justify-self:center!important}
+ #makar-premium-teams[data-team-v3] .team-life-row>.team-button{--tv-button:url('./help.png');grid-column:3!important;grid-row:2!important;width:100%!important;padding-inline:8px!important;font-size:clamp(12px,calc(var(--tv-w)*.043),21px)!important}
+ #makar-premium-teams[data-team-v3] .ac-team-composer:not([hidden]){
+  flex:none!important;display:grid!important;align-items:center!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:5px!important;width:calc(var(--tv-w)*.9333)!important;padding:5px!important;margin:0 auto calc(var(--ac-dock-lift,5.3vw) + 2px)!important;background:var(--tv-panel)!important;border:1px solid #9184b2!important;border-radius:15px!important;box-shadow:0 2px 3px #29243f60!important
+ }
+ #makar-premium-teams[data-team-v3] .ac-team-request-slot{grid-column:1!important;min-width:0!important}
+ #makar-premium-teams[data-team-v3] .ac-team-request{--tv-button:url('./lives.png');width:100%!important;font-size:clamp(12px,calc(var(--tv-w)*.0393),21px)!important;padding-left:calc(var(--tv-w)*.09)!important}
+ #makar-premium-teams[data-team-v3] .ac-team-request:before{content:''!important;position:absolute!important;left:5px!important;top:8px!important;bottom:8px!important;width:calc(var(--tv-w)*.075)!important;background:url('../home-v3/assets/hud-v4/heart.png') center/contain no-repeat!important;pointer-events:none}
+ #makar-premium-teams[data-team-v3] .team-v3-message-btn{--tv-button:url('./message.png');width:100%!important;grid-column:2!important;grid-row:1!important}
+ #makar-premium-teams[data-team-v3] .ac-team-composer[data-v3-composer=closed] .team-v3-message-field,#makar-premium-teams[data-team-v3] .ac-team-composer[data-v3-composer=closed] .ac-team-send{display:none!important}
+ #makar-premium-teams[data-team-v3] .ac-team-composer[data-v3-composer=open] .team-v3-message-field{grid-column:1!important;grid-row:2!important;width:100%!important}
+ #makar-premium-teams[data-team-v3] .ac-team-composer[data-v3-composer=open] .ac-team-send{--tv-button:url('./message.png');grid-column:2!important;grid-row:2!important;width:100%!important}
+ #makar-premium-teams[data-team-v3] .ac-team-composer:not([data-v3-composer]) .team-field{grid-column:1!important}
+ #makar-premium-teams[data-team-v3][data-team-v3] [hidden]{display:none!important}
+ @media(prefers-reduced-motion:reduce){#makar-premium-teams[data-team-v3] *{scroll-behavior:auto!important}}
+}
