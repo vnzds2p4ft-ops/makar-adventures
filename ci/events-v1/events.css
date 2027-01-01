@@ -1,0 +1,13 @@
+/* Events 1.0 */
+.activity-v1-page .ev1-card {display:flex;flex-direction:column;gap:12px}
+.activity-v1-page .ev1-heading {display:flex;align-items:center;gap:12px;min-width:0}
+.activity-v1-page .ev1-art {width:68px;height:68px;object-fit:contain;flex:none}
+.activity-v1-page .ev1-copy {min-width:0;flex:1}
+.activity-v1-page .ev1-copy .av1-card-title,.activity-v1-page .ev1-copy .av1-description {text-align:left;margin:0 0 5px}
+.activity-v1-page .ev1-stage {padding:10px 12px;border:1px solid #95b6cb80;border-radius:12px;background:linear-gradient(155deg,#e7f4fc,#c6dcec);display:flex;flex-direction:column;gap:7px;color:#173d57}
+.activity-v1-page .ev1-stage[data-reward-status=ready]{border-color:#669768;background:linear-gradient(155deg,#e8f5e0,#c5e0b8)}
+.activity-v1-page .ev1-stage[data-reward-status=claimed]{opacity:.8}
+.activity-v1-page .ev1-stage-label {font-weight:700;font-size:14px;margin:0;line-height:1.3}
+.activity-v1-page .ev1-stage .av1-actions{min-height:38px;margin:0}
+.activity-v1-page .ev1-stage .av1-claim{min-height:40px}
+@media(max-width:360px){.activity-v1-page .ev1-art{width:54px;height:54px}.activity-v1-page .ev1-stage{padding:8px}}
