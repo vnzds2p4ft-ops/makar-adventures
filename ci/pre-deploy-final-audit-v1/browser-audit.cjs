@@ -138,8 +138,16 @@ async function interfaceAudit(browser){
   await exercise('shop',async()=>{
    await category(p,'shop',ids[3]);
    await p.waitForFunction(()=>{const a=[...document.querySelectorAll('.shop43-featured img,.shop43-product-art,.ac-shop-daily img')];return a.length>=4&&a.every(x=>x.complete&&x.naturalWidth>0)});
-   requireCheck('visible shop artwork loaded',true);
-   await screenshot(p,'06-shop');await goHome(p);
+   await p.waitForSelector('#makar-premium-shop[data-shop-v1][data-shop-view=offers]');
+   requireCheck('Shop V1 wallet and approved offers preserve real controls',await p.evaluate(()=>{const n=document.querySelector('#makar-premium-shop[data-shop-v1]');const wallet=[...n.querySelectorAll('.shop-resource')];return wallet.length===4&&wallet.every(x=>x.querySelector('img').getBoundingClientRect().width>0&&getComputedStyle(x.querySelector('img')).opacity==='1')&&n.querySelectorAll('.shop-v1-packs .shop-button:disabled').length===3&&n.querySelector('.shop43-featured img').src.includes('premium-shop/author-v1/ui/featured-chest.webp')&&n.querySelectorAll('.shop43-product-art').length===3}));
+   await screenshot(p,'06-shop');
+   const shopTabs=p.locator('#makar-premium-shop .shop-tab');
+   await shopTabs.nth(3).tap();await p.waitForSelector('#makar-premium-shop[data-shop-view=lives] .shop-v1-life');
+   requireCheck('Shop V1 exact existing six life prices',JSON.stringify(await p.locator('#makar-premium-shop .shop-price strong').allTextContents())===JSON.stringify(['90 монет','300 монет','400 монет','750 монет','10 кристаллов','18 кристаллов']));
+   await checkCategoryMotion(p,'shop lives',ids[3]);await screenshot(p,'06-shop-lives');
+   await shopTabs.nth(4).tap();await p.waitForSelector('#makar-premium-shop[data-shop-view=chests] progress');requireCheck('Shop V1 three real milestone rewards',await p.locator('#makar-premium-shop progress').count()===3);
+   for(const i of [1,2,0]){await shopTabs.nth(i).tap();await p.waitForFunction(i=>document.querySelectorAll('#makar-premium-shop .shop-tab')[i]?.getAttribute('aria-pressed')==='true',i);await checkCategoryMotion(p,'shop subtab '+i,ids[3])}
+   await goHome(p);
   });
   await exercise('repeat tab switching',async()=>{
    const starts=Date.now();

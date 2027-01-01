@@ -35,6 +35,9 @@ if(!source064.includes(chronological)){
  assert.equal([...source064.matchAll(order064)].length,1,'Legacy inline map order assertion');
  fs.writeFileSync(fixture064,source064.replace(order064,chronological));
 }
+// Build-output gate validates the exact same versioned campaign import, not its old cache key.
+const mapOutput=path.join(root,'scripts/author-map-live-output.mjs');
+replace(mapOutput,"import('./adventure-crafted/map/live-map.mjs')","import('./adventure-crafted/map/live-map.mjs?v=4')");
 const pkgPath=path.join(root,'package.json'),pkg=JSON.parse(read(pkgPath));
 for(const k of ['prebuild','test:build-output']){assert.equal(typeof pkg.scripts[k],'string');if(!pkg.scripts[k].includes('ci/map-expedition-v4/regression.mjs'))pkg.scripts[k]='node ../ci/map-expedition-v4/regression.mjs && '+pkg.scripts[k]}
 fs.writeFileSync(pkgPath,JSON.stringify(pkg,null,2)+'\n');

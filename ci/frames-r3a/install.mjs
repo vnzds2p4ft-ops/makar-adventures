@@ -42,3 +42,6 @@ await import('../map-expedition-v4/install.mjs');
 
 // C04.04: Team V3, approved matte style and real existing controls.
 await import('../team-r3a-v3/install.mjs');
+
+// C04.05: Approved Shop V1, presentation-only and real economy intact.
+await import('../shop-r3a-v1/install.mjs');
