@@ -66,6 +66,7 @@ function rotation(kind:MissionKind,period:number,available?:MissionAvailability)
   const candidate=gameplayMetrics[(period+i+(kind==='weekly'?3:0))%gameplayMetrics.length];
   if(eligible.includes(candidate))return candidate;
  }
+ return undefined;
 }
 const slots=(kind:MissionKind)=>kind==='daily'?3:4;
 const empty=(period:number,variant?:GameplayMetric):Period=>({period,wins:0,stars:0,three:0,streak:0,bestStreak:0,days:0,lastDay:-1,claimed:[],...(variant?{variant,gameplay:0}:{})});
