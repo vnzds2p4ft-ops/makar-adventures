@@ -1034,3 +1034,6 @@ await import('./parallel-gameplay-v21/install.mjs');
 
 // Game Field V4: native 9-column × 11-row gameplay and campaign migration.
 await import('./game-field-ui-v4/install.mjs');
+
+// Game Feel 2.0 — original V4 gravity travel, formation followers and landed-column cascade flow.
+await import('./game-feel-v2/install.mjs');
