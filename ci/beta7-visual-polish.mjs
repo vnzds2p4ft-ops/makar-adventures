@@ -1061,3 +1061,6 @@ await import('./bonus-combinations-v2/install.mjs');
 
 // Obstacle FX 2.0 — material-specific confirmation and compact fallback fragments.
 await import('./obstacle-fx-v2/install.mjs');
+
+// Gameplay Integration QA 2.0 — drain sibling falls and recover failed visual landings.
+await import('./gameplay-integration-v2/install.mjs');

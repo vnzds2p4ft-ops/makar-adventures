@@ -7,7 +7,8 @@ const {runtimeModule,hash}=require('../obstacle-balance-v1/probe.cjs');
 const {definition}=require('../level-playtest-v1/screen.cjs');
 const C=runtimeModule('Campaign'),O=runtimeModule('ObstacleCampaign'),P=runtimeModule('ObstaclePreview2509'),F=runtimeModule('ObstacleField2508'),S=runtimeModule('ObstacleState'),U=runtimeModule('Match3Utility');
 const cfg=runtimeModule('Match3Config'),R=runtimeModule('BoardRecovery'),H=runtimeModule('SmartHints'),T=runtimeModule('TreasureRegionV2'),Q=runtimeModule('TestBonusSetup');
-const playtest=runtimeModule('LevelPlaytestV1'),L=runtimeModule('MakarLevel');
+const playtest=runtimeModule('LevelPlaytestV1'),L=runtimeModule('MakarLevel'),V4=runtimeModule('GameFieldV4');
+const {rows,columns}=V4.V4_BOARD;
 const source=(f)=>fs.readFileSync(path.join(src,f),'utf8');
 const method=(file,klass,name)=>{
  const sf=ts.createSourceFile(file,source(file),ts.ScriptTarget.Latest,true);
@@ -26,19 +27,19 @@ let selected,qaMode,qaBonuses=[];
 const definitionCode=prepareBody.slice(prepareBody.indexOf('const selected = selectedLevel()'),prepareBody.indexOf('this.tutorial.visible = false;'));
 const select=compile('','{'+definitionCode+'return {spec, encounter,modeV2,preview};}',{
  selectedLevel:()=>selected,playtestObstaclePreview:()=>qaMode,
- ...O,...P,...runtimeModule('LevelBalanceV1'),...runtimeModule('DifficultyCurveV1'),...runtimeModule('ObstacleBalanceV1'),...runtimeModule('LevelDesignV1'),...runtimeModule('LevelVarietyV1'),...playtest,
+ ...O,...P,...runtimeModule('LevelBalanceV1'),...runtimeModule('DifficultyCurveV1'),...runtimeModule('ObstacleBalanceV1'),...runtimeModule('LevelDesignV1'),...runtimeModule('LevelVarietyV1'),...playtest,...V4,
 });
 const boardCode=prepareBody.slice(prepareBody.indexOf('this.obstacles.reset([]);'),prepareBody.lastIndexOf('this.updateHud();'));
 const bindBoard=compile('spec,encounter,modeV2,qaMode,config','{'+boardCode+'}',{...S,...P});
 const setup=extract('match3/Match3Board.ts','Match3Board','setup',{...U,...cfg,...R,...Q});
 const rng=seed=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
-const pos=Array.from({length:63},(_,i)=>({row:i/7|0,column:i%7})),key=p=>p.row*7+p.column;
+const pos=Array.from({length:rows*columns},(_,i)=>({row:i/columns|0,column:i%columns})),key=p=>p.row*columns+p.column;
 function makeHost(spec){
  const level=new L.MakarLevel();level.reset(spec);
  const adapter=new P.ObstaclePreviewAdapter(cs=>{for(const c of cs){if(c.treasureReleased)board.treasureReserve.release(board.grid,c.treasureReleased);const name=P.creditedGoal(c);if(name)level.collect(name);}});
  const legacy=new S.ObstacleState(),types=[];
  const board={commonTypes:[],typesMap:{},grid:[],pieces:[],treasureReserve:new T.TreasureGridReserve(),
-  piecesMask:{scale:{set(){}},clear(){},rect(){return this},fill(){return this}},piecesContainer:{},formationLayer:{},getWidth(){return 350},getHeight(){return 450},
+  piecesMask:{scale:{set(){}},clear(){},rect(){return this},fill(){return this}},piecesContainer:{},formationLayer:{},getWidth(){return columns*50},getHeight(){return rows*50},
   getTypeByPosition(p){return U.match3GetPieceType(this.grid,p)},createPiece(p,t){if(t>0)this.pieces.push({...p,type:t})},
  };
  const special={isSpecialAvailable:n=>n.startsWith('special-'),addSpecialHandler(n,t){types.push(t);},isSpecial:t=>types.includes(t)};
@@ -59,7 +60,7 @@ function expectedDefinition(id){
 function open(id,seed){
  const {spec,encounter,modeV2}=actualDefinition(id);
  const host=makeHost(spec),old=Math.random;Math.random=rng(seed);
- try{bindBoard.call(host,spec,encounter,modeV2,undefined,cfg.match3GetConfig({rows:9,columns:7,tileSize:50,mask:spec.mask,mode:spec.hard?'hard':'normal'}));}
+ try{bindBoard.call(host,spec,encounter,modeV2,undefined,cfg.match3GetConfig({rows,columns,tileSize:50,mask:spec.mask,mode:spec.hard?'hard':'normal'}));}
  finally{Math.random=old;}
  return host;
 }
@@ -67,10 +68,10 @@ function auditOpenings(seeds=32){
  const bad=[],data=[];
  let total=0,active=0,voids=0,vines=0,treasure=0;
  for(let id=1;id<=200;id++){
-  const {spec,encounter}=actualDefinition(id),expected=expectedDefinition(id);
+  const {spec,encounter}=actualDefinition(id),legacy=expectedDefinition(id),migrated=V4.adaptGameFieldV4(legacy,legacy.encounter),expected=V4.balanceGameFieldV4(migrated.spec,migrated.encounter);
   const sig=s=>[s.id,s.moves,s.hard,s.mask,s.goals,s.obstacles];
   assert.deepEqual(sig(spec),sig(expected),'different actual rules at '+id);
-  assert.deepEqual(encounter,expected.encounter,'different real encounter '+id);
+  assert.deepEqual(encounter,migrated.encounter,'different real encounter '+id);
   assert(spec.goals.length>=1&&spec.goals.length<=4&&new Set(spec.goals.map(g=>g.name)).size===spec.goals.length,'invalid HUD goals '+id);
   const row={id,moves:spec.moves,goals:spec.goals.map(g=>g.name),mode:encounter?.mode??'legacy',bad:0};
   for(let i=0;i<seeds;i++){
@@ -82,7 +83,7 @@ function auditOpenings(seeds=32){
     if(hole){assert.equal(v,U.VOID_CELL,'bad void '+id);voids++;}else{assert(b.commonTypes.includes(v), 'bad tile '+id);active++;}
    }
    assert.equal(b.pieces.length,b.grid.flat().filter(x=>x>0).length);
-   assert(b.grid.every((r,j)=>r.length===7)&&b.grid.length===9);
+   assert(b.grid.every((r,j)=>r.length===columns)&&b.grid.length===rows);
    const groups=U.match3GetGroups(b.grid,b.commonTypes,[],3,blocked,p=>!frozen(p));
    const playable=R.hasPlayableMove(b.grid,b.commonTypes,frozen,blocked);
    const hint=H.findSmartHint(b.grid,b.commonTypes,[],()=>true,()=>0,p=>!frozen(p),false,blocked);

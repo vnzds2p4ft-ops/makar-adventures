@@ -114,7 +114,7 @@ async function auditLastCascade(){
  ok(removed>0,'real vortex absorbed on last move');eq(round,1,'last move starts a new cascade');eq(stop,0);eq(calls.loss,0);
  // Control the renderer-free refill to produce a real matching group next
  // to the last vortex. The production match handler must collect that goal.
- const group=[{row:2,column:0},{row:2,column:1},{row:2,column:2}];
+ const group=[{row:source.row-1,column:source.column-2},{row:source.row-1,column:source.column-1},{row:source.row-1,column:source.column}];
  for(const p of group)b.grid[p.row][p.column]=1;
  ok(U.match3GetGroups(b.grid,b.commonTypes).some(g=>group.every(p=>g.cells.some(q=>key(p)===key(q)))));
  b.onV2Match(group,new Set(),'piece-dragon');
@@ -135,14 +135,14 @@ async function auditTutorial(){
  const delayed=dismiss.call(host,false);host.attempt={};release();await delayed;eq(host.started,1,'stale tutorial never starts replacement attempt');eq(tutorialAnalytics,['skipped','accepted']);
 }
 async function main(){
- const opening=A.auditOpenings(32);eq(opening.bad,[]);eq([opening.total,opening.active,opening.voids,opening.vines,opening.treasure],[6400,381952,21248,448,96]);
+ const seeds=+(process.env.QA_OPENING_SEEDS||32);ok(Number.isInteger(seeds)&&seeds>0);const opening=A.auditOpenings(seeds);eq(opening.bad,[]);eq([opening.total,opening.active,opening.voids,opening.vines,opening.treasure],[200,18455,1345,14,3].map(n=>n*seeds));
  eq(evidence.length,200);let wins=0,cap=0,unresolved=0,zeroOpen=0;
  const storage=memory();global.localStorage=storage;
  let wallet=new Economy(storage,()=>1780000000000);
  eq(C.unlockedLevel(),1);eq(C.completedCount(),0);
  for(let id=1;id<=200;id++){
   const {spec,encounter}=actualDefinition(id),d=A.expectedDefinition(id),r=evidence[id-1];
-  eq(r.id,id);eq(r.hash,hash(d));eq(r.moves,spec.moves);eq(r.r.length,6);
+  eq(r.id,id);eq(r.hash,hash(d));eq(r.moves,d.moves);eq(spec.moves,d.moves);eq(r.r.length,6);
   const i=(id*11)%6;eq(replay(d,Math.floor(i/2),i%2),r.r[i],'fresh independent replay '+id);replays++;
   const n=r.r.filter(a=>a[0]==='win'&&a[1]<=spec.moves).length;wins+=n;
   if(n<=2)manual.add(id);
@@ -181,9 +181,9 @@ async function main(){
   await auditRecovery(id);await auditFinalTurn(id);
  }
  eq([wins,cap,unresolved,zeroOpen,replays,receipts,recovered,finalTurns],[1084,8,0,0,200,200,200,105]);
- for(const mode of P.obstaclePreviewModes){const x=actualPreview(mode),p=P.obstaclePreview(mode);eq(x.spec.mask,undefined);eq(x.spec.moves,p.moves);eq(x.spec.goals,p.goals);eq(x.spec.obstacles,[]);eq(x.modeV2,mode);}
+ for(const mode of P.obstaclePreviewModes){const x=actualPreview(mode),p=P.obstaclePreview(mode);eq(x.spec.mask,Array(11).fill('111111111'));eq(x.spec.moves,p.moves);eq(x.spec.goals,p.goals);eq(x.spec.obstacles,[]);eq(x.modeV2,mode);}
  await auditLastCascade();await auditTutorial();
  eq([...manual].sort((a,b)=>a-b),[17,20,46,73,77,80,113,134,157,188,200]);
- console.log('Level Final QA 1.0: '+checks+' additional checks; 6400 actual initial boards; '+recovered+' real recovery callbacks; '+finalTurns+' final V2 turn paths; '+receipts+' sequential campaign wallet receipts; 1200 fresh offline simulations (1084 within budget, 8 capped, 0 unresolved), '+replays+' independent replays. 11 device-priority boards. No human/GPU coverage.');
+ console.log('Level Final QA 1.0: '+checks+' additional checks; '+opening.total+' actual V4 initial boards; '+recovered+' real recovery callbacks; '+finalTurns+' final V2 turn paths; '+receipts+' sequential campaign wallet receipts; 1200 historical V3 offline simulations (1084 within budget, 8 capped, 0 unresolved), '+replays+' independent replays. 11 device-priority boards. No human/GPU coverage.');
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});

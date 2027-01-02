@@ -5,12 +5,12 @@ const {U,S,root,src}=A,live=runtimeModule('LiveSwap'),{AsyncQueue}=runtimeModule
 const ts=require('node:module').createRequire(path.join(root,'package.json'))('typescript');
 const file=path.join(src,'match3/Match3Process.ts'),sf=ts.createSourceFile(file,fs.readFileSync(file,'utf8'),ts.ScriptTarget.Latest,true);
 const c=sf.statements.find(n=>ts.isClassDeclaration(n)&&n.name?.text==='Match3Process');
-const bindings={...U,...live,AsyncQueue};
+const bindings={...U,...live,AsyncQueue,...runtimeModule('FallPhysicsV2'),...runtimeModule('GameplayMotion')};
 const Process=new Function(...Object.keys(bindings),ts.transpileModule(c.getText(sf).replace(/^export\s+/,''),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.None}}).outputText+';return Match3Process;')(...Object.values(bindings));
 const p=(row,column)=>({row,column}),key=q=>q.row+':'+q.column;
 const gate=()=>{let release;const promise=new Promise(r=>release=r);return{promise,release}};
 const flush=async()=>{for(let i=0;i<40;i++)await Promise.resolve()};
-const patterned=()=>Array.from({length:9},(_,r)=>Array.from({length:7},(_,c)=>1+(r+c)%4));
+const patterned=()=>Array.from({length:11},(_,r)=>Array.from({length:9},(_,c)=>1+(r+c)%4));
 let checks=0;const eq=(a,b,m)=>{checks++;assert.deepEqual(a,b,m)},ok=(v,m)=>{checks++;assert.ok(v,m)};
 async function queueResets(){
  const q=new AsyncQueue();
@@ -37,20 +37,21 @@ async function liveResets(){
   ok(proc.tryDuringFall(()=>other.promise,[p(3,3)]));
   eq(proc.tryDuringFall(()=>Promise.resolve(),[p(4,4)]),false,'parallel cap');
   epoch++;proc.reset();proc.processing=true;
-  const current=proc.withLiveWindow(()=>next.promise,[p(8,6)]),newWindow=proc.fallWindow;
+  const current=proc.withLiveWindow(()=>next.promise,[p(10,8)]),newWindow=proc.fallWindow;
   primary.release();secondary.release();other.release();await old;
   ok(oldWindow.closed);eq(oldWindow.entries.size,0);ok(proc.fallWindow===newWindow,'old cleanup must not remove new reservation');
-  eq(proc.liveReservedCells,[p(8,6)]);
+  eq(proc.liveReservedCells,[p(10,8)]);
   next.release();await current;eq(proc.liveReservedCells,[]);eq(proc.fallWindow,undefined);
  }
 }
 async function earlyFailure(){
  let epoch=1;const board={grid:patterned(),commonTypes:[1,2,3,4],getAnimationEpoch:()=>epoch,getPieceByPosition:()=>({isLocked:()=>false})};
- const proc=new Process({board,isPlaying:()=>true}),landing=gate(),events=[];
+ const proc=new Process({board,config:{tileSize:50},isPlaying:()=>true}),landing=gate(),events=[];
  const oldWarn=console.warn;let warns=0;console.warn=()=>warns++;
  try{
-  proc.applyGravity=async c=>{events.push('gravity'+c);if(c===1)throw Error('injected tween failure')};
-  proc.refillGrid=async c=>{events.push('refill'+c);if(c===1)await landing.promise};
+  let batch;
+  proc.applyGravity=async (c,b)=>{ok(b instanceof bindings.FallBatch,'real V4 fall batch');batch=b;events.push('gravity'+c);if(c===1)throw Error('injected tween failure')};
+  proc.refillGrid=async (c,b)=>{eq(b,batch,'gravity and refill share the same physical clock');events.push('refill'+c);if(c===1)await landing.promise};
   let firstDone=false,secondDone=false;
   const first=proc.refillSettledColumn(1).then(()=>{firstDone=true},e=>{firstDone=true;throw e});
   const second=proc.refillSettledColumn(2).then(()=>{secondDone=true},e=>{secondDone=true;throw e});
@@ -71,7 +72,7 @@ async function longCascades(rounds){
   async settleV2Turn(){if(++settlements===1){board.grid=matched();return true}return false},
   async recoverIfStuck(){recovery++}
  };
- const game={board,isPlaying:()=>true,actions:{allowParallelLocal:()=>false},special:{process:async()=>{}},stats:{registerMatch(){matchRounds++}},
+ const game={board,config:{tileSize:50},isPlaying:()=>true,actions:{allowParallelLocal:()=>false},special:{process:async()=>{}},stats:{registerMatch(){matchRounds++}},
  onMove(){moveEvents++},onProcessStart(){starts++},onProcessComplete(){ends++;done.release()}};
  const proc=new Process(game);
  proc.applyGravity=async()=>{U.match3ApplyGravity(board.grid)};
@@ -85,8 +86,8 @@ function mixedImpacts(){
  const names=['special-row','special-column','special-blast','special-tnt'];
  let cases=0;
  for(let seed=0;seed<12;seed++)for(const a of names)for(const b of names){
-  const grid=patterned();for(let r=0;r<9;r++)for(let c=0;c<7;c++)if((r*7+c+seed)%7===0)grid[r][c]=-1;
-  const origin=p(seed%9,seed%7),other=p(Math.min(8,origin.row+1),origin.column);grid[origin.row][origin.column]=1;grid[other.row][other.column]=1;
+  const grid=patterned();for(let r=0;r<11;r++)for(let c=0;c<9;c++)if((r*9+c+seed)%7===0)grid[r][c]=-1;
+  const origin=p(seed%11,seed%9),other=p(Math.min(10,origin.row+1),origin.column);grid[origin.row][origin.column]=1;grid[other.row][other.column]=1;
   const cells=live.areaImpactCells(grid,origin,a,b,other);
   eq(new Set(cells.map(key)).size,cells.length);ok(cells.every(q=>grid[q.row][q.column]>=0));ok(cells.some(q=>key(q)===key(origin)));
   const target=p(cells[0].row,cells[0].column),state=new S.ObstacleState();

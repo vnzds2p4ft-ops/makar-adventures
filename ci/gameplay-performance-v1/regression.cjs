@@ -51,13 +51,13 @@ function field(){
  function compare(f){
   const beams=oldBeams(f);eq(f.idolBeams(),beams);eq(f.warningCells(),oldWarnings(f));eq(f.obstaclesOfKind('magicTrap'),f.snapshot().filter(o=>o.kind==='magicTrap'));
   if(beams.length)idolBoards++;
-  for(let col=0;col<7;col++)for(let from=-1;from<8;from++)for(let to=from+1;to<9;to++)
+  for(let col=0;col<9;col++)for(let from=-1;from<10;from++)for(let to=from+1;to<11;to++)
    eq(f.idolCrossing(p(from,col),p(to,col)),oldCross(beams,p(from,col),p(to,col)));
  }
  for(let id=1;id<=200;id++){const h=open(id,1122+id);compare(h.adapter.field);}
- const active=q=>q.row>=0&&q.row<9&&q.column>=0&&q.column<7&&!(q.row===3&&q.column===3);
+ const active=q=>q.row>=0&&q.row<11&&q.column>=0&&q.column<9&&!(q.row===3&&q.column===3);
  const f=new F.ObstacleField2508(active);
- const left={...p(3,0),kind:'rayIdol',value:2,direction:'right'},right={...p(4,6),kind:'rayIdol',value:2,direction:'left'};
+ const left={...p(3,0),kind:'rayIdol',value:2,direction:'right'},right={...p(4,8),kind:'rayIdol',value:2,direction:'left'};
  f.reset([left,right]);compare(f);
  ok(f.idolCrossing(p(1,1),p(5,1)));eq(f.idolCrossing(p(0,3),p(3,3)),undefined);eq(f.idolCrossing(p(0,5),p(3,5)),undefined);
  f.apply({id:'one',type:'bonus',cells:[left],origin:left,confirmedSpecial:true});compare(f);
@@ -71,7 +71,7 @@ function field(){
  return {idolBoards,visits};
 }
 function hazards(){
- const field=new F.ObstacleField2508(q=>q.row>=0&&q.row<9&&q.column>=0&&q.column<7);
+ const field=new F.ObstacleField2508(q=>q.row>=0&&q.row<11&&q.column>=0&&q.column<9);
  const trap=p(1,1),frost=p(4,3),frozen=p(4,4);
  field.reset([{...trap,kind:'magicTrap',value:1},{...frost,kind:'frostTotem',value:2,direction:'right',phase:'warning'},...pos.filter(q=>q.row===0).map(q=>({...q,kind:'crate',value:3}))]);
  let fullSnapshots=0,created=0,destroyed=0,synced=[];
