@@ -1064,3 +1064,6 @@ await import('./obstacle-fx-v2/install.mjs');
 
 // Gameplay Integration QA 2.0 — drain sibling falls and recover failed visual landings.
 await import('./gameplay-integration-v2/install.mjs');
+
+// Gameplay Visual Polish 2.0 — structural depth, secondary-only visual priority and stable live board.
+await import('./gameplay-visual-polish-v2/install.mjs');
