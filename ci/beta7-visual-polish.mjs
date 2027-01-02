@@ -1031,3 +1031,6 @@ await import('./parallel-gameplay-v2/install.mjs');
 
 // Parallel Gameplay 2.1: guarded local device turns, no early gravity.
 await import('./parallel-gameplay-v21/install.mjs');
+
+// Game Field V4: native 9-column × 11-row gameplay and campaign migration.
+await import('./game-field-ui-v4/install.mjs');
