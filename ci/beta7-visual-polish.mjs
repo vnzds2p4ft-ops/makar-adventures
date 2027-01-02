@@ -1010,3 +1010,6 @@ await import('./home-c0403-motion/install.mjs');
 
 /* Game Field UI 2.0 — approved V3: live HUD, board cells and atmospheric backdrop. */
 await import('./game-field-ui-v3/install.mjs');
+
+// Bonus Atlas V8: final visual-only overlay after the approved field V3.
+await import('./bonus-atlas-v8/install.mjs');
