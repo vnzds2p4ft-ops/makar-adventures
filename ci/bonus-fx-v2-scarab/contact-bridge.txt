@@ -1,0 +1,19 @@
+if (phoenix && !spawning && name.endsWith('-land')) {
+            const palette=scarabPalette(name), profile=scarabContactSpec('scarab-land');
+            this.bonusEnergy.burst(source,tile,palette.core,board.getAnimationEpoch(),profile.power,0,profile.life,'scarab-land',palette.colour);
+            // A targeted strike never shakes the full screen while another move is underway.
+            return;
+        }
+        if (phoenix && !spawning && name.endsWith('-launch')) {
+            const palette=scarabPalette(name), epoch=board.getAnimationEpoch();
+            const clear=scarabContactSpec('scarab-clear'), launch=scarabContactSpec('scarab-launch');
+            // Every little flash is attached to a real affected cell, never an empty corner.
+            for (const [key,point] of unique) {
+                const [row,column]=key.split(':').map(Number);
+                if (board.grid?.[row]?.[column] === -1) continue;
+                this.bonusEnergy.burst(point,tile,palette.colour,epoch,clear.power,0,clear.life,'scarab-clear',palette.core);
+            }
+            this.bonusEnergy.burst(source,tile,palette.core,epoch,launch.power,0,launch.life,'scarab-launch',palette.colour);
+            return;
+        }
+        if (spawning) {

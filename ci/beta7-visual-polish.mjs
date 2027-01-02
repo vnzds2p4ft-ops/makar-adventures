@@ -1049,3 +1049,6 @@ await import('./bonus-fx-v2-spear/install.mjs');
 
 // Bonus FX 2.0 / blast — compact V4 explosive core and exact pressure footprint.
 await import('./bonus-fx-v2-blast/install.mjs');
+
+// Bonus FX 2.0 / scarab — smaller native flight, readable aim and precise impact.
+await import('./bonus-fx-v2-scarab/install.mjs');
