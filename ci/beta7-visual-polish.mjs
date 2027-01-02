@@ -1043,3 +1043,6 @@ await import('./parallel-gameplay-v3/install.mjs');
 
 // Destruction FX 2.0 — compact original V4 material fracture and bounded local contact.
 await import('./destruction-fx-v2/install.mjs');
+
+// Bonus FX 2.0 / spear — V4 golden split, narrow wake and synchronized contact.
+await import('./bonus-fx-v2-spear/install.mjs');
