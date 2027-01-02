@@ -1067,3 +1067,6 @@ await import('./gameplay-integration-v2/install.mjs');
 
 // Gameplay Visual Polish 2.0 — structural depth, secondary-only visual priority and stable live board.
 await import('./gameplay-visual-polish-v2/install.mjs');
+
+// Bonus Creation FX 2.0 — compact local model emergence on the real gravity clock.
+await import('./bonus-creation-fx-v2/install.mjs');
