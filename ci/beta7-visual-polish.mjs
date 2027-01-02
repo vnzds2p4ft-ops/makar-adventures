@@ -1055,3 +1055,6 @@ await import('./bonus-fx-v2-scarab/install.mjs');
 
 // Bonus FX 2.0 / sphere — progressive plasma, true absorption and precise radial front.
 await import('./bonus-fx-v2-sphere/install.mjs');
+
+// Bonus Combinations 2.0 — pair-specific focal cues and native impact ownership.
+await import('./bonus-combinations-v2/install.mjs');
