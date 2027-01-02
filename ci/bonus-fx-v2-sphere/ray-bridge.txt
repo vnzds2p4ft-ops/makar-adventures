@@ -1,0 +1,21 @@
+} else if (name === 'special-colour-hit' || name === 'special-colour-strike') {
+            // The source cell can refill during an ordinary sphere volley.
+            const self=targets.some(p=>p.row===origin.row&&p.column===origin.column);
+            const point=points[0]??(self?source:undefined);
+            if(!point)return;
+            const strike=name==='special-colour-strike';
+            const index=Math.abs(Math.round(point.x/tile)+Math.round(point.y/tile)*3)%rainbow.length;
+            const chip=targets[0]?board.getPieceByPosition(targets[0]):undefined;
+            const colour=strike?(pieceColours[chip?.name??'']??0xcab0e9):rainbow[index];
+            const travel=durationMs??board.colourBeamMs;
+            const epoch=board.getAnimationEpoch();
+            const reduced=reducedEffects();
+            const local=Math.hypot(point.x-source.x,point.y-source.y)<tile*.5;
+            if(!reduced&&!local)this.spheres.lightning(source,point,tile,colour,travel+(strike?128:68),epoch,travel,strike?'absorb':'convert');
+            // A very short cell-local contact even if the arc budget is full.
+            this.bonusEnergy.burst(point,tile,colour,epoch,strike?.59:.71,travel,strike?125:150,'conversion');
+            if(!enhancedFeedbackAvailable())
+                throttle('makar-colour-hit',120,()=>sfx.play('common/sfx-match.wav',{volume:.3}));
+            return;
+        } else {
+            const profile = impactProfile(name);
