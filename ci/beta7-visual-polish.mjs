@@ -1013,3 +1013,15 @@ await import('./game-field-ui-v3/install.mjs');
 
 // Bonus Atlas V8: final visual-only overlay after the approved field V3.
 await import('./bonus-atlas-v8/install.mjs');
+
+// Special Effects 1.0: visual-only animated effects after V8 bonus models.
+await import('./special-effects-v1/install.mjs');
+
+// Scarab Formation V1: independent simultaneous native 3D flight lanes.
+await import('./scarab-formation-v1/install.mjs');
+
+// Scarab Choreography V2: lateral departure before camera-facing scan, smaller models.
+await import('./scarab-choreography-v2/install.mjs');
+
+// Scarab Departure V3: left-first staggered spatial launch.
+await import('./scarab-departure-v3/install.mjs');

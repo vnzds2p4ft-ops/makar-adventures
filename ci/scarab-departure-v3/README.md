@@ -1,0 +1,6 @@
+# Scarab Departure V3
+User revision to Choreography V2: a paired volley visibly departs left first, then right 110 ms later. The assigned lane carries its launch delay through target sorting. Three to five standard group flights use short successive intervals (110 ms for two/three, 95 ms for four/five). Large batches beyond five retain the previous simultaneous start to avoid an excessively long queue.
+
+V2 silhouettes, scale, initial lateral travel, side-to-front turn and exact attack targets stay unchanged. The signed offset (old target stagger minus new visual departure delay) is held at target lock if positive or gently compresses the later scan if negative. This preserves each target's calculated old contact deadline, without shortening the initial lateral split or front-facing turn. Frame-clock quantization still applies, and edge starts stay within the available board area.
+
+Regression: spatial ordering even with reversed target lists, actual board launch wait, old theoretical contact deadlines, all 640 formation cases with real alpha rectangles, fallback, reduced motion and cleanup. Local TypeScript, lint, Vite and production-output checks passed. Preview is composited from actual V8 game textures and runtime motion, not device footage. No deployment.
