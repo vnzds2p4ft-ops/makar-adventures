@@ -1040,3 +1040,6 @@ await import('./game-feel-v2/install.mjs');
 
 // Parallel Gameplay 3.0: independent prepared scarab taps with exact ownership.
 await import('./parallel-gameplay-v3/install.mjs');
+
+// Destruction FX 2.0 — compact original V4 material fracture and bounded local contact.
+await import('./destruction-fx-v2/install.mjs');
