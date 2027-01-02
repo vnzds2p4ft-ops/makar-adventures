@@ -1025,3 +1025,6 @@ await import('./scarab-choreography-v2/install.mjs');
 
 // Scarab Departure V3: left-first staggered spatial launch.
 await import('./scarab-departure-v3/install.mjs');
+
+// Parallel Gameplay 2.0: static V2 capabilities, independent match batches and scarab column settlement.
+await import('./parallel-gameplay-v2/install.mjs');
