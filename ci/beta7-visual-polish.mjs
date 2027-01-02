@@ -1028,3 +1028,6 @@ await import('./scarab-departure-v3/install.mjs');
 
 // Parallel Gameplay 2.0: static V2 capabilities, independent match batches and scarab column settlement.
 await import('./parallel-gameplay-v2/install.mjs');
+
+// Parallel Gameplay 2.1: guarded local device turns, no early gravity.
+await import('./parallel-gameplay-v21/install.mjs');
