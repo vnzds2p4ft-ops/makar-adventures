@@ -1058,3 +1058,6 @@ await import('./bonus-fx-v2-sphere/install.mjs');
 
 // Bonus Combinations 2.0 — pair-specific focal cues and native impact ownership.
 await import('./bonus-combinations-v2/install.mjs');
+
+// Obstacle FX 2.0 — material-specific confirmation and compact fallback fragments.
+await import('./obstacle-fx-v2/install.mjs');
