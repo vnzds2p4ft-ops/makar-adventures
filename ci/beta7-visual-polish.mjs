@@ -1046,3 +1046,6 @@ await import('./destruction-fx-v2/install.mjs');
 
 // Bonus FX 2.0 / spear — V4 golden split, narrow wake and synchronized contact.
 await import('./bonus-fx-v2-spear/install.mjs');
+
+// Bonus FX 2.0 / blast — compact V4 explosive core and exact pressure footprint.
+await import('./bonus-fx-v2-blast/install.mjs');
