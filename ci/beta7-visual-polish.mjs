@@ -1037,3 +1037,6 @@ await import('./game-field-ui-v4/install.mjs');
 
 // Game Feel 2.0 — original V4 gravity travel, formation followers and landed-column cascade flow.
 await import('./game-feel-v2/install.mjs');
+
+// Parallel Gameplay 3.0: independent prepared scarab taps with exact ownership.
+await import('./parallel-gameplay-v3/install.mjs');
