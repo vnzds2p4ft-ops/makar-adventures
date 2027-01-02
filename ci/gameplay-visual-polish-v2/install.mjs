@@ -71,6 +71,11 @@ edit('screens/GameScreen.ts',[
 edit('../scripts/ac2509-obstacle-preview-regression.cjs',[
     [/\['roundRect','stroke','fill','circle','moveTo','lineTo','clear','bezierCurveTo','quadraticCurveTo'\]/,"['roundRect','stroke','fill','circle','moveTo','lineTo','clear','bezierCurveTo','quadraticCurveTo','poly','ellipse']"],
 ]);
+// Preserve the legacy phoenix renderer assertions, but verify the current
+// scarab contact path rather than requiring retired launch fire in GameEffects.
+edit('../scripts/ac2503-phoenix-hunter-regression.cjs',[
+    [/check\(fxsrc\.includes\('this\.phoenixVfx\.launch\(source, points, tile, board\.getAnimationEpoch\(\)\)'\),'actual affected cells receive launch fire'\);/,"check(/for \\(const \\[key,\\s*point\\] of unique\\)[\\s\\S]*?board\\.grid\\?\\.\\[row\\]\\?\\.\\[column\\] === -1[\\s\\S]*?this\\.bonusEnergy\\.burst\\([\\s\\S]*?'scarab-clear'[\\s\\S]*?'scarab-launch'/.test(fxsrc),'actual live cells receive current scarab contact and launch effects');"],
+]);
 fs.copyFileSync(root+'/regression.cjs','puzzling-potions/scripts/gameplay-visual-polish-v2-regression.cjs');
 const pkgPath='puzzling-potions/package.json',pkg=JSON.parse(fs.readFileSync(pkgPath,'utf8')),cmd='node scripts/gameplay-visual-polish-v2-regression.cjs';
 if(!pkg.scripts.prebuild.includes(cmd)){pkg.scripts.prebuild=cmd+' && '+pkg.scripts.prebuild;pkg.scripts['test:gameplay-visual-polish-v2']=cmd;fs.writeFileSync(pkgPath,JSON.stringify(pkg,null,2)+'\n');}
